@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="tailwind.css?v=20261209j" />
-  <link rel="stylesheet" href="styles.css?v=20261209j" />
+  <link rel="stylesheet" href="tailwind.css?v=20261209k" />
+  <link rel="stylesheet" href="styles.css?v=20261209k" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -59,9 +59,9 @@
     </a>
     <ul class="hidden items-center gap-1 text-[13px] font-bold uppercase tracking-[0.12em] text-ink lg:flex">
       <li><a class="nav-link" href="#inicio">Inicio</a></li>
+      <li><a class="nav-link" href="#nosotros">Nosotros</a></li>
       <li><a class="nav-link" href="#productos">Productos</a></li>
       <li><a class="nav-link" href="#puntos-venta">Puntos de venta</a></li>
-      <li><a class="nav-link" href="#nosotros">Nosotros</a></li>
       <li><a class="nav-link" href="#eventos">Eventos</a></li>
       <li><a class="nav-link" href="#contacto">Contacto</a></li>
     </ul>
@@ -73,11 +73,11 @@
   </nav>
   <div id="mobileMenu" class="hidden border-t border-gold/20 bg-white lg:hidden">
     <ul class="mx-auto grid max-w-7xl gap-1 px-4 py-3 text-sm font-bold uppercase tracking-widest text-ink">
+      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#nosotros">Nosotros</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#productos">Productos</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="popping-jacky.html">Popping Jacky</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#como-comprar">Cómo comprar</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#puntos-venta">Puntos de venta</a></li>
-      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#nosotros">Nosotros</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#eventos">Eventos</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#faq">Preguntas frecuentes</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#contacto">Contacto</a></li>
@@ -135,6 +135,41 @@
       <span class="mq mq-brand" aria-hidden="true"><img src="assets/img/logo-rojito.png" alt="" /></span>
       <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
       <span class="mq mq-brand" aria-hidden="true"><img src="assets/img/logo-rojito.png" alt="" /></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NOSOTROS (texto completo) ============ -->
+<section id="nosotros" class="pt-20 pb-6 sm:pt-24 sm:pb-8">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
+      <div class="reveal">
+        <p class="eyebrow-line">Nosotros</p>
+        <h2 class="section-title !text-left">Tu socio en distribución internacional</h2>
+        <p class="mt-5 text-lg text-neutral-600"><strong class="text-ink">FYP Store</strong> importa y distribuye productos internacionales 100% originales para tiendas y consumidores de todo el Perú.</p>
+        <div class="about-pillars">
+          <article class="pillar"><span class="pillar-n">01</span><h3>Productos originales</h3><p>Con registro sanitario, boleta y factura.</p></article>
+          <article class="pillar"><span class="pillar-n">02</span><h3>Envíos a todo el Perú</h3><p>Entrega local y agencia a provincias.</p></article>
+          <article class="pillar"><span class="pillar-n">03</span><h3>Alianza comercial</h3><p>Precios de distribuidor y material publicitario.</p></article>
+        </div>
+        <div class="about-event"><p><strong class="text-ink">Eventos:</strong> llevamos degustación y venta a tu evento. <a href="#eventos" class="underline decoration-gold underline-offset-4">Ver eventos</a></p><a data-wa="eventos" href="#" target="_blank" rel="noopener" class="btn btn-gold about-event-btn">Invítanos →</a></div>
+      </div>
+      <aside class="reveal">
+        <div class="fyp-card fyp-anim" id="fypAnim">
+          <div class="fyp-anim-head">
+            <p class="text-xs font-bold uppercase tracking-widest text-gold-dark">¿Qué significa FYP?</p>
+          </div>
+          <p class="fyp-tagline">Significa lo que tú quieras entender</p>
+          <div class="fyp-letters" aria-hidden="true"><span>F</span><span>Y</span><span>P</span></div>
+          <div class="fyp-slot" aria-live="polite">
+            <span class="fyp-lang" id="fypLang">ESPAÑOL</span>
+            <p class="fyp-main" id="fypMain">Favoritos Y Primicias</p>
+            <p class="fyp-sub" id="fypSub">Lo mejor del mundo, primero para ti</p>
+          </div>
+          <div class="fyp-progress"><i id="fypBar"></i></div>
+          <ul id="fypMeanings" class="fyp-chips" aria-label="Idiomas"></ul>
+        </div>
+      </aside>
     </div>
   </div>
 </section>
@@ -377,41 +412,6 @@
   </div>
 </section>
 
-<!-- ============ NOSOTROS (texto completo) ============ -->
-<section id="nosotros" class="py-20 sm:py-24">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6">
-    <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
-      <div class="reveal">
-        <p class="eyebrow-line">Nosotros</p>
-        <h2 class="section-title !text-left">Tu socio en distribución internacional</h2>
-        <p class="mt-5 text-lg text-neutral-600"><strong class="text-ink">FYP Store</strong> importa y distribuye productos internacionales 100% originales para tiendas y consumidores de todo el Perú.</p>
-        <div class="about-pillars">
-          <article class="pillar"><span class="pillar-n">01</span><h3>Productos originales</h3><p>Con registro sanitario, boleta y factura.</p></article>
-          <article class="pillar"><span class="pillar-n">02</span><h3>Envíos a todo el Perú</h3><p>Entrega local y agencia a provincias.</p></article>
-          <article class="pillar"><span class="pillar-n">03</span><h3>Alianza comercial</h3><p>Precios de distribuidor y material publicitario.</p></article>
-        </div>
-        <div class="about-event"><p><strong class="text-ink">Eventos:</strong> llevamos degustación y venta a tu evento. <a href="#eventos" class="underline decoration-gold underline-offset-4">Ver eventos</a></p><a data-wa="eventos" href="#" target="_blank" rel="noopener" class="btn btn-gold about-event-btn">Invítanos →</a></div>
-      </div>
-      <aside class="reveal">
-        <div class="fyp-card fyp-anim" id="fypAnim">
-          <div class="fyp-anim-head">
-            <p class="text-xs font-bold uppercase tracking-widest text-gold-dark">¿Qué significa FYP?</p>
-          </div>
-          <p class="fyp-tagline">Significa lo que tú quieras entender</p>
-          <div class="fyp-letters" aria-hidden="true"><span>F</span><span>Y</span><span>P</span></div>
-          <div class="fyp-slot" aria-live="polite">
-            <span class="fyp-lang" id="fypLang">ESPAÑOL</span>
-            <p class="fyp-main" id="fypMain">Favoritos Y Primicias</p>
-            <p class="fyp-sub" id="fypSub">Lo mejor del mundo, primero para ti</p>
-          </div>
-          <div class="fyp-progress"><i id="fypBar"></i></div>
-          <ul id="fypMeanings" class="fyp-chips" aria-label="Idiomas"></ul>
-        </div>
-      </aside>
-    </div>
-  </div>
-</section>
-
 <!-- ============ FAQ ============ -->
 <section id="faq" class="bg-cream py-20 sm:py-24">
   <div class="mx-auto max-w-4xl px-4 sm:px-6">
@@ -638,7 +638,7 @@
 
 <script src="ubigeo-peru.js" defer></script>
 <script src="aliados.js" defer></script>
-<script src="eventos-calendario.js?v=20261209j" defer></script>
-<script src="app.js?v=20261209j" defer></script>
+<script src="eventos-calendario.js?v=20261209k" defer></script>
+<script src="app.js?v=20261209k" defer></script>
 </body>
 </html>
