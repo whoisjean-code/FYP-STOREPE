@@ -1195,3 +1195,20 @@ html.no-intro .intro { display: none; }
 .music-btn.is-on .mi-off { display: none; }
 @media (max-width: 639px) { .music-btn { padding: .55rem; } .music-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .music-btn, .mi-on i { animation: none; } }
+
+/* Eventos · galería de fotos y videos */
+.ev { background: linear-gradient(180deg, #FFFDF7, #FBF5E6); }
+.ev-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 72%; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .25rem .25rem 1rem; margin-inline: -.25rem; scrollbar-width: thin; }
+@media (min-width: 640px) { .ev-grid { grid-auto-columns: 40%; } }
+@media (min-width: 1024px) { .ev-grid { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); overflow: visible; } }
+.ev-item { position: relative; margin: 0; aspect-ratio: 9 / 16; border-radius: 1.5rem; overflow: hidden; scroll-snap-align: center; background: #1A1A1A;
+  box-shadow: 0 30px 50px -32px rgba(90,70,20,.6); border: 1px solid rgba(212,175,55,.35); transition: transform .35s ease, box-shadow .35s ease; }
+.ev-item:hover { transform: translateY(-6px); box-shadow: 0 40px 60px -32px rgba(90,70,20,.7); }
+.ev-item img, .ev-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (min-width: 1024px) { .ev-item:nth-child(even) { margin-top: 2.5rem; } }
+.ev-item figcaption { position: absolute; left: .8rem; bottom: .8rem; padding: .35rem .8rem; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: .04em; color: #1A1A1A; background: rgba(255,255,255,.92); }
+.ev-badge { position: absolute; top: .8rem; left: .8rem; display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .7rem .3rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); }
+.ev-badge svg { width: 14px; height: 14px; }
+.contact-mail { margin-top: 1rem; display: flex; width: fit-content; align-items: center; gap: .6rem; font-weight: 700; color: inherit; opacity: .9; text-decoration: underline; text-decoration-color: rgba(212,175,55,.6); text-underline-offset: 4px; }
+.contact-mail:hover { opacity: 1; }
+.contact-mail svg { width: 22px; height: 22px; color: #D4AF37; }

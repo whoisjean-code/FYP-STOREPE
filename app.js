@@ -208,6 +208,22 @@
     });
   }
 
+  /* Eventos · los videos se reproducen (sin sonido) sólo cuando están a la vista */
+  function initEventos() {
+    const vids = $$('.ev-video video');
+    if (!vids.length) return;
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      vids.forEach((v) => { v.controls = true; v.preload = 'metadata'; });
+      return;
+    }
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target;
+      if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => { v.controls = true; }); }
+      else v.pause();
+    }), { threshold: 0.35 });
+    vids.forEach((v) => io.observe(v));
+  }
+
   function runIntro() {
     const intro = $('#intro');
     if (!intro || document.documentElement.classList.contains('no-intro')) { intro && intro.remove(); return; }
@@ -1012,6 +1028,7 @@
     runIntro();
     renderMeanings();
     initMusic();
+    initEventos();
     initCountries();
     initHowto();
     renderFlavors();
