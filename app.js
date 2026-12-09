@@ -105,6 +105,7 @@
       ['¿Hacen envíos a todo el Perú?', 'Sí. Entrega local el mismo día y envíos a provincias por agencia (Shalom o Marvisur).'],
       ['¿Cuánto cuesta el envío?', 'Depende de tu ubicación y del tamaño del pedido. Te lo indicamos por WhatsApp al confirmar tu compra.'],
       ['¿Cómo llegan los pedidos a provincias?', 'En cajas selladas y embaladas. Al dejarlo en agencia te enviamos la foto del comprobante y la clave de recojo por WhatsApp.'],
+      ['¿Hasta qué hora puedo pedir para recibir hoy?', 'En entregas locales, los pedidos confirmados hasta las 8:30 p. m. (lunes a viernes) o hasta las 4:30 p. m. (sábado) se entregan el mismo día. Los pedidos posteriores o de domingo salen en la primera ruta del siguiente día hábil desde las 9:00 a. m.'],
       ['¿Atienden los domingos?', 'Atendemos de lunes a viernes de 9:00 a. m. a 10:00 p. m. y sábados de 9:00 a. m. a 6:00 p. m. El domingo puedes dejar tu pedido por WhatsApp y lo atendemos el lunes.']
     ]},
     { id: 'consumo', group: 'Consumo y nutrición', items: [
