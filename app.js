@@ -225,6 +225,159 @@
     vids.forEach((v) => io.observe(v));
   }
 
+  /* Calendario de eventos · datos en eventos-calendario.js (window.FYP_EVENTOS) */
+  function initCalendario() {
+    const root = $('#calEventos');
+    if (!root) return;
+    const grid = $('#calGrid'), mesEl = $('#calMes'), detail = $('#calDetail'), list = $('#calList');
+    const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const parse = (s) => { const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || '').trim()); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    const key = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+
+    // Normaliza y expande los eventos de varios días
+    const eventos = (Array.isArray(window.FYP_EVENTOS) ? window.FYP_EVENTOS : [])
+      .map((e) => { const ini = parse(e && e.fecha); if (!ini || !e.nombre) return null; let fin = parse(e.fechaFin); if (!fin || fin < ini) fin = ini; return Object.assign({}, e, { ini, fin }); })
+      .filter(Boolean).sort((a, b) => a.ini - b.ini);
+    const porDia = new Map();
+    eventos.forEach((e) => { for (let d = new Date(e.ini); d <= e.fin; d.setDate(d.getDate() + 1)) { const k = key(d); if (!porDia.has(k)) porDia.set(k, []); porDia.get(k).push(e); } });
+
+    const proximos = eventos.filter((e) => e.fin >= hoy);
+    // Abre en el mes del próximo evento si es este mes o el siguiente; si no, en el mes actual
+    let vista = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    let sel = null;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const rango = (e) => {
+      const f = (d, y) => `${d.getDate()} de ${MESES[d.getMonth()]}${y ? ' de ' + d.getFullYear() : ''}`;
+      if (+e.ini === +e.fin) { const t = `${DIAS[e.ini.getDay()]} ${f(e.ini, true)}`; return t.charAt(0).toUpperCase() + t.slice(1); }
+      return `Del ${f(e.ini, e.ini.getFullYear() !== e.fin.getFullYear())} al ${f(e.fin, true)}`;
+    };
+    const pin = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/></svg>';
+    const reloj = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+    const tarjeta = (e) => {
+      const pasado = e.fin < hoy;
+      const lugar = [e.lugar, e.ciudad].filter(Boolean).map(esc).join(' · ');
+      const waTxt = `Hola FYP Store, vi en la web el evento "${e.nombre}" (${rango(e)}). Quisiera más información.`;
+      return `<article class="cal-card${pasado ? ' is-past' : ''}">
+        <div class="cal-card-top">${e.tipo ? `<span class="cal-tag">${esc(e.tipo)}</span>` : ''}${pasado ? '<span class="cal-tag cal-tag-muted">Ya pasó</span>' : ''}</div>
+        <h5 class="cal-card-name">${esc(e.nombre)}</h5>
+        <p class="cal-card-date">${esc(rango(e))}</p>
+        ${e.hora ? `<p class="cal-card-row">${reloj}<span>${esc(e.hora)}</span></p>` : ''}
+        ${lugar ? `<p class="cal-card-row">${pin}<span>${lugar}</span></p>` : ''}
+        ${e.nota ? `<p class="cal-card-note">${esc(e.nota)}</p>` : ''}
+        ${pasado ? '' : `<div class="cal-card-actions">
+          ${/^https?:\/\//i.test(e.mapa || '') ? `<a class="cal-btn" href="${esc(e.mapa)}" target="_blank" rel="noopener">Cómo llegar</a>` : ''}
+          <a class="cal-btn cal-btn-wa" href="${waLink(waTxt)}" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+        </div>`}
+      </article>`;
+    };
+
+    const anim = (el, cls) => { if (reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+    function mostrarDetalle(d) {
+      const evs = d ? (porDia.get(key(d)) || []) : [];
+      if (d && evs.length) {
+        detail.innerHTML = evs.map(tarjeta).join('');
+      } else if (proximos.length) {
+        detail.innerHTML = `<div class="cal-hint"><span class="cal-hint-dot"></span>Elige un día con punto dorado para ver el evento.</div>`;
+      } else {
+        detail.innerHTML = `<div class="cal-empty">
+          <div class="cal-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 13.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="currentColor"/></svg></div>
+          <p class="cal-empty-title">Pronto anunciaremos nuevas fechas</p>
+          <p class="cal-empty-text">Estamos armando la agenda de ferias y activaciones. ¿Tienes un evento? Llevamos POPPING JACKY y Rojito.</p>
+          <a class="cal-btn cal-btn-wa" href="${waLink(WA_MSG.eventos)}" target="_blank" rel="noopener">Invítanos a tu evento</a>
+        </div>`;
+      }
+      anim(detail, 'is-in');
+    }
+
+    function render(dir) {
+      const y = vista.getFullYear(), m = vista.getMonth();
+      mesEl.textContent = `${MESES[m]} ${y}`;
+      anim(mesEl, 'is-swap');
+      const offset = (new Date(y, m, 1).getDay() + 6) % 7; // lunes primero
+      const total = new Date(y, m + 1, 0).getDate();
+      const celdas = Math.ceil((offset + total) / 7) * 7;
+      let html = '';
+      for (let i = 0; i < celdas; i++) {
+        const d = new Date(y, m, i - offset + 1);
+        const fuera = d.getMonth() !== m;
+        const evs = porDia.get(key(d)) || [];
+        const cls = ['cal-day'];
+        if (fuera) cls.push('is-out');
+        if (+d === +hoy) cls.push('is-today');
+        if (d < hoy) cls.push('is-past');
+        if (evs.length) cls.push('has-ev');
+        if (sel && +d === +sel) cls.push('is-sel');
+        const label = `${d.getDate()} de ${MESES[d.getMonth()]}${evs.length ? ': ' + evs.map((e) => e.nombre).join(', ') : ''}`;
+        html += `<button type="button" class="${cls.join(' ')}" style="--i:${i}" data-d="${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}" aria-label="${esc(label)}"${fuera ? ' tabindex="-1"' : ''}><span class="cal-num">${d.getDate()}</span>${evs.length ? `<span class="cal-dots">${evs.slice(0, 3).map(() => '<i></i>').join('')}</span>` : ''}</button>`;
+      }
+      grid.innerHTML = html;
+      grid.dataset.dir = dir || '';
+      anim(grid, 'is-anim');
+    }
+
+    function renderLista() {
+      if (!proximos.length) {
+        list.innerHTML = '<li class="cal-list-empty">Aún no hay fechas publicadas.</li>';
+        return;
+      }
+      list.innerHTML = proximos.slice(0, 6).map((e, i) => `<li style="--i:${i}"><button type="button" class="cal-item" data-go="${e.ini.getFullYear()}-${e.ini.getMonth() + 1}-${e.ini.getDate()}">
+        <span class="cal-item-date"><b>${e.ini.getDate()}</b><small>${MESES[e.ini.getMonth()].slice(0, 3)}</small></span>
+        <span class="cal-item-txt"><strong>${esc(e.nombre)}</strong><small>${esc([e.tipo, e.ciudad].filter(Boolean).join(' · '))}</small></span>
+        <span class="cal-item-go" aria-hidden="true">→</span>
+      </button></li>`).join('');
+    }
+
+    const irA = (d) => {
+      const dir = d.getFullYear() * 12 + d.getMonth() > vista.getFullYear() * 12 + vista.getMonth() ? 'next' : (d.getFullYear() * 12 + d.getMonth() < vista.getFullYear() * 12 + vista.getMonth() ? 'prev' : '');
+      vista = new Date(d.getFullYear(), d.getMonth(), 1);
+      sel = d;
+      render(dir);
+      mostrarDetalle(d);
+    };
+    const parseData = (s) => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
+
+    root.addEventListener('click', (ev) => {
+      const nav = ev.target.closest('[data-cal]');
+      if (nav) {
+        const a = nav.dataset.cal;
+        if (a === 'today') { vista = new Date(hoy.getFullYear(), hoy.getMonth(), 1); sel = null; render(''); mostrarDetalle(null); return; }
+        vista = new Date(vista.getFullYear(), vista.getMonth() + (a === 'next' ? 1 : -1), 1);
+        render(a);
+        return;
+      }
+      const day = ev.target.closest('.cal-day');
+      if (day) { const d = parseData(day.dataset.d); if (day.classList.contains('is-out')) { irA(d); return; } sel = d; $$('.cal-day', grid).forEach((b) => b.classList.toggle('is-sel', b === day)); anim(day, 'is-pop'); mostrarDetalle(d); return; }
+      const go = ev.target.closest('[data-go]');
+      if (go) irA(parseData(go.dataset.go));
+    });
+
+    // Deslizar con el dedo para cambiar de mes
+    let x0 = null;
+    grid.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    grid.addEventListener('touchend', (e) => {
+      if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) { vista = new Date(vista.getFullYear(), vista.getMonth() + (dx < 0 ? 1 : -1), 1); render(dx < 0 ? 'next' : 'prev'); }
+    }, { passive: true });
+
+    // Si hay un evento próximo, arranca mostrándolo
+    if (proximos.length) { const p = proximos[0]; const d = p.ini < hoy ? hoy : p.ini; vista = new Date(d.getFullYear(), d.getMonth(), 1); sel = d; }
+    render('');
+    renderLista();
+    mostrarDetalle(sel);
+
+    // La animación de entrada de los días corre cuando el calendario aparece en pantalla
+    if ('IntersectionObserver' in window && !reduce) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { anim(grid, 'is-anim'); root.classList.add('is-live'); io.disconnect(); } }, { threshold: 0.25 });
+      io.observe(grid);
+    } else root.classList.add('is-live');
+  }
+
   function runIntro() {
     const intro = $('#intro');
     if (!intro || document.documentElement.classList.contains('no-intro')) { intro && intro.remove(); return; }
@@ -1030,6 +1183,7 @@
     renderMeanings();
     initMusic();
     initEventos();
+    initCalendario();
     initCountries();
     initHowto();
     renderFlavors();
