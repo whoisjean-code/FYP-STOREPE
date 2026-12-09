@@ -285,26 +285,36 @@
   const COUNTRIES = 'af:Afganistán|al:Albania|de:Alemania|ad:Andorra|ao:Angola|ag:Antigua y Barbuda|sa:Arabia Saudí|dz:Argelia|ar:Argentina|am:Armenia|au:Australia|at:Austria|az:Azerbaiyán|bs:Bahamas|bd:Bangladés|bb:Barbados|bh:Baréin|be:Bélgica|bz:Belice|bj:Benín|by:Bielorrusia|bo:Bolivia|ba:Bosnia y Herzegovina|bw:Botsuana|br:Brasil|bn:Brunéi|bg:Bulgaria|bf:Burkina Faso|bi:Burundi|bt:Bután|cv:Cabo Verde|kh:Camboya|cm:Camerún|ca:Canadá|qa:Catar|td:Chad|cz:Chequia|cl:Chile|cn:China|cy:Chipre|va:Ciudad del Vaticano|co:Colombia|km:Comoras|kp:Corea del Norte|kr:Corea del Sur|cr:Costa Rica|ci:Côte d’Ivoire|hr:Croacia|cu:Cuba|dk:Dinamarca|dm:Dominica|ec:Ecuador|eg:Egipto|sv:El Salvador|ae:Emiratos Árabes Unidos|er:Eritrea|sk:Eslovaquia|si:Eslovenia|es:España|us:Estados Unidos|ee:Estonia|sz:Esuatini|et:Etiopía|ph:Filipinas|fi:Finlandia|fj:Fiyi|fr:Francia|ga:Gabón|gm:Gambia|ge:Georgia|gh:Ghana|gd:Granada|gr:Grecia|gt:Guatemala|gn:Guinea|gq:Guinea Ecuatorial|gw:Guinea-Bisáu|gy:Guyana|ht:Haití|hn:Honduras|hu:Hungría|in:India|id:Indonesia|iq:Irak|ir:Irán|ie:Irlanda|is:Islandia|mh:Islas Marshall|sb:Islas Salomón|il:Israel|it:Italia|jm:Jamaica|jp:Japón|jo:Jordania|kz:Kazajistán|ke:Kenia|kg:Kirguistán|ki:Kiribati|kw:Kuwait|la:Laos|ls:Lesoto|lv:Letonia|lb:Líbano|lr:Liberia|ly:Libia|li:Liechtenstein|lt:Lituania|lu:Luxemburgo|mk:Macedonia del Norte|mg:Madagascar|my:Malasia|mw:Malaui|mv:Maldivas|ml:Mali|mt:Malta|ma:Marruecos|mu:Mauricio|mr:Mauritania|mx:México|fm:Micronesia|md:Moldavia|mc:Mónaco|mn:Mongolia|me:Montenegro|mz:Mozambique|mm:Myanmar (Birmania)|na:Namibia|nr:Nauru|np:Nepal|ni:Nicaragua|ne:Níger|ng:Nigeria|no:Noruega|nz:Nueva Zelanda|om:Omán|nl:Países Bajos|pk:Pakistán|pw:Palaos|ps:Palestina|pa:Panamá|pg:Papúa Nueva Guinea|py:Paraguay|pe:Perú|pl:Polonia|pt:Portugal|cd:R. D. del Congo|gb:Reino Unido|cf:República Centroafricana|cg:República del Congo|do:República Dominicana|rw:Ruanda|ro:Rumanía|ru:Rusia|ws:Samoa|kn:San Cristóbal y Nieves|sm:San Marino|vc:San Vicente y las Granadinas|lc:Santa Lucía|st:Santo Tomé y Príncipe|sn:Senegal|rs:Serbia|sc:Seychelles|sl:Sierra Leona|sg:Singapur|sy:Siria|so:Somalia|lk:Sri Lanka|za:Sudáfrica|sd:Sudán|ss:Sudán del Sur|se:Suecia|ch:Suiza|sr:Surinam|th:Tailandia|tz:Tanzania|tj:Tayikistán|tl:Timor-Leste|tg:Togo|to:Tonga|tt:Trinidad y Tobago|tn:Túnez|tm:Turkmenistán|tr:Turquía|tv:Tuvalu|ua:Ucrania|ug:Uganda|uy:Uruguay|uz:Uzbekistán|vu:Vanuatu|ve:Venezuela|vn:Vietnam|ye:Yemen|dj:Yibuti|zm:Zambia|zw:Zimbabue'.split('|').map((x) => x.split(':'));
   function initCountries() {
     const stage = document.getElementById('flagStage');
-    if (!stage) return;
-    const imgs = stage.querySelectorAll('.ff-img');
+    const card = document.getElementById('flagCard');
+    if (!stage || !card) return;
     const STEP = 4000;
     const src = (k) => `assets/img/banderas/${COUNTRIES[k][0]}.svg`;
     const idx = COUNTRIES.map((_, i) => i);
     for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
     const pe = COUNTRIES.findIndex((c) => c[0] === 'pe');
     idx.splice(idx.indexOf(pe), 1); idx.unshift(pe);
-    let i = 0, cur = 0;
-    const label = (k) => stage.setAttribute('aria-label', `Bandera de ${COUNTRIES[k][1]}`);
-    label(idx[0]);
+    // Bandera 3D: una sola imagen con grosor, pliegues de tela y brillo
+    card.innerHTML = '<img class="f3-img" alt="" /><span class="f3-folds"></span><span class="f3-gloss"></span><span class="f3-edge"></span>';
+    const img = card.querySelector('.f3-img');
+    const setFlag = (k) => { img.src = src(k); stage.setAttribute('aria-label', `Bandera de ${COUNTRIES[k][1]}`); };
+    let i = 0;
+    setFlag(idx[0]);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const prep = () => { imgs[1 - cur].src = src(idx[(i + 1) % idx.length]); };
-    prep();
-    setInterval(() => {
+    const flip = stage.querySelector('.f3-flip');
+    const pre = new Image();
+    const preload = () => { pre.src = src(idx[(i + 1) % idx.length]); };
+    preload();
+    const turn = () => {
       i++;
-      const k = idx[i % idx.length], nxt = imgs[1 - cur], old = imgs[cur];
-      const show = () => { nxt.classList.add('is-on'); old.classList.remove('is-on'); cur = 1 - cur; label(k); setTimeout(prep, 1000); };
-      if (nxt.complete && nxt.naturalWidth) show(); else nxt.onload = () => { nxt.onload = null; show(); };
-    }, STEP);
+      const k = idx[i % idx.length];
+      const half1 = flip.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(90deg)' }], { duration: 420, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
+      half1.onfinish = () => {
+        setFlag(k);
+        const half2 = flip.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0deg)' }], { duration: 620, easing: 'cubic-bezier(.2,1.35,.45,1)', fill: 'forwards' });
+        half2.onfinish = () => { half1.cancel(); preload(); };
+      };
+    };
+    setInterval(() => { if (!document.hidden) turn(); }, STEP);
   }
 
   /* ---------------------------------------------------------------

@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="tailwind.css?v=20261209b" />
-  <link rel="stylesheet" href="styles.css?v=20261209b" />
+  <link rel="stylesheet" href="tailwind.css?v=20261209d" />
+  <link rel="stylesheet" href="styles.css?v=20261209d" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -100,10 +100,14 @@
       </div>
     </div>
     <div class="reveal relative">
-      <div class="hero-frame flag-full" id="flagStage" role="img" aria-label="Bandera de Perú">
-        <img class="ff-img is-on" src="assets/img/banderas/pe.svg" alt="" />
-        <img class="ff-img" alt="" />
-        <span class="ff-sheen" aria-hidden="true"></span>
+      <div class="hero-frame flag3d" id="flagStage" role="img" aria-label="Bandera de Perú">
+        <div class="f3-sway">
+          <div class="f3-flip">
+            <span class="f3-back" aria-hidden="true"></span>
+            <div class="f3-card" id="flagCard"></div>
+          </div>
+        </div>
+        <span class="f3-floor" aria-hidden="true"></span>
       </div>
     </div>
   </div>
@@ -622,6 +626,6 @@
 
 <script src="ubigeo-peru.js" defer></script>
 <script src="aliados.js" defer></script>
-<script src="app.js?v=20261209b" defer></script>
+<script src="app.js?v=20261209d" defer></script>
 </body>
 </html>
