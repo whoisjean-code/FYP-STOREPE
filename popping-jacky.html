@@ -13,11 +13,44 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="tailwind.css?v=20261209m" />
-  <link rel="stylesheet" href="styles.css?v=20261209m" />
+  <link rel="stylesheet" href="tailwind.css?v=20261209n" />
+  <link rel="stylesheet" href="styles.css?v=20261209n" />
 </head>
 
 <body class="site-pj antialiased">
+
+<!-- ============ INTRO EN VIDEO (una vez por visita) ============ -->
+<div id="pjIntro" class="pji" aria-label="Intro de POPPING JACKY">
+  <video id="pjIntroVid" playsinline preload="auto"></video>
+  <button type="button" class="pji-sound" id="pjIntroSound" hidden>🔊 Activar sonido</button>
+  <button type="button" class="pji-skip" id="pjIntroSkip">Saltar intro →</button>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('pjIntro'), v=document.getElementById('pjIntroVid');
+  var visto=false; try{ visto=sessionStorage.getItem('pj_intro_vista')==='1'; }catch(e){}
+  if(visto){ box.remove(); return; }
+  document.documentElement.classList.add('pji-lock');
+  var vertical=window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+  v.src=vertical?'assets/intro-pj/intro-9x16.mp4':'assets/intro-pj/intro-16x9.mp4';
+  var done=false;
+  function fin(){
+    if(done) return; done=true;
+    try{ sessionStorage.setItem('pj_intro_vista','1'); }catch(e){}
+    box.classList.add('is-out');
+    document.documentElement.classList.remove('pji-lock');
+    setTimeout(function(){ v.pause(); box.remove(); },800);
+  }
+  v.addEventListener('ended',fin);
+  v.addEventListener('error',fin);
+  document.getElementById('pjIntroSkip').addEventListener('click',fin);
+  var snd=document.getElementById('pjIntroSound');
+  snd.addEventListener('click',function(){ v.muted=false; snd.hidden=true; });
+  var p=v.play();
+  if(p&&p.catch) p.catch(function(){ v.muted=true; snd.hidden=false; var q=v.play(); if(q&&q.catch) q.catch(fin); });
+  setTimeout(fin,15000); // por si el video no carga
+})();
+</script>
 
 <!-- Botón flotante: volver a FYP Store -->
 <a href="index.html" class="pj-back" aria-label="Volver a FYP Store"><span class="arr" aria-hidden="true">←</span><img src="assets/img/logo-fyp-icono.png" alt="" /><span class="txt">Volver a FYP Store</span></a>
@@ -588,8 +621,8 @@
   </div>
 </dialog>
 
-<script src="ubigeo-peru.js?v=20261209m" defer></script>
-<script src="app.js?v=20261209m" defer></script>
+<script src="ubigeo-peru.js?v=20261209n" defer></script>
+<script src="app.js?v=20261209n" defer></script>
 <script>
 (function(){
   var box=document.getElementById('profit'); if(!box) return;
