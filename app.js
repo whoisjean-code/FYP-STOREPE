@@ -178,6 +178,46 @@
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
     let finished = false;
 
+    // Música de fondo: sólo durante la intro. Si el navegador bloquea el sonido
+    // automático, se activa con el botón 🔊 o con el primer toque/tecla.
+    const music = $('#introMusic'), soundBtn = $('#introSound');
+    let musicOn = false;
+    const setSoundUi = (on) => {
+      if (!soundBtn) return;
+      soundBtn.classList.toggle('is-on', on);
+      soundBtn.setAttribute('aria-pressed', String(on));
+      soundBtn.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música');
+      const t = soundBtn.querySelector('.intro-sound-txt'); if (t) t.textContent = on ? 'Silenciar' : 'Activar música';
+    };
+    const playMusic = () => {
+      if (!music || finished) return;
+      music.volume = 0.7; music.muted = false;
+      const p = music.play();
+      if (p && p.then) p.then(() => { musicOn = true; setSoundUi(true); }).catch(() => setSoundUi(false));
+      else { musicOn = true; setSoundUi(true); }
+    };
+    const stopMusic = (fade) => {
+      if (!music) return;
+      if (!fade || music.paused) { music.pause(); return; }
+      const v0 = music.volume, t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min((t - t0) / 700, 1);
+        music.volume = v0 * (1 - k);
+        if (k < 1) requestAnimationFrame(step); else music.pause();
+      };
+      requestAnimationFrame(step);
+    };
+    playMusic();
+    const unlock = (e) => {
+      if (e.target.closest && e.target.closest('#introSkip, #introSound')) return;
+      if (!musicOn) playMusic();
+    };
+    intro.addEventListener('pointerdown', unlock);
+    if (soundBtn) soundBtn.addEventListener('click', () => {
+      if (musicOn && !music.paused) { music.pause(); musicOn = false; setSoundUi(false); }
+      else playMusic();
+    });
+
     const show = (m) => {
       tag.textContent = `[${m.tag}]`; main.textContent = m.main; sub.textContent = m.sub;
       slot.classList.remove('is-swap'); void slot.offsetWidth; slot.classList.add('is-swap');
@@ -198,6 +238,7 @@
       if (finished) return;
       finished = true;
       timers.forEach(clearTimeout);
+      stopMusic(true);
       try { sessionStorage.setItem('fyp_intro_vista', '1'); } catch (e) { /* modo privado */ }
       if (skipped) { show(FYP_MEANINGS[0]); intro.classList.add('is-assembled'); }
       intro.classList.add('is-out');

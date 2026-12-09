@@ -1177,3 +1177,17 @@ html.no-intro .intro { display: none; }
 .f3-floor { position: absolute; left: 6%; right: 6%; bottom: -9%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(120,90,20,.3), transparent); filter: blur(6px); z-index: -1; animation: f3Floor 7s ease-in-out infinite; }
 @keyframes f3Floor { 0%,100% { transform: scaleX(.9); opacity: .9; } 50% { transform: scaleX(1); opacity: .7; } }
 @media (prefers-reduced-motion: reduce) { .f3-sway, .f3-folds, .f3-gloss, .f3-floor { animation: none; } }
+
+/* Intro · botón de música */
+.intro-sound { position: absolute; left: 50%; bottom: 6.4rem; translate: -50% 0; display: inline-flex; align-items: center; gap: .55rem; padding: .7rem 1.2rem; border-radius: 999px;
+  font-size: .9rem; font-weight: 800; letter-spacing: .03em; color: #1A1A1A; background: #fff; border: 1.5px solid rgba(212,175,55,.6); box-shadow: 0 10px 24px -14px rgba(156,122,35,.7); z-index: 2;
+  animation: introSoundPulse 1.8s ease-in-out infinite; transition: transform .2s; }
+.intro-sound:hover { transform: translateY(-2px); }
+.intro-sound svg { width: 22px; height: 22px; color: #B8901F; }
+.intro-sound .is-on-ico { display: none; }
+.intro-sound.is-on { animation: none; padding: .7rem; }
+.intro-sound.is-on .is-on-ico { display: block; }
+.intro-sound.is-on .is-off-ico, .intro-sound.is-on .intro-sound-txt { display: none; }
+@keyframes introSoundPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(212,175,55,.45); } 50% { box-shadow: 0 0 0 10px rgba(212,175,55,0); } }
+@media (min-width: 640px) { .intro-sound { left: 2rem; bottom: 2rem; translate: none; } }
+.intro.is-out .intro-sound { opacity: 0; pointer-events: none; }

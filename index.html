@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="tailwind.css?v=20261209d" />
-  <link rel="stylesheet" href="styles.css?v=20261209d" />
+  <link rel="stylesheet" href="tailwind.css?v=20261209e" />
+  <link rel="stylesheet" href="styles.css?v=20261209e" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -46,6 +46,12 @@
     <p class="intro-final">Distribuidora de Productos Internacionales</p>
   </div>
   <button type="button" class="intro-skip" id="introSkip">Saltar intro →</button>
+  <button type="button" class="intro-sound" id="introSound" aria-label="Activar música" aria-pressed="false">
+    <svg class="is-off-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="is-on-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <span class="intro-sound-txt">Activar música</span>
+  </button>
+  <audio id="introMusic" src="assets/audio/intro.mp3" preload="auto"></audio>
 </div>
 
 <!-- ============ HEADER ============ -->
@@ -626,6 +632,6 @@
 
 <script src="ubigeo-peru.js" defer></script>
 <script src="aliados.js" defer></script>
-<script src="app.js?v=20261209d" defer></script>
+<script src="app.js?v=20261209e" defer></script>
 </body>
 </html>
