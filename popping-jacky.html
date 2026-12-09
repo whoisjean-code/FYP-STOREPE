@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>POPPING JACKY | Bebida con popping boba · FYP Store Perú</title>
+  <meta name="description" content="POPPING JACKY: té con perlas de jugo que explotan en tu boca. 4 sabores en lata de 240 ml, hecho en Taiwán. Distribuidor oficial en Perú: FYP Store." />
+  <meta name="theme-color" content="#1E7A46" />
+  <meta property="og:title" content="POPPING JACKY | Encuentra tu sabor explosivo" />
+  <meta property="og:image" content="assets/img/hero-latas.jpg" />
+  <link rel="icon" href="assets/img/logo-fyp-icono.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tailwind.css?v=20261209l" />
+  <link rel="stylesheet" href="styles.css?v=20261209l" />
+</head>
+
+<body class="site-pj antialiased">
+
+<!-- Botón flotante: volver a FYP Store -->
+<a href="index.html" class="pj-back" aria-label="Volver a FYP Store"><span class="arr" aria-hidden="true">←</span><img src="assets/img/logo-fyp-icono.png" alt="" /><span class="txt">Volver a FYP Store</span></a>
+
+<!-- ============ HEADER ============ -->
+<header id="navbar" class="sticky top-0 z-40">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6" aria-label="Popping Jacky">
+    <a href="#inicio" aria-label="POPPING JACKY, inicio"><img src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" class="pj-logo-nav" /></a>
+    <div class="pj-nav">
+      <a href="#historia">Historia</a>
+      <a href="#sabores">Sabores</a>
+      <a href="#precios">Precios</a>
+      <a href="#pedido">Pedido</a>
+      <a href="#info">Info</a>
+      <a href="#donde-comprar">Dónde comprar</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <a data-wa="b2c" href="#" target="_blank" rel="noopener" class="pj-btn pj-btn-sm hidden sm:inline-flex">Pedir ahora</a>
+      <button id="menuBtn" type="button" class="rounded-full p-2 text-white xl:hidden" aria-expanded="false" aria-controls="mobileMenu" aria-label="Abrir menú">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div id="mobileMenu" class="hidden bg-[#0E5A32] xl:hidden">
+    <ul class="mx-auto grid max-w-7xl gap-1 px-4 py-3 font-bold text-white">
+      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#historia">Historia</a></li>
+      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#sabores">Sabores</a></li>
+      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#precios">Precios</a></li>
+      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#pedido">Pedido</a></li>
+      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#info">Info</a></li>
+      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#donde-comprar">Dónde comprar</a></li>
+      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#faq">FAQ</a></li>
+      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="index.html">← FYP Store</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section id="inicio" class="pj-hero">
+  <svg class="pj-splash pj-splash-hero" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18c9 0 11 22 20 24s22-14 29-8-6 22 0 29 27 2 29 11-20 15-20 24 18 18 13 26-25 1-31 8 2 28-6 32-18-13-26-13-19 17-27 13 0-25-6-31-27 1-31-7 15-19 13-28-20-13-16-21 25-4 28-12-11-25-4-30 21 6 28 0 1-23 10-26 9 18 17 17 5-27 14-27z"/></svg>
+  <span class="pj-mascot" style="--ring:#2F95C9;--r:-6deg;left:6%;top:14%"><img src="assets/img/mascota-lychee.png" alt="Mascota Lychee" /></span>
+  <span class="pj-mascot m-low" style="--ring:#8DC63F;--r:5deg;left:11%;top:50%;animation-delay:-1.2s"><img src="assets/img/mascota-durazno.png" alt="Mascota Durazno" /></span>
+  <span class="pj-mascot" style="--ring:#E11D48;--r:6deg;right:6%;top:14%;animation-delay:-2.4s"><img src="assets/img/mascota-fresa.png" alt="Mascota Fresa" /></span>
+  <span class="pj-mascot m-low" style="--ring:#F97316;--r:-5deg;right:11%;top:50%;animation-delay:-3.4s"><img src="assets/img/mascota-mango.png" alt="Mascota Mango" /></span>
+
+  <div class="relative mx-auto max-w-7xl px-4 pt-12 text-center sm:px-6 sm:pt-16">
+    <p class="pj-kicker">Bebida con popping boba</p>
+    <h1 class="pj-title mt-5">P<span class="pj-eye">o</span>pping<br />Jacky</h1>
+    <p class="pj-tagline mt-5">Encuentra tu sabor explosivo</p>
+    <p class="mx-auto mt-3 max-w-md text-lg font-semibold text-white/90">Té auténtico con perlas de jugo que explotan en tu boca.</p>
+    <div class="mt-7 flex flex-wrap justify-center gap-4">
+      <a href="#sabores" class="pj-btn">Ver sabores</a>
+      <a href="#pedido" class="pj-btn pj-btn-white">Armar pedido</a>
+    </div>
+    <div class="pj-hero-cans" aria-hidden="true">
+      <img src="assets/img/lata-mango.png" alt="" data-fallback="mango" />
+      <img src="assets/img/lata-fresa.png" alt="" data-fallback="fresa" />
+      <img src="assets/img/lata-durazno.png" alt="" data-fallback="durazno" />
+      <img src="assets/img/lata-lychee.png" alt="" data-fallback="lychee" />
+    </div>
+  </div>
+  <svg class="pj-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#2F95C9" d="M0 40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v30H0z"/></svg>
+</section>
+
+<!-- ============ HISTORIA ============ -->
+<section id="historia" class="pj-section pj-blue !pt-12">
+  <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+    <div class="reveal">
+      <p class="pj-kicker">Origen popping boba</p>
+      <h2 class="pj-h2 mt-4">Nuestra historia</h2>
+      <p class="pj-lead mt-5">El bubble tea y la técnica del popping boba nacieron en Taiwán en la década de 1980.</p>
+      <p class="mt-3 text-white/90">A diferencia de la tapioca tradicional masticable, el popping boba son esferas rellenas de jugo frutal que explotan literalmente en la boca al tomarlas.</p>
+      <p class="mt-3 text-white/90">POPPING JACKY es una línea desarrollada por <strong>POSSMEI</strong>, corporación con sede central en New Taipei City, Taiwán.</p>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <span class="pj-chip">Hecho en Taiwán</span><span class="pj-chip">0.0% alcohol</span><span class="pj-chip">Lata 240 ml</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <img src="assets/img/popping-boba.jpg" alt="Perlas de popping boba" class="pj-history-img w-full" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<!-- ============ SABORES ============ -->
+<section id="sabores" class="pj-section pj-lime">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="text-center reveal">
+      <h2 class="pj-h2 pj-h2-green">Elige tu sabor</h2>
+      <p class="pj-lead mt-3 text-[#2E5A3D]">4 sabores · té Oolong o té verde · perlas de jugo</p>
+    </div>
+    <div id="flavorGrid" class="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4"></div>
+  </div>
+</section>
+
+<!-- ============ PRECIOS ============ -->
+<section id="precios" class="pj-section pj-white">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="text-center reveal">
+      <h2 class="pj-h2 pj-h2-green">Precios y packs</h2>
+      <p class="pj-lead mt-3 text-[#2E5A3D]">Para tomar hoy o para vender en tu negocio.</p>
+    </div>
+    <div class="mt-14 grid gap-8 lg:grid-cols-3 pp-grid">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="ppShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+        <symbol id="ppCan" viewBox="0 0 40 80">
+          <rect x="4" y="9" width="32" height="64" rx="6" fill="currentColor"/>
+          <rect x="4" y="30" width="32" height="22" fill="#fff" opacity=".92"/>
+          <circle cx="13" cy="41" r="3.2" fill="#8DC63F"/><circle cx="21" cy="37" r="2.4" fill="#F59E0B"/><circle cx="27" cy="44" r="3" fill="#E11D48"/>
+          <rect x="4" y="9" width="32" height="64" rx="6" fill="url(#ppShade)"/>
+          <rect x="9" y="13" width="3.5" height="54" rx="1.75" fill="#fff" opacity=".35"/>
+          <rect x="5" y="70" width="30" height="6" rx="3" fill="#B9C4BE"/>
+          <ellipse cx="20" cy="9" rx="16" ry="4.2" fill="#D5DED9"/>
+          <ellipse cx="20" cy="9" rx="9" ry="2.2" fill="#A9B6AF"/>
+        </symbol>
+        <symbol id="ppBox" viewBox="0 0 100 70">
+          <path d="M8 14 L50 4 L92 14 L50 24 Z" fill="#3FA066"/>
+          <path d="M8 14 L50 24 L50 68 L8 58 Z" fill="#1E7A46"/>
+          <path d="M92 14 L50 24 L50 68 L92 58 Z" fill="#165E36"/>
+          <path d="M29 9 L71 19 L71 26 L29 16 Z" fill="#8DC63F" opacity=".9"/>
+          <text x="29" y="49" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="15" fill="#fff" transform="skewY(13) translate(0,-7)">24</text>
+          <circle cx="71" cy="42" r="6" fill="#EF8F3A"/><circle cx="69" cy="40" r="1.8" fill="#fff" opacity=".7"/>
+        </symbol>
+      </defs>
+    </svg>
+    <article class="pj-price reveal">
+        <span class="pj-chip self-start">Para ti</span>
+        <div class="pp-icon pp-icon-1" aria-hidden="true">
+          <span class="pp-pearl" style="--c:#8DC63F;left:24%;--d:0s"></span><span class="pp-pearl" style="--c:#F59E0B;left:68%;--d:-1.1s"></span><span class="pp-pearl" style="--c:#E11D48;left:38%;--d:-2.2s"></span><span class="pp-pearl" style="--c:#2F95C9;left:58%;--d:-.6s"></span>
+          <svg viewBox="0 0 40 80" class="pp-can1" style="color:#E11D48"><use href="#ppCan"/></svg>
+          <span class="pp-shadow"></span>
+        </div>
+        <h3>1 lata · 240 ml</h3>
+        <p class="pj-price-amount">S/ <span class="pp-num" data-to="8.00">8.00</span><small>precio por unidad</small></p>
+        <ul><li>Entrega local o por agencia</li><li>Los 4 sabores</li></ul>
+        <a data-wa="b2c" href="#" target="_blank" rel="noopener" class="pj-btn mt-auto w-full">Pedir</a>
+      </article>
+      <article class="pj-price reveal">
+        <span class="pj-chip self-start">Para tu negocio</span>
+        <div class="pp-icon pp-icon-2" aria-hidden="true">
+          <svg viewBox="0 0 200 150" class="pp-svg">
+            <g class="pp-peek" style="--d:0s;color:#E11D48"><use href="#ppCan" x="58" y="22" width="26" height="52"/></g>
+            <g class="pp-peek" style="--d:-.5s;color:#F59E0B"><use href="#ppCan" x="80" y="16" width="26" height="52"/></g>
+            <g class="pp-peek" style="--d:-1s;color:#F472B6"><use href="#ppCan" x="102" y="20" width="26" height="52"/></g>
+            <g class="pp-peek" style="--d:-1.5s;color:#FB923C"><use href="#ppCan" x="122" y="26" width="26" height="52"/></g>
+            <g class="pp-sway"><use href="#ppBox" x="30" y="44" width="140" height="98"/></g>
+          </svg>
+          <span class="pp-shadow"></span>
+        </div>
+        <h3>1 caja · 24 latas</h3>
+        <p class="pj-price-amount">S/ <span class="pp-num" data-to="144.00">144.00</span><small>sale a S/ 6.00 por lata</small></p>
+        <ul><li>Entrega local o por agencia</li><li>Boleta o factura electrónica</li></ul>
+        <a data-wa="b2b-caja" href="#" target="_blank" rel="noopener" class="pj-btn mt-auto w-full">Pedir caja</a>
+      </article>
+      <article class="pj-price pj-price-top reveal">
+        <span class="pj-chip self-start">Pack distribuidor</span>
+        <div class="pp-icon pp-icon-3" aria-hidden="true">
+          <svg viewBox="0 0 200 150" class="pp-svg">
+            <g class="pp-drop" style="--d:0s"><use href="#ppBox" x="22" y="78" width="82" height="58"/></g>
+            <g class="pp-drop" style="--d:.25s"><use href="#ppBox" x="96" y="78" width="82" height="58"/></g>
+            <g class="pp-drop" style="--d:.5s"><use href="#ppBox" x="22" y="30" width="82" height="58"/></g>
+            <g class="pp-drop" style="--d:.75s"><use href="#ppBox" x="96" y="30" width="82" height="58"/></g>
+          </svg>
+          <span class="pp-x4">×4</span>
+          <span class="pp-shadow"></span>
+        </div>
+        <h3>4 cajas · 96 latas</h3>
+        <p class="pj-price-amount">S/ <span class="pp-num" data-to="480.00">480.00</span><small>sale a S/ 5.00 por lata</small></p>
+        <ul><li>Entrega local o por agencia</li><li>Parante publicitario incluido</li><li>Difusión de tu local en redes</li></ul>
+        <a href="index.html#registro" class="pj-btn mt-auto w-full">Quiero ser distribuidor</a>
+      </article>
+    </div>
+
+    <div class="pf-wrap reveal" id="profit">
+      <div class="pf-head">
+        <h3 class="pf-title">Tu ganancia como negocio</h3>
+        <p class="pf-sub">Con el precio sugerido al público de <b>S/ 8.00</b> por lata.</p>
+      </div>
+      <div class="pf-grid">
+        <article class="pf-card">
+          <img src="assets/img/mascota-durazno.png" alt="" class="pf-mascot" aria-hidden="true" />
+          <p class="pf-mode">Caja x 24</p>
+          <p class="pf-price">S/ 144.00</p>
+          <p class="pf-big"><span>S/</span> <b data-count="48" data-dec="2">0.00</b></p>
+          <p class="pf-biglbl">de ganancia por caja</p>
+          <div class="pf-bar" aria-hidden="true"><i class="pf-cost" style="--w:75%"><em>Costo S/ 6.00</em></i><i class="pf-gain" style="--w:25%"><em>+S/ 2.00</em></i></div>
+          <ul class="pf-rows">
+            <li><span>Tu costo por lata</span><b>S/ 6.00</b></li>
+            <li><span>Ganancia por lata</span><b class="pf-g">S/ 2.00</b></li>
+            <li><span>Margen</span><b class="pf-pill"><b data-count="25" data-dec="0">0</b>%</b></li>
+          </ul>
+        </article>
+        <article class="pf-card pf-best">
+          <span class="pf-flag">Mejor margen</span>
+          <img src="assets/img/mascota-fresa.png" alt="" class="pf-mascot" aria-hidden="true" />
+          <p class="pf-mode">Pack 4 cajas</p>
+          <p class="pf-price">S/ 480.00</p>
+          <p class="pf-big"><span>S/</span> <b data-count="288" data-dec="2">0.00</b></p>
+          <p class="pf-biglbl">de ganancia por pack</p>
+          <div class="pf-bar" aria-hidden="true"><i class="pf-cost" style="--w:62.5%"><em>Costo S/ 5.00</em></i><i class="pf-gain" style="--w:37.5%"><em>+S/ 3.00</em></i></div>
+          <ul class="pf-rows">
+            <li><span>Tu costo por lata</span><b>S/ 5.00</b></li>
+            <li><span>Ganancia por lata</span><b class="pf-g">S/ 3.00</b></li>
+            <li><span>Margen</span><b class="pf-pill"><b data-count="37.5" data-dec="1">0</b>%</b></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PEDIDO (calculadora) ============ -->
+<section id="pedido" class="pj-section pj-blue">
+  <svg class="pj-splash" style="right:-120px;top:-80px;width:420px;fill:rgba(255,255,255,.08)" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18c9 0 11 22 20 24s22-14 29-8-6 22 0 29 27 2 29 11-20 15-20 24 18 18 13 26-25 1-31 8 2 28-6 32-18-13-26-13-19 17-27 13 0-25-6-31-27 1-31-7 15-19 13-28-20-13-16-21 25-4 28-12-11-25-4-30 21 6 28 0 1-23 10-26 9 18 17 17 5-27 14-27z"/></svg>
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="text-center reveal">
+      <h2 class="pj-h2">Arma tu pedido</h2>
+      <p class="pj-lead mt-3 text-white/90">Unidad S/ 8 · Caja S/ 144 · Cada 4 cajas = Pack S/ 480</p>
+    </div>
+
+    <form id="calc" class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-5" novalidate>
+      <div class="min-w-0 lg:col-span-3">
+        <p class="calc-data-title calc-step1"><span>1</span> Elige tus sabores</p>
+        <div class="calc-box">
+          <div class="hidden grid-cols-[1fr_auto_auto] gap-4 border-b border-white/20 px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white/80 sm:grid">
+            <span>Sabor</span><span class="w-36 text-center">Unidades</span><span class="w-36 text-center">Cajas x 24</span>
+          </div>
+          <div id="calcRows"></div>
+        </div>
+
+        <div class="calc-data mt-6">
+          <p class="calc-data-title"><span>2</span> Datos de entrega</p>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label class="field-dark sm:col-span-2">Tu nombre o negocio
+            <input type="text" name="nombre" autocomplete="name" placeholder="Ej. Minimarket El Sol" />
+          </label>
+          <div class="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-3">
+            <label class="field-dark">Departamento
+              <select name="departamento"><option value="">Selecciona</option></select>
+            </label>
+            <label class="field-dark">Provincia
+              <select name="provincia" disabled><option value="">Selecciona</option></select>
+            </label>
+            <label class="field-dark">Distrito
+              <select name="distrito" disabled><option value="">Selecciona</option></select>
+            </label>
+          </div>
+          <label class="field-dark sm:col-span-2">Dirección de entrega o agencia de destino
+            <input type="text" name="direccion" autocomplete="street-address" placeholder="Ej. Av. ___ N° ___, referencia" />
+          </label>
+          <label class="field-dark">Medio de pago
+            <select name="pago">
+              <option value="Yape">Yape</option>
+              <option value="Plin">Plin</option>
+              <option value="Transferencia BCP / Interbank">Transferencia BCP / Interbank</option>
+              <option value="Contra entrega (entrega local)">Contra entrega (entregas locales)</option>
+            </select>
+          </label>
+          <label class="field-dark">Comprobante
+            <select name="comprobante">
+              <option value="Boleta">Boleta electrónica</option>
+              <option value="Factura">Factura electrónica (RUC)</option>
+            </select>
+          </label>
+          <label class="field-dark hidden sm:col-span-2" id="rucWrap">RUC para factura (11 dígitos)
+            <input type="text" name="ruc" inputmode="numeric" maxlength="11" placeholder="Ej. 20XXXXXXXXX" />
+          </label>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-2">
+        <div class="sticky top-24 rounded-[2rem] bg-white p-6 text-neutral-800 shadow-2xl">
+          <h3 class="font-display text-2xl font-bold uppercase text-[#0E5A32]">Mi pedido</h3>
+          <ul id="calcSummary" class="mt-4 grid gap-2 text-sm"></ul>
+          <div class="mt-4 border-t-2 border-dashed border-[#E3F3DA] pt-4">
+            <div class="flex items-baseline justify-between">
+              <span class="text-sm font-bold text-neutral-500">Total latas</span>
+              <span id="calcCans" class="font-display text-lg font-bold">0</span>
+            </div>
+            <div class="mt-1 flex items-baseline justify-between">
+              <span class="text-sm font-bold text-neutral-500">Total estimado</span>
+              <span id="calcTotal" class="font-display text-3xl font-bold text-[#1E7A46]">S/ 0.00</span>
+            </div>
+            <p id="calcSaving" class="mt-1 text-right text-xs font-bold text-[#EF8F3A]"></p>
+          </div>
+          <p id="calcShipping" class="mt-4 rounded-2xl bg-[#F2FAF1] p-3 text-xs text-[#2E5A3D]"></p>
+          <p id="calcHint" class="mt-2 hidden rounded-2xl bg-amber-50 p-3 text-xs text-amber-800"></p>
+          <p id="calcError" class="mt-2 hidden text-sm font-bold text-fresa" role="alert"></p>
+          <button type="submit" class="pj-btn mt-5 w-full">Enviar por WhatsApp</button>
+          <button type="button" id="calcReset" class="mt-3 w-full text-center text-xs font-bold text-neutral-400 hover:text-neutral-600">Vaciar pedido</button>
+          <p class="mt-3 text-[11px] leading-snug text-neutral-400">Se abre WhatsApp (+51 989 072 351) con tu pedido. Ahí confirmamos stock, pago y entrega.</p>
+        </div>
+      </aside>
+    </form>
+  </div>
+</section>
+
+<!-- ============ INFO ============ -->
+<section id="info" class="pj-section pj-lime">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="text-center reveal">
+      <h2 class="pj-h2 pj-h2-green">Cómo disfrutarla</h2>
+    </div>
+    <div class="sv-grid mt-12">
+      <article class="sv-card reveal" style="--c:#2F95C9;--c2:#D9EEF9">
+        <img src="assets/img/mascota-lychee.png" alt="" class="sv-mascot" aria-hidden="true" />
+        <div class="sv-art" aria-hidden="true">
+          <svg viewBox="0 0 160 120" class="sv-svg">
+            <g class="sv-snow"><text x="22" y="20">❄</text><text x="128" y="14">❄</text><text x="40" y="70">❄</text><text x="120" y="80">❄</text></g>
+            <g class="sv-can">
+              <rect x="62" y="20" width="36" height="82" rx="7" fill="#2F95C9"/>
+              <rect x="62" y="20" width="36" height="9" rx="4" fill="#cfd8dc"/>
+              <rect x="62" y="94" width="36" height="8" rx="4" fill="#b0bec5"/>
+              <rect x="68" y="36" width="6" height="52" rx="3" fill="#fff" opacity=".45"/>
+              <circle cx="84" cy="56" r="6" fill="#fff" opacity=".9"/><circle cx="86" cy="73" r="4" fill="#8DC63F"/>
+            </g>
+          </svg>
+        </div>
+        <span class="sv-n">1</span>
+        <h3>Bien helada</h3>
+        <p>Sírvela fría y agita suavemente la lata antes de abrir para repartir las perlas.</p>
+      </article>
+      <article class="sv-card reveal" style="--c:#EF8F3A;--c2:#FDEBD9">
+        <img src="assets/img/mascota-mango.png" alt="" class="sv-mascot" aria-hidden="true" />
+        <div class="sv-art" aria-hidden="true">
+          <svg viewBox="0 0 160 120" class="sv-svg">
+            <rect x="94" y="4" width="7" height="64" rx="3" fill="#EF8F3A" transform="rotate(14 97 36)"/>
+            <path d="M54 26h52l-6 86H60z" fill="#fff" stroke="#9fb7c4" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M58 52h44l-4 58H62z" fill="#F9C78F" opacity=".85"/>
+            <g class="sv-ice"><rect x="64" y="46" width="14" height="14" rx="3" fill="#E6F6FF" stroke="#bfe3f5" stroke-width="2"/><rect x="82" y="50" width="13" height="13" rx="3" fill="#E6F6FF" stroke="#bfe3f5" stroke-width="2"/></g>
+            <g class="sv-pearls"><circle cx="70" cy="100" r="4" fill="#E11D48"/><circle cx="82" cy="104" r="4" fill="#8DC63F"/><circle cx="92" cy="98" r="4" fill="#2F95C9"/><circle cx="76" cy="90" r="3.5" fill="#F97316"/></g>
+          </svg>
+        </div>
+        <span class="sv-n">2</span>
+        <h3>Vaso con hielo</h3>
+        <p>En vaso alto con hielo y sorbete ancho para sentir cómo explotan las perlas.</p>
+      </article>
+      <article class="sv-card reveal" style="--c:#E11D48;--c2:#FCE1E7">
+        <img src="assets/img/mascota-fresa.png" alt="" class="sv-mascot" aria-hidden="true" />
+        <div class="sv-art" aria-hidden="true">
+          <svg viewBox="0 0 160 120" class="sv-svg">
+            <path d="M48 30h64l-8 80H56z" fill="#fff" stroke="#9fb7c4" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M52 48h56l-6 60H58z" fill="#F7B6C4" opacity=".8"/>
+            <circle cx="108" cy="32" r="13" fill="#B5E36B" stroke="#7DB23A" stroke-width="3"/><path d="M108 21v22M97 32h22M100 24l16 16M116 24l-16 16" stroke="#7DB23A" stroke-width="1.5"/>
+            <g class="sv-fizz"><circle cx="66" cy="100" r="3" fill="#fff"/><circle cx="80" cy="104" r="2.5" fill="#fff"/><circle cx="92" cy="98" r="3.5" fill="#fff"/><circle cx="74" cy="92" r="2" fill="#fff"/><circle cx="88" cy="88" r="2.5" fill="#fff"/></g>
+          </svg>
+        </div>
+        <span class="sv-n">3</span>
+        <h3>Mixer</h3>
+        <p>Con agua con gas o tónica. No licuar ni agitar fuerte para no romper las perlas.</p>
+      </article>
+    </div>
+
+    <div class="mt-10 grid gap-6 lg:grid-cols-3">
+      <div class="pj-card flex flex-col items-center justify-center text-center reveal">
+        <div class="octagon" role="img" aria-label="Octógono: Alto en azúcar. Evitar su consumo excesivo"><span>ALTO EN<br />AZÚCAR</span></div>
+        <p class="mt-3 text-xs font-extrabold uppercase tracking-wider text-neutral-500">Evitar su consumo excesivo</p>
+        <p class="text-xs text-neutral-400">Octógono oficial (MINSA – Perú)</p>
+      </div>
+      <div class="pj-card reveal lg:col-span-2">
+        <h3 class="font-display text-xl font-bold uppercase text-[#0E5A32]">Importante</h3>
+        <ul class="pj-warn mt-4 grid gap-3 text-sm text-[#2E5A3D]">
+          <li>No recomendada para personas diabéticas.</li>
+          <li>No apta para niños menores de 3 años (riesgo de asfixia por las perlas).</li>
+          <li>0.0% alcohol · Hecho en Taiwán · Lata de 240 ml (8.11 fl. oz.).</li>
+          <li>Conservar en lugar fresco y seco. Una vez abierta, refrigerar y consumir pronto.</li>
+          <li>Vida útil: 2 años (fecha de vencimiento en la base de la lata).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DÓNDE COMPRAR ============ -->
+<section id="donde-comprar" class="pj-section pj-white">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="wb reveal">
+      <span class="wb-boba" style="--b:#8DC63F;--s:26px;right:5%;top:9%"></span>
+      <span class="wb-boba wb-hide-sm" style="--b:#F97316;--s:16px;left:47%;top:12%;animation-delay:-1.5s"></span>
+      <span class="wb-boba" style="--b:#E11D48;--s:20px;right:4%;bottom:8%;animation-delay:-3s"></span>
+      <span class="wb-boba wb-hide-sm" style="--b:#2F95C9;--s:14px;left:50%;bottom:10%;animation-delay:-2s"></span>
+      <div class="wb-text">
+        <h2 class="pj-h2">¿Dónde comprar?</h2>
+        <p class="wb-lead">Encuéntrala en nuestros puntos de venta o pídela directo a <b>FYP Store</b> y te la llevamos a donde estés.</p>
+        <div class="wb-btns">
+          <a href="index.html#puntos-venta" class="pj-btn pj-btn-white">Ver puntos de venta</a>
+          <a data-wa="b2c" href="#" target="_blank" rel="noopener" class="pj-btn">Pedir por WhatsApp</a>
+        </div>
+      </div>
+      <div class="wb-scene" aria-hidden="true">
+        <svg viewBox="0 0 340 240" class="wb-map">
+          <rect x="6" y="6" width="328" height="228" rx="26" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+          <path d="M40 60h80M40 120h260M40 180h120M200 180h100M120 30v180M220 30v180" stroke="rgba(255,255,255,.14)" stroke-width="10" stroke-linecap="round"/>
+          <path id="wbRoute" class="wb-route" d="M60 190 C 110 190, 100 120, 170 120 S 250 60, 285 62" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+          <g class="wb-pin wb-pin-a"><circle cx="60" cy="190" r="16" fill="#0E5A32" opacity=".25" class="wb-pulse"/><circle cx="60" cy="190" r="8" fill="#fff"/><circle cx="60" cy="190" r="4" fill="#1E7A46"/></g>
+          <g class="wb-pin wb-pin-b">
+            <circle cx="285" cy="70" r="18" fill="#EF8F3A" opacity=".35" class="wb-pulse"/>
+            <path d="M285 72c-10-12-14-18-14-25a14 14 0 0 1 28 0c0 7-4 13-14 25z" fill="#EF8F3A" stroke="#fff" stroke-width="3"/>
+            <circle cx="285" cy="47" r="5" fill="#fff"/>
+          </g>
+          <g class="wb-truck"><g transform="translate(-24 -26)"><rect x="2" y="6" width="28" height="18" rx="4" fill="#fff"/><path d="M30 12h9l6 7v5H30z" fill="#EF8F3A"/><rect x="34" y="14" width="6" height="5" rx="1" fill="#fff" opacity=".8"/><circle cx="12" cy="26" r="4.5" fill="#0E5A32" stroke="#fff" stroke-width="2"/><circle cx="38" cy="26" r="4.5" fill="#0E5A32" stroke="#fff" stroke-width="2"/><circle cx="12" cy="15" r="4" fill="#E11D48"/><circle cx="20" cy="15" r="4" fill="#8DC63F"/></g>
+            <animateMotion dur="5s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.85;1" calcMode="linear"><mpath href="#wbRoute"/></animateMotion>
+            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.85;1" dur="5s" repeatCount="indefinite"/></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="pj-section pj-lime">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6">
+    <div class="text-center reveal">
+      <h2 class="pj-h2 pj-h2-green">Preguntas</h2>
+    </div>
+    <div id="faqList" data-groups="consumo" class="mt-10 grid gap-6"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="pj-footer pjf">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="pjf-grid">
+      <div class="pjf-brand">
+        <img src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" class="pjf-logo" loading="lazy" />
+        <p class="pjf-tag">Distribuido en Perú por <a href="index.html">FYP Store</a>.</p>
+      </div>
+      <div>
+        <p class="pjf-h">Producto</p>
+        <ul class="pjf-list">
+          <li><a href="#historia">Historia</a></li>
+          <li><a href="#sabores">Sabores</a></li>
+          <li><a href="#precios">Precios</a></li>
+          <li><a href="#pedido">Hacer un pedido</a></li>
+          <li><a href="#faq">Preguntas frecuentes</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="pjf-h">Atención al cliente</p>
+        <ul class="pjf-list">
+          <li>Lun – Vie · 9:00 a. m. – 10:00 p. m.</li>
+          <li>Sábado · 9:00 a. m. – 6:00 p. m.</li>
+          <li><a data-wa="general" href="#" target="_blank" rel="noopener" class="pjf-wa">WhatsApp →</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="pjf-h">Legal</p>
+        <ul class="pjf-list">
+          <li><a href="index.html#terminos">Términos y condiciones</a></li>
+          <li><a href="index.html#privacidad">Política de privacidad</a></li>
+        </ul>
+        <a href="index.html#libro-de-reclamaciones" class="pjf-libro">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="4" fill="#fff"/><path d="M14 14h20v22H14z" fill="none" stroke="#E11D48" stroke-width="3"/><path d="M18 20h12M18 25h12M18 30h8" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <span><strong>Libro de Reclamaciones</strong><small>Registrar reclamo o queja →</small></span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="pjf-bottom">© <span id="year"></span> FYP Store. Todos los derechos reservados.</div>
+</footer>
+
+<a data-wa="b2c" href="#" target="_blank" rel="noopener" class="wa-float" aria-label="Pedir por WhatsApp"><span data-wa-icon></span><span class="wa-float-txt">Pedir</span></a>
+
+<!-- Ficha nutricional -->
+<dialog id="modalNutri" class="modal" aria-labelledby="nutriTitle">
+  <div class="modal-box">
+    <button type="button" class="modal-x" data-close aria-label="Cerrar">✕</button>
+    <div id="nutriBody"></div>
+  </div>
+</dialog>
+
+<script src="ubigeo-peru.js?v=20261209l" defer></script>
+<script src="app.js?v=20261209l" defer></script>
+<script>
+(function(){
+  var box=document.getElementById('profit'); if(!box) return;
+  var nums=box.querySelectorAll('[data-count]');
+  var fmt=function(v,d){return v.toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});};
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var run=function(){
+    box.classList.add('is-go');
+    nums.forEach(function(el){
+      var to=parseFloat(el.dataset.count), d=+el.dataset.dec, t0=null, dur=1400;
+      if(reduce){el.textContent=fmt(to,d);return;}
+      var step=function(t){ if(!t0) t0=t; var k=Math.min(1,(t-t0)/dur); var e=1-Math.pow(1-k,3); el.textContent=fmt(to*e,d); if(k<1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  };
+  if(!('IntersectionObserver' in window)) return run();
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ run(); io.disconnect(); } }); },{threshold:.35});
+  io.observe(box);
+})();
+</script>
+<script>
+(function(){var els=document.querySelectorAll('.pp-num');if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var el=e.target,to=parseFloat(el.dataset.to),t0=null;
+function f(t){if(!t0)t0=t;var k=Math.min((t-t0)/1100,1),v=to*(1-Math.pow(1-k,3));el.textContent=v.toFixed(2);if(k<1)requestAnimationFrame(f);else el.textContent=el.dataset.to;}
+el.textContent='0.00';requestAnimationFrame(f);});},{threshold:.6});els.forEach(function(el){io.observe(el)});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,985 @@
+/* =====================================================================
+   FYP STORE · app.js
+   Todos los datos comerciales provienen de la carpeta PAGINA WEB
+   (Plantilla_Pagina_Web, Puntos 1–7 y CATALOGO POPPING JACKY 2026.pdf).
+   Para cambiar precios, teléfonos o puntos de venta edita sólo el bloque DATA.
+   ===================================================================== */
+(() => {
+  'use strict';
+
+  /* ---------------------------------------------------------------
+     DATA (fuente única de verdad)
+     --------------------------------------------------------------- */
+  const WA_NUMBER = '51989072351';           // +51 989 072 351
+  const PRICE = { unit: 8, box: 144, pack: 480, boxUnits: 24, packBoxes: 4 };
+
+  const FLAVORS = [
+    {
+      id: 'mango', teaShort: 'Té verde', short: 'Tropical y cítrico.', name: 'Mango Maracuyá', full: 'Mango, Maracuyá y Té Verde', en: 'Mango Passion Fruit Green Tea',
+      sku: 'C-A14004', color: '#F97316', can: 'Lata naranja', img: 'assets/img/lata-mango.png', box: 'assets/img/caja-mango.png',
+      tea: 'Auténtico Té Verde (notas suaves)',
+      desc: 'Combina la frescura suave del té verde con el dulzor tropical del mango y el toque cítrico del maracuyá, acompañado de perlas explosivas de jugo.',
+      fruit: 'Mango dulce tropical + toque cítrico de maracuyá con perlas explosivas de jugo (popping boba). Saborizado artificialmente.'
+    },
+    {
+      id: 'fresa', teaShort: 'Té Oolong', short: 'Dulce y exótica.', name: 'Fresa Pitahaya', full: 'Fresa, Fruta del Dragón y Té Oolong', en: 'Strawberry Dragon Fruit Oolong Tea',
+      sku: 'C-A14001', color: '#E11D48', can: 'Lata roja', img: 'assets/img/lata-fresa.png', box: 'assets/img/caja-fresa.png',
+      tea: 'Té Oolong Premium (aromático)',
+      desc: 'Fusiona la elegancia del té Oolong con la dulzura fresca de la fresa y el toque exótico de la pitahaya (fruta del dragón) con perlas explosivas.',
+      fruit: 'Fresa fresca (rica en vitamina C y antioxidantes) + fruta del dragón / pitahaya (fuente de fibra y antioxidantes) con perlas de jugo.'
+    },
+    {
+      id: 'durazno', teaShort: 'Té Oolong', short: 'Dulce, jugoso y floral.', name: 'Durazno', full: 'Durazno y Té Oolong', en: 'Peach Oolong Tea',
+      sku: 'C-A14003', color: '#16A34A', can: 'Lata verde', img: 'assets/img/lata-durazno.png', box: 'assets/img/caja-durazno.png',
+      tea: 'Té Oolong Premium (floral y suave)',
+      desc: 'Equilibra la elegancia floral del té Oolong con el sabor dulce, jugoso y delicado del durazno y sus perlas explosivas de jugo frutal.',
+      fruit: 'Durazno dulce, jugoso y delicadamente aromático equilibrado con té Oolong y esferas rellenas de jugo frutal.'
+    },
+    {
+      id: 'lychee', teaShort: 'Té Oolong', short: 'Floral y refrescante.', name: 'Lychee', full: 'Lychee (Lichi) y Té Oolong', en: 'Lychee Oolong Tea',
+      sku: 'C-A14002', color: '#0284C7', can: 'Lata azul', img: 'assets/img/lata-lychee.png', box: 'assets/img/caja-lychee.png',
+      tea: 'Té Oolong Premium (suave y ligero)',
+      desc: 'Une la suavidad aromática del té Oolong con el dulce sabor tropical y floral del lichi, creando una experiencia refrescante en cada sorbo.',
+      fruit: 'Lichi dulce, floral y refrescante complementado con la elegancia del té Oolong y perlas explosivas de jugo.'
+    }
+  ];
+
+  // Significados de FYP (Prompt_Animacion_Inicio_Web_FYP_STORE.docx)
+  const FYP_MEANINGS = [
+    { tag: 'ESPAÑOL',      main: 'Favoritos Y Primicias',                          sub: 'Lo mejor del mundo, primero para ti' },
+    { tag: 'ENGLISH',    main: 'Foreign Yielding Products',                      sub: 'Productos internacionales de alta rotación' },
+    { tag: '中文',        main: 'Fēngmí, Yǐnjìn & Pǐnpái (风靡 · 引进 · 品牌)',    sub: 'Marcas y tendencias virales importadas' },
+    { tag: '日本語',       main: 'Foreign Yunyūhin Pick (輸入品)',                  sub: 'Selección de productos importados' },
+    { tag: '한국어',        main: 'Foreign Yuhaeng Poommok (유행 · 품목)',           sub: 'Artículos internacionales en tendencia' },
+    { tag: 'FRANÇAIS',  main: 'Fournisseur Y Produits',                         sub: 'Proveedor y productos internacionales' },
+    { tag: 'PORTUGUÊS',  main: 'Fornecedora & Produtos Yield',                   sub: 'Distribuidora de alto rendimiento' }
+  ];
+  // Lista extendida para "Quiénes Somos" (incluye Italia, sección 5 del documento de animación)
+  const FYP_MEANINGS_ABOUT = FYP_MEANINGS.concat([
+    { tag: 'ITALIANO', main: 'Fornitore, Yield & Prodotti', sub: 'Abastecimiento internacional de rápida venta' }
+  ]);
+
+  /* Directorio de puntos de venta (Punto_5).
+     Los locales aliados NO se editan aquí: se editan en aliados.js. */
+  const MAPS = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  // Sede central (dato oficial de Punto_5)
+  const HQ = {
+    type: 'hq', label: 'Sede central y almacén',
+    dep: 'Junín', prov: 'Huancayo', dist: 'El Tambo',
+    name: 'FYP Store', line1: 'Mariscal Castilla (Real) N° 1801, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.png',
+    maps: MAPS('Mariscal Castilla 1801, Huancayo 12006, Junín, Perú')
+  };
+  /* Aliados: se editan en aliados.js (window.FYP_ALIADOS). */
+  const UBI = window.FYP_UBIGEO || {};
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+  const ALIADOS = (Array.isArray(window.FYP_ALIADOS) ? window.FYP_ALIADOS : [])
+    .filter((x) => x && String(x.nombre || '').trim())
+    .map((x) => {
+      const clean = (k) => String(x[k] || '').trim();
+      return {
+        type: 'store', label: clean('etiqueta') || 'Punto de venta oficial',
+        dep: clean('departamento'), prov: clean('provincia'), dist: clean('distrito'),
+        name: clean('nombre'), rubro: clean('rubro'), logo: clean('logo'),
+        line1: [clean('direccion'), clean('referencia') && 'Ref.: ' + clean('referencia')].filter(Boolean).join(' · '),
+        line3: [clean('horario') && 'Horario: ' + clean('horario'), clean('nota')].filter(Boolean).join(' · '),
+        maps: /^https?:\/\//i.test(clean('mapa')) ? clean('mapa') : ''
+      };
+    });
+  const ESPACIOS = Array.isArray(window.FYP_ESPACIOS) ? window.FYP_ESPACIOS : [];
+  const POINTS = [HQ, ...ALIADOS];
+
+  // Preguntas frecuentes (Plantilla secc. 6 + Bloques 1D, 2D y 3D)
+  const FAQ = [
+    { id: 'general', group: 'Compras', items: [
+      ['¿Qué productos distribuye FYP Store?', 'Productos internacionales 100% originales. Hoy destacamos las bebidas POPPING JACKY y sumamos nuevas marcas constantemente.'],
+      ['¿Venden por mayor y por menor?', 'Sí. Puedes comprar por unidad (S/ 8.00), por caja de 24 bebidas (S/ 144.00) o el Pack Distribuidor de 4 cajas (S/ 480.00).'],
+      ['¿Cómo me convierto en punto de venta?', 'Llena el formulario "Registra tu negocio" o escríbenos por WhatsApp. Con el Pack Distribuidor recibes además un parante publicitario.'],
+      ['¿Emiten boleta o factura?', 'Sí. Emitimos boleta o factura electrónica en todas tus compras y te la enviamos por WhatsApp o correo.']
+    ]},
+    { id: 'pagos', group: 'Pagos', items: [
+      ['¿Qué medios de pago aceptan?', 'Yape, Plin, transferencias (BCP e Interbank) y pago contra entrega.'],
+      ['¿Cómo funciona el pago contra entrega?', 'Está disponible en entregas locales: pagas en efectivo, Yape o Plin al recibir tu pedido.'],
+      ['¿Cómo confirmo mi pago?', 'Envíanos la captura o constancia por WhatsApp y confirmamos tu pedido.']
+    ]},
+    { id: 'cobertura', group: 'Envíos', items: [
+      ['¿Hacen envíos a todo el Perú?', 'Sí. Entrega local el mismo día y envíos a provincias por agencia (Shalom o Marvisur).'],
+      ['¿Cuánto cuesta el envío?', 'Depende de tu ubicación y del tamaño del pedido. Te lo indicamos por WhatsApp al confirmar tu compra.'],
+      ['¿Cómo llegan los pedidos a provincias?', 'En cajas selladas y embaladas. Al dejarlo en agencia te enviamos la foto del comprobante y la clave de recojo por WhatsApp.'],
+      ['¿Atienden los domingos?', 'Atendemos de lunes a viernes de 9:00 a. m. a 10:00 p. m. y sábados de 9:00 a. m. a 6:00 p. m. El domingo puedes dejar tu pedido por WhatsApp y lo atendemos el lunes.']
+    ]},
+    { id: 'consumo', group: 'Consumo y nutrición', items: [
+      ['¿Las bebidas POPPING JACKY contienen alcohol?', 'No. Son bebidas refrescantes 100% libres de alcohol listas para tomar, elaboradas con auténtico té (Oolong o Té Verde) y perlas de jugo frutal. También pueden usarse como mixer en coctelería.'],
+      ['¿Son aptas para personas con diabetes?', 'No se recomiendan para personas diabéticas, ya que todas las presentaciones cuentan con el octógono nutricional "ALTO EN AZÚCAR".'],
+      ['¿Pueden consumirlas los niños?', 'Por seguridad alimentaria, no son aptas para niños menores de 3 años debido al riesgo de asfixia con las esferas de popping boba. En niños mayores se recomienda consumo supervisado y moderado.'],
+      ['¿Por qué no se deben licuar las bebidas?', 'Las perlas de popping boba son esferas delicadas rellenas de jugo frutal que explotan en la boca. Si se licúan o agitan con fuerza, las perlas se rompen antes de tomarlas.']
+    ]}
+  ];
+
+  // Mensajes de WhatsApp preconfigurados (Plantilla + Bloque 2C)
+  const WA_MSG = {
+    general: 'Hola FYP Store, deseo información y catálogo de productos',
+    b2c: 'Hola FYP Store, quiero hacer un pedido de bebidas POPPING JACKY (S/ 8.00 c/u). Mis sabores son: [indicar sabores], mi dirección es: [dirección] y pagaré mediante: [Yape / Plin / Transferencia / Contra entrega].',
+    'b2b-caja': 'Hola FYP Store, deseo abastecer mi negocio con POPPING JACKY. Me interesa: [1 Caja x 24 a S/ 144 / Pack Distribuidor 4 Cajas a S/ 480 + Parante]. Nombre de mi local: [nombre], ubicación: [distrito] y medio de pago: [Transferencia BCP/Interbank / Yape / Plin].',
+    directorio: 'Hola FYP Store, quiero sumar mi negocio al directorio oficial de puntos de venta. Nombre de mi local: [nombre], rubro: [rubro], ubicación: [distrito].',
+    eventos: 'Hola FYP Store, organizo un evento y me gustaría que participen con un módulo de exhibición, degustación y venta. Evento: [nombre], fecha: [fecha], lugar: [lugar].'
+  };
+
+  /* ---------------------------------------------------------------
+     Utilidades
+     --------------------------------------------------------------- */
+  const SOCIAL = [
+    { name: 'TikTok', url: 'https://www.tiktok.com/@fypstorepe', svg: '<path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z"/>' },
+    { name: 'Instagram', url: 'https://www.instagram.com/fypstorepe', svg: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>' },
+    { name: 'Facebook', url: 'https://www.facebook.com/fypstorepe', svg: '<path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21z"/>' }
+  ];
+  const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+  const soles = (n) => 'S/ ' + n.toFixed(2);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Placeholder SVG de lata (se usa si falta la foto en assets/img)
+  const canSVG = (color, label) => `
+    <svg viewBox="0 0 120 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)} (placeholder)">
+      <defs><linearGradient id="g${color.slice(1)}" x1="0" x2="1">
+        <stop offset="0" stop-color="${color}" stop-opacity=".75"/><stop offset=".35" stop-color="${color}"/>
+        <stop offset=".6" stop-color="#fff" stop-opacity=".55"/><stop offset=".8" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity=".7"/></linearGradient></defs>
+      <rect x="14" y="6" width="92" height="12" rx="5" fill="#cbd5e1"/>
+      <rect x="10" y="16" width="100" height="232" rx="16" fill="url(#g${color.slice(1)})"/>
+      <rect x="14" y="244" width="92" height="10" rx="5" fill="#94a3b8"/>
+      <text x="60" y="110" fill="#fff" font-family="Plus Jakarta Sans,Arial" font-weight="800" font-size="18" text-anchor="middle">POPPING</text>
+      <text x="60" y="132" fill="#fff" font-family="Plus Jakarta Sans,Arial" font-weight="800" font-size="18" text-anchor="middle">JACKY</text>
+      <circle cx="40" cy="180" r="9" fill="#fff" opacity=".6"/><circle cx="70" cy="196" r="6" fill="#fff" opacity=".5"/><circle cx="82" cy="168" r="4" fill="#fff" opacity=".5"/>
+      <text x="60" y="230" fill="#fff" font-family="Inter,Arial" font-size="10" text-anchor="middle" opacity=".9">240 ml</text>
+    </svg>`;
+
+  function attachImgFallback(img, flavor) {
+    img.addEventListener('error', () => {
+      const f = flavor || FLAVORS.find((x) => x.id === img.dataset.fallback);
+      if (!f) { img.style.visibility = 'hidden'; return; }
+      const wrap = document.createElement('div');
+      wrap.className = (img.className || '') + ' can-ph';
+      wrap.innerHTML = canSVG(f.color, img.alt || f.full);
+      img.replaceWith(wrap);
+    }, { once: true });
+  }
+
+  /* ---------------------------------------------------------------
+     PASO 2 · INTRO DE 6.5 s
+     --------------------------------------------------------------- */
+  function runIntro() {
+    const intro = $('#intro');
+    if (!intro || document.documentElement.classList.contains('no-intro')) { intro && intro.remove(); return; }
+    document.body.classList.add('intro-lock');
+    const tag = $('#introTag'), main = $('#introMain'), sub = $('#introSub'), slot = $('.intro-slot', intro);
+    const timers = [];
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    let finished = false;
+
+    const show = (m) => {
+      tag.textContent = `[${m.tag}]`; main.textContent = m.main; sub.textContent = m.sub;
+      slot.classList.remove('is-swap'); void slot.offsetWidth; slot.classList.add('is-swap');
+    };
+
+    // Fase 2 · 1.2 s → 9.6 s : rotación vertical (7 significados, 1.2 s c/u); el español va al final
+    const STEP = 1200;
+    const ORDER = FYP_MEANINGS.slice(1).concat(FYP_MEANINGS[0]);
+    at(1200, () => intro.classList.add('is-rotating'));
+    ORDER.forEach((m, i) => at(1200 + i * STEP, () => show(m)));
+    // Fase 3 · 9.6 s → 11.2 s : se queda en "Favoritos Y Primicias" (español) y entra STORE
+    const END = 1200 + ORDER.length * STEP;
+    at(END, () => intro.classList.add('is-assembled'));
+    // Fase 4 · 11.2 s → 11.9 s : cortina hacia arriba
+    at(END + 1600, () => finish(false));
+
+    function finish(skipped) {
+      if (finished) return;
+      finished = true;
+      timers.forEach(clearTimeout);
+      try { sessionStorage.setItem('fyp_intro_vista', '1'); } catch (e) { /* modo privado */ }
+      if (skipped) { show(FYP_MEANINGS[0]); intro.classList.add('is-assembled'); }
+      intro.classList.add('is-out');
+      document.body.classList.remove('intro-lock');
+      setTimeout(() => intro.remove(), skipped ? 720 : 700);
+    }
+    $('#introSkip').addEventListener('click', () => finish(true));
+    document.addEventListener('keydown', function onEsc(e) {
+      if (e.key === 'Escape') { finish(true); document.removeEventListener('keydown', onEsc); }
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     Navbar, menú móvil, enlaces de WhatsApp, burbujas
+     --------------------------------------------------------------- */
+  function initChrome() {
+    const nav = $('#navbar');
+    if (nav) {
+      const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 30);
+      onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    const btn = $('#menuBtn'), menu = $('#mobileMenu');
+    if (btn && menu) {
+      btn.addEventListener('click', () => {
+        const open = menu.classList.toggle('hidden') === false;
+        btn.setAttribute('aria-expanded', String(open));
+      });
+      $$('#mobileMenu a').forEach((a) => a.addEventListener('click', () => { menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); }));
+    }
+
+    // Redes sociales e icono de WhatsApp
+    $$('[data-social]').forEach((box) => {
+      box.innerHTML = SOCIAL.map((s) => `<a class="soc" href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name} @fypstorepe"><svg viewBox="0 0 24 24" aria-hidden="true">${s.svg}</svg></a>`).join('');
+    });
+    $$('[data-wa-icon]').forEach((el) => { el.innerHTML = WA_SVG; });
+
+    // Enlace activo en el menú según la sección visible
+    const links = $$('.nav-link, .pj-nav a');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === '#' + en.target.id));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    $$('main section[id]').forEach((s) => io.observe(s));
+
+    $$('[data-wa]').forEach((a) => { a.href = waLink(WA_MSG[a.dataset.wa] || WA_MSG.general); });
+
+    // Burbujas "popping boba"
+    const colors = ['#D4AF37', '#F1D27A', '#9C7A23', '#F97316', '#E11D48', '#0284C7'];
+    $$('.boba-field').forEach((field) => {
+      for (let i = 0; i < 18; i++) {
+        const b = document.createElement('i');
+        const size = 8 + Math.random() * 34;
+        b.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;--c:${colors[i % colors.length]};--dx:${(Math.random() * 80 - 40).toFixed(0)}px;animation-duration:${(10 + Math.random() * 14).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s`;
+        field.appendChild(b);
+      }
+    });
+
+    $$('img[data-fallback]').forEach((img) => attachImgFallback(img));
+    $$('#year').forEach((y) => { y.textContent = new Date().getFullYear(); });
+
+    // Revelado al hacer scroll
+    const rv = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('is-in'); rv.unobserve(en.target); }
+    }), { threshold: 0.12 });
+    $$('.reveal').forEach((el) => rv.observe(el));
+
+    // Indicador abierto/cerrado (hora de Perú, UTC-5)
+    const badge = $('#openNow');
+    if (badge) {
+      const now = new Date(Date.now() + (new Date().getTimezoneOffset() - 300) * 60000);
+      const d = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
+      const open = (d >= 1 && d <= 5 && h >= 9 && h < 22) || (d === 6 && h >= 9 && h < 18);
+      badge.textContent = open ? '● Abierto ahora' : '● Cerrado ahora · deja tu pedido por WhatsApp';
+      badge.className += open ? ' bg-green-100 text-green-800' : ' bg-rose-100 text-rose-700';
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     Portada · bandera grande que cambia cada 4 s
+     (195 países: 193 miembros de la ONU + Santa Sede y Palestina;
+      banderas en assets/img/banderas.png, 15 por fila, en este mismo orden)
+     --------------------------------------------------------------- */
+  const COUNTRIES = 'af:Afganistán|al:Albania|de:Alemania|ad:Andorra|ao:Angola|ag:Antigua y Barbuda|sa:Arabia Saudí|dz:Argelia|ar:Argentina|am:Armenia|au:Australia|at:Austria|az:Azerbaiyán|bs:Bahamas|bd:Bangladés|bb:Barbados|bh:Baréin|be:Bélgica|bz:Belice|bj:Benín|by:Bielorrusia|bo:Bolivia|ba:Bosnia y Herzegovina|bw:Botsuana|br:Brasil|bn:Brunéi|bg:Bulgaria|bf:Burkina Faso|bi:Burundi|bt:Bután|cv:Cabo Verde|kh:Camboya|cm:Camerún|ca:Canadá|qa:Catar|td:Chad|cz:Chequia|cl:Chile|cn:China|cy:Chipre|va:Ciudad del Vaticano|co:Colombia|km:Comoras|kp:Corea del Norte|kr:Corea del Sur|cr:Costa Rica|ci:Côte d’Ivoire|hr:Croacia|cu:Cuba|dk:Dinamarca|dm:Dominica|ec:Ecuador|eg:Egipto|sv:El Salvador|ae:Emiratos Árabes Unidos|er:Eritrea|sk:Eslovaquia|si:Eslovenia|es:España|us:Estados Unidos|ee:Estonia|sz:Esuatini|et:Etiopía|ph:Filipinas|fi:Finlandia|fj:Fiyi|fr:Francia|ga:Gabón|gm:Gambia|ge:Georgia|gh:Ghana|gd:Granada|gr:Grecia|gt:Guatemala|gn:Guinea|gq:Guinea Ecuatorial|gw:Guinea-Bisáu|gy:Guyana|ht:Haití|hn:Honduras|hu:Hungría|in:India|id:Indonesia|iq:Irak|ir:Irán|ie:Irlanda|is:Islandia|mh:Islas Marshall|sb:Islas Salomón|il:Israel|it:Italia|jm:Jamaica|jp:Japón|jo:Jordania|kz:Kazajistán|ke:Kenia|kg:Kirguistán|ki:Kiribati|kw:Kuwait|la:Laos|ls:Lesoto|lv:Letonia|lb:Líbano|lr:Liberia|ly:Libia|li:Liechtenstein|lt:Lituania|lu:Luxemburgo|mk:Macedonia del Norte|mg:Madagascar|my:Malasia|mw:Malaui|mv:Maldivas|ml:Mali|mt:Malta|ma:Marruecos|mu:Mauricio|mr:Mauritania|mx:México|fm:Micronesia|md:Moldavia|mc:Mónaco|mn:Mongolia|me:Montenegro|mz:Mozambique|mm:Myanmar (Birmania)|na:Namibia|nr:Nauru|np:Nepal|ni:Nicaragua|ne:Níger|ng:Nigeria|no:Noruega|nz:Nueva Zelanda|om:Omán|nl:Países Bajos|pk:Pakistán|pw:Palaos|ps:Palestina|pa:Panamá|pg:Papúa Nueva Guinea|py:Paraguay|pe:Perú|pl:Polonia|pt:Portugal|cd:R. D. del Congo|gb:Reino Unido|cf:República Centroafricana|cg:República del Congo|do:República Dominicana|rw:Ruanda|ro:Rumanía|ru:Rusia|ws:Samoa|kn:San Cristóbal y Nieves|sm:San Marino|vc:San Vicente y las Granadinas|lc:Santa Lucía|st:Santo Tomé y Príncipe|sn:Senegal|rs:Serbia|sc:Seychelles|sl:Sierra Leona|sg:Singapur|sy:Siria|so:Somalia|lk:Sri Lanka|za:Sudáfrica|sd:Sudán|ss:Sudán del Sur|se:Suecia|ch:Suiza|sr:Surinam|th:Tailandia|tz:Tanzania|tj:Tayikistán|tl:Timor-Leste|tg:Togo|to:Tonga|tt:Trinidad y Tobago|tn:Túnez|tm:Turkmenistán|tr:Turquía|tv:Tuvalu|ua:Ucrania|ug:Uganda|uy:Uruguay|uz:Uzbekistán|vu:Vanuatu|ve:Venezuela|vn:Vietnam|ye:Yemen|dj:Yibuti|zm:Zambia|zw:Zimbabue'.split('|').map((x) => x.split(':'));
+  function initCountries() {
+    const stage = document.getElementById('flagStage');
+    if (!stage) return;
+    const imgs = stage.querySelectorAll('.ff-img');
+    const STEP = 4000;
+    const src = (k) => `assets/img/banderas/${COUNTRIES[k][0]}.svg`;
+    const idx = COUNTRIES.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const pe = COUNTRIES.findIndex((c) => c[0] === 'pe');
+    idx.splice(idx.indexOf(pe), 1); idx.unshift(pe);
+    let i = 0, cur = 0;
+    const label = (k) => stage.setAttribute('aria-label', `Bandera de ${COUNTRIES[k][1]}`);
+    label(idx[0]);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const prep = () => { imgs[1 - cur].src = src(idx[(i + 1) % idx.length]); };
+    prep();
+    setInterval(() => {
+      i++;
+      const k = idx[i % idx.length], nxt = imgs[1 - cur], old = imgs[cur];
+      const show = () => { nxt.classList.add('is-on'); old.classList.remove('is-on'); cur = 1 - cur; label(k); setTimeout(prep, 1000); };
+      if (nxt.complete && nxt.naturalWidth) show(); else nxt.onload = () => { nxt.onload = null; show(); };
+    }, STEP);
+  }
+
+  /* ---------------------------------------------------------------
+     Cómo comprar · animación de 3 escenas en el teléfono
+     --------------------------------------------------------------- */
+  function initHowto() {
+    const screen = $('#phoneScreen'), list = $('#howtoSteps');
+    if (!screen || !list) return;
+    const DUR = { 1: 4200, 2: 4600, 3: 4200 };
+    const steps = $$('.howto-step', list);
+    const cart = $('#phCart');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 1, timer = null, cartT = [], visible = false;
+    const go = (n, auto) => {
+      cur = n; clearTimeout(timer); cartT.forEach(clearTimeout); cartT = [];
+      screen.dataset.scene = String(n);
+      screen.classList.remove('is-play'); void screen.offsetWidth;
+      if (!reduced) screen.classList.add('is-play');
+      steps.forEach((b) => {
+        const on = Number(b.dataset.step) === n;
+        b.classList.toggle('is-active', on); b.classList.remove('is-timing');
+        b.style.setProperty('--dur', DUR[n] + 'ms');
+        b.setAttribute('aria-current', on ? 'step' : 'false');
+      });
+      if (n === 1 && cart) {
+        const cnt = $('#phCount');
+        cart.textContent = reduced ? '2' : '0'; if (cnt) cnt.textContent = cart.textContent;
+        if (!reduced) [1300, 2400].forEach((ms, i) => cartT.push(setTimeout(() => { cart.textContent = String(i + 1); if (cnt) cnt.textContent = cart.textContent; cart.classList.remove('bump'); void cart.offsetWidth; cart.classList.add('bump'); }, ms)));
+      }
+      if (auto && visible && !reduced) {
+        const b = steps[n - 1]; void b.offsetWidth; b.classList.add('is-timing');
+        timer = setTimeout(() => go(n % 3 + 1, true), DUR[n]);
+      }
+    };
+    steps.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.step), true)));
+    new IntersectionObserver((en) => en.forEach((e) => {
+      visible = e.isIntersecting;
+      if (visible) go(cur, true); else clearTimeout(timer);
+    }), { threshold: 0.35 }).observe(screen);
+    go(1, false);
+  }
+
+  /* ---------------------------------------------------------------
+     Quiénes somos · significados FYP
+     --------------------------------------------------------------- */
+  function renderMeanings() {
+    const box = $('#fypAnim'); if (!box) return;
+    const list = FYP_MEANINGS_ABOUT;
+    const ES_NAME = { 'ESPAÑOL': 'Español', 'ENGLISH': 'Inglés', '中文': 'Chino', '日本語': 'Japonés', '한국어': 'Coreano', 'FRANÇAIS': 'Francés', 'PORTUGUÊS': 'Portugués', 'ITALIANO': 'Italiano' };
+    const nameOf = (m) => ES_NAME[m.tag] || m.tag;
+    const ul = $('#fypMeanings'), lang = $('#fypLang'), main = $('#fypMain'), sub = $('#fypSub'), bar = $('#fypBar');
+    // Resalta en dorado la inicial de cada palabra que empieza con F, Y o P
+    const mark = (t) => esc(t).replace(/(^|[\s,(&])([FYPfyp])/g, (m, s, c) => /[FYP]/.test(c) ? `${s}<em>${c}</em>` : m);
+    ul.innerHTML = list.map((m, i) => `<li><button type="button" data-i="${i}">${esc(nameOf(m))}</button></li>`).join('');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const STEP = 2800;
+    let i = 0, timer = null, paused = false;
+    const show = (n, anim = true) => {
+      i = (n + list.length) % list.length;
+      const m = list[i];
+      const set = () => { lang.textContent = nameOf(m); main.innerHTML = mark(m.main); sub.textContent = m.sub; };
+      $$('button', ul).forEach((b) => b.classList.toggle('is-on', +b.dataset.i === i));
+      if (!anim || reduce) { set(); return; }
+      box.classList.remove('is-flip'); void box.offsetWidth; box.classList.add('is-flip');
+      setTimeout(set, 220);
+      bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth;
+      bar.style.transition = `width ${STEP}ms linear`; bar.style.width = '100%';
+    };
+    const play = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (!paused) show(i + 1); }, STEP); };
+    ul.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { show(+b.dataset.i); play(); } });
+    box.addEventListener('mouseenter', () => { paused = true; });
+    box.addEventListener('mouseleave', () => { paused = false; });
+    show(0, false);
+    // Arranca cuando la tarjeta entra en pantalla
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(i); play(); } else clearInterval(timer); }), { threshold: 0.3 });
+    io.observe(box);
+  }
+
+  /* ---------------------------------------------------------------
+     Catálogo de sabores
+     --------------------------------------------------------------- */
+  const SPLASH = '<svg class="pj-splash" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18c9 0 11 22 20 24s22-14 29-8-6 22 0 29 27 2 29 11-20 15-20 24 18 18 13 26-25 1-31 8 2 28-6 32-18-13-26-13-19 17-27 13 0-25-6-31-27 1-31-7 15-19 13-28-20-13-16-21 25-4 28-12-11-25-4-30 21 6 28 0 1-23 10-26 9 18 17 17 5-27 14-27z"/></svg>';
+
+  function renderFlavors() {
+    const grid = $('#flavorGrid');
+    if (!grid) return;
+    grid.innerHTML = FLAVORS.map((f) => `
+      <article class="pj-flavor reveal" style="--c:${f.color}" id="sabor-${f.id}">
+        <div class="pj-flavor-top">
+          ${SPLASH}
+          <span class="pj-flavor-new">¡NUEVO!</span>
+          <img src="${f.img}" alt="Lata POPPING JACKY ${esc(f.full)} 240 ml" loading="lazy" data-flavor="${f.id}" />
+        </div>
+        <div class="pj-flavor-body">
+          <span class="pj-flavor-tea">${esc(f.teaShort)}</span>
+          <h3>${esc(f.name)}</h3>
+          <p class="pj-flavor-desc">${esc(f.short)}</p>
+          <div class="pj-flavor-price">
+            <div><small>Lata 240 ml</small><strong>S/ 8.00</strong></div>
+            <div><small>Caja ×24</small><strong>S/ 144.00</strong></div>
+          </div>
+          <div class="pj-flavor-actions">
+            <button type="button" data-add="${f.id}" data-kind="units">+ 1 lata</button>
+            <button type="button" class="ghost" data-add="${f.id}" data-kind="boxes">+ 1 caja</button>
+          </div>
+          <button type="button" class="pj-flavor-link" data-nutri="${f.id}">Ver ficha y nutrición</button>
+        </div>
+      </article>`).join('');
+    $$('img[data-flavor]', grid).forEach((img) => attachImgFallback(img, FLAVORS.find((f) => f.id === img.dataset.flavor)));
+
+    grid.addEventListener('click', (e) => {
+      const add = e.target.closest('[data-add]');
+      const info = e.target.closest('[data-nutri]');
+      if (add) { Calc.add(add.dataset.add, add.dataset.kind || 'units', 1); $('#pedido').scrollIntoView({ behavior: 'smooth' }); }
+      if (info) openNutri(info.dataset.nutri);
+    });
+  }
+
+  function openNutri(id) {
+    const f = FLAVORS.find((x) => x.id === id);
+    const pend = '<span class="pending">Por completar según etiqueta posterior de la lata</span>';
+    $('#nutriBody').innerHTML = `
+      <div class="flex flex-wrap items-center gap-5 pr-10">
+        <img src="${f.img}" alt="" class="h-28 w-auto" onerror="this.remove()" />
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest" style="color:${f.color}">Información nutricional · Cód. ${esc(f.sku)}</p>
+          <h2 id="nutriTitle" class="font-display text-2xl font-extrabold text-navy">${esc(f.full)}</h2>
+          <p class="text-sm italic text-slate-500">${esc(f.en)}</p>
+        </div>
+      </div>
+      <table class="nutri-table">
+        <tr><th>Base de té</th><td>${esc(f.tea)}</td></tr>
+        <tr><th>Aporte frutal</th><td>${esc(f.fruit)}</td></tr>
+        <tr><th>Contenido y origen</th><td>240 ml (8.11 fl. oz.) · 0.0% alcohol · Hecho en Taiwán</td></tr>
+      </table>
+      <h3 class="mt-6 font-display font-extrabold text-navy">Tabla nutricional (por envase de 240 ml)</h3>
+      <table class="nutri-table">
+        <tr><th>Parámetro</th><th>Cantidad por porción (1 lata = 240 ml)</th></tr>
+        <tr><td>Tamaño de la porción</td><td>1 lata (240 ml / 8.11 fl. oz.)</td></tr>
+        <tr><td>Energía / Calorías</td><td>${pend}</td></tr>
+        <tr><td>Carbohidratos totales</td><td>${pend}</td></tr>
+        <tr><td>Azúcares totales / añadidos</td><td>${pend}</td></tr>
+        <tr><td>Sodio / Grasas / Proteínas</td><td>${pend}</td></tr>
+      </table>
+      <div class="mt-5 flex items-center gap-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+        <div class="octagon shrink-0" style="width:72px;height:72px;font-size:.62rem"><span>ALTO EN<br>AZÚCAR</span></div>
+        <p>Evitar su consumo excesivo. No recomendado para personas diabéticas. No apto para niños menores de 3 años (peligro de asfixia por las esferas de popping boba). Conservar en lugar fresco y seco; una vez abierto, consumir lo antes posible. Vida útil: 2 años (fecha en la base).</p>
+      </div>`;
+    $('#modalNutri').showModal();
+  }
+
+  /* ---------------------------------------------------------------
+     Calculadora de pedido → WhatsApp
+     --------------------------------------------------------------- */
+  const Calc = (() => {
+    const ROWS = FLAVORS.map((f) => ({ id: f.id, name: f.name, color: f.color, img: f.img, canBuyUnits: true }))
+      .concat([{ id: 'surtida', name: 'Caja surtida', color: '#0D9488', img: null, canBuyUnits: false }]);
+    const state = Object.fromEntries(ROWS.map((r) => [r.id, { units: 0, boxes: 0 }]));
+    let form;
+
+    function stepper(rowId, kind, label, color) {
+      return `<div class="stepper" style="--c:${color}">
+        <span class="stepper-label">${label}</span>
+        <div class="stepper-ctl">
+          <button type="button" data-step="-1" data-row="${rowId}" data-kind="${kind}" aria-label="Restar ${label}">−</button>
+          <input type="number" min="0" max="999" inputmode="numeric" value="0" data-row="${rowId}" data-kind="${kind}" aria-label="${label}" />
+          <button type="button" data-step="1" data-row="${rowId}" data-kind="${kind}" aria-label="Sumar ${label}">+</button>
+        </div></div>`;
+    }
+
+    function render() {
+      form = $('#calc');
+      if (!form) return;
+      $('#calcRows').innerHTML = ROWS.map((r) => `
+        <div class="calc-row" style="--c:${r.color}">
+          <div class="calc-flavor">
+            ${r.img ? `<img src="${r.img}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;dot&quot;></span>'" />` : '<span class="dot">🎨</span>'}
+            <div><strong>${esc(r.name)}</strong><small>${r.canBuyUnits ? 'Lata 240 ml' : 'Mix de los 4 sabores · 24 latas'}</small></div>
+          </div>
+          <div class="calc-steppers">
+            ${r.canBuyUnits ? stepper(r.id, 'units', 'Unidades ' + r.name, r.color) : '<div class="stepper-empty" aria-hidden="true">—</div>'}
+            ${stepper(r.id, 'boxes', 'Cajas ' + r.name, r.color)}
+          </div>
+        </div>`).join('');
+
+      form.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-step]');
+        if (!b) return;
+        add(b.dataset.row, b.dataset.kind, Number(b.dataset.step));
+      });
+      form.addEventListener('input', (e) => {
+        const inp = e.target.closest('input[data-row]');
+        if (inp) { set(inp.dataset.row, inp.dataset.kind, inp.value, false); return; }
+        if (e.target.name === 'ruc') e.target.value = e.target.value.replace(/\D/g, '');
+        update();
+      });
+      form.addEventListener('change', (e) => {
+        if (e.target.name === 'comprobante') $('#rucWrap').classList.toggle('hidden', e.target.value !== 'Factura');
+        update();
+      });
+      // Departamento → Provincia → Distrito
+      const U = window.FYP_UBIGEO || {};
+      const sortEs = (arr) => arr.slice().sort((x, y) => x.localeCompare(y, 'es'));
+      const fillSel = (sel, items) => { sel.innerHTML = '<option value="">Selecciona</option>' + items.map((n) => `<option>${esc(n)}</option>`).join(''); sel.disabled = !items.length; };
+      const fe = form.elements;
+      fillSel(fe.departamento, sortEs(Object.keys(U)));
+      fe.departamento.addEventListener('change', () => { fillSel(fe.provincia, fe.departamento.value ? sortEs(Object.keys(U[fe.departamento.value] || {})) : []); fillSel(fe.distrito, []); });
+      fe.provincia.addEventListener('change', () => { fillSel(fe.distrito, fe.departamento.value && fe.provincia.value ? sortEs((U[fe.departamento.value] || {})[fe.provincia.value] || []) : []); });
+      form.addEventListener('submit', submit);
+      $('#calcReset').addEventListener('click', () => { ROWS.forEach((r) => { state[r.id] = { units: 0, boxes: 0 }; }); sync(); });
+      sync();
+    }
+
+    function set(id, kind, val, syncInput = true) {
+      const n = Math.max(0, Math.min(999, parseInt(val, 10) || 0));
+      state[id][kind] = n;
+      if (syncInput) sync(); else update();
+    }
+    function add(id, kind, delta) { set(id, kind, state[id][kind] + delta); }
+    function sync() {
+      $$('#calcRows input[data-row]').forEach((i) => { i.value = state[i.dataset.row][i.dataset.kind]; });
+      update();
+    }
+
+    function totals() {
+      const units = ROWS.reduce((s, r) => s + state[r.id].units, 0);
+      const boxes = ROWS.reduce((s, r) => s + state[r.id].boxes, 0);
+      const packs = Math.floor(boxes / PRICE.packBoxes);
+      const looseBoxes = boxes % PRICE.packBoxes;
+      const total = packs * PRICE.pack + looseBoxes * PRICE.box + units * PRICE.unit;
+      const cans = units + boxes * PRICE.boxUnits;
+      const saving = cans * PRICE.unit - total;
+      return { units, boxes, packs, looseBoxes, total, cans, saving };
+    }
+
+    function shippingText() {
+      const fe = form.elements;
+      const place = [fe.distrito.value, fe.provincia.value, fe.departamento.value].filter(Boolean).join(', ');
+      return '🚚 <strong>Entrega local el mismo día</strong> o <strong>envío por agencia</strong> (Shalom / Marvisur) a todo el Perú. El costo de envío se confirma por WhatsApp.'
+        + (place ? `<br><span class="calc-dest">📍 Destino: ${esc(place)}</span>` : '');
+    }
+
+    function update() {
+      const t = totals();
+      const lines = [];
+      ROWS.forEach((r) => {
+        const s = state[r.id];
+        if (s.units) lines.push(`<li class="sum-line"><span>${esc(r.name)} × ${s.units} u.</span><span>${soles(s.units * PRICE.unit)}</span></li>`);
+        if (s.boxes) lines.push(`<li class="sum-line"><span>${esc(r.name)} × ${s.boxes} caja(s)</span><span>${s.boxes * PRICE.boxUnits} latas</span></li>`);
+      });
+      if (t.boxes) {
+        if (t.packs) lines.push(`<li class="sum-line text-mango"><span>Pack Distribuidor (4 cajas) × ${t.packs}</span><span>${soles(t.packs * PRICE.pack)}</span></li>`);
+        if (t.looseBoxes) lines.push(`<li class="sum-line text-electric"><span>Caja cerrada x 24 × ${t.looseBoxes}</span><span>${soles(t.looseBoxes * PRICE.box)}</span></li>`);
+      }
+      $('#calcSummary').innerHTML = lines.length ? lines.join('') : '<li class="text-neutral-400">Agrega latas o cajas para ver tu total.</li>';
+      $('#calcCans').textContent = t.cans;
+      const totalEl = $('#calcTotal');
+      const newTotal = soles(t.total);
+      if (totalEl.textContent !== newTotal) { totalEl.textContent = newTotal; totalEl.classList.remove('bump'); void totalEl.offsetWidth; totalEl.classList.add('bump'); }
+      $('#calcSaving').textContent = t.saving > 0 ? `Ahorras ${soles(t.saving)} vs. precio por unidad` + (t.packs ? ' · incluye parante publicitario' : '') : '';
+      $('#calcShipping').innerHTML = shippingText(t);
+
+      const hint = $('#calcHint');
+      const hints = [];
+      FLAVORS.forEach((f) => { if (state[f.id].units >= PRICE.boxUnits) hints.push(`Tienes ${state[f.id].units} unidades de ${f.name}: con 24 latas te conviene 1 caja cerrada (S/ 144.00).`); });
+      if (t.looseBoxes === 3) hints.push('Con 1 caja más completas el Pack Distribuidor: 4 cajas a S/ 480.00 (S/ 5.00 por lata) + parante publicitario.');
+      hint.innerHTML = hints.map(esc).join('<br>');
+      hint.classList.toggle('hidden', !hints.length);
+      $('#calcError').classList.add('hidden');
+    }
+
+    function submit(e) {
+      e.preventDefault();
+      const t = totals();
+      const err = $('#calcError');
+      const fe = form.elements;
+      const fail = (msg, el) => { err.textContent = msg; err.classList.remove('hidden'); if (el) el.focus(); };
+      if (!t.cans) return fail('Agrega al menos 1 lata o 1 caja a tu pedido.');
+      if (!fe.nombre.value.trim()) return fail('Escribe tu nombre o el de tu negocio.', fe.nombre);
+      if (!fe.departamento.value) return fail('Selecciona el departamento de entrega.', fe.departamento);
+      if (!fe.provincia.value) return fail('Selecciona la provincia de entrega.', fe.provincia);
+      if (!fe.distrito.value) return fail('Selecciona el distrito de entrega.', fe.distrito);
+      if (!fe.direccion.value.trim()) return fail('Indica la dirección exacta de entrega (o la agencia de destino).', fe.direccion);
+      if (fe.comprobante.value === 'Factura' && !/^(10|15|17|20)\d{9}$/.test(fe.ruc.value)) return fail('Ingresa un RUC válido de 11 dígitos para la factura.', fe.ruc);
+
+      const zonaTxt = [fe.distrito.value, fe.provincia.value, fe.departamento.value].join(', ');
+      const items = [];
+      ROWS.forEach((r) => {
+        const s = state[r.id];
+        const parts = [];
+        if (s.boxes) parts.push(`${s.boxes} caja(s) x 24`);
+        if (s.units) parts.push(`${s.units} unidad(es)`);
+        if (parts.length) items.push(`• ${r.name}: ${parts.join(' + ')}`);
+      });
+      const price = [];
+      if (t.packs) price.push(`${t.packs} Pack Distribuidor (4 cajas) = ${soles(t.packs * PRICE.pack)}`);
+      if (t.looseBoxes) price.push(`${t.looseBoxes} caja(s) cerrada(s) x S/ 144.00 = ${soles(t.looseBoxes * PRICE.box)}`);
+      if (t.units) price.push(`${t.units} unidad(es) x S/ 8.00 = ${soles(t.units * PRICE.unit)}`);
+
+      const msg = [
+        'Hola FYP Store, quiero hacer un pedido de bebidas POPPING JACKY (240 ml):',
+        '',
+        ...items,
+        '',
+        `Total latas: ${t.cans}`,
+        ...price.map((p) => '- ' + p),
+        `TOTAL ESTIMADO: ${soles(t.total)}` + (t.packs ? ' (incluye parante publicitario)' : ''),
+        '',
+        `Nombre / negocio: ${fe.nombre.value.trim()}`,
+        `Ubicación: ${zonaTxt}`,
+        `Dirección / agencia: ${fe.direccion.value.trim()}`,
+        `Pago: ${fe.pago.value}`,
+        `Comprobante: ${fe.comprobante.value}${fe.comprobante.value === 'Factura' ? ' - RUC ' + fe.ruc.value : ''}`
+      ].join('\n');
+      window.open(waLink(msg), '_blank', 'noopener');
+    }
+
+    return { render, add };
+  })();
+
+  /* ---------------------------------------------------------------
+     Puntos de venta + filtros
+     --------------------------------------------------------------- */
+  const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+  const placeOf = (p) => [p.dist, p.prov !== p.dist ? p.prov : '', p.dep].filter(Boolean).join(' · ');
+  function pvCard(p) {
+    if (p.type === 'hq') return `
+      <article class="pv pv-hq">
+        <div class="pv-logo pv-logo-dark"><img src="${p.logo}" alt="Logo de FYP Store" loading="lazy"></div>
+        <div class="pv-top"><span class="pv-badge pv-badge-dark">★ ${esc(p.label)}</span></div>
+        <h3>${esc(p.name)}</h3>
+        <p class="pv-place">${PIN_SVG}${esc(p.line1)}</p>
+        <a class="pv-map" href="${p.maps}" target="_blank" rel="noopener">Ver en Google Maps →</a>
+      </article>`;
+    if (p.type === 'store') return `
+      <article class="pv pv-store">
+        ${p.logo ? `<div class="pv-logo"><img src="${esc(p.logo)}" alt="Logo de ${esc(p.name)}" loading="lazy"></div>` : ''}
+        <div class="pv-top"><span class="pv-badge">✓ ${esc(p.label)}</span></div>
+        <h3>${esc(p.name)}</h3>
+        <p class="pv-place">${PIN_SVG}${esc(placeOf(p))}</p>
+        ${p.rubro ? `<p><strong>Rubro:</strong> ${esc(p.rubro)}</p>` : ''}
+        ${p.line1 ? `<p>${esc(p.line1)}</p>` : ''}${p.line3 ? `<p>${esc(p.line3)}</p>` : ''}
+        ${p.maps ? `<a class="pv-map" href="${esc(p.maps)}" target="_blank" rel="noopener">Ver en Google Maps →</a>` : ''}
+      </article>`;
+    return `
+      <article class="pv pv-open">
+        <div class="pv-top"><span class="pv-badge pv-badge-open">Espacio disponible</span></div>
+        <h3>${esc(p.name)}</h3>
+        <p class="pv-place">${PIN_SVG}${esc(p.where)}</p>
+        <p>Espacio disponible para un nuevo punto de venta oficial en esta zona.</p>
+        <a class="pv-map" href="${waLink(WA_MSG.directorio)}" target="_blank" rel="noopener">➕ Sumar mi negocio →</a>
+      </article>`;
+  }
+  function renderPoints(f = {}) {
+    const grid = $('#pvGrid');
+    if (!grid) return;
+    const has = f.dep || f.prov || f.dist;
+    const list = POINTS.filter((p) =>
+      (!f.dep || norm(p.dep) === norm(f.dep)) &&
+      (!f.prov || norm(p.prov) === norm(f.prov)) &&
+      (!f.dist || norm(p.dist) === norm(f.dist)));
+    const open = has
+      ? [{ type: 'open', name: 'Tu negocio aquí', where: [f.dist, f.prov && f.prov !== f.dist ? f.prov : '', f.dep].filter(Boolean).join(' · ') }]
+      : ESPACIOS.filter((d) => !POINTS.some((p) => norm(p.dep) === norm(d)))
+          .map((d) => ({ type: 'open', name: 'Punto Oficial Autorizado disponible', where: d }));
+    grid.innerHTML = [...list, ...open].map(pvCard).join('');
+    const c = $('#pvCount');
+    if (c) {
+      const n = list.length;
+      const where = has ? ' en ' + (f.dist || f.prov || f.dep) : ' en todo el Perú';
+      c.textContent = n ? `${n} punto${n > 1 ? 's' : ''} de venta${where}` : `Aún no hay puntos de venta${where}. ¡Puede ser el tuyo!`;
+    }
+  }
+  function initPoints() {
+    if (!$('#pvGrid')) return;
+    const sDep = $('#pvDep'), sProv = $('#pvProv'), sDist = $('#pvDist'), reset = $('#pvReset');
+    const opts = (sel, first, items) => {
+      sel.innerHTML = `<option value="">${first}</option>` + items.map((n) => `<option>${esc(n)}</option>`).join('');
+    };
+    const sortEs = (arr) => arr.slice().sort((x, y) => x.localeCompare(y, 'es'));
+    const keyOf = (obj, name) => Object.keys(obj).find((k) => norm(k) === norm(name));
+    opts(sDep, 'Todos los departamentos', sortEs(Object.keys(UBI)));
+    const fill = () => {
+      const dk = sDep.value && keyOf(UBI, sDep.value);
+      opts(sProv, 'Todas las provincias', dk ? sortEs(Object.keys(UBI[dk])) : []);
+      sProv.disabled = !dk;
+      opts(sDist, 'Todos los distritos', []); sDist.disabled = true;
+    };
+    const fillDist = () => {
+      const dk = sDep.value && keyOf(UBI, sDep.value);
+      const pk = dk && sProv.value && keyOf(UBI[dk], sProv.value);
+      opts(sDist, 'Todos los distritos', pk ? sortEs(UBI[dk][pk]) : []);
+      sDist.disabled = !pk;
+    };
+    const go = () => {
+      renderPoints({ dep: sDep.value, prov: sProv.value, dist: sDist.value });
+      reset.hidden = !sDep.value;
+      $$('#pvQuick .chip').forEach((c) => c.classList.toggle('is-active', norm(c.dataset.dep) === norm(sDep.value)));
+    };
+    sDep.addEventListener('change', () => { fill(); go(); });
+    sProv.addEventListener('change', () => { fillDist(); go(); });
+    sDist.addEventListener('change', go);
+    reset.addEventListener('click', () => { sDep.value = ''; fill(); go(); });
+    // Atajos: departamentos donde ya hay puntos de venta
+    const quick = $('#pvQuick');
+    if (quick) {
+      const deps = [...new Set(POINTS.map((p) => keyOf(UBI, p.dep) || p.dep).filter(Boolean))];
+      quick.innerHTML = deps.map((d) => {
+        const n = POINTS.filter((p) => norm(p.dep) === norm(d)).length;
+        return `<button type="button" class="chip" data-dep="${esc(d)}">${esc(d)} <span class="chip-n">${n}</span></button>`;
+      }).join('');
+      quick.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-dep]');
+        if (!b) return;
+        sDep.value = norm(sDep.value) === norm(b.dataset.dep) ? '' : (keyOf(UBI, b.dataset.dep) || '');
+        fill(); go();
+      });
+    }
+    fill(); go();
+  }
+
+  /* ---------------------------------------------------------------
+     FAQ (acordeón)
+     --------------------------------------------------------------- */
+  function renderFaq() {
+    const box = $('#faqList');
+    if (!box) return;
+    const wanted = (box.dataset.groups || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const groups = FAQ.filter((g) => !wanted.length || wanted.includes(g.id));
+    const ICON = {
+      general: '<path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+      pagos: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',
+      cobertura: '<path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/>'
+    };
+    const ic = (id) => ICON[id] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[id]}</svg>` : '';
+    const tabs = groups.length > 1;
+    let n = 0;
+    box.innerHTML = (tabs ? `<div class="faq-tabs" role="tablist">${groups.map((g, k) =>
+        `<button type="button" role="tab" class="faq-tab${k ? '' : ' is-on'}" data-g="${g.id}" aria-selected="${!k}">${ic(g.id)}<span>${esc(g.group)}</span><b>${g.items.length}</b></button>`).join('')}</div>` : '') +
+      groups.map((g, k) => `
+      <div class="faq-group${tabs && k ? ' is-hidden' : ''}" data-g="${g.id}" role="${tabs ? 'tabpanel' : 'group'}">
+        <h3>${esc(g.group)}</h3>
+        ${g.items.map(([q, a]) => `<details class="faq-item"><summary><span><span class="faq-num">${String(++n).padStart(2, '0')}</span>${esc(q)}</span></summary><div class="faq-a">${esc(a)}</div></details>`).join('')}
+      </div>`).join('');
+    if (tabs) {
+      box.classList.add('has-tabs');
+      $('.faq-tabs', box).addEventListener('click', (e) => {
+        const t = e.target.closest('[data-g]'); if (!t) return;
+        $$('.faq-tab', box).forEach((x) => { x.classList.toggle('is-on', x === t); x.setAttribute('aria-selected', String(x === t)); });
+        $$('.faq-group', box).forEach((p) => p.classList.toggle('is-hidden', p.dataset.g !== t.dataset.g));
+      });
+    }
+    // Acordeón: sólo uno abierto por grupo
+    $$('.faq-group').forEach((g) => g.addEventListener('toggle', (e) => {
+      if (e.target.open) $$('details', g).forEach((d) => { if (d !== e.target) d.open = false; });
+    }, true));
+  }
+
+  /* ---------------------------------------------------------------
+     Modales genéricos
+     --------------------------------------------------------------- */
+  function initModals() {
+    document.addEventListener('click', (e) => {
+      const o = e.target.closest('[data-open]');
+      if (o) { const d = document.getElementById(o.dataset.open); if (d && !d.open) d.showModal(); }
+      const c = e.target.closest('[data-close]');
+      if (c) c.closest('dialog').close();
+    });
+    $$('dialog.modal').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+  }
+
+  /* ---------------------------------------------------------------
+     Validación compartida
+     --------------------------------------------------------------- */
+  function setErr(input, msg) {
+    const label = input.closest('label, .field');
+    const span = label && label.querySelector('.err');
+    input.classList.toggle('is-invalid', !!msg);
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (span) span.textContent = msg || '';
+    return !msg;
+  }
+  const PHONE_RE = /^9\d{8}$/;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  /* ---------------------------------------------------------------
+     Formulario B2B
+     --------------------------------------------------------------- */
+  function initB2B() {
+    const f = $('#b2bForm');
+    if (!f) return;
+    f.elements.whatsapp.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 9); });
+    // Departamento → Provincia → Distrito (datos de ubigeo-peru.js)
+    const U = window.FYP_UBIGEO || {};
+    const sortEs = (arr) => arr.slice().sort((x, y) => x.localeCompare(y, 'es'));
+    const fillSel = (sel, first, items) => {
+      sel.innerHTML = `<option value="">${first}</option>` + items.map((n) => `<option>${esc(n)}</option>`).join('');
+      sel.disabled = !items.length;
+    };
+    const sD = f.elements.departamento, sP = f.elements.provincia, sT = f.elements.distrito;
+    const resetUbi = () => { fillSel(sD, 'Selecciona', sortEs(Object.keys(U))); fillSel(sP, 'Selecciona', []); fillSel(sT, 'Selecciona', []); };
+    resetUbi();
+    sD.addEventListener('change', () => { fillSel(sP, 'Selecciona', sD.value ? sortEs(Object.keys(U[sD.value] || {})) : []); fillSel(sT, 'Selecciona', []); });
+    sP.addEventListener('change', () => { fillSel(sT, 'Selecciona', sD.value && sP.value ? sortEs((U[sD.value] || {})[sP.value] || []) : []); });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const el = f.elements;
+      let ok = true;
+      ok = setErr(el.negocio, el.negocio.value.trim().length < 2 ? 'Escribe el nombre de tu negocio.' : '') && ok;
+      ok = setErr(el.rubro, !el.rubro.value ? 'Selecciona el rubro.' : '') && ok;
+      ok = setErr(el.departamento, !el.departamento.value ? 'Elige el departamento.' : '') && ok;
+      ok = setErr(el.provincia, !el.provincia.value ? 'Elige la provincia.' : '') && ok;
+      ok = setErr(el.distrito, !el.distrito.value ? 'Elige el distrito.' : '') && ok;
+      ok = setErr(el.whatsapp, !PHONE_RE.test(el.whatsapp.value) ? 'Ingresa un celular de 9 dígitos que empiece con 9.' : '') && ok;
+      if (!ok) { f.querySelector('.is-invalid').focus(); return; }
+      const msg = [
+        'Hola FYP Store, quiero registrar mi negocio como Punto de Venta (registro B2B web):',
+        `1. Negocio: ${el.negocio.value.trim()}`,
+        `2. Rubro: ${el.rubro.value}`,
+        `3. Ubicación: ${el.distrito.value}, ${el.provincia.value} – ${el.departamento.value}`,
+        `4. WhatsApp: +51 ${el.whatsapp.value}`,
+        `5. Interés: ${el.interes.value}`
+      ].join('\n');
+      const ok2 = $('#b2bOk');
+      ok2.innerHTML = '<strong>¡Gracias por registrar tu negocio en FYP Store!</strong> Hemos recibido tus datos correctamente. Un asesor comercial se comunicará a tu WhatsApp dentro de nuestro horario de atención (Lun–Vie 9:00 a. m. – 10:00 p. m. / Sáb 9:00 a. m. – 6:00 p. m.) para atender tu solicitud.' +
+        `<br><a class="mt-2 inline-block font-bold underline" href="${waLink(msg)}" target="_blank" rel="noopener">Si WhatsApp no se abrió, toca aquí para enviar tu registro →</a>`;
+      ok2.classList.remove('hidden');
+      window.open(waLink(msg), '_blank', 'noopener');
+      f.reset();
+      resetUbi();
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     Libro de Reclamaciones Virtual (D.S. N° 011-2011-PCM)
+     Código correlativo NNNN-AAAA guardado en este navegador (localStorage).
+     --------------------------------------------------------------- */
+  function initLibro() {
+    const dlg = $('#modalReclamos');
+    const form = $('#lrForm');
+    if (!dlg || !form) return;
+    const year = new Date().getFullYear();
+    const KEY = 'fyp_lr_correlativo_' + year;
+    const nextNum = () => (parseInt(localStorage.getItem(KEY) || '0', 10) || 0) + 1;
+    const fmt = (n) => String(n).padStart(4, '0') + '-' + year;
+    const stamp = () => new Date().toLocaleString('es-PE', { dateStyle: 'long', timeStyle: 'short' });
+
+    const refreshHeader = () => { $('#lrCode').textContent = fmt(nextNum()); $('#lrDate').textContent = stamp(); };
+    dlg.addEventListener('toggle', () => { if (dlg.open) refreshHeader(); });
+    // Algunos navegadores no emiten 'toggle' en <dialog>: respaldo
+    $$('[data-open="modalReclamos"]').forEach((b) => b.addEventListener('click', refreshHeader));
+
+    const el = form.elements;
+    $('#lrMenor').addEventListener('change', (e) => $('#lrApoderado').classList.toggle('hidden', !e.target.checked));
+    ['telefono', 'apTel', 'apDni'].forEach((n) => el[n].addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, ''); }));
+
+    const docRules = {
+      DNI: [/^\d{8}$/, 'El DNI debe tener 8 dígitos.'],
+      CE: [/^[A-Za-z0-9]{9,12}$/, 'El Carné de Extranjería debe tener entre 9 y 12 caracteres.'],
+      Pasaporte: [/^[A-Za-z0-9]{6,12}$/, 'El pasaporte debe tener entre 6 y 12 caracteres alfanuméricos.'],
+      RUC: [/^(10|15|17|20)\d{9}$/, 'El RUC debe tener 11 dígitos (empieza con 10, 15, 17 o 20).']
+    };
+    const groupErr = (name, msg) => { const s = form.querySelector(`.err[data-for="${name}"]`); if (s) s.textContent = msg || ''; return !msg; };
+
+    function validate() {
+      let ok = true;
+      const v = (n) => (el[n].value || '').trim();
+      ok = setErr(el.nombre, v('nombre').split(/\s+/).length < 2 ? 'Escribe tus nombres y apellidos completos.' : '') && ok;
+      const [re, m] = docRules[el.tipoDoc.value];
+      ok = setErr(el.numDoc, !re.test(v('numDoc')) ? m : '') && ok;
+      ok = setErr(el.telefono, !PHONE_RE.test(v('telefono')) ? 'Ingresa un celular de 9 dígitos que empiece con 9.' : '') && ok;
+      ok = setErr(el.email, !EMAIL_RE.test(v('email')) ? 'Ingresa un correo válido (se usará para enviarte la constancia).' : '') && ok;
+      ok = setErr(el.domicilio, v('domicilio').length < 5 ? 'Indica tu domicilio.' : '') && ok;
+      if (el.menor.checked) {
+        ok = setErr(el.apNombre, v('apNombre').length < 3 ? 'Nombre del padre, madre o apoderado.' : '') && ok;
+        ok = setErr(el.apDni, !/^\d{8}$/.test(v('apDni')) ? 'DNI de 8 dígitos.' : '') && ok;
+        ok = setErr(el.apTel, !PHONE_RE.test(v('apTel')) ? 'Celular de 9 dígitos.' : '') && ok;
+      } else { ['apNombre', 'apDni', 'apTel'].forEach((n) => setErr(el[n], '')); }
+      ok = groupErr('tipoBien', !el.tipoBien.value ? 'Selecciona producto o servicio.' : '') && ok;
+      const monto = v('monto').replace(',', '.');
+      ok = setErr(el.monto, monto && !(/^\d+(\.\d{1,2})?$/.test(monto)) ? 'Monto numérico (ej. 144.00).' : '') && ok;
+      ok = setErr(el.descripcion, v('descripcion').length < 3 ? 'Describe el bien contratado.' : '') && ok;
+      ok = groupErr('tipoRec', !el.tipoRec.value ? 'Indica si es RECLAMO o QUEJA.' : '') && ok;
+      ok = setErr(el.detalle, v('detalle').length < 20 ? 'Detalla tu reclamo o queja (mínimo 20 caracteres).' : '') && ok;
+      ok = setErr(el.pedido, v('pedido').length < 5 ? 'Indica tu pedido concreto.' : '') && ok;
+      ok = groupErr('declaro', !el.declaro.checked ? 'Debes aceptar la declaración para registrar la hoja.' : '') && ok;
+      return ok;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validate()) {
+        const first = form.querySelector('.is-invalid') || form.querySelector('.err:not(:empty)');
+        if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (first.focus) first.focus(); }
+        return;
+      }
+      const n = nextNum();
+      localStorage.setItem(KEY, String(n));
+      const code = fmt(n);
+      const date = stamp();
+      const v = (k) => (el[k].value || '').trim();
+      const monto = v('monto') ? 'S/ ' + Number(v('monto').replace(',', '.')).toFixed(2) : '—';
+      const record = {
+        code, date, nombre: v('nombre'), doc: `${el.tipoDoc.value} ${v('numDoc')}`, telefono: v('telefono'), email: v('email'),
+        domicilio: v('domicilio'), apoderado: el.menor.checked ? `${v('apNombre')} · DNI ${v('apDni')} · Tel. ${v('apTel')}` : '',
+        tipoBien: el.tipoBien.value, monto, descripcion: v('descripcion'), tipoRec: el.tipoRec.value, detalle: v('detalle'), pedido: v('pedido')
+      };
+      try {
+        const all = JSON.parse(localStorage.getItem('fyp_lr_registros') || '[]');
+        all.push(record); localStorage.setItem('fyp_lr_registros', JSON.stringify(all));
+      } catch (err) { /* almacenamiento lleno o bloqueado */ }
+
+      const rows = [
+        ['Hoja N°', record.code], ['Fecha y hora', record.date],
+        ['Proveedor', 'Porras Cerron Farid Jeanpierre (FYP Store) · RUC 10776901666'],
+        ['Dirección', 'Jr. 28 de Julio N° 935, Chilca – Huancayo, Junín'],
+        ['Consumidor', record.nombre], ['Documento', record.doc], ['Teléfono', record.telefono], ['Correo', record.email], ['Domicilio', record.domicilio],
+        ...(record.apoderado ? [['Apoderado', record.apoderado]] : []),
+        ['Bien contratado', `${record.tipoBien} · ${record.descripcion}`], ['Monto reclamado', record.monto],
+        ['Tipo', record.tipoRec], ['Detalle', record.detalle], ['Pedido', record.pedido]
+      ];
+      $('#lrReceipt').innerHTML = `
+        <p class="text-xs font-bold uppercase tracking-widest text-durazno">✓ Registrado correctamente</p>
+        <h2>Constancia · Hoja de Reclamación Virtual N° ${esc(code)}</h2>
+        <dl>${rows.map(([k, val]) => `<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`).join('')}</dl>
+        <p class="mt-4 text-xs text-slate-500">FYP Store dará respuesta en un plazo máximo de quince (15) días hábiles improrrogables. La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante Indecopi.</p>`;
+
+      const text = rows.map(([k, val]) => `${k}: ${val}`).join('\n');
+      $('#lrMail').href = `mailto:${encodeURIComponent(record.email)}?subject=${encodeURIComponent('Constancia Libro de Reclamaciones FYP Store N° ' + code)}&body=${encodeURIComponent(text)}`;
+      $('#lrWa').href = waLink('LIBRO DE RECLAMACIONES VIRTUAL — FYP STORE\n' + text);
+      $('#lrFormWrap').classList.add('hidden');
+      $('#lrDone').classList.remove('hidden');
+      dlg.scrollTop = 0;
+    });
+
+    $('#lrPrint').addEventListener('click', () => {
+      document.body.classList.add('printing-lr');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-lr'), 500);
+    });
+    $('#lrNew').addEventListener('click', () => {
+      form.reset();
+      $$('.is-invalid', form).forEach((i) => setErr(i, ''));
+      $$('.err', form).forEach((s) => { s.textContent = ''; });
+      $('#lrApoderado').classList.add('hidden');
+      $('#lrDone').classList.add('hidden');
+      $('#lrFormWrap').classList.remove('hidden');
+      refreshHeader();
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     Arranque
+     --------------------------------------------------------------- */
+  function init() {
+    runIntro();
+    renderMeanings();
+    initCountries();
+    initHowto();
+    renderFlavors();
+    Calc.render();
+    initPoints();
+    renderFaq();
+    initChrome();      // después de render (observa .reveal creados)
+    initModals();
+    initB2B();
+    initLibro();
+    // Abrir el Libro directamente con #libro-de-reclamaciones (enlace exigido en el footer)
+    const HASH_MODALS = { '#libro-de-reclamaciones': 'modalReclamos', '#terminos': 'modalTerminos', '#privacidad': 'modalPrivacidad' };
+    const openFromHash = () => {
+      const d = document.getElementById(HASH_MODALS[location.hash] || '');
+      if (d && !d.open) d.showModal();
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>FYP Store | Distribuidores de Productos Internacionales en Junín</title>
+  <meta name="description" content="Distribuidora de productos y bebidas internacionales originales en El Tambo, Huancayo y toda la región Junín. Ventas al por mayor y menor." />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta property="og:title" content="FYP Store | Distribuidores de Productos Internacionales en Junín" />
+  <meta property="og:description" content="Productos internacionales en tendencia para tiendas y consumidores de la región Junín." />
+  <meta property="og:image" content="assets/img/logo-fyp.png" />
+  <link rel="icon" href="assets/img/logo-fyp-icono.png" />
+  <link rel="apple-touch-icon" href="assets/img/logo-fyp-icono.png" />
+
+  <!-- La intro sólo se ve una vez por sesión -->
+  <script>
+    try {
+      if (sessionStorage.getItem('fyp_intro_vista') === '1' ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('no-intro');
+      }
+    } catch (e) { document.documentElement.classList.add('no-intro'); }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tailwind.css?v=20261209b" />
+  <link rel="stylesheet" href="styles.css?v=20261209b" />
+</head>
+
+<body class="site-fyp bg-white text-ink font-sans antialiased">
+
+<!-- ============ INTRO 12 s (Saltar intro → / sessionStorage) ============ -->
+<div id="intro" class="intro" role="dialog" aria-label="Animación de bienvenida FYP Store">
+  <div class="intro-stage">
+    <img src="assets/img/logo-fyp-icono.png" alt="" class="intro-icon" aria-hidden="true" />
+    <div class="intro-logo" aria-hidden="true"><span class="intro-fyp">FYP</span><span class="intro-store">STORE</span></div>
+    <div class="intro-rotor" aria-live="off">
+      <div class="intro-slot">
+        <span class="intro-tag" id="introTag"></span>
+        <span class="intro-main" id="introMain"></span>
+        <span class="intro-sub" id="introSub"></span>
+      </div>
+    </div>
+    <p class="intro-final">Distribuidora de Productos Internacionales</p>
+  </div>
+  <button type="button" class="intro-skip" id="introSkip">Saltar intro →</button>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header id="navbar" class="fixed inset-x-0 top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur transition-shadow">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-6 sm:px-6" aria-label="Principal">
+    <a href="#inicio" class="flex items-center gap-3" aria-label="FYP Store, inicio">
+      <img src="assets/img/logo-fyp-icono.png" alt="Logo FYP Store" class="h-10 w-10" />
+      <span class="leading-none">
+        <span class="block whitespace-nowrap font-display text-2xl font-extrabold tracking-tight"><span class="gold-text">FYP STORE</span></span>
+      </span>
+    </a>
+    <ul class="hidden items-center gap-1 text-[13px] font-bold uppercase tracking-[0.12em] text-ink lg:flex">
+      <li><a class="nav-link" href="#inicio">Inicio</a></li>
+      <li><a class="nav-link" href="#productos">Productos</a></li>
+      <li><a class="nav-link" href="#puntos-venta">Puntos de venta</a></li>
+      <li><a class="nav-link" href="#nosotros">Nosotros</a></li>
+      <li><a class="nav-link" href="#contacto">Contacto</a></li>
+    </ul>
+    <div class="flex items-center gap-2 lg:hidden">
+      <button id="menuBtn" type="button" class="rounded-lg p-2 text-ink lg:hidden" aria-expanded="false" aria-controls="mobileMenu" aria-label="Abrir menú">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div id="mobileMenu" class="hidden border-t border-gold/20 bg-white lg:hidden">
+    <ul class="mx-auto grid max-w-7xl gap-1 px-4 py-3 text-sm font-bold uppercase tracking-widest text-ink">
+      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#productos">Productos</a></li>
+      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="popping-jacky.html">Popping Jacky</a></li>
+      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#como-comprar">Cómo comprar</a></li>
+      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#puntos-venta">Puntos de venta</a></li>
+      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#nosotros">Nosotros</a></li>
+      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#faq">Preguntas frecuentes</a></li>
+      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#contacto">Contacto</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- ============ HERO ============ -->
+<section id="inicio" class="hero-fyp relative overflow-hidden pt-28 pb-16 sm:pt-32 lg:pb-24">
+  <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+    <div class="reveal">
+      <h1 class="hero-title">
+        <strong>Productos</strong> internacionales<br /><strong>en tendencia</strong>
+      </h1>
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold">
+          <span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span>
+        </a>
+        <a href="#productos" class="link-arrow">Ver productos ↗</a>
+      </div>
+    </div>
+    <div class="reveal relative">
+      <div class="hero-frame flag-full" id="flagStage" role="img" aria-label="Bandera de Perú">
+        <img class="ff-img is-on" src="assets/img/banderas/pe.svg" alt="" />
+        <img class="ff-img" alt="" />
+        <span class="ff-sheen" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARCAS ============ -->
+<section id="marcas" class="border-y border-gold/20 bg-cream py-7" aria-label="Nuestras marcas">
+  <div class="marquee">
+    <div class="marquee-track">
+      <span class="mq mq-dark"><img src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" /></span>
+      <span class="mq mq-brand"><img src="assets/img/logo-rojito.png" alt="Rojito" /></span>
+      <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+      <span class="mq mq-brand" aria-hidden="true"><img src="assets/img/logo-rojito.png" alt="" /></span>
+      <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+      <span class="mq mq-brand" aria-hidden="true"><img src="assets/img/logo-rojito.png" alt="" /></span>
+      <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+      <span class="mq mq-brand" aria-hidden="true"><img src="assets/img/logo-rojito.png" alt="" /></span>
+      <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+      <span class="mq mq-brand" aria-hidden="true"><img src="assets/img/logo-rojito.png" alt="" /></span>
+      <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+      <span class="mq mq-brand" aria-hidden="true"><img src="assets/img/logo-rojito.png" alt="" /></span>
+      <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+      <span class="mq mq-brand" aria-hidden="true"><img src="assets/img/logo-rojito.png" alt="" /></span>
+      <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+      <span class="mq mq-brand" aria-hidden="true"><img src="assets/img/logo-rojito.png" alt="" /></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUCTOS ============ -->
+<section id="productos" class="py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="section-head reveal">
+      <p class="eyebrow-line">Catálogo</p>
+      <h2 class="section-title">Nuestros productos</h2>
+      <p class="section-sub">Marcas internacionales 100% originales.</p>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <!-- POPPING JACKY -->
+      <a href="popping-jacky.html" class="brand-card brand-pj reveal" aria-label="Ver producto POPPING JACKY">
+        <div class="brand-top">
+          <span class="tag-flag-only" title="Hecho en Taiwán"><img src="assets/img/banderas/tw.svg" alt="Hecho en Taiwán" /></span>
+          <span class="brand-tag brand-tag-solid">Disponible</span>
+        </div>
+        <div class="brand-visual" aria-hidden="true">
+          <span class="brand-glow"></span>
+          <img src="assets/img/lata-mango.png" alt="" /><img src="assets/img/lata-fresa.png" alt="" /><img src="assets/img/lata-durazno.png" alt="" /><img src="assets/img/lata-lychee.png" alt="" />
+        </div>
+        <div class="brand-body">
+          <img src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" class="brand-logo" />
+          <p class="brand-text">Té con perlas de jugo que explotan en tu boca.</p>
+          <ul class="brand-dots" aria-label="4 sabores">
+            <li style="--c:#F97316">Mango</li><li style="--c:#E11D48">Fresa</li><li style="--c:#16A34A">Durazno</li><li style="--c:#0284C7">Lychee</li>
+          </ul>
+          <div class="brand-foot">
+            <p class="brand-price"><small>Desde</small>S/ 8.00</p>
+            <span class="brand-cta">Ver producto <span aria-hidden="true">→</span></span>
+          </div>
+        </div>
+      </a>
+
+      <!-- ROJITO -->
+      <a data-wa="general" href="#" target="_blank" rel="noopener" class="brand-card brand-rojito reveal" aria-label="Consultar por Rojito en WhatsApp">
+        <div class="brand-top">
+          <span class="tag-flag-only" title="España"><img src="assets/img/banderas/es.svg" alt="España" /></span>
+          <span class="brand-tag brand-tag-solid">Próximamente</span>
+        </div>
+        <div class="brand-visual brand-visual-logo" aria-hidden="true">
+          <span class="brand-glow"></span>
+          <img src="assets/img/lata-rojito.png" alt="" class="rojito-can" />
+        </div>
+        <div class="brand-body">
+          <img src="assets/img/logo-rojito-blanco.png" alt="Rojito" class="brand-logo rojito-logo" />
+          <p class="brand-text">Muy pronto en FYP Store. Escríbenos para más información.</p>
+          <p class="alcohol-warn">Tomar bebidas alcohólicas en exceso es dañino</p>
+          <div class="brand-foot">
+            <p class="brand-price brand-price-sm">Consultar</p>
+            <span class="brand-cta">WhatsApp <span aria-hidden="true">→</span></span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="more-brands reveal">
+      <p><strong>¿Buscas otra marca?</strong> Nuestro portafolio crece constantemente.</p>
+      <a data-wa="general" href="#" target="_blank" rel="noopener" class="link-arrow">Consultar catálogo ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CÓMO COMPRAR ============ -->
+<section id="como-comprar" class="bg-cream py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="section-head reveal">
+      <p class="eyebrow-line">Cómo comprar</p>
+      <h2 class="section-title">Pide en 3 pasos</h2>
+    </div>
+    <div class="howto mt-12" id="howto">
+      <!-- Animación: teléfono con 3 escenas -->
+      <div class="phone reveal" aria-hidden="true">
+        <div class="phone-notch"></div>
+        <div class="phone-screen" id="phoneScreen" data-scene="1">
+          <!-- Escena 1 · elegir -->
+          <div class="scene scene-1">
+            <div class="ph-head"><img src="assets/img/logo-fyp-icono.png" alt="" /><span>FYP Store</span><span class="ph-cart">🛒<b id="phCart">0</b></span></div>
+            <div class="ph-grid">
+              <div class="ph-item" style="--c:#F97316"><img src="assets/img/lata-mango.png" alt="" /><span>S/ 8.00</span></div>
+              <div class="ph-item ph-pick" style="--c:#E11D48"><img src="assets/img/lata-fresa.png" alt="" /><span>S/ 8.00</span><i class="ph-plus">+1</i></div>
+              <div class="ph-item ph-pick2" style="--c:#16A34A"><img src="assets/img/lata-durazno.png" alt="" /><span>S/ 8.00</span><i class="ph-plus">+1</i></div>
+              <div class="ph-item" style="--c:#0284C7"><img src="assets/img/lata-lychee.png" alt="" /><span>S/ 8.00</span></div>
+            </div>
+            <div class="ph-bar"><span><b id="phCount">0</b> latas</span><strong>Pedir por WhatsApp</strong></div>
+            <div class="ph-finger"></div>
+          </div>
+          <!-- Escena 2 · WhatsApp -->
+          <div class="scene scene-2">
+            <div class="ph-wa-head"><img src="assets/img/logo-fyp-icono.png" alt="" /><div><strong>FYP Store</strong><small>en línea</small></div></div>
+            <div class="ph-chat">
+              <p class="bub bub-me b1">Hola FYP Store, quiero 1 caja de Popping Jacky 🧋</p>
+              <p class="bub bub-me b2">📍 Te paso mi dirección<br>💳 Pago con Yape</p>
+              <p class="bub bub-typing b3"><i></i><i></i><i></i></p>
+              <p class="bub bub-them b4">¡Listo! Tu pedido sale hoy 🚚</p>
+            </div>
+          </div>
+          <!-- Escena 3 · entrega -->
+          <div class="scene scene-3">
+            <div class="ph-map">
+              <span class="ph-road"></span>
+              <span class="ph-pin">🏠</span>
+              <span class="ph-truck">🚚</span>
+            </div>
+            <div class="ph-done"><span class="ph-check">✓</span><strong>¡Pedido entregado!</strong><small>Rápido, seguro y a tu puerta</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pasos -->
+      <ol class="howto-steps" id="howtoSteps">
+        <li><button type="button" class="howto-step is-active" data-step="1"><span class="step-num">01</span><span><strong>Elige tus productos</strong><small>Por unidad, por caja o en pack distribuidor.</small></span><i class="howto-bar"></i></button></li>
+        <li><button type="button" class="howto-step" data-step="2"><span class="step-num">02</span><span><strong>Escríbenos por WhatsApp</strong><small>Tu pedido, tu dirección y tu forma de pago.</small></span><i class="howto-bar"></i></button></li>
+        <li><button type="button" class="howto-step" data-step="3"><span class="step-num">03</span><span><strong>Recibe tu pedido</strong><small>Entrega rápida en tu ciudad y envíos por agencia a provincias.</small></span><i class="howto-bar"></i></button></li>
+        <li class="pt-2"><a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold"><span>Hacer mi pedido</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span></a></li>
+      </ol>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <div class="info-card reveal">
+        <h3 class="info-title">Medios de pago</h3>
+        <ul class="pay-list mt-5">
+          <li class="pay-chip"><span class="pay-ico pay-ico-img"><img src="assets/img/logo-yape.png" alt="Yape" width="48" height="48" loading="lazy"></span><div class="pay-txt"><strong>Yape</strong></div></li>
+          <li class="pay-chip"><span class="pay-ico pay-ico-img pay-ico-plin"><img src="assets/img/logo-plin.png" alt="Plin" width="48" height="48" loading="lazy"></span><div class="pay-txt"><strong>Plin</strong></div></li>
+          <li class="pay-chip"><span class="pay-ico pay-ico-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18L12 4 3 10z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><div class="pay-txt"><strong>Transferencias</strong></div></li>
+          <li class="pay-chip"><span class="pay-ico pay-ico-svg pay-ico-cash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></span><div class="pay-txt"><strong>Contra entrega</strong></div></li>
+        </ul>
+        <p class="pay-note">Pagos confirmados por WhatsApp. Emitimos boleta o factura electrónica.</p>
+      </div>
+      <div class="info-card reveal">
+        <h3 class="info-title">Cobertura y horario</h3>
+        <ul class="pay-list cov-list mt-5">
+          <li class="pay-chip"><span class="pay-ico pay-ico-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><div class="pay-txt"><strong>Entrega local</strong><span>Delivery el mismo día en tu ciudad</span></div></li>
+          <li class="pay-chip"><span class="pay-ico pay-ico-svg pay-ico-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><div class="pay-txt"><strong>Envíos a todo el Perú</strong><span>Por agencia: Shalom o Marvisur</span></div></li>
+        </ul>
+        <div class="hours-box mt-3">
+          <span class="pay-ico pay-ico-svg pay-ico-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+          <div class="hours-txt">
+            <div class="hours-head"><strong>Horario de atención</strong><span id="openNow" class="inline-flex rounded-full px-2 py-0.5 text-xs font-bold"></span></div>
+            <dl class="hours-grid">
+              <dt>Lun – Vie</dt><dd>9:00 a. m. – 10:00 p. m.</dd>
+              <dt>Sábado</dt><dd>9:00 a. m. – 6:00 p. m.</dd>
+              <dt>Domingo</dt><dd>Cerrado</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PUNTOS DE VENTA ============ -->
+<section id="puntos-venta" class="py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="section-head reveal">
+      <p class="eyebrow-line">¿Dónde encontrarnos?</p>
+      <h2 class="section-title">Puntos de venta oficiales</h2>
+      <p class="section-sub">Tiendas aliadas con stock original abastecido por FYP Store.</p>
+    </div>
+    <div class="pv-filter reveal" id="pvFilters">
+      <div class="pv-selects">
+        <label class="pv-field"><span>Departamento</span><select id="pvDep" aria-label="Departamento"></select></label>
+        <label class="pv-field"><span>Provincia</span><select id="pvProv" aria-label="Provincia" disabled></select></label>
+        <label class="pv-field"><span>Distrito</span><select id="pvDist" aria-label="Distrito" disabled></select></label>
+      </div>
+      <div class="pv-meta">
+        <p id="pvCount" class="pv-count" aria-live="polite"></p>
+        <div class="pv-quick" id="pvQuick" aria-label="Departamentos con puntos de venta"></div>
+        <button type="button" id="pvReset" class="pv-reset" hidden>Ver todo el Perú ×</button>
+      </div>
+    </div>
+    <div id="pvGrid" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ NEGOCIOS (B2B) ============ -->
+<section id="registro" class="b2b bg-cream py-20 sm:py-24">
+  <div class="b2b-wrap mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2">
+    <div class="b2b-left reveal">
+      <p class="eyebrow-line">Para negocios</p>
+      <h2 class="section-title !text-left">Conviértete en punto de venta oficial</h2>
+      <p class="mt-4 text-lg text-neutral-600">Bodegas, cafeterías, minimarkets y restobares de todo el Perú.</p>
+      <div class="b2b-stage" aria-hidden="true">
+        <svg class="b2b-lines" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="50" y1="50" x2="14" y2="22" style="--d:0s"/><line x1="50" y1="50" x2="86" y2="20" style="--d:0.4s"/><line x1="50" y1="50" x2="8" y2="62" style="--d:0.8s"/><line x1="50" y1="50" x2="92" y2="60" style="--d:1.2s"/><line x1="50" y1="50" x2="30" y2="88" style="--d:1.6s"/><line x1="50" y1="50" x2="72" y2="88" style="--d:2.0s"/></svg>
+        <div class="b2b-core"><span class="b2b-ring"></span><span class="b2b-ring b2b-ring2"></span><img src="assets/img/logo-fyp-tienda.png" alt=""></div>
+        <span class="b2b-sat " style="--x:14%;--y:22%;--d:0s">Bodega</span><span class="b2b-sat " style="--x:86%;--y:20%;--d:0.4s">Minimarket</span><span class="b2b-sat " style="--x:8%;--y:62%;--d:0.8s">Cafetería</span><span class="b2b-sat " style="--x:92%;--y:60%;--d:1.2s">Restobar</span><span class="b2b-sat " style="--x:30%;--y:88%;--d:1.6s">Tienda</span><span class="b2b-sat b2b-sat-you" style="--x:72%;--y:88%;--d:2.0s">+ Tu negocio</span>
+      </div>
+      <ul class="b2b-perks">
+        <li><span class="b2b-pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span>Precios de distribuidor</li>
+        <li><span class="b2b-pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg></span>Parante gratis con Pack</li>
+        <li><span class="b2b-pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>Directorio y redes</li>
+        <li><span class="b2b-pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>Boleta o factura</li>
+      </ul>
+    </div>
+    <form id="b2bForm" class="form-card b2b-form reveal" novalidate>
+      <div class="b2b-form-head">
+        <div><p class="b2b-form-title">Registra tu negocio</p><p class="text-sm font-semibold text-neutral-500">5 datos y te contactamos por WhatsApp.</p></div>
+        <span class="b2b-form-badge">Gratis</span>
+      </div>
+      <label class="field">Nombre del negocio *
+        <input name="negocio" required maxlength="80" placeholder="Ej. Minimarket El Sol" />
+        <span class="err"></span>
+      </label>
+      <label class="field">Rubro *
+        <select name="rubro" required>
+          <option value="">Selecciona</option>
+          <option>Bodega</option><option>Minimarket</option><option>Cafetería</option><option>Restobar</option><option>Tienda temática</option><option>Otro</option>
+        </select>
+        <span class="err"></span>
+      </label>
+      <fieldset class="b2b-ubi">
+        <legend>Ubicación de tu negocio *</legend>
+        <div class="b2b-ubi-grid">
+          <label class="field">Departamento<select name="departamento" required></select><span class="err"></span></label>
+          <label class="field">Provincia<select name="provincia" required disabled></select><span class="err"></span></label>
+          <label class="field">Distrito<select name="distrito" required disabled></select><span class="err"></span></label>
+        </div>
+      </fieldset>
+      <label class="field">WhatsApp de contacto *
+        <div class="flex"><span class="rounded-l-xl border border-r-0 border-neutral-300 bg-neutral-100 px-3 py-3 text-sm font-semibold text-neutral-500">+51</span>
+        <input name="whatsapp" required inputmode="numeric" maxlength="11" placeholder="9__ ___ ___" class="!rounded-l-none" /></div>
+        <span class="err"></span>
+      </label>
+      <fieldset class="field">
+        <legend>Interés *</legend>
+        <div class="b2b-opts">
+          <label class="b2b-opt"><input type="radio" name="interes" value="Solicitar visita comercial" checked /><span><strong>Solicitar visita comercial</strong></span></label>
+          <label class="b2b-opt"><input type="radio" name="interes" value="Comprar 1 caja (24 bebidas — S/ 144.00 con envío gratuito)" /><span><strong>Comprar 1 caja</strong><small>24 bebidas — S/ 144.00</small></span></label>
+          <label class="b2b-opt"><input type="radio" name="interes" value="Pack Distribuidor de 4 cajas con parante (96 bebidas — S/ 480.00 con envío gratuito)" /><span><strong>Pack Distribuidor 4 cajas + parante</strong><small>S/ 480.00</small></span></label>
+        </div>
+      </fieldset>
+      <button type="submit" class="btn btn-gold b2b-submit justify-center">Enviar registro</button>
+      <p class="text-xs text-neutral-400">Tus datos se usan solo para atender tu solicitud. <button type="button" class="underline" data-open="modalPrivacidad">Política de Privacidad</button></p>
+      <div id="b2bOk" class="hidden rounded-2xl bg-green-50 p-4 text-sm text-green-800" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ============ NOSOTROS (texto completo) ============ -->
+<section id="nosotros" class="py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
+      <div class="reveal">
+        <p class="eyebrow-line">Nosotros</p>
+        <h2 class="section-title !text-left">Tu socio en distribución internacional</h2>
+        <p class="mt-5 text-lg text-neutral-600"><strong class="text-ink">FYP Store</strong> importa y distribuye productos internacionales 100% originales para tiendas y consumidores de todo el Perú.</p>
+        <div class="about-pillars">
+          <article class="pillar"><span class="pillar-n">01</span><h3>Productos originales</h3><p>Con registro sanitario, boleta y factura.</p></article>
+          <article class="pillar"><span class="pillar-n">02</span><h3>Envíos a todo el Perú</h3><p>Entrega local y agencia a provincias.</p></article>
+          <article class="pillar"><span class="pillar-n">03</span><h3>Alianza comercial</h3><p>Precios de distribuidor y material publicitario.</p></article>
+        </div>
+        <div class="about-event"><p><strong class="text-ink">Ferias y eventos:</strong> llevamos degustación y venta a tu evento.</p><a data-wa="eventos" href="#" target="_blank" rel="noopener" class="btn btn-gold about-event-btn">Invítanos →</a></div>
+      </div>
+      <aside class="reveal">
+        <div class="fyp-card fyp-anim" id="fypAnim">
+          <div class="fyp-anim-head">
+            <p class="text-xs font-bold uppercase tracking-widest text-gold-dark">¿Qué significa FYP?</p>
+          </div>
+          <p class="fyp-tagline">Significa lo que tú quieras entender</p>
+          <div class="fyp-letters" aria-hidden="true"><span>F</span><span>Y</span><span>P</span></div>
+          <div class="fyp-slot" aria-live="polite">
+            <span class="fyp-lang" id="fypLang">ESPAÑOL</span>
+            <p class="fyp-main" id="fypMain">Favoritos Y Primicias</p>
+            <p class="fyp-sub" id="fypSub">Lo mejor del mundo, primero para ti</p>
+          </div>
+          <div class="fyp-progress"><i id="fypBar"></i></div>
+          <ul id="fypMeanings" class="fyp-chips" aria-label="Idiomas"></ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="bg-cream py-20 sm:py-24">
+  <div class="mx-auto max-w-4xl px-4 sm:px-6">
+    <div class="section-head reveal">
+      <p class="eyebrow-line">Ayuda</p>
+      <h2 class="section-title">Preguntas frecuentes</h2>
+      <p class="section-sub">Respuestas rápidas sobre compras, pagos y envíos.</p>
+    </div>
+    <div id="faqList" data-groups="general,pagos,cobertura" class="mt-8"></div>
+    <p class="faq-more">¿No encuentras tu respuesta? <a data-wa="general" href="#" target="_blank" rel="noopener">Escríbenos por WhatsApp →</a></p>
+  </div>
+</section>
+
+<!-- ============ CONTACTO ============ -->
+<section id="contacto" class="contact py-20 sm:py-24">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="contact-panel contact-formal reveal">
+      <div class="contact-copy">
+        <p class="contact-eyebrow">Contacto comercial</p>
+        <h2 class="contact-title">Hablemos de <span>tu negocio</span></h2>
+        <p class="contact-sub">Atención al por mayor y menor en todo el Perú.</p>
+        <a data-wa="general" href="#" target="_blank" rel="noopener" class="contact-cta"><span class="contact-cta-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.45 9.45 0 0 1-4.82-1.32l-.35-.21-3.58.94.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.22 4.25-9.47 9.48-9.47a9.4 9.4 0 0 1 6.7 2.78 9.4 9.4 0 0 1 2.77 6.7c0 5.23-4.25 9.47-9.47 9.47zm8.06-17.53A11.32 11.32 0 0 0 12.04.64C5.76.64.65 5.75.65 12.03c0 2.01.52 3.97 1.52 5.7L.55 23.64l6.04-1.58a11.36 11.36 0 0 0 5.44 1.39h.01c6.28 0 11.39-5.11 11.39-11.39 0-3.04-1.18-5.9-3.33-8.05z"/></svg></span><span><b class="contact-cta-label">WHATSAPP</b></span><span class="contact-cta-arrow" aria-hidden="true">→</span></a>
+        <div class="contact-social"><span>Síguenos</span><div class="flex gap-3" data-social></div></div>
+      </div>
+      <div class="contact-map" aria-hidden="true">
+        <svg viewBox="-20 -10 440 607" class="pm-svg">
+          <defs>
+            <linearGradient id="pmFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8C766" stop-opacity=".16"/><stop offset="1" stop-color="#A07C14" stop-opacity=".05"/></linearGradient>
+            <linearGradient id="pmStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DC8A"/><stop offset="1" stop-color="#A07C14"/></linearGradient>
+          </defs>
+          <path class="pm-country" d="M359.6,134.5L359.4,136.6L358.3,137.4L356.7,137.6L354.4,136.1L352.6,136.5L350.9,136.6L348.4,134.9L347.6,133.1L345.7,131.7L341.7,132.3L338.4,132.3L335.7,132.0L333.2,132.5L331.1,134.3L329.5,136.4L327.7,138.1L322.3,139.4L319.4,139.4L316.8,140.5L313.0,141.0L310.4,142.0L305.7,142.5L300.2,143.1L297.0,144.6L295.8,145.3L292.7,147.5L287.1,150.9L284.1,152.1L280.4,155.8L276.0,159.3L273.2,161.1L269.0,162.0L267.2,162.9L266.6,164.0L266.9,165.3L266.2,168.7L264.9,174.9L264.5,177.9L264.3,179.3L261.5,184.3L258.5,188.9L257.0,192.0L256.1,194.2L257.1,196.1L258.3,199.4L259.3,202.1L259.6,203.9L259.3,206.0L258.1,207.9L256.0,209.1L253.4,209.5L247.8,212.8L241.7,217.8L239.6,220.1L239.0,222.2L238.1,225.7L238.6,227.4L239.6,228.6L240.8,231.5L240.9,233.0L240.0,233.9L238.1,234.0L236.7,234.3L235.4,235.1L234.3,234.9L233.1,235.3L233.1,236.5L233.5,237.9L233.4,239.3L232.6,240.3L232.0,240.9L232.6,241.9L233.7,242.7L235.3,244.1L237.7,246.8L239.4,247.3L240.9,248.2L241.0,249.7L240.5,251.2L239.2,251.8L239.0,253.1L240.9,254.7L242.0,255.8L243.3,257.5L244.3,259.8L244.3,261.3L245.5,263.2L246.2,264.7L246.2,266.3L248.2,267.8L249.9,268.9L251.0,269.9L252.2,270.5L252.5,271.6L252.4,273.3L254.1,276.1L257.3,278.2L259.8,281.3L261.4,283.4L264.4,287.0L264.5,291.1L260.8,295.7L257.0,300.4L263.2,300.3L269.6,300.4L276.2,301.7L280.6,303.0L283.2,303.6L285.1,305.0L286.1,307.4L286.9,309.3L287.0,312.1L289.8,314.3L289.6,316.4L289.5,319.4L290.7,319.5L298.8,319.5L307.7,319.5L316.1,318.9L319.3,318.2L323.2,314.6L325.6,313.4L327.8,311.8L330.6,308.7L332.7,307.3L334.5,305.5L337.2,303.8L338.3,302.5L339.2,302.1L341.4,301.3L340.5,302.9L339.8,304.7L339.6,307.1L340.6,309.8L339.7,311.8L338.3,313.6L338.3,318.3L338.3,325.1L338.3,330.9L338.2,338.0L338.2,346.2L338.2,351.7L339.7,350.6L341.6,349.6L344.2,352.1L346.0,353.2L347.6,353.5L349.3,353.4L351.5,352.8L356.4,350.8L359.7,349.1L363.6,349.2L368.8,349.8L371.8,349.8L375.8,356.7L378.6,361.8L381.9,367.7L384.6,372.3L388.6,379.4L392.1,385.5L395.8,392.1L400.0,399.5L398.7,401.4L397.6,402.9L397.7,405.4L396.0,406.8L394.3,407.6L392.1,409.7L390.8,411.6L390.7,414.2L391.0,427.7L390.7,431.4L389.5,434.5L388.4,436.1L387.7,437.3L389.4,440.4L390.9,446.7L392.0,448.0L393.5,450.5L394.2,453.0L393.9,453.9L391.0,455.0L390.0,456.0L389.6,459.6L388.4,460.9L386.3,462.6L385.0,464.5L383.8,465.9L382.7,466.7L382.1,469.0L381.3,471.4L378.7,473.0L378.3,476.0L378.3,478.4L379.6,480.8L384.2,485.9L384.6,487.1L382.0,490.3L380.5,492.4L376.9,498.9L376.8,500.1L377.7,503.2L383.3,516.4L384.2,517.5L385.9,518.8L388.6,518.6L392.8,520.0L394.9,521.6L395.1,522.5L394.6,523.0L392.4,524.1L389.9,525.5L389.1,526.9L388.8,529.1L389.4,532.2L388.4,533.2L385.9,534.5L383.8,536.3L381.7,539.2L378.0,543.7L376.8,545.0L376.2,546.5L374.2,547.0L370.3,550.1L369.7,551.6L370.3,553.1L372.2,554.4L373.6,556.2L373.9,558.4L373.9,559.9L371.5,562.1L368.5,564.5L364.6,565.0L363.1,566.2L363.5,568.8L364.7,572.5L364.7,575.4L363.6,578.7L360.8,582.4L356.6,584.8L352.6,586.2L349.6,586.2L346.5,586.4L345.2,586.8L343.0,584.6L332.6,577.4L328.7,573.6L325.1,571.7L316.2,565.6L315.3,563.6L314.3,557.2L313.0,555.4L310.1,553.1L302.3,550.1L299.4,548.5L296.3,545.7L291.7,543.7L286.7,539.7L283.8,536.5L280.5,534.3L270.1,531.3L265.0,528.3L255.3,524.1L251.0,521.4L240.6,518.1L237.6,516.5L227.3,508.8L220.3,506.3L214.5,502.0L197.0,492.8L194.3,489.8L191.7,485.3L187.8,482.6L183.5,476.3L177.0,472.7L170.9,467.8L168.6,463.4L164.5,457.8L163.2,454.8L159.6,451.8L159.4,445.8L156.9,443.1L158.7,441.8L160.6,441.2L163.0,432.0L161.6,427.4L155.3,419.0L152.9,415.0L151.2,409.8L148.7,406.7L144.8,400.3L142.4,394.6L137.3,390.4L135.9,388.9L135.1,386.8L132.3,385.4L132.2,381.0L130.2,372.6L127.4,368.4L117.1,360.6L116.9,357.5L116.1,352.0L113.8,346.1L102.6,327.6L99.6,322.1L96.8,313.2L94.3,308.1L91.4,299.1L87.2,292.2L84.5,286.3L81.6,278.9L81.4,274.9L76.3,268.1L73.5,261.9L68.8,256.7L64.0,252.7L61.9,249.9L55.3,236.5L54.4,232.6L49.9,225.2L45.3,219.9L42.5,215.7L38.8,211.9L16.6,200.1L8.8,195.2L6.1,192.8L5.0,189.2L5.5,187.1L7.7,185.1L10.9,186.6L12.9,185.9L14.3,183.3L14.5,179.3L12.5,174.2L5.4,164.3L5.9,162.2L7.3,159.9L4.6,155.1L1.5,151.3L0.0,148.4L1.7,137.2L3.3,134.4L14.1,123.1L17.1,118.3L21.6,115.3L26.4,110.8L32.0,107.3L32.9,107.9L33.7,108.5L33.7,109.6L33.9,110.6L34.5,111.6L34.6,113.4L35.3,114.5L35.4,115.8L35.4,117.7L35.1,118.5L35.4,120.1L36.7,123.0L36.2,123.9L34.9,124.5L33.8,125.3L32.7,127.1L31.0,127.0L28.5,126.2L26.8,127.2L26.2,129.2L26.6,130.7L26.9,132.2L27.9,133.5L31.1,133.6L28.2,137.7L26.9,139.5L27.2,140.7L28.9,141.7L30.2,141.8L33.0,140.3L34.9,138.1L36.1,136.9L37.9,136.4L40.3,137.4L43.5,139.4L47.2,141.2L48.7,142.2L51.5,141.9L53.7,141.5L55.7,143.0L57.6,144.2L58.1,148.4L59.5,151.5L61.2,153.8L63.4,156.7L65.5,157.6L68.0,157.6L71.5,158.7L72.9,158.0L74.1,156.1L74.7,154.9L76.5,154.4L76.6,153.2L76.3,151.6L76.8,149.8L78.3,148.3L82.1,145.9L83.8,144.9L84.2,143.5L84.9,141.6L84.6,140.5L83.9,139.2L84.0,137.4L85.0,134.9L86.4,132.0L87.6,128.2L88.1,126.5L89.5,125.4L89.9,123.8L90.6,121.9L92.2,119.8L92.2,117.5L92.9,116.5L92.9,113.9L94.6,108.7L94.6,107.6L95.3,107.3L96.5,107.6L97.6,108.9L97.9,110.0L98.3,110.5L99.4,110.4L100.5,109.8L100.4,108.7L99.6,107.7L99.4,107.1L99.7,106.1L101.4,104.0L103.4,101.5L107.5,96.4L110.0,94.3L116.3,92.1L121.1,90.4L125.8,88.8L132.0,86.4L140.9,83.2L147.3,80.9L153.0,76.6L157.4,73.4L161.2,70.6L166.0,67.1L172.3,59.4L176.9,54.1L180.1,50.2L182.4,47.8L184.2,40.9L186.2,33.0L187.1,29.6L187.5,28.3L188.4,28.8L189.4,29.7L190.6,29.7L191.8,29.7L192.5,29.2L191.5,21.4L191.6,19.6L192.1,17.6L192.0,16.5L190.1,14.9L186.9,11.8L185.7,9.0L184.9,6.6L182.7,5.1L180.4,3.7L180.5,2.6L181.9,2.6L185.3,3.7L187.8,3.3L189.6,3.2L191.3,2.1L193.3,0.0L194.5,0.0L196.0,0.3L198.6,2.4L200.2,3.7L202.2,4.7L203.9,5.1L205.6,5.2L206.6,5.1L207.3,6.5L208.1,8.2L210.1,9.4L212.5,10.6L214.5,12.5L215.7,13.7L217.3,15.3L218.8,17.3L220.1,20.9L220.8,23.3L221.6,24.6L221.4,25.9L223.0,28.4L224.2,29.8L226.3,30.7L230.3,31.7L232.4,33.9L234.3,34.8L236.3,37.1L238.1,37.7L240.4,37.6L242.6,38.7L244.3,40.9L245.4,43.6L247.1,45.1L248.0,48.0L247.0,51.2L247.9,53.0L249.7,54.4L252.6,55.9L255.2,55.5L256.6,56.0L257.4,57.4L257.9,59.0L259.1,62.9L259.6,65.4L258.5,67.8L258.2,69.5L258.7,71.7L261.5,72.8L264.0,73.7L265.5,75.4L267.2,75.9L269.6,75.8L272.6,75.4L274.3,74.4L275.5,74.1L276.7,74.5L279.5,75.5L282.8,76.5L285.7,75.9L288.3,75.6L291.0,75.0L293.6,73.2L295.7,73.3L297.3,72.1L299.5,70.1L301.4,68.1L303.0,67.7L305.6,68.6L309.2,70.0L311.2,71.7L312.7,72.2L314.3,73.5L317.4,73.5L320.7,72.9L323.3,70.7L326.0,70.0L327.8,69.5L329.5,69.8L336.1,73.7L338.0,75.8L340.2,76.2L342.2,77.3L345.2,78.5L347.0,79.8L349.1,80.5L350.7,82.3L353.2,83.3L355.5,83.9L356.4,85.3L356.4,86.2L356.2,86.9L353.8,90.5L349.3,97.7L345.2,104.1L338.9,114.3L335.2,119.9L336.1,120.2L341.7,122.7L343.1,122.7L345.1,122.1L346.5,121.1L347.8,121.0L349.0,121.9L350.9,123.2L352.2,126.8L353.2,128.5L355.5,129.9L357.9,132.1L359.6,134.5Z" pathLength="1"/>
+          <g class="pm-routes"><path id="rt0" class="pm-route" d="M22.4,165.1Q40.9,187.4 47.3,215.7" style="--d:0.90s"/><path id="rt1" class="pm-route" d="M47.3,215.7Q55.0,240.3 73.0,258.7" style="--d:0.97s"/><path id="rt2" class="pm-route" d="M73.0,258.7Q119.6,314.3 135.9,385.0" style="--d:1.04s"/><path id="rt3" class="pm-route" d="M47.3,215.7Q163.2,192.3 255.7,118.9" style="--d:1.11s"/><path id="rt4" class="pm-route" d="M255.7,118.9Q253.0,198.1 214.6,267.3" style="--d:1.18s"/><path id="rt5" class="pm-route" d="M214.6,267.3Q190.0,324.0 193.7,385.6" style="--d:1.25s"/><path id="rt6" class="pm-route" d="M135.9,385.0Q164.9,378.4 193.7,385.6" style="--d:1.32s"/><path id="rt7" class="pm-route" d="M193.7,385.6Q205.2,406.9 225.0,420.6" style="--d:1.39s"/><path id="rt8" class="pm-route" d="M225.0,420.6Q262.0,418.0 296.2,432.4" style="--d:1.46s"/><path id="rt9" class="pm-route" d="M135.9,385.0Q176.2,413.5 225.0,420.6" style="--d:1.53s"/><path id="rt10" class="pm-route" d="M296.2,432.4Q335.9,462.1 357.8,506.5" style="--d:1.60s"/><path id="rt11" class="pm-route" d="M225.0,420.6Q254.9,482.8 309.8,524.8" style="--d:1.67s"/><path id="rt12" class="pm-route" d="M296.2,432.4Q314.1,477.0 309.8,524.8" style="--d:1.74s"/><path id="rt13" class="pm-route" d="M309.8,524.8Q336.0,521.4 357.8,506.5" style="--d:1.81s"/><path id="rt14" class="pm-route" d="M309.8,524.8Q336.3,545.5 350.6,576.1" style="--d:1.88s"/><path id="rt15" class="pm-route" d="M357.8,506.5Q345.9,540.4 350.6,576.1" style="--d:1.95s"/><path id="rt16" class="pm-route" d="M214.6,267.3Q275.2,340.1 296.2,432.4" style="--d:2.02s"/><path id="rt17" class="pm-route" d="M296.2,432.4Q343.8,427.9 384.1,402.3" style="--d:2.09s"/><path id="rt18" class="pm-route" d="M384.1,402.3Q383.5,457.6 357.8,506.5" style="--d:2.16s"/><path id="rt19" class="pm-route" d="M47.3,215.7Q103.3,224.4 157.1,206.7" style="--d:2.23s"/><path id="rt20" class="pm-route" d="M157.1,206.7Q195.9,151.0 255.7,118.9" style="--d:2.30s"/><path id="rt21" class="pm-route" d="M157.1,206.7Q145.9,262.4 161.2,317.0" style="--d:2.37s"/><path id="rt22" class="pm-route" d="M161.2,317.0Q185.7,347.4 193.7,385.6" style="--d:2.44s"/><path id="rt23" class="pm-route" d="M161.2,317.0Q193.9,298.6 214.6,267.3" style="--d:2.51s"/></g>
+          <g class="pm-runners"><circle class="pm-runner" r="1.8"><animateMotion dur="2.4s" begin="1.70s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#rt0"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="3.3s" begin="1.84s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#rt2"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="4.2s" begin="1.98s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#rt4"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="2.9s" begin="2.12s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#rt6"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="3.3s" begin="2.19s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#rt7"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="3.8s" begin="2.26s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#rt8"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="2.4s" begin="2.40s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#rt10"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="3.3s" begin="2.54s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#rt12"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="3.8s" begin="2.61s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#rt13"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="4.2s" begin="2.68s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#rt14"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="2.9s" begin="2.82s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#rt16"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="3.8s" begin="2.96s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#rt18"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="2.4s" begin="3.10s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#rt20"/></animateMotion></circle><circle class="pm-runner" r="1.8"><animateMotion dur="3.3s" begin="3.24s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#rt22"/></animateMotion></circle></g>
+          <g class="pm-nodes"><circle class="pm-pulse" cx="22.4" cy="165.1" r="4" style="--d:0.00s"/><circle class="pm-node" cx="22.4" cy="165.1" r="3.6"/><circle class="pm-pulse" cx="47.3" cy="215.7" r="4" style="--d:0.37s"/><circle class="pm-node" cx="47.3" cy="215.7" r="3.6"/><circle class="pm-pulse" cx="73.0" cy="258.7" r="4" style="--d:0.74s"/><circle class="pm-node" cx="73.0" cy="258.7" r="3.6"/><circle class="pm-pulse" cx="255.7" cy="118.9" r="4" style="--d:1.11s"/><circle class="pm-node" cx="255.7" cy="118.9" r="3.6"/><circle class="pm-pulse" cx="214.6" cy="267.3" r="4" style="--d:1.48s"/><circle class="pm-node" cx="214.6" cy="267.3" r="3.6"/><circle class="pm-pulse" cx="135.9" cy="385.0" r="4" style="--d:1.85s"/><circle class="pm-node" cx="135.9" cy="385.0" r="3.6"/><circle class="pm-pulse" cx="193.7" cy="385.6" r="4" style="--d:2.22s"/><circle class="pm-node" cx="193.7" cy="385.6" r="3.6"/><circle class="pm-pulse" cx="225.0" cy="420.6" r="4" style="--d:2.59s"/><circle class="pm-node" cx="225.0" cy="420.6" r="3.6"/><circle class="pm-pulse" cx="296.2" cy="432.4" r="4" style="--d:2.96s"/><circle class="pm-node" cx="296.2" cy="432.4" r="3.6"/><circle class="pm-pulse" cx="309.8" cy="524.8" r="4" style="--d:0.33s"/><circle class="pm-node" cx="309.8" cy="524.8" r="3.6"/><circle class="pm-pulse" cx="357.8" cy="506.5" r="4" style="--d:0.70s"/><circle class="pm-node" cx="357.8" cy="506.5" r="3.6"/><circle class="pm-pulse" cx="350.6" cy="576.1" r="4" style="--d:1.07s"/><circle class="pm-node" cx="350.6" cy="576.1" r="3.6"/><circle class="pm-pulse" cx="384.1" cy="402.3" r="4" style="--d:1.44s"/><circle class="pm-node" cx="384.1" cy="402.3" r="3.6"/><circle class="pm-pulse" cx="157.1" cy="206.7" r="4" style="--d:1.81s"/><circle class="pm-node" cx="157.1" cy="206.7" r="3.6"/><circle class="pm-pulse" cx="161.2" cy="317.0" r="4" style="--d:2.18s"/><circle class="pm-node" cx="161.2" cy="317.0" r="3.6"/></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER LEGAL ============ -->
+<footer class="site-footer ft">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <div class="flex items-center gap-3">
+          <img src="assets/img/logo-fyp-icono.png" alt="Logo FYP Store" class="h-12 w-12" loading="lazy" />
+          <p class="font-display text-xl font-extrabold"><span class="gold-text">FYP STORE</span></p>
+        </div>
+        <div class="mt-5 flex gap-3" data-social></div>
+      </div>
+      <div>
+        <p class="foot-h">Productos</p>
+        <ul class="ft-list">
+          <li><a class="footer-link" href="popping-jacky.html">Popping Jacky</a></li>
+          <li><a class="footer-link" href="#productos">Catálogo</a></li>
+          <li><a class="footer-link" href="#registro">Para negocios</a></li>
+          <li><a class="footer-link" href="#puntos-venta">Puntos de venta</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h">Ayuda</p>
+        <ul class="ft-list">
+          <li><a class="footer-link" href="#como-comprar">Cómo comprar</a></li>
+          <li><a class="footer-link" href="#faq">Preguntas frecuentes</a></li>
+          <li><button type="button" class="footer-link" data-open="modalTerminos">Términos y condiciones</button></li>
+          <li><button type="button" class="footer-link" data-open="modalPrivacidad">Política de privacidad</button></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h">Atención al cliente</p>
+        <ul class="ft-list">
+          <li class="text-neutral-600">Lun – Vie · 9:00 a. m. – 10:00 p. m.</li>
+          <li class="text-neutral-600">Sábado · 9:00 a. m. – 6:00 p. m.</li>
+        </ul>
+        <button type="button" data-open="modalReclamos" class="libro-btn mt-4">
+        <svg viewBox="0 0 48 48" class="h-11 w-11 shrink-0" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="4" fill="#fff"/><path d="M14 14h20v22H14z" fill="none" stroke="#E11D48" stroke-width="3"/><path d="M18 20h12M18 25h12M18 30h8" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <span><strong class="block text-sm text-white">LIBRO DE RECLAMACIONES</strong><span class="text-xs text-white/80">Registrar reclamo o queja →</span></span>
+      </button>
+      </div>
+    </div>
+  </div>
+  <div class="ft-bottom">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
+      <p>© <span id="year"></span> FYP Store. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>
+
+<a data-wa="general" href="#" target="_blank" rel="noopener" class="wa-float" aria-label="Cotizar por WhatsApp"><span data-wa-icon></span><span class="wa-float-txt">Cotizar</span></a>
+
+<!-- ============ MODALES ============ -->
+<!-- Términos y Condiciones -->
+<dialog id="modalTerminos" class="modal" aria-labelledby="tTitle">
+  <div class="modal-box prose-legal">
+    <button type="button" class="modal-x" data-close aria-label="Cerrar">✕</button>
+    <h2 id="tTitle">Términos y Condiciones de Compra, Envío y Conservación — FYP Store</h2>
+    <h3>1. Identificación y alcance</h3>
+    <p>El presente sitio web es operado por Porras Cerron Farid Jeanpierre (RUC 10776901666), bajo la marca comercial FYP Store (@fypstorepe), distribuidora autorizada de bebidas POPPING JACKY en la región Junín. Toda compra realizada mediante nuestra web o canales oficiales de WhatsApp (+51 989 072 351) se rige por estos términos y cuenta con emisión de Boleta o Factura Electrónica.</p>
+    <h3>2. Cobertura y modalidades de envío</h3>
+    <ul>
+      <li><strong>Delivery local (El Tambo y Huancayo Metropolitano):</strong> entregas programadas el mismo día o dentro de las 24 horas hábiles posteriores a la confirmación del pago.</li>
+      <li><strong>Envíos a provincias de Junín y nivel nacional:</strong> despachos a través de agencias de transporte terrestre (Shalom, Marvisur u otra agencia coordinada con el cliente). El costo de flete interprovincial corre por cuenta del comprador salvo promoción expresa.</li>
+    </ul>
+    <h3>3. Revisión obligatoria de cajas al recibir</h3>
+    <p>Al momento de recibir el pedido (ya sea mediante reparto local o recojo en agencia de transporte), el cliente o encargado del local comercial debe revisar de inmediato que las cajas estén selladas, completas y sin signos de aplastamiento, abolladuras severas o filtraciones. Cualquier observación externa debe registrarse en el acto de la recepción mediante fotografía o video enviado al WhatsApp +51 989 072 351. Una vez firmada la conformidad de entrega o retirado el pedido sin observaciones, se entiende recibido a entera satisfacción.</p>
+    <h3>4. Conservación y almacenamiento del producto</h3>
+    <p>Las bebidas POPPING JACKY (latas de aluminio de 240 ml con té y perlas de jugo popping boba) deben conservarse en un ambiente limpio, fresco, seco y alejado de la luz solar directa o fuentes de calor. No congelar las latas cerradas. Se recomienda refrigerar antes de consumir para disfrutar su mejor sabor y respetar la fecha de vencimiento impresa en la base de cada envase.</p>
+    <h3>5. Cambios y devoluciones</h3>
+    <p>Por tratarse de productos alimenticios y bebidas selladas, solo se aceptan cambios o reposiciones en caso de defectos de fábrica comprobables, error en los sabores despachados respecto a la orden de compra o daños ocurridos antes de la entrega debidamente reportados al momento de recibir el pedido.</p>
+  </div>
+</dialog>
+
+<!-- Política de Privacidad -->
+<dialog id="modalPrivacidad" class="modal" aria-labelledby="pTitle">
+  <div class="modal-box prose-legal">
+    <button type="button" class="modal-x" data-close aria-label="Cerrar">✕</button>
+    <h2 id="pTitle">Política de Privacidad y Tratamiento de Datos Personales — FYP Store</h2>
+    <h3>1. Responsable del tratamiento de datos</h3>
+    <p>En cumplimiento de la Ley N° 29733 (Ley de Protección de Datos Personales del Perú) y su Reglamento, informamos que los datos personales proporcionados en esta página web son recopilados y resguardados por Porras Cerron Farid Jeanpierre (FYP Store – RUC 10776901666), con domicilio en Jr. 28 de Julio N° 935, Chilca – Huancayo, Junín.</p>
+    <h3>2. Datos recopilados en nuestros formularios</h3>
+    <p>A través de nuestros formularios de contacto, cotización mayorista, pedidos y Libro de Reclamaciones Virtual, podemos solicitar únicamente los datos necesarios para atenderte: nombres y apellidos o razón social, número de DNI o RUC, teléfono/WhatsApp, correo electrónico y dirección de entrega.</p>
+    <h3>3. Finalidad del uso de tus datos</h3>
+    <p>Tus datos personales serán utilizados exclusivamente para: (a) procesar, confirmar y entregar tus pedidos minoristas o mayoristas; (b) emitir boletas o facturas electrónicas; (c) gestionar la incorporación de tu negocio como punto de venta aliado; (d) atender consultas, reclamos o quejas; y (e) enviarte catálogos o promociones de nuevos sabores únicamente si nos brindaste tu autorización expresa.</p>
+    <h3>4. Confidencialidad y terceros</h3>
+    <p>FYP Store no vende, alquila ni comercializa tus datos personales bajo ninguna circunstancia. Únicamente compartiremos los datos estrictamente indispensables de despacho (nombre, documento de identidad, teléfono y ciudad de destino) con la empresa de transporte (como Shalom o Marvisur) cuando solicites un envío a provincia.</p>
+    <h3>5. Derechos del usuario (derechos ARCO)</h3>
+    <p>Como titular de tus datos personales, puedes ejercer en cualquier momento tus derechos de Acceso, Rectificación, Cancelación u Oposición (ARCO) enviando una solicitud directa a nuestro WhatsApp oficial +51 989 072 351 o a través de nuestros canales de contacto en www.poppingjacky.fun.</p>
+  </div>
+</dialog>
+
+<!-- Libro de Reclamaciones Virtual -->
+<dialog id="modalReclamos" class="modal modal-wide" aria-labelledby="lrTitle">
+  <div class="modal-box">
+    <button type="button" class="modal-x" data-close aria-label="Cerrar">✕</button>
+    <div id="lrFormWrap">
+      <header class="lr-head">
+        <p class="text-xs font-bold uppercase tracking-widest text-fresa">Libro de Reclamaciones Virtual</p>
+        <h2 id="lrTitle" class="font-display text-2xl font-extrabold text-navy">Hoja de Reclamación Virtual N° <span id="lrCode">0001-2026</span></h2>
+        <p class="text-sm text-neutral-500">Fecha y hora: <span id="lrDate"></span></p>
+        <p class="mt-2 text-sm text-neutral-600"><strong>Proveedor:</strong> Porras Cerron Farid Jeanpierre (FYP Store) · <strong>RUC:</strong> 10776901666<br /><strong>Dirección:</strong> Jr. 28 de Julio N° 935, Chilca – Huancayo, Junín (Sede Operativa: El Tambo – Huancayo)</p>
+      </header>
+
+      <form id="lrForm" class="mt-6 grid gap-6" novalidate>
+        <fieldset class="lr-block">
+          <legend>1. Identificación del consumidor reclamante</legend>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="field sm:col-span-2">Nombres y apellidos completos *<input name="nombre" required maxlength="120" autocomplete="name" /><span class="err"></span></label>
+            <label class="field">Tipo de documento *
+              <select name="tipoDoc" required><option value="DNI">DNI</option><option value="CE">Carné de Extranjería (CE)</option><option value="Pasaporte">Pasaporte</option><option value="RUC">RUC</option></select>
+            </label>
+            <label class="field">N° de documento *<input name="numDoc" required maxlength="12" /><span class="err"></span></label>
+            <label class="field">Teléfono / WhatsApp *<input name="telefono" required inputmode="numeric" maxlength="11" placeholder="9________" /><span class="err"></span></label>
+            <label class="field">Correo electrónico *<input name="email" type="email" required autocomplete="email" placeholder="Para enviarte la constancia" /><span class="err"></span></label>
+            <label class="field sm:col-span-2">Domicilio *<input name="domicilio" required maxlength="160" autocomplete="street-address" /><span class="err"></span></label>
+            <label class="radio sm:col-span-2"><input type="checkbox" name="menor" id="lrMenor" /> Soy menor de edad (completar datos del padre, madre o apoderado)</label>
+            <div id="lrApoderado" class="hidden grid gap-4 sm:col-span-2 sm:grid-cols-3">
+              <label class="field">Nombres del apoderado<input name="apNombre" maxlength="120" /><span class="err"></span></label>
+              <label class="field">DNI del apoderado<input name="apDni" inputmode="numeric" maxlength="8" /><span class="err"></span></label>
+              <label class="field">Teléfono del apoderado<input name="apTel" inputmode="numeric" maxlength="11" /><span class="err"></span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="lr-block">
+          <legend>2. Identificación del bien contratado</legend>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="field">Tipo *
+              <div class="flex gap-4 pt-1">
+                <label class="radio"><input type="radio" name="tipoBien" value="PRODUCTO" required /> Producto</label>
+                <label class="radio"><input type="radio" name="tipoBien" value="SERVICIO" /> Servicio</label>
+              </div>
+              <span class="err" data-for="tipoBien"></span>
+            </div>
+            <label class="field">Monto reclamado (S/)<input name="monto" inputmode="decimal" placeholder="0.00" /><span class="err"></span></label>
+            <label class="field sm:col-span-2">Descripción *<input name="descripcion" required maxlength="200" placeholder="Ej. Latas POPPING JACKY 240 ml / Caja x 24 u. / N° de Boleta o Factura Electrónica" /><span class="err"></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="lr-block">
+          <legend>3. Detalle de la reclamación y pedido</legend>
+          <div class="grid gap-3">
+            <label class="radio items-start"><input type="radio" name="tipoRec" value="RECLAMO" required /> <span><strong>RECLAMO:</strong> disconformidad relacionada directamente con los productos o servicios adquiridos.</span></label>
+            <label class="radio items-start"><input type="radio" name="tipoRec" value="QUEJA" /> <span><strong>QUEJA:</strong> disconformidad no relacionada a los productos; o malestar respecto a la atención al público.</span></label>
+            <span class="err" data-for="tipoRec"></span>
+            <label class="field">Detalle del reclamo o queja *<textarea name="detalle" required rows="4" maxlength="2000"></textarea><span class="err"></span></label>
+            <label class="field">Pedido del consumidor *<textarea name="pedido" required rows="3" maxlength="1000"></textarea><span class="err"></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="lr-block">
+          <legend>4. Declaración y plazo de respuesta</legend>
+          <label class="radio items-start"><input type="checkbox" name="declaro" required /> <span>Declaro ser el titular del servicio/producto y acepto el envío de la constancia a mi correo.</span></label>
+          <span class="err" data-for="declaro"></span>
+          <p class="mt-3 text-xs text-neutral-500"><strong>Nota legal:</strong> la formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante Indecopi. FYP Store dará respuesta en un plazo máximo de quince (15) días hábiles improrrogables.</p>
+        </fieldset>
+
+        <button type="submit" class="btn btn-dark justify-center">Registrar hoja de reclamación</button>
+      </form>
+    </div>
+
+    <div id="lrDone" class="hidden">
+      <div id="lrReceipt" class="lr-receipt"></div>
+      <div class="mt-6 flex flex-wrap gap-3 print:hidden">
+        <button type="button" class="btn btn-dark" id="lrPrint">Imprimir / Guardar PDF</button>
+        <a class="btn btn-ghost-dark" id="lrMail" href="#">Enviar constancia a mi correo</a>
+        <a class="btn btn-wa" id="lrWa" href="#" target="_blank" rel="noopener">Enviar a FYP Store por WhatsApp</a>
+        <button type="button" class="btn btn-link-dark" id="lrNew">Registrar otro reclamo</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="ubigeo-peru.js" defer></script>
+<script src="aliados.js" defer></script>
+<script src="app.js?v=20261209b" defer></script>
+</body>
+</html>
