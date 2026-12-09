@@ -1414,3 +1414,8 @@ html.no-intro .intro { display: none; }
 /* Nosotros: separación del carrusel de marcas */
 .about-sec { padding: 5rem 0 1.5rem; }
 @media (min-width: 640px) { .about-sec { padding: 6rem 0 2rem; } }
+
+/* Texto dorado: destello que lo cruza cada 10 segundos */
+.gold-text { background-image: linear-gradient(105deg, transparent 40%, rgba(255,250,225,.95) 50%, transparent 60%), var(--gold-grad); background-size: 250% 100%, 100% 100%; background-repeat: no-repeat; background-position: 150% 0, 0 0; animation: goldShine 10s ease-in-out infinite 1.5s; }
+@keyframes goldShine { 0% { background-position: 150% 0, 0 0; } 14% { background-position: -50% 0, 0 0; } 100% { background-position: -50% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .gold-text { animation: none; } }
