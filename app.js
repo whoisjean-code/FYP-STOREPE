@@ -10,7 +10,8 @@
   /* ---------------------------------------------------------------
      DATA (fuente única de verdad)
      --------------------------------------------------------------- */
-  const WA_NUMBER = '51989072351';           // +51 989 072 351
+  // WhatsApp: FYP Store +1 (267) 440-1343 · POPPING JACKY +51 989 072 351
+  const WA_NUMBER = document.body.classList.contains('site-pj') ? '51989072351' : '12674401343';
   const PRICE = { unit: 8, box: 144, pack: 480, boxUnits: 24, packBoxes: 4 };
 
   const FLAVORS = [
