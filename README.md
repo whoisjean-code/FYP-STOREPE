@@ -1,5 +1,7 @@
 # Sitio web FYP Store (@fypstorepe) · POPPING JACKY
 
+> **Nuevo:** la web con base de datos y el panel administrativo (ERP + CMS) están en [`plataforma/`](plataforma/README.md). Este sitio estático sigue funcionando hasta que el dominio se mueva a Vercel.
+
 Sitio estático (HTML + CSS + JavaScript puro). No necesita servidor ni base de datos.
 
 ## Estructura

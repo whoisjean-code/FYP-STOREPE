@@ -1,0 +1,214 @@
+"use client";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, Loader2, X, XCircle } from "lucide-react";
+import clsx from "clsx";
+
+export function Tarjeta({ titulo, accion, children, className = "", sinPadding = false }: {
+  titulo?: React.ReactNode; accion?: React.ReactNode; children: React.ReactNode; className?: string; sinPadding?: boolean;
+}) {
+  return (
+    <section className={clsx("rounded-2xl border border-slate-200 bg-white shadow-sm", className)}>
+      {(titulo || accion) && (
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+          {typeof titulo === "string" ? <h2 className="font-display text-base font-bold">{titulo}</h2> : titulo}
+          {accion && <div className="flex flex-wrap items-center gap-2">{accion}</div>}
+        </header>
+      )}
+      <div className={sinPadding ? "" : "p-5"}>{children}</div>
+    </section>
+  );
+}
+
+export function KPI({ etiqueta, valor, detalle, icono, tono = "normal", children }: {
+  etiqueta: string; valor: React.ReactNode; detalle?: React.ReactNode; icono?: React.ReactNode;
+  tono?: "normal" | "alerta" | "exito" | "peligro"; children?: React.ReactNode;
+}) {
+  const tonos = {
+    normal: "border-slate-200 bg-white",
+    alerta: "border-amber-300 bg-amber-50",
+    exito: "border-emerald-200 bg-emerald-50/60",
+    peligro: "border-rose-300 bg-rose-50",
+  };
+  return (
+    <div className={clsx("rounded-2xl border p-4 shadow-sm", tonos[tono])}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{etiqueta}</p>
+        {icono && <span className="text-slate-400">{icono}</span>}
+      </div>
+      <p className="mt-2 font-display text-2xl font-extrabold tracking-tight tabular-nums">{valor}</p>
+      {detalle && <p className="mt-1 text-xs text-slate-500">{detalle}</p>}
+      {children}
+    </div>
+  );
+}
+
+type Variante = "primario" | "secundario" | "peligro" | "fantasma" | "exito";
+export function Boton({ variante = "primario", cargando, className, children, ...props }:
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante; cargando?: boolean }) {
+  const v: Record<Variante, string> = {
+    primario: "bg-marino text-white hover:bg-slate-700",
+    secundario: "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50",
+    peligro: "bg-rose-600 text-white hover:bg-rose-700",
+    fantasma: "text-slate-600 hover:bg-slate-100",
+    exito: "bg-emerald-600 text-white hover:bg-emerald-700",
+  };
+  return (
+    <button
+      {...props}
+      disabled={props.disabled || cargando}
+      className={clsx("inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50", v[variante], className)}
+    >
+      {cargando && <Loader2 className="h-4 w-4 animate-spin" />}
+      {children}
+    </button>
+  );
+}
+
+export function Campo({ etiqueta, ayuda, children, className }: { etiqueta: string; ayuda?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <label className={clsx("block", className)}>
+      <span className="etiqueta">{etiqueta}</span>
+      {children}
+      {ayuda && <span className="mt-1 block text-xs text-slate-500">{ayuda}</span>}
+    </label>
+  );
+}
+
+export function Interruptor({ activo, onChange, etiqueta, deshabilitado }: { activo: boolean; onChange: (v: boolean) => void; etiqueta?: string; deshabilitado?: boolean }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={activo}
+      aria-label={etiqueta}
+      disabled={deshabilitado}
+      onClick={() => onChange(!activo)}
+      className="inline-flex items-center gap-2 text-xs font-semibold disabled:opacity-50"
+    >
+      <span className={clsx("relative h-6 w-11 rounded-full transition", activo ? "bg-emerald-500" : "bg-slate-300")}>
+        <span className={clsx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition", activo ? "left-[22px]" : "left-0.5")} />
+      </span>
+      {etiqueta && <span className={activo ? "text-emerald-700" : "text-slate-500"}>{etiqueta}</span>}
+    </button>
+  );
+}
+
+export function Insignia({ children, color }: { children: React.ReactNode; color?: string }) {
+  const mapa: Record<string, string> = {
+    verde: "bg-emerald-100 text-emerald-800", ambar: "bg-amber-100 text-amber-800", rojo: "bg-rose-100 text-rose-800",
+    azul: "bg-sky-100 text-sky-800", gris: "bg-slate-100 text-slate-700", morado: "bg-violet-100 text-violet-800",
+  };
+  const esHex = color?.startsWith("#");
+  return (
+    <span
+      className={clsx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold", !esHex && mapa[color ?? "gris"])}
+      style={esHex ? { background: `${color}1f`, color } : undefined}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function Modal({ abierto, onCerrar, titulo, children, pie, ancho = "max-w-2xl" }: {
+  abierto: boolean; onCerrar: () => void; titulo: string; children: React.ReactNode; pie?: React.ReactNode; ancho?: string;
+}) {
+  useEffect(() => {
+    if (!abierto) return;
+    const f = (e: KeyboardEvent) => e.key === "Escape" && onCerrar();
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, [abierto, onCerrar]);
+  if (!abierto) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" onMouseDown={onCerrar}>
+      <div
+        role="dialog" aria-modal="true" aria-label={titulo}
+        onMouseDown={(e) => e.stopPropagation()}
+        className={clsx("flex max-h-[95vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl", ancho)}
+      >
+        <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+          <h3 className="font-display text-lg font-bold">{titulo}</h3>
+          <button onClick={onCerrar} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100" aria-label="Cerrar"><X className="h-5 w-5" /></button>
+        </header>
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        {pie && <footer className="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-5 py-3">{pie}</footer>}
+      </div>
+    </div>
+  );
+}
+
+export function Confirmar({ abierto, titulo, mensaje, onConfirmar, onCancelar, textoConfirmar = "Eliminar", cargando }: {
+  abierto: boolean; titulo: string; mensaje: React.ReactNode; onConfirmar: () => void; onCancelar: () => void; textoConfirmar?: string; cargando?: boolean;
+}) {
+  return (
+    <Modal abierto={abierto} onCerrar={onCancelar} titulo={titulo} ancho="max-w-md"
+      pie={<>
+        <Boton variante="secundario" onClick={onCancelar}>Cancelar</Boton>
+        <Boton variante="peligro" onClick={onConfirmar} cargando={cargando}>{textoConfirmar}</Boton>
+      </>}>
+      <div className="flex gap-3">
+        <AlertTriangle className="h-6 w-6 shrink-0 text-rose-500" />
+        <div className="text-sm text-slate-600">{mensaje}</div>
+      </div>
+    </Modal>
+  );
+}
+
+export function Vacio({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">{children}</div>;
+}
+
+export function Cargando() {
+  return <div className="flex items-center justify-center gap-2 p-10 text-sm text-slate-500"><Loader2 className="h-5 w-5 animate-spin" /> Cargando…</div>;
+}
+
+export function Encabezado({ titulo, descripcion, acciones }: { titulo: string; descripcion?: string; acciones?: React.ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">{titulo}</h1>
+        {descripcion && <p className="mt-1 max-w-2xl text-sm text-slate-500">{descripcion}</p>}
+      </div>
+      {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
+    </div>
+  );
+}
+
+// ---------------- Avisos (toasts) ----------------
+type Aviso = { id: number; tipo: "ok" | "error"; texto: string };
+const CtxAvisos = createContext<(tipo: Aviso["tipo"], texto: string) => void>(() => {});
+
+export function ProveedorAvisos({ children }: { children: React.ReactNode }) {
+  const [avisos, setAvisos] = useState<Aviso[]>([]);
+  const n = useRef(0);
+  const avisar = useCallback((tipo: Aviso["tipo"], texto: string) => {
+    const id = ++n.current;
+    setAvisos((a) => [...a, { id, tipo, texto }]);
+    setTimeout(() => setAvisos((a) => a.filter((x) => x.id !== id)), tipo === "error" ? 7000 : 3500);
+  }, []);
+  return (
+    <CtxAvisos.Provider value={avisar}>
+      {children}
+      <div className="fixed bottom-4 right-4 z-[60] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite">
+        {avisos.map((a) => (
+          <div key={a.id} className={clsx("flex items-start gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg",
+            a.tipo === "ok" ? "bg-emerald-600 text-white" : "bg-rose-600 text-white")}>
+            {a.tipo === "ok" ? <CheckCircle2 className="h-5 w-5 shrink-0" /> : <XCircle className="h-5 w-5 shrink-0" />}
+            <span>{a.texto}</span>
+          </div>
+        ))}
+      </div>
+    </CtxAvisos.Provider>
+  );
+}
+export const useAvisos = () => useContext(CtxAvisos);
+
+/** Traduce errores de Supabase/Postgres a mensajes entendibles */
+export function mensajeError(e: unknown): string {
+  const m = (e as { message?: string })?.message ?? String(e);
+  if (/duplicate key|unique/i.test(m)) return "Ya existe un registro con ese código o nombre.";
+  if (/violates foreign key|still referenced/i.test(m)) return "No se puede borrar: hay ventas, compras o ajustes que lo usan. Desactívalo en su lugar.";
+  if (/row-level security|permission denied/i.test(m)) return "Tu usuario no tiene permiso de administrador.";
+  if (/exceeded the maximum allowed size|Payload too large|413/i.test(m)) return "El archivo es muy pesado (máximo 50 MB).";
+  return m;
+}

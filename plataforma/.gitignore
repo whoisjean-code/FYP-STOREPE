@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+# copiados desde ../assets por scripts/copiar-assets.mjs
+public/media/
+supabase/.temp/
+supabase/.branches/
