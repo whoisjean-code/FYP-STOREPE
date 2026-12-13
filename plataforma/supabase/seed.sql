@@ -122,12 +122,12 @@ from (values
   ('Lo que nadie te dice',                    'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-2.mp4', '/media/redes/pj-video-2.jpg', 'GALERIA_SABORES', 2),
   ('Shhh… ¿lo escuchas?',                     'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-3.mp4', '/media/redes/pj-video-3.jpg', 'GALERIA_SABORES', 3),
   ('¿Bebida taiwanesa con música electrónica?','Reel de POPPING JACKY',                'Reel',        '/media/redes/pj-video-4.mp4', '/media/redes/pj-video-4.jpg', 'GALERIA_SABORES', 4),
-  ('POPPING JACKY',                           'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-6.mp4', '/media/redes/pj-video-6.jpg', 'GALERIA_SABORES', 5),
-  ('POPPING JACKY',                           'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-7.mp4', '/media/redes/pj-video-7.jpg', 'GALERIA_SABORES', 6),
-  ('POPPING JACKY × UTP',                     'Activación en la feria de la UTP',      'Feria',       '/media/redes/pj-video-5.mp4', '/media/redes/pj-video-5.jpg', 'FERIAS_EVENTOS',  1),
-  ('En evento',                               'POPPING JACKY en un evento',            'Evento',      '/media/eventos/evento-video-1.mp4', '/media/eventos/evento-video-1.jpg', 'FERIAS_EVENTOS', 2),
-  ('En fiesta',                               'POPPING JACKY en una fiesta',           'Evento',      '/media/eventos/evento-video-2.mp4', '/media/eventos/evento-video-2.jpg', 'FERIAS_EVENTOS', 3),
-  ('Activación con mascota',                  'Activación de POPPING JACKY',           'Evento',      '/media/eventos/evento-video-3.mp4', '/media/eventos/evento-video-3.jpg', 'FERIAS_EVENTOS', 4)
+  ('POPPING JACKY × UTP',                     'Activación en la feria de la UTP',      'Reel',        '/media/redes/pj-video-5.mp4', '/media/redes/pj-video-5.jpg', 'GALERIA_SABORES', 5),
+  ('POPPING JACKY',                           'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-6.mp4', '/media/redes/pj-video-6.jpg', 'GALERIA_SABORES', 6),
+  ('POPPING JACKY',                           'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-7.mp4', '/media/redes/pj-video-7.jpg', 'GALERIA_SABORES', 7),
+  ('En evento',                               'POPPING JACKY en un evento',            'Evento',      '/media/eventos/evento-video-1.mp4', '/media/eventos/evento-video-1.jpg', 'FERIAS_EVENTOS', 1),
+  ('En fiesta',                               'POPPING JACKY en una fiesta',           'Evento',      '/media/eventos/evento-video-2.mp4', '/media/eventos/evento-video-2.jpg', 'FERIAS_EVENTOS', 2),
+  ('Activación con mascota',                  'Activación de POPPING JACKY',           'Evento',      '/media/eventos/evento-video-3.mp4', '/media/eventos/evento-video-3.jpg', 'FERIAS_EVENTOS', 3)
 ) as x(titulo, descripcion, etiqueta, video, thumb, ubicacion, orden)
 where not exists (select 1 from public.videos_web);
 

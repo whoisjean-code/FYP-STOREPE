@@ -104,9 +104,9 @@ export const ESTADOS_CRM = ["Prospecto", "Muestra Entregada", "Cliente Activo", 
 export const RUBROS = ["Cafetería", "Minimarket", "Comida Asiática", "Skincare", "Restobar", "Tienda Temática", "Distribuidor", "Evento", "Otro"] as const;
 export const ZONAS = ["El Tambo", "Huancayo Centro", "Chupaca", "Provincias de Junín"] as const;
 export const UBICACIONES: Record<Video["ubicacion"], string> = {
-  PORTADA_HERO: "Portada Hero",
-  GALERIA_SABORES: "Galería de Sabores",
-  FERIAS_EVENTOS: "Ferias y Eventos",
+  PORTADA_HERO: "Portada Hero (no se muestra en la web actual)",
+  GALERIA_SABORES: "Galería de Sabores (página Popping Jacky)",
+  FERIAS_EVENTOS: "Ferias y Eventos (sección Eventos de la portada)",
 };
 export const TIPOS_COSTO: Record<Gasto["tipo_costo"], string> = {
   FISICO: "Nivel A · Costo físico",

@@ -5,7 +5,7 @@ Aplicación Next.js + Supabase que reemplaza el libro de Excel **POPPING JACKY.x
 
 | Ruta | Qué es |
 |---|---|
-| `/` | Web pública: catálogo por sabor, videos (hero, galería, ferias), planes B2C/B2B, «¿Dónde encontrarnos?» con filtros y botón flotante de WhatsApp (+51 989 072 351). |
+| `/` y `/popping-jacky.html` | Web pública: es la web estática de la raíz del repo (index.html, popping-jacky.html, assets/), copiada a `public/` al compilar (`scripts/copiar-assets.mjs`). Los videos de **Eventos** (portada), la **galería de videos** de Popping Jacky y los **puntos de venta** (`/aliados.js`) se leen de Supabase y se editan en `/admin`. Para cambiar textos o diseño, edita los archivos de la raíz. |
 | `/admin` | Panel privado con login: 1. Resumen Ejecutivo · 2. Inventario & Stock · 3. Ventas & Caja · 4. Compras & Costos · 5. Simulador Inversor · 6. CRM Tiendas · 7. Videos Web · 8. Puntos de Venta Web. Cada módulo exporta a Excel. |
 
 **Stack:** Next.js 16 (App Router) · Tailwind CSS 4 · Lucide · Recharts · SheetJS (`xlsx`) · Supabase (Postgres + Auth + Storage).

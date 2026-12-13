@@ -6,7 +6,14 @@ out/
 .env*.local
 *.tsbuildinfo
 next-env.d.ts
-# copiados desde ../assets por scripts/copiar-assets.mjs
+# copiados desde la web estática (../) por scripts/copiar-assets.mjs
 public/media/
+public/assets/
+public/_plantillas/
+public/styles.css
+public/tailwind.css
+public/app.js
+public/eventos-calendario.js
+public/ubigeo-peru.js
 supabase/.temp/
 supabase/.branches/
