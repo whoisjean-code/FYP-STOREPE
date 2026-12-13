@@ -68,23 +68,14 @@ export function reelPoppingJacky(v: Video, i: number): string {
         </button>`;
 }
 
-/** Zona del panel -> ubicación que usan los filtros de la web (departamento / provincia / distrito). */
-const UBICACION_ZONA: Record<string, { provincia: string; distrito: string }> = {
-  "El Tambo": { provincia: "Huancayo", distrito: "El Tambo" },
-  "Huancayo Centro": { provincia: "Huancayo", distrito: "Huancayo" },
-  "Chupaca": { provincia: "Chupaca", distrito: "Chupaca" },
-  "Provincias de Junín": { provincia: "", distrito: "" },
-};
-
 /** Punto de venta del panel -> formato de aliados.js que entiende app.js. */
 export function aliado(p: PuntoVenta) {
-  const ubic = UBICACION_ZONA[p.zona] ?? { provincia: "", distrito: "" };
   return {
     nombre: p.nombre_publico,
-    etiqueta: p.rubro === "Distribuidor" ? `Distribuidor de ${ubic.provincia || "Junín"}` : "Punto de venta oficial",
-    departamento: "Junín",
-    provincia: ubic.provincia,
-    distrito: ubic.distrito,
+    etiqueta: p.etiqueta?.trim() || (p.rubro === "Distribuidor" ? `Distribuidor de ${p.provincia || p.departamento}` : "Punto de venta oficial"),
+    departamento: p.departamento ?? "",
+    provincia: p.provincia ?? "",
+    distrito: p.distrito ?? "",
     rubro: p.rubro && p.rubro !== "Distribuidor" ? p.rubro : "",
     direccion: p.direccion ?? "",
     referencia: p.referencia ?? "",

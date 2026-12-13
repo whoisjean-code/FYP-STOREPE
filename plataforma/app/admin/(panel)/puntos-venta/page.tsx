@@ -5,10 +5,27 @@ import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, M
 import { cargarProductos, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { borrarArchivos, subirArchivo } from "@/lib/storage";
-import { RUBROS, ZONAS, type PuntoVenta } from "@/lib/tipos";
+import { RUBROS, type PuntoVenta } from "@/lib/tipos";
+
+type Ubigeo = Record<string, Record<string, string[]>>;
+
+/** Lista oficial de departamentos, provincias y distritos (la misma que usa la web). */
+function useUbigeo() {
+  const [u, setU] = useState<Ubigeo>({});
+  useEffect(() => {
+    fetch("/ubigeo-peru.js").then((r) => r.text()).then((t) => {
+      try { setU(JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1))); } catch { /* sin lista: se escribe a mano */ }
+    }).catch(() => {});
+  }, []);
+  return u;
+}
+
+const ubicacionTexto = (p: Pick<PuntoVenta, "departamento" | "provincia" | "distrito">) =>
+  [p.distrito, p.provincia, p.departamento].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
 
 type Form = Omit<PuntoVenta, "id" | "orden" | "latitud" | "longitud"> & { latitud: string; longitud: string; archivo: File | null };
-const vacio = (skus: string[]): Form => ({ crm_cliente_id: null, nombre_publico: "", rubro: "Cafetería", zona: "El Tambo", direccion: "", referencia: "",
+const vacio = (skus: string[]): Form => ({ crm_cliente_id: null, nombre_publico: "", rubro: "Cafetería", zona: "El Tambo",
+  departamento: "Junín", provincia: "Huancayo", distrito: "El Tambo", etiqueta: "", direccion: "", referencia: "",
   horario: "", google_maps_url: "", latitud: "", longitud: "", imagen_url: "", imagen_path: null, sabores_disponibles: skus, activo: true, archivo: null });
 
 export default function PuntosVentaAdmin() {
@@ -28,11 +45,12 @@ export default function PuntosVentaAdmin() {
   const [guardando, setGuardando] = useState(false);
   const [borrar, setBorrar] = useState<PuntoVenta | null>(null);
   const [filtroZona, setFiltroZona] = useState("");
+  const ubigeo = useUbigeo();
 
   useEffect(() => {
     if (!modal.abierto || !datos) return;
     const p = modal.p;
-    setF(p ? { ...p, direccion: p.direccion ?? "", referencia: p.referencia ?? "", horario: p.horario ?? "", google_maps_url: p.google_maps_url ?? "",
+    setF(p ? { ...p, provincia: p.provincia ?? "", distrito: p.distrito ?? "", etiqueta: p.etiqueta ?? "", direccion: p.direccion ?? "", referencia: p.referencia ?? "", horario: p.horario ?? "", google_maps_url: p.google_maps_url ?? "",
       imagen_url: p.imagen_url ?? "", latitud: p.latitud?.toString() ?? "", longitud: p.longitud?.toString() ?? "", archivo: null }
       : vacio(datos.productos.filter((x) => x.activo).map((x) => x.sku)));
   }, [modal, datos]);
@@ -41,7 +59,10 @@ export default function PuntosVentaAdmin() {
   if (!datos) return null;
   const { productos, crm } = datos;
   const porSku = new Map(productos.map((p) => [p.sku, p]));
-  const vistos = filtroZona ? lista.filter((p) => p.zona === filtroZona) : lista;
+  const vistos = filtroZona ? lista.filter((p) => p.departamento === filtroZona) : lista;
+  const departamentosUsados = [...new Set(lista.map((p) => p.departamento))].sort();
+  const provincias = Object.keys(ubigeo[f.departamento] ?? {});
+  const distritos = (f.provincia && ubigeo[f.departamento]?.[f.provincia]) || [];
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
@@ -56,7 +77,9 @@ export default function PuntosVentaAdmin() {
         imagen_path = null;
       }
       const lat = f.latitud.trim() ? Number(f.latitud) : null, lng = f.longitud.trim() ? Number(f.longitud) : null;
-      const fila = { crm_cliente_id: f.crm_cliente_id || null, nombre_publico: f.nombre_publico.trim(), rubro: f.rubro || null, zona: f.zona,
+      const fila = { crm_cliente_id: f.crm_cliente_id || null, nombre_publico: f.nombre_publico.trim(), rubro: f.rubro || null,
+        zona: f.distrito || f.provincia || f.departamento, departamento: f.departamento,
+        provincia: f.provincia || null, distrito: f.distrito || null, etiqueta: f.etiqueta?.trim() || null,
         direccion: f.direccion?.trim() || null, referencia: f.referencia?.trim() || null, horario: f.horario?.trim() || null,
         google_maps_url: f.google_maps_url?.trim() || null, latitud: lat, longitud: lng, imagen_url, imagen_path,
         sabores_disponibles: f.sabores_disponibles, activo: f.activo };
@@ -119,9 +142,9 @@ export default function PuntosVentaAdmin() {
 
       <Tarjeta titulo={`${lista.filter((p) => p.activo).length} visibles de ${lista.length}`} accion={
         <select className="campo !w-auto !py-1.5" value={filtroZona} onChange={(e) => setFiltroZona(e.target.value)}>
-          <option value="">Todas las zonas</option>{ZONAS.map((z) => <option key={z}>{z}</option>)}
+          <option value="">Todos los departamentos</option>{departamentosUsados.map((z) => <option key={z}>{z}</option>)}
         </select>}>
-        {vistos.length === 0 ? <Vacio>No hay puntos de venta{filtroZona ? " en esta zona" : ""}.</Vacio> : (
+        {vistos.length === 0 ? <Vacio>No hay puntos de venta{filtroZona ? " en este departamento" : ""}.</Vacio> : (
           <ul className="grid gap-3 md:grid-cols-2">
             {[...vistos].sort((a, b) => a.orden - b.orden).map((p) => (
               <li key={p.id} className={`flex gap-3 rounded-xl border border-slate-200 p-3 ${p.activo ? "" : "opacity-60"}`}>
@@ -132,7 +155,7 @@ export default function PuntosVentaAdmin() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{p.nombre_publico}</p>
-                      <p className="text-xs text-slate-500">{p.rubro ?? "—"} · {p.zona}{p.crm_cliente_id ? " · vinculado al CRM" : ""}</p>
+                      <p className="text-xs text-slate-500">{p.rubro ?? "—"} · {ubicacionTexto(p)}{p.crm_cliente_id ? " · vinculado al CRM" : ""}</p>
                     </div>
                     <Interruptor activo={p.activo} onChange={(a) => alternar(p, a)} etiqueta={p.activo ? "Visible" : "Oculto"} />
                   </div>
@@ -158,7 +181,24 @@ export default function PuntosVentaAdmin() {
         <form id="form-pv" onSubmit={guardar} className="grid gap-3 sm:grid-cols-2">
           <Campo etiqueta="Nombre público de la tienda *" className="sm:col-span-2"><input required className="campo" value={f.nombre_publico} onChange={(e) => setF({ ...f, nombre_publico: e.target.value })} /></Campo>
           <Campo etiqueta="Rubro"><select className="campo" value={f.rubro ?? ""} onChange={(e) => setF({ ...f, rubro: e.target.value })}>{RUBROS.map((r) => <option key={r}>{r}</option>)}</select></Campo>
-          <Campo etiqueta="Zona / filtro"><select className="campo" value={f.zona} onChange={(e) => setF({ ...f, zona: e.target.value })}>{ZONAS.map((z) => <option key={z}>{z}</option>)}</select></Campo>
+          <Campo etiqueta="Etiqueta dorada (opcional)" ayuda='Texto sobre el nombre en la web. Vacío = "Punto de venta oficial".'>
+            <input className="campo" value={f.etiqueta ?? ""} onChange={(e) => setF({ ...f, etiqueta: e.target.value })} placeholder="Distribuidor de Huancayo" /></Campo>
+          <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
+            <Campo etiqueta="Departamento *">
+              <select required className="campo" value={f.departamento} onChange={(e) => setF({ ...f, departamento: e.target.value, provincia: "", distrito: "" })}>
+                {(Object.keys(ubigeo).length ? Object.keys(ubigeo) : [f.departamento]).map((d) => <option key={d}>{d}</option>)}
+              </select></Campo>
+            <Campo etiqueta="Provincia">
+              <select className="campo" value={f.provincia ?? ""} onChange={(e) => setF({ ...f, provincia: e.target.value, distrito: "" })}>
+                <option value="">Elige la provincia</option>
+                {(provincias.length ? provincias : f.provincia ? [f.provincia] : []).map((d) => <option key={d}>{d}</option>)}
+              </select></Campo>
+            <Campo etiqueta="Distrito">
+              <select className="campo" value={f.distrito ?? ""} onChange={(e) => setF({ ...f, distrito: e.target.value })} disabled={!f.provincia}>
+                <option value="">Elige el distrito</option>
+                {(distritos.length ? distritos : f.distrito ? [f.distrito] : []).map((d) => <option key={d}>{d}</option>)}
+              </select></Campo>
+          </div>
           <Campo etiqueta="Dirección exacta" className="sm:col-span-2"><input className="campo" value={f.direccion ?? ""} onChange={(e) => setF({ ...f, direccion: e.target.value })} /></Campo>
           <Campo etiqueta="Referencia"><input className="campo" value={f.referencia ?? ""} onChange={(e) => setF({ ...f, referencia: e.target.value })} placeholder="Frente al parque…" /></Campo>
           <Campo etiqueta="Horario de atención"><input className="campo" value={f.horario ?? ""} onChange={(e) => setF({ ...f, horario: e.target.value })} placeholder="Lun–Sáb 9:00 a. m. – 9:00 p. m." /></Campo>

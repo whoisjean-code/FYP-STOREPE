@@ -86,6 +86,7 @@ export type CrmResumen = CrmCliente & {
 
 export type PuntoVenta = {
   id: string; crm_cliente_id: string | null; nombre_publico: string; rubro: string | null; zona: string;
+  departamento: string; provincia: string | null; distrito: string | null; etiqueta: string | null;
   direccion: string | null; referencia: string | null; horario: string | null; google_maps_url: string | null;
   latitud: number | null; longitud: number | null; imagen_url: string | null; imagen_path: string | null;
   sabores_disponibles: string[]; orden: number; activo: boolean;

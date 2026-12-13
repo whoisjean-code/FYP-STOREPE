@@ -107,8 +107,8 @@ where l.codigo_lote = 'LOTE-2'
 
 -- Punto de venta oficial que ya estaba en la web
 insert into public.puntos_venta_web
-  (nombre_publico, rubro, zona, direccion, google_maps_url, imagen_url, sabores_disponibles, orden, activo)
-select 'Fureba', 'Distribuidor', 'Huancayo Centro', 'Jr. San Miguel 580, Huancayo',
+  (nombre_publico, rubro, zona, departamento, provincia, distrito, etiqueta, direccion, google_maps_url, imagen_url, sabores_disponibles, orden, activo)
+select 'Fureba', 'Distribuidor', 'Huancayo', 'Junín', 'Huancayo', 'Huancayo', 'Distribuidor de Huancayo', 'Jr. San Miguel 580, Huancayo 12001',
        'https://maps.app.goo.gl/pxX38SA63piDsNcr6', '/media/img/logo-fureba.png',
        array['C-A14004','C-A14003','C-A14002','C-A14001'], 1, true
 where not exists (select 1 from public.puntos_venta_web);
