@@ -1,4 +1,5 @@
 "use client";
+import { CampoClave } from "@/components/CampoClave";
 import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import { supabaseNavegador } from "@/lib/supabase/client";
@@ -50,7 +51,7 @@ export default function Login() {
         </label>
         <label className="mt-4 block">
           <span className="etiqueta">Contraseña</span>
-          <input type="password" required autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} className="campo" />
+          <CampoClave required autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} className="campo" />
         </label>
         {error && <p className="mt-3 text-sm font-medium text-rose-600">{error}</p>}
         <button disabled={cargando || !configurado}
