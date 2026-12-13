@@ -86,6 +86,7 @@ export type CrmResumen = CrmCliente & {
 
 export type PuntoVenta = {
   id: string; crm_cliente_id: string | null; nombre_publico: string; rubro: string | null; zona: string;
+  departamento: string; provincia: string | null; distrito: string | null; etiqueta: string | null;
   direccion: string | null; referencia: string | null; horario: string | null; google_maps_url: string | null;
   latitud: number | null; longitud: number | null; imagen_url: string | null; imagen_path: string | null;
   sabores_disponibles: string[]; orden: number; activo: boolean;
@@ -98,15 +99,21 @@ export type Video = {
   ubicacion: "PORTADA_HERO" | "GALERIA_SABORES" | "FERIAS_EVENTOS"; orden: number; activo: boolean;
 };
 
+export type EventoWeb = {
+  id: string; fecha: string; fecha_fin: string | null; hora: string | null; nombre: string; tipo: string | null;
+  lugar: string | null; ciudad: string | null; mapa: string | null; nota: string | null; activo: boolean;
+};
+export const TIPOS_EVENTO = ["Feria", "Activación", "Degustación", "Fiesta", "Evento universitario", "Evento corporativo"] as const;
+
 export const CANALES = ["Público Directo El Tambo", "Pack 4 Sabores", "Tienda Aliada / Mayorista", "Feria / Evento"] as const;
 export const MEDIOS_PAGO = ["Yape", "Plin", "Efectivo", "Transferencia BCP"] as const;
 export const ESTADOS_CRM = ["Prospecto", "Muestra Entregada", "Cliente Activo", "Inactivo"] as const;
 export const RUBROS = ["Cafetería", "Minimarket", "Comida Asiática", "Skincare", "Restobar", "Tienda Temática", "Distribuidor", "Evento", "Otro"] as const;
 export const ZONAS = ["El Tambo", "Huancayo Centro", "Chupaca", "Provincias de Junín"] as const;
 export const UBICACIONES: Record<Video["ubicacion"], string> = {
-  PORTADA_HERO: "Portada Hero",
-  GALERIA_SABORES: "Galería de Sabores",
-  FERIAS_EVENTOS: "Ferias y Eventos",
+  PORTADA_HERO: "Portada Hero (no se muestra en la web actual)",
+  GALERIA_SABORES: "página Popping Jacky",
+  FERIAS_EVENTOS: "portada",
 };
 export const TIPOS_COSTO: Record<Gasto["tipo_costo"], string> = {
   FISICO: "Nivel A · Costo físico",

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  BarChart3, Boxes, Calculator, ExternalLink, Film, MapPin, Menu, ReceiptText, ShoppingCart, Users, X,
+  BarChart3, Boxes, Calculator, CalendarDays, ExternalLink, Film, MapPin, Menu, ReceiptText, ShoppingCart, Users, X,
 } from "lucide-react";
 import clsx from "clsx";
 import { BotonSalir } from "./BotonSalir";
@@ -17,6 +17,7 @@ const items = [
   { href: "/admin/crm", txt: "CRM Tiendas", icono: Users },
   { href: "/admin/videos", txt: "Videos Web", icono: Film },
   { href: "/admin/puntos-venta", txt: "Puntos de Venta Web", icono: MapPin },
+  { href: "/admin/eventos", txt: "Eventos Web", icono: CalendarDays },
 ];
 
 export function BarraLateral({ email }: { email: string }) {
@@ -34,12 +35,12 @@ export function BarraLateral({ email }: { email: string }) {
         </div>
       </div>
       <nav className="flex-1 space-y-0.5 px-3">
-        {items.map(({ href, txt, icono: Icono }, i) => (
+        {items.map(({ href, txt, icono: Icono }) => (
           <Link key={href} href={href} onClick={() => setAbierto(false)}
             className={clsx("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
               activo(href) ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
             <Icono className="h-4 w-4" />
-            <span className="flex-1">{i + 1}. {txt}</span>
+            <span className="flex-1">{txt}</span>
           </Link>
         ))}
       </nav>

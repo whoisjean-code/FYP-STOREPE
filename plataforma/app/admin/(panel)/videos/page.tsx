@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, ExternalLink, Film, GripVertical, Link2, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Film, Link2, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { ReproductorVideo } from "@/components/publico/ReproductorVideo";
 import { cargarProductos, sb } from "@/lib/consultas";
@@ -14,6 +14,12 @@ type Form = {
   thumbnail_url: string; ubicacion: Video["ubicacion"]; activo: boolean;
   archivo: File | null; miniatura: File | null;
 };
+/** Secciones en el mismo orden y con el mismo nombre que en la web. */
+const SECCIONES: { ub: Video["ubicacion"]; titulo: string; ayuda: string; fondo: string }[] = [
+  { ub: "GALERIA_SABORES", titulo: "Nuestros videos", ayuda: "Página Popping Jacky, carrusel “Nuestros videos”. Se ven de izquierda a derecha en este orden.", fondo: "bg-[#1f7a45]" },
+  { ub: "FERIAS_EVENTOS", titulo: "Eventos", ayuda: "Portada, sección “Llevamos la experiencia a tu evento”, mezclados con las fotos.", fondo: "bg-marino" },
+];
+
 const vacio: Form = { titulo: "", descripcion: "", etiqueta: "", tipo_fuente: "ARCHIVO_MP4", video_url: "", thumbnail_url: "",
   ubicacion: "GALERIA_SABORES", activo: true, archivo: null, miniatura: null };
 
@@ -146,39 +152,35 @@ export default function Videos() {
 
   return (
     <>
-      <Encabezado titulo="Videos Web" descripcion="Lo que publiques aquí aparece al instante en www.fypstore.online. Arrastra o usa las flechas para cambiar el orden."
+      <Encabezado titulo="Videos Web" descripcion="Lo que publiques aquí aparece al instante en www.fypstore.online. Cada sección se ve igual que en la página. Arrastra o usa las flechas para cambiar el orden; el interruptor muestra u oculta el video."
         acciones={<Boton onClick={() => setModal({ abierto: true, v: null })}><Plus className="h-4 w-4" /> Subir / agregar video</Boton>} />
 
       <div className="space-y-6">
-        {(Object.keys(UBICACIONES) as Video["ubicacion"][]).map((ub) => {
+        {SECCIONES.map(({ ub, titulo, ayuda, fondo }) => {
           const grupo = lista.filter((v) => v.ubicacion === ub).sort((a, b) => a.orden - b.orden);
           return (
-            <Tarjeta key={ub} titulo={<h2 className="font-display text-base font-bold">{UBICACIONES[ub]} <span className="font-normal text-slate-400">· {grupo.filter((g) => g.activo).length} visibles de {grupo.length}</span></h2>}>
+            <Tarjeta key={ub} titulo={<div><h2 className="font-display text-base font-bold">{titulo} <span className="font-normal text-slate-400">· {grupo.filter((g) => g.activo).length} visibles de {grupo.length}</span></h2>
+              <p className="text-xs text-slate-500">{ayuda}</p></div>}>
               {grupo.length === 0 ? <Vacio>No hay videos en esta sección.</Vacio> : (
-                <ul className="space-y-2">
+                <ul className={`grid grid-cols-2 gap-4 rounded-2xl p-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${fondo}`}>
                   {grupo.map((v, i) => (
                     <li key={v.id} draggable onDragStart={() => setArrastrando(v.id)} onDragOver={(e) => e.preventDefault()} onDrop={() => soltar(ub, v.id)}
-                      className={`flex flex-wrap items-center gap-3 rounded-xl border p-2 pr-3 transition ${arrastrando === v.id ? "border-sky-400 bg-sky-50" : "border-slate-200 bg-white"} ${v.activo ? "" : "opacity-60"}`}>
-                      <GripVertical className="h-5 w-5 cursor-grab text-slate-300" />
-                      <button onClick={() => setVista(v)} className="relative h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-marino" aria-label="Vista previa">
-                        {v.thumbnail_url ? <img src={v.thumbnail_url} alt="" className="h-full w-full object-cover" /> : <Film className="m-auto h-6 w-6 text-white/60" />}
+                      className={`flex flex-col gap-2 transition ${arrastrando === v.id ? "scale-95 opacity-70" : ""}`}>
+                      <button onClick={() => setVista(v)} aria-label={`Ver ${v.titulo}`}
+                        className={`relative aspect-[9/16] w-full cursor-grab overflow-hidden rounded-2xl border-4 border-white bg-marino shadow-lg ${v.activo ? "" : "opacity-40 grayscale"}`}>
+                        {v.thumbnail_url ? <img src={v.thumbnail_url} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <Film className="absolute inset-0 m-auto h-8 w-8 text-white/60" />}
+                        <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white">{i + 1}</span>
+                        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-10 text-left font-serif text-sm font-bold leading-tight text-white">{v.titulo}</span>
+                        {!v.activo && <span className="absolute right-2 top-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700">Oculto</span>}
                       </button>
-                      <div className="min-w-[180px] flex-1">
-                        <p className="font-semibold">{v.titulo}</p>
-                        <p className="line-clamp-1 text-xs text-slate-500">{v.descripcion}</p>
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {v.etiqueta && <Insignia>{v.etiqueta}</Insignia>}
-                          <Insignia color={v.tipo_fuente === "URL_EXTERNA" ? "morado" : "azul"}>
-                            {v.tipo_fuente === "URL_EXTERNA" ? resolverVideo(v.video_url).plataforma : v.video_path ? "Storage" : "Archivo"}
-                          </Insignia>
+                      <div className="flex flex-wrap items-center justify-between gap-y-1 rounded-xl bg-white px-2 py-1 shadow-sm">
+                        <Interruptor activo={v.activo} onChange={(a) => alternar(v, a)} etiqueta={v.activo ? "Visible" : "Oculto"} />
+                        <div className="flex">
+                          <button disabled={i === 0} onClick={() => mover(ub, v.id, -1)} className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-30" aria-label="Mover a la izquierda"><ArrowLeft className="h-4 w-4" /></button>
+                          <button disabled={i === grupo.length - 1} onClick={() => mover(ub, v.id, 1)} className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-30" aria-label="Mover a la derecha"><ArrowRight className="h-4 w-4" /></button>
+                          <button onClick={() => setModal({ abierto: true, v })} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
+                          <button onClick={() => setBorrar(v)} className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>
                         </div>
-                      </div>
-                      <Interruptor activo={v.activo} onChange={(a) => alternar(v, a)} etiqueta={v.activo ? "Activo" : "Oculto"} />
-                      <div className="flex">
-                        <button disabled={i === 0} onClick={() => mover(ub, v.id, -1)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30" aria-label="Subir"><ArrowUp className="h-4 w-4" /></button>
-                        <button disabled={i === grupo.length - 1} onClick={() => mover(ub, v.id, 1)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30" aria-label="Bajar"><ArrowDown className="h-4 w-4" /></button>
-                        <button onClick={() => setModal({ abierto: true, v })} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
-                        <button onClick={() => setBorrar(v)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>
                       </div>
                     </li>
                   ))}
@@ -222,7 +224,7 @@ export default function Videos() {
           </Campo>
           <Campo etiqueta="Ubicación en la web">
             <select className="campo" value={f.ubicacion} onChange={(e) => setF({ ...f, ubicacion: e.target.value as Video["ubicacion"] })}>
-              {Object.entries(UBICACIONES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {SECCIONES.map(({ ub, titulo }) => <option key={ub} value={ub}>{titulo} ({UBICACIONES[ub]})</option>)}
             </select>
           </Campo>
           <Campo etiqueta="Miniatura (opcional)" className="sm:col-span-2">
