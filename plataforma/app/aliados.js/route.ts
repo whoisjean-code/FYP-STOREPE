@@ -4,8 +4,8 @@ import { aliado, CABECERAS_JS, leerPlantilla, puntosDeVenta } from "@/lib/webPub
 
 export const dynamic = "force-dynamic";
 
-export async function GET(peticion: Request) {
-  let js = await leerPlantilla(peticion, "aliados.js");
+export async function GET() {
+  let js = leerPlantilla("aliados.js");
   const puntos = await puntosDeVenta();
   if (puntos) {
     const lista = JSON.stringify(puntos.map(aliado), null, 2).replace(/</g, "\\u003c");

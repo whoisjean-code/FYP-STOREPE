@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic";
 
 const PISTA = /(<div class="pjr-track" id="pjrTrack">)([\s\S]*?)(\n\s*<\/div>\s*\n\s*<p class="pjr-tip">)/;
 
-export async function GET(peticion: Request) {
-  let html = await leerPlantilla(peticion, "popping-jacky.html");
+export async function GET() {
+  let html = leerPlantilla("popping-jacky.html");
   const videos = await videosDe("GALERIA_SABORES");
   if (videos && videos.length > 0) {
     html = html.replace(PISTA, (_t, abre: string, _dentro: string, cierra: string) =>

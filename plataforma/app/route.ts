@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 const GRILLA = /(<div class="ev-grid mt-12">)([\s\S]*?)(\n\s*<\/div>\s*\n\s*<!-- Calendario)/;
 const FIGURA_FOTO = /<figure class="ev-item reveal">[\s\S]*?<\/figure>/g;
 
-export async function GET(peticion: Request) {
-  let html = await leerPlantilla(peticion, "index.html");
+export async function GET() {
+  let html = leerPlantilla("index.html");
   const videos = await videosDe("FERIAS_EVENTOS");
   if (videos) {
     html = html.replace(GRILLA, (_t, abre: string, dentro: string, cierra: string) => {

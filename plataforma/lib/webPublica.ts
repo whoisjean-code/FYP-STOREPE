@@ -2,6 +2,7 @@
 // con sus videos y puntos de venta tomados de Supabase (editables en /admin).
 import { createClient } from "@supabase/supabase-js";
 import type { PuntoVenta, Video } from "@/lib/tipos";
+import { PLANTILLAS } from "@/lib/plantillas.generado";
 
 export const CABECERAS_HTML = {
   "Content-Type": "text/html; charset=utf-8",
@@ -19,11 +20,11 @@ function cliente() {
   return createClient(url, clave, { auth: { persistSession: false } });
 }
 
-/** Lee una plantilla copiada en public/_plantillas (ver scripts/copiar-assets.mjs). */
-export async function leerPlantilla(peticion: Request, archivo: string): Promise<string> {
-  const r = await fetch(new URL(`/_plantillas/${archivo}`, peticion.url), { cache: "no-store" });
-  if (!r.ok) throw new Error(`No se encontró la plantilla ${archivo} (${r.status})`);
-  return r.text();
+/** Plantilla de la web estática, incrustada al compilar (ver scripts/copiar-assets.mjs). */
+export function leerPlantilla(archivo: string): string {
+  const texto = PLANTILLAS[archivo];
+  if (texto === undefined) throw new Error(`No se encontró la plantilla ${archivo}`);
+  return texto;
 }
 
 /** Videos activos de una ubicación, o null si Supabase no respondió (se deja la plantilla tal cual). */

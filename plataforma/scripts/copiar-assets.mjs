@@ -2,10 +2,10 @@
 // app la sirva tal cual como web pública, sin duplicar archivos en git.
 //   ../assets/**            -> public/assets/**   (/media/** apunta aquí por rewrite)
 //   ../*.css, ../*.js       -> public/
-//   ../index.html, ../popping-jacky.html, ../aliados.js -> public/_plantillas/
+//   ../index.html, ../popping-jacky.html, ../aliados.js -> lib/plantillas.generado.ts
 // Las rutas "/", "/popping-jacky.html" y "/aliados.js" leen esas plantillas y les
 // agregan los videos y puntos de venta que se editan en el panel /admin.
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,13 +21,21 @@ if (!existsSync(join(repo, "index.html"))) {
 // Carpeta antigua (versiones previas copiaban aquí); ahora /media es un rewrite.
 rmSync(join(publico, "media"), { recursive: true, force: true });
 
-mkdirSync(join(publico, "_plantillas"), { recursive: true });
+rmSync(join(publico, "_plantillas"), { recursive: true, force: true });
 cpSync(join(repo, "assets"), join(publico, "assets"), { recursive: true });
 
 for (const archivo of ["styles.css", "tailwind.css", "app.js", "eventos-calendario.js", "ubigeo-peru.js"]) {
   if (existsSync(join(repo, archivo))) cpSync(join(repo, archivo), join(publico, archivo));
 }
+// Las plantillas también se incrustan en el código del servidor: así las rutas no
+// dependen de pedirse a sí mismas por HTTP (las vistas previas de Vercel están protegidas).
+const plantillas = {};
 for (const archivo of ["index.html", "popping-jacky.html", "aliados.js"]) {
-  if (existsSync(join(repo, archivo))) cpSync(join(repo, archivo), join(publico, "_plantillas", archivo));
+  plantillas[archivo] = readFileSync(join(repo, archivo), "utf8");
 }
-console.log("[copiar-assets] Listo: web estática copiada a public/");
+writeFileSync(
+  join(raiz, "lib", "plantillas.generado.ts"),
+  "// Archivo generado por scripts/copiar-assets.mjs. No editar.\n" +
+    `export const PLANTILLAS: Record<string, string> = ${JSON.stringify(plantillas)};\n`,
+);
+console.log("[copiar-assets] Listo: web estática copiada a public/ y lib/plantillas.generado.ts");
