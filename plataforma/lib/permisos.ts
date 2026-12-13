@@ -1,0 +1,135 @@
+// Matriz de roles y permisos del panel /admin (RBAC).
+// Se usa en el servidor (proxy, API) y en el cliente (PermissionsProvider).
+// La seguridad real la pone RLS en Supabase; esto decide qué se muestra y a dónde se navega.
+
+export const ROLES = ["ADMIN", "VENDEDOR", "INVERSOR", "EDITOR_WEB"] as const;
+export type Rol = (typeof ROLES)[number];
+
+export const MODULOS = [
+  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "videos", "puntos_venta", "eventos", "usuarios",
+] as const;
+export type Modulo = (typeof MODULOS)[number];
+
+/** ver · crear · editar · eliminar + permisos especiales:
+ *  costos    → ver costos, ganancias y reparto inversor
+ *  auditoria → ver "Registrado por" */
+export type Accion = "ver" | "crear" | "editar" | "eliminar" | "costos" | "auditoria";
+
+export const RUTAS: Record<Modulo, string> = {
+  resumen: "/admin",
+  inventario: "/admin/inventario",
+  ventas: "/admin/ventas",
+  compras: "/admin/compras",
+  simulador: "/admin/simulador",
+  crm: "/admin/crm",
+  videos: "/admin/videos",
+  puntos_venta: "/admin/puntos-venta",
+  eventos: "/admin/eventos",
+  usuarios: "/admin/usuarios",
+};
+
+export const NOMBRES_MODULO: Record<Modulo, string> = {
+  resumen: "Resumen Ejecutivo",
+  inventario: "Inventario & Stock",
+  ventas: "Ventas & Caja",
+  compras: "Compras & Costos",
+  simulador: "Simulador Inversor",
+  crm: "CRM Tiendas",
+  videos: "Videos Web",
+  puntos_venta: "Puntos de Venta Web",
+  eventos: "Eventos Web",
+  usuarios: "Usuarios & Permisos",
+};
+
+export const NOMBRES_ROL: Record<Rol, string> = {
+  ADMIN: "Administrador",
+  VENDEDOR: "Vendedor",
+  INVERSOR: "Inversor",
+  EDITOR_WEB: "Editor Web",
+};
+
+export const DESCRIPCION_ROL: Record<Rol, string> = {
+  ADMIN: "Gerencia / dueño. Acceso total, precios, liquidación de lotes y usuarios.",
+  VENDEDOR: "Ventas y reparto en Huancayo / Junín. Registra ventas y degustaciones, sin ver costos.",
+  INVERSOR: "Socio inversionista. Solo lectura de sus lotes asignados.",
+  EDITOR_WEB: "Marketing / CMS. Gestiona videos, puntos de venta y eventos de la web.",
+};
+
+const TODO: Accion[] = ["ver", "crear", "editar", "eliminar", "costos", "auditoria"];
+const CRUD: Accion[] = ["ver", "crear", "editar", "eliminar"];
+
+export const MATRIZ: Record<Rol, Partial<Record<Modulo, Accion[]>>> = {
+  ADMIN: Object.fromEntries(MODULOS.map((m) => [m, TODO])) as Record<Modulo, Accion[]>,
+  VENDEDOR: {
+    inventario: ["ver", "crear"], // solo lectura del stock + registrar degustaciones / entregas
+    ventas: ["ver", "crear"],     // sus ventas y su arqueo; sin editar ni borrar
+    crm: ["ver", "crear", "editar"],
+    puntos_venta: ["ver"],
+  },
+  INVERSOR: {
+    resumen: ["ver"],
+    simulador: ["ver"],
+  },
+  EDITOR_WEB: {
+    videos: CRUD,
+    puntos_venta: CRUD,
+    eventos: CRUD,
+    crm: ["ver"],
+  },
+};
+
+export const RUTA_INICIAL: Record<Rol, string> = {
+  ADMIN: "/admin",
+  VENDEDOR: "/admin/ventas",
+  INVERSOR: "/admin/simulador",
+  EDITOR_WEB: "/admin/videos",
+};
+
+export function esRol(x: unknown): x is Rol {
+  return typeof x === "string" && (ROLES as readonly string[]).includes(x);
+}
+
+export function puede(rol: Rol | null | undefined, modulo: Modulo, accion: Accion = "ver"): boolean {
+  if (!rol) return false;
+  return MATRIZ[rol]?.[modulo]?.includes(accion) ?? false;
+}
+
+export function soloLectura(rol: Rol | null | undefined, modulo: Modulo): boolean {
+  return puede(rol, modulo, "ver") && !(["crear", "editar", "eliminar"] as Accion[]).some((a) => puede(rol, modulo, a));
+}
+
+export function modulosPermitidos(rol: Rol | null | undefined): Modulo[] {
+  return MODULOS.filter((m) => puede(rol, m, "ver"));
+}
+
+/** Módulo al que pertenece una ruta de /admin (null si no es del panel) */
+export function moduloDeRuta(ruta: string): Modulo | null {
+  const limpia = ruta.replace(/\/+$/, "") || "/";
+  if (limpia === "/admin") return "resumen";
+  for (const m of MODULOS) {
+    const base = RUTAS[m];
+    if (m !== "resumen" && (limpia === base || limpia.startsWith(base + "/"))) return m;
+  }
+  return null;
+}
+
+/** ¿Puede el rol abrir esta ruta de /admin? Rutas desconocidas: solo ADMIN. */
+export function puedeVerRuta(rol: Rol | null | undefined, ruta: string): boolean {
+  const m = moduloDeRuta(ruta);
+  return m ? puede(rol, m, "ver") : rol === "ADMIN";
+}
+
+export type PerfilUsuario = {
+  id: string; email: string; nombre_completo: string; rol: Rol; activo: boolean;
+};
+
+export type LoteAsignado = { id: string; codigo_lote: string };
+
+/** Texto del badge del sidebar, p. ej. "Inversor · LOTE-2 (Solo Lectura)" */
+export function etiquetaRol(rol: Rol, lotes: LoteAsignado[] = []): string {
+  if (rol === "INVERSOR") {
+    const cod = lotes.map((l) => l.codigo_lote).join(", ");
+    return `Inversor${cod ? ` · ${cod}` : " · sin lotes"} (Solo Lectura)`;
+  }
+  return NOMBRES_ROL[rol];
+}

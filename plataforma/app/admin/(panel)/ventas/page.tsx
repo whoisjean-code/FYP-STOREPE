@@ -2,7 +2,8 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, Banknote, CheckCircle2, Download, Landmark, Pencil, Smartphone, Trash2, X } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
-import { cargarConfig, cargarEscalas, cargarStock, sb } from "@/lib/consultas";
+import { cargarConfig, cargarEscalas, cargarStock, cargarStockOperativo, sb } from "@/lib/consultas";
+import { usePermissions } from "@/components/admin/Permisos";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, hoyPeru, numero, pct, soles } from "@/lib/formato";
 import { calcularVenta, precioSugerido } from "@/lib/calculos";
@@ -21,9 +22,38 @@ const nuevo = (): Form => ({
   lote_id: "", vendedor: "Farid", notas: "",
 });
 
+type Arqueo = { grupo_pago: string; monto: number; operaciones: number };
+const GRUPOS = ["Yape / Plin", "Efectivo", "Transferencia BCP"];
+
 export default function Ventas() {
   const avisar = useAvisos();
+  const { can, perfil } = usePermissions();
+  const verCostos = can("ventas", "costos");
+  const auditoria = can("ventas", "auditoria");
+  const puedeEditar = can("ventas", "editar");
+  const puedeEliminar = can("ventas", "eliminar");
+  const vendedorPorDefecto = perfil?.nombre_completo ?? "";
   const { datos, cargando, recargar } = useDatos(async () => {
+    if (!verCostos) {
+      // VENDEDOR: solo sus ventas, sin costos, ganancia ni reparto; arqueo del día
+      const [ventas, stock, escalas, config, crm] = await Promise.all([
+        sb().from("v_ventas_vendedor").select("*").order("fecha", { ascending: false }).order("created_at", { ascending: false }),
+        cargarStockOperativo(), cargarEscalas(), cargarConfig(),
+        sb().from("crm_clientes").select("id,nombre_negocio").order("nombre_negocio"),
+      ]);
+      const propias = req(ventas) as VentaDetalle[];
+      const hoy = hoyPeru();
+      const arqueo: Arqueo[] = GRUPOS.map((g) => {
+        const del = propias.filter((v) => v.fecha === hoy && v.estado_pago === "Pagado" && v.grupo_pago === g);
+        return { grupo_pago: g, monto: del.reduce((a, v) => a + Number(v.total_cobrado), 0), operaciones: del.length };
+      });
+      return {
+        ventas: propias, stock, escalas, config, arqueo, dash: null,
+        crm: req(crm) as { id: string; nombre_negocio: string }[],
+        lotes: [] as { id: string; codigo_lote: string }[],
+        costosLote: [] as Pick<LoteCosto, "lote_id" | "producto_id" | "costo_lata_puesto_pen">[],
+      };
+    }
     const [ventas, stock, escalas, config, arqueo, dash, crm, lotes, costosLote] = await Promise.all([
       sb().from("v_ventas_detalle").select("*").order("fecha", { ascending: false }).order("created_at", { ascending: false }),
       cargarStock(), cargarEscalas(), cargarConfig(),
@@ -35,14 +65,14 @@ export default function Ventas() {
     ]);
     return {
       ventas: req(ventas) as VentaDetalle[], stock, escalas, config,
-      arqueo: req(arqueo) as { grupo_pago: string; monto: number; operaciones: number }[],
-      dash: req(dash) as { cobrado: number; inversion_total: number; pct_recuperado: number | null; saldo_por_recuperar: number; por_cobrar: number },
+      arqueo: req(arqueo) as Arqueo[],
+      dash: req(dash) as { cobrado: number; inversion_total: number; pct_recuperado: number | null; saldo_por_recuperar: number; por_cobrar: number } | null,
       crm: req(crm) as { id: string; nombre_negocio: string }[],
       lotes: req(lotes) as { id: string; codigo_lote: string }[],
       costosLote: req(costosLote) as Pick<LoteCosto, "lote_id" | "producto_id" | "costo_lata_puesto_pen">[],
     };
   });
-  const [f, setF] = useState<Form>(nuevo);
+  const [f, setF] = useState<Form>(() => ({ ...nuevo(), vendedor: vendedorPorDefecto || "Farid" }));
   const [guardando, setGuardando] = useState(false);
   const [borrar, setBorrar] = useState<VentaDetalle | null>(null);
   const [filtro, setFiltro] = useState({ desde: "", hasta: "", canal: "", medio: "", texto: "" });
@@ -99,7 +129,7 @@ export default function Ventas() {
       es_pack_4: calc.pack, producto_id: calc.pack ? null : f.producto,
       cantidad_packs: calc.pack ? parseInt(f.cantidad, 10) : null,
       cantidad_unidades: calc.latas, precio_unitario: calc.precio, total_cobrado: calc.total,
-      medio_pago: f.medio_pago, estado_pago: f.estado_pago, lote_id: f.lote_id || null,
+      medio_pago: f.medio_pago, estado_pago: f.estado_pago, lote_id: verCostos ? f.lote_id || null : null,
       vendedor: f.vendedor.trim() || null, notas: f.notas.trim() || null,
       ...(f.id ? {} : { pack_productos: null, costo_unitario: null }),
     };
@@ -125,6 +155,7 @@ export default function Ventas() {
   }
 
   async function marcarPagado(v: VentaDetalle) {
+    if (!puedeEditar) return;
     const { error } = await sb().from("ventas").update({ estado_pago: v.estado_pago === "Pagado" ? "Pendiente" : "Pagado" }).eq("id", v.id);
     if (error) return avisar("error", mensajeError(error));
     recargar();
@@ -143,29 +174,36 @@ export default function Ventas() {
   const iconos: Record<string, React.ReactNode> = {
     "Yape / Plin": <Smartphone className="h-5 w-5" />, Efectivo: <Banknote className="h-5 w-5" />, "Transferencia BCP": <Landmark className="h-5 w-5" />,
   };
-  const pctRec = Math.min(100, Number(dash.pct_recuperado ?? 0));
+  const pctRec = Math.min(100, Number(dash?.pct_recuperado ?? 0));
 
   return (
     <>
-      <Encabezado titulo="Ventas & Caja" descripcion="Registra cada venta en segundos. El costo, la ganancia y el reparto se calculan solos." acciones={
+      <Encabezado titulo="Ventas & Caja" descripcion={verCostos ? "Registra cada venta en segundos. El costo, la ganancia y el reparto se calculan solos." : "Registra tus ventas en segundos. Aquí ves tus ventas y tu arqueo de caja del día."} acciones={
         <Boton variante="secundario" onClick={() => exportarExcel("Ventas_FYP", [{ nombre: "Ventas", filas: lista.map((v) => ({
           Fecha: v.fecha, Cliente: v.cliente_nombre, Canal: v.canal, Producto: v.producto, Packs: v.cantidad_packs, Latas: v.cantidad_unidades,
           "Precio unit.": v.precio_unitario, "Total cobrado": v.total_cobrado, "Medio de pago": v.medio_pago, Estado: v.estado_pago,
-          "Costo unit.": v.costo_unitario, "Costo aplicado": v.costo_aplicado, "Ganancia libre": v.ganancia,
-          [`${config.porcentaje_inversor}% Inversor`]: v.parte_inversor, [`${config.porcentaje_gestor}% Gestor FYP`]: v.parte_gestor,
-          Lote: v.codigo_lote, Vendedor: v.vendedor, Notas: v.notas })) }])}>
+          ...(verCostos ? {
+            "Costo unit.": v.costo_unitario, "Costo aplicado": v.costo_aplicado, "Ganancia libre": v.ganancia,
+            [`${config.porcentaje_inversor}% Inversor`]: v.parte_inversor, [`${config.porcentaje_gestor}% Gestor FYP`]: v.parte_gestor,
+            Lote: v.codigo_lote } : {}),
+          Vendedor: v.vendedor, ...(auditoria ? { "Registrado por": v.registrado_por_nombre } : {}), Notas: v.notas })) }])}>
           <Download className="h-4 w-4" /> Exportar
         </Boton>} />
 
       <div className="flex flex-col gap-6">
       <div className="order-2 grid grid-cols-2 gap-3 md:order-1 md:gap-4 xl:grid-cols-4">
         {arqueo.map((a) => (
-          <KPI key={a.grupo_pago} etiqueta={a.grupo_pago} icono={iconos[a.grupo_pago]} valor={soles(a.monto)} detalle={`${a.operaciones} operaciones cobradas`} />
+          <KPI key={a.grupo_pago} etiqueta={dash ? a.grupo_pago : `${a.grupo_pago} · hoy`} icono={iconos[a.grupo_pago]} valor={soles(a.monto)} detalle={`${a.operaciones} operaciones cobradas`} />
         ))}
-        <KPI etiqueta="Meta: recuperar inversión" tono={pctRec >= 100 ? "exito" : "normal"} valor={pct(dash.pct_recuperado ?? 0)}
-          detalle={`${soles(dash.cobrado)} de ${soles(dash.inversion_total)} · por cobrar ${soles(dash.por_cobrar)}`}>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${pctRec}%` }} /></div>
-        </KPI>
+        {dash ? (
+          <KPI etiqueta="Meta: recuperar inversión" tono={pctRec >= 100 ? "exito" : "normal"} valor={pct(dash.pct_recuperado ?? 0)}
+            detalle={`${soles(dash.cobrado)} de ${soles(dash.inversion_total)} · por cobrar ${soles(dash.por_cobrar)}`}>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${pctRec}%` }} /></div>
+          </KPI>
+        ) : (
+          <KPI etiqueta="Arqueo del día" tono="exito" valor={soles(arqueo.reduce((a, x) => a + x.monto, 0))}
+            detalle={`${arqueo.reduce((a, x) => a + x.operaciones, 0)} ventas cobradas hoy`} />
+        )}
       </div>
 
       <Tarjeta className="order-1 md:order-2" titulo={f.id ? "Editar venta" : "Nueva venta"} accion={f.id && <Boton variante="fantasma" onClick={() => setF(nuevo())}><X className="h-4 w-4" /> Cancelar edición</Boton>}>
@@ -223,24 +261,29 @@ export default function Ventas() {
           <Campo etiqueta="Estado de pago">
             <select className="campo" value={f.estado_pago} onChange={(e) => set("estado_pago", e.target.value as Form["estado_pago"])}><option>Pagado</option><option>Pendiente</option></select>
           </Campo>
-          <Campo etiqueta="Lote (costo)" ayuda="Vacío = costo promedio">
-            <select className="campo" value={f.lote_id} onChange={(e) => set("lote_id", e.target.value)}>
-              <option value="">Promedio de lotes</option>
-              {lotes.map((l) => <option key={l.id} value={l.id}>{l.codigo_lote}</option>)}
-            </select>
-          </Campo>
+          {verCostos && (
+            <Campo etiqueta="Lote (costo)" ayuda="Vacío = costo promedio">
+              <select className="campo" value={f.lote_id} onChange={(e) => set("lote_id", e.target.value)}>
+                <option value="">Promedio de lotes</option>
+                {lotes.map((l) => <option key={l.id} value={l.id}>{l.codigo_lote}</option>)}
+              </select>
+            </Campo>
+          )}
           <Campo etiqueta="Vendedor"><input className="campo" value={f.vendedor} onChange={(e) => set("vendedor", e.target.value)} /></Campo>
           <Campo etiqueta="Notas" className="md:col-span-2"><input className="campo" value={f.notas} onChange={(e) => set("notas", e.target.value)} /></Campo>
 
           <div className="rounded-xl bg-niebla p-4 md:col-span-2 xl:col-span-4">
-            <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
-              {[
+            <div className={`grid gap-3 text-sm ${verCostos ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-2"}`}>
+              {(verCostos ? [
                 ["Total cobrado", soles(calc.total), "text-marino"],
                 [`Costo aplicado (${soles(calc.costoLata, 4)}/lata)`, soles(calc.costo), "text-slate-600"],
                 ["Ganancia libre", soles(calc.ganancia), calc.ganancia >= 0 ? "text-emerald-700" : "text-rose-700"],
                 [`${numero(config.porcentaje_inversor)}% Inversor`, soles(calc.inversor), "text-slate-700"],
                 [`${numero(config.porcentaje_gestor)}% Gestor FYP`, soles(calc.gestor), "text-slate-700"],
-              ].map(([k, v, c]) => (
+              ] : [
+                ["Total cobrado", soles(calc.total), "text-marino"],
+                ["Latas", numero(calc.latas), "text-slate-700"],
+              ]).map(([k, v, c]) => (
                 <div key={k}><p className="text-xs text-slate-500">{k}</p><p className={`font-display text-xl font-extrabold tabular-nums ${c}`}>{v}</p></div>
               ))}
             </div>
@@ -277,8 +320,11 @@ export default function Ventas() {
             <table className="tabla">
               <thead><tr>
                 <th>Fecha</th><th>Cliente</th><th>Canal</th><th>Producto</th><th className="num">Latas</th><th className="num">P. unit.</th>
-                <th className="num">Total</th><th>Pago</th><th className="num">Costo</th><th className="num">Ganancia</th>
-                <th className="num">{numero(config.porcentaje_inversor)}% Inv.</th><th className="num">{numero(config.porcentaje_gestor)}% FYP</th><th />
+                <th className="num">Total</th><th>Pago</th>
+                {verCostos && <><th className="num">Costo</th><th className="num">Ganancia</th>
+                <th className="num">{numero(config.porcentaje_inversor)}% Inv.</th><th className="num">{numero(config.porcentaje_gestor)}% FYP</th></>}
+                {auditoria && <th>Registrado por</th>}
+                {(puedeEditar || puedeEliminar) && <th />}
               </tr></thead>
               <tbody>
                 {lista.map((v) => (
@@ -291,18 +337,25 @@ export default function Ventas() {
                     <td className="num">{soles(v.precio_unitario)}</td>
                     <td className="num font-semibold">{soles(v.total_cobrado)}</td>
                     <td>
-                      <button onClick={() => marcarPagado(v)} title="Cambiar estado de pago">
-                        <Insignia color={v.estado_pago === "Pagado" ? "verde" : "ambar"}>{v.medio_pago} · {v.estado_pago}</Insignia>
-                      </button>
+                      {puedeEditar ? (
+                        <button onClick={() => marcarPagado(v)} title="Cambiar estado de pago">
+                          <Insignia color={v.estado_pago === "Pagado" ? "verde" : "ambar"}>{v.medio_pago} · {v.estado_pago}</Insignia>
+                        </button>
+                      ) : <Insignia color={v.estado_pago === "Pagado" ? "verde" : "ambar"}>{v.medio_pago} · {v.estado_pago}</Insignia>}
                     </td>
-                    <td className="num text-slate-500">{soles(v.costo_aplicado)}</td>
-                    <td className={`num font-semibold ${v.ganancia >= 0 ? "text-emerald-700" : "text-rose-700"}`}>{soles(v.ganancia)}</td>
-                    <td className="num">{soles(v.parte_inversor)}</td>
-                    <td className="num">{soles(v.parte_gestor)}</td>
-                    <td className="whitespace-nowrap">
-                      <button onClick={() => editar(v)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => setBorrar(v)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>
-                    </td>
+                    {verCostos && <>
+                      <td className="num text-slate-500">{soles(v.costo_aplicado)}</td>
+                      <td className={`num font-semibold ${v.ganancia >= 0 ? "text-emerald-700" : "text-rose-700"}`}>{soles(v.ganancia)}</td>
+                      <td className="num">{soles(v.parte_inversor)}</td>
+                      <td className="num">{soles(v.parte_gestor)}</td>
+                    </>}
+                    {auditoria && <td className="text-xs text-slate-500">{v.registrado_por_nombre ? `Registrado por: ${v.registrado_por_nombre}` : "—"}</td>}
+                    {(puedeEditar || puedeEliminar) && (
+                      <td className="whitespace-nowrap">
+                        {puedeEditar && <button onClick={() => editar(v)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>}
+                        {puedeEliminar && <button onClick={() => setBorrar(v)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -310,8 +363,10 @@ export default function Ventas() {
                 <td className="px-3 py-2" colSpan={4}>Totales</td>
                 <td className="num px-3">{numero(sum("cantidad_unidades"))}</td><td />
                 <td className="num px-3">{soles(sum("total_cobrado"))}</td><td />
-                <td className="num px-3">{soles(sum("costo_aplicado"))}</td><td className="num px-3">{soles(sum("ganancia"))}</td>
-                <td className="num px-3">{soles(sum("parte_inversor"))}</td><td className="num px-3">{soles(sum("parte_gestor"))}</td><td />
+                {verCostos && <><td className="num px-3">{soles(sum("costo_aplicado"))}</td><td className="num px-3">{soles(sum("ganancia"))}</td>
+                <td className="num px-3">{soles(sum("parte_inversor"))}</td><td className="num px-3">{soles(sum("parte_gestor"))}</td></>}
+                {auditoria && <td />}
+                {(puedeEditar || puedeEliminar) && <td />}
               </tr></tfoot>
             </table>
           </div>

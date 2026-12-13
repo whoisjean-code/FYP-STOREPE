@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, Globe, MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Interruptor, KPI, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { sb } from "@/lib/consultas";
+import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, linkWhatsApp, numero, soles } from "@/lib/formato";
 import { exportarExcel } from "@/lib/exportar";
@@ -16,6 +17,11 @@ function waPeru(n: string) { const d = n.replace(/\D/g, ""); return d.length ===
 
 export default function Crm() {
   const avisar = useAvisos();
+  const { can, rol } = usePermissions();
+  const puedeCrear = can("crm", "crear");
+  const puedeEditar = can("crm", "editar");
+  const puedeEliminar = can("crm", "eliminar");
+  const puedePublicar = rol === "ADMIN";
   const { datos, cargando, recargar } = useDatos(async () =>
     req(await sb().from("v_crm_resumen").select("*").order("nombre_negocio")) as CrmResumen[]);
   const [modal, setModal] = useState<{ abierto: boolean; c: CrmResumen | null }>({ abierto: false, c: null });
@@ -80,8 +86,9 @@ export default function Crm() {
             "Total comprado S/": c.total_comprado, "Por cobrar S/": c.por_cobrar, "Última compra": c.ultima_compra, "Próximo seguimiento": c.proximo_seguimiento,
             "En la web": c.punto_venta_id ? (c.punto_venta_activo ? "Visible" : "Oculto") : "No", Notas: c.notas })) }])}>
             <Download className="h-4 w-4" /> Exportar</Boton>
-          <Boton onClick={() => setModal({ abierto: true, c: null })}><Plus className="h-4 w-4" /> Nuevo negocio</Boton>
+          {puedeCrear && <Boton onClick={() => setModal({ abierto: true, c: null })}><Plus className="h-4 w-4" /> Nuevo negocio</Boton>}
         </>} />
+      <AvisoSoloLectura modulo="crm" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {ESTADOS_CRM.map((e) => (
@@ -97,7 +104,7 @@ export default function Crm() {
           <div className="overflow-x-auto">
             <table className="tabla">
               <thead><tr><th>Negocio</th><th>Rubro / distrito</th><th>Contacto</th><th>Estado</th><th>Material POP</th>
-                <th className="num">Cajas</th><th className="num">Total comprado</th><th className="num">Por cobrar</th><th>Última compra</th><th>Seguimiento</th><th>Web</th><th /></tr></thead>
+                <th className="num">Cajas</th><th className="num">Total comprado</th><th className="num">Por cobrar</th><th>Última compra</th><th>Seguimiento</th>{puedePublicar && <th>Web</th>}{(puedeEditar || puedeEliminar) && <th />}</tr></thead>
               <tbody>
                 {lista.map((c) => (
                   <tr key={c.id}>
@@ -108,7 +115,7 @@ export default function Crm() {
                       {c.whatsapp && <a href={linkWhatsApp(waPeru(c.whatsapp))} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"><MessageCircle className="h-3.5 w-3.5" />{c.whatsapp}</a>}
                     </td>
                     <td>
-                      <select value={c.estado} onChange={(e) => cambiarEstado(c, e.target.value)} aria-label="Estado comercial"
+                      <select value={c.estado} onChange={(e) => cambiarEstado(c, e.target.value)} aria-label="Estado comercial" disabled={!puedeEditar}
                         className={`cursor-pointer rounded-full border-0 px-2 py-1 text-xs font-semibold ${CLASE_ESTADO[c.estado]}`}>
                         {ESTADOS_CRM.map((e) => <option key={e}>{e}</option>)}
                       </select>
@@ -119,15 +126,17 @@ export default function Crm() {
                     <td className={`num ${c.por_cobrar > 0 ? "font-semibold text-amber-700" : "text-slate-400"}`}>{soles(c.por_cobrar)}</td>
                     <td>{fecha(c.ultima_compra)}</td>
                     <td className={c.proximo_seguimiento && c.proximo_seguimiento <= new Date().toISOString().slice(0, 10) ? "font-semibold text-rose-700" : ""}>{fecha(c.proximo_seguimiento)}</td>
-                    <td>
+                    {puedePublicar && <td>
                       <Boton variante={c.punto_venta_id ? "secundario" : "fantasma"} className="!px-2 !py-1 text-xs" onClick={() => sincronizar(c)} title="Publicar o actualizar en ¿Dónde encontrarnos?">
                         <Globe className="h-3.5 w-3.5" /> {c.punto_venta_id ? (c.punto_venta_activo ? "Visible · sync" : "Oculto · sync") : "Publicar"}
                       </Boton>
-                    </td>
-                    <td className="whitespace-nowrap">
-                      <button onClick={() => setModal({ abierto: true, c })} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => setBorrar(c)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>
-                    </td>
+                    </td>}
+                    {(puedeEditar || puedeEliminar) && (
+                      <td className="whitespace-nowrap">
+                        {puedeEditar && <button onClick={() => setModal({ abierto: true, c })} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>}
+                        {puedeEliminar && <button onClick={() => setBorrar(c)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

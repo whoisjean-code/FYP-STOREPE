@@ -17,6 +17,11 @@ export async function cargarProductos(): Promise<Producto[]> {
 export async function cargarStock(): Promise<StockFila[]> {
   return req(await sb().from("v_stock_estado").select("*").order("orden").order("sku")) as StockFila[];
 }
+/** Stock sin costos (roles que no ven costos, p. ej. VENDEDOR) */
+export async function cargarStockOperativo(): Promise<StockFila[]> {
+  const filas = req(await sb().from("v_stock_operativo").select("*").order("orden").order("sku")) as StockFila[];
+  return filas.map((f) => ({ ...f, costo_promedio_lata: null, valor_stock_costo: 0 }));
+}
 
 /** Costo promedio por lata del stock (ponderado); si no hay stock, promedio simple */
 export function costoPromedioStock(stock: StockFila[]): number {
