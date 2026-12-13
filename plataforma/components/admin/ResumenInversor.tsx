@@ -1,0 +1,94 @@
+"use client";
+import { PiggyBank, TrendingUp, Wallet } from "lucide-react";
+import { Cargando, Encabezado, KPI, Tarjeta, Vacio } from "@/components/admin/ui";
+import { GraficoRecuperacion } from "@/components/admin/graficos";
+import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
+import { cargarConfig, sb } from "@/lib/consultas";
+import { req, useDatos } from "@/lib/useDatos";
+import { fecha, numero, pct, soles } from "@/lib/formato";
+import type { LiquidacionLote } from "@/lib/tipos";
+
+// Resumen Ejecutivo simplificado para el INVERSOR: solo el avance de sus lotes.
+export function ResumenInversor() {
+  const { lotesAsignados } = usePermissions();
+  const { datos, cargando, error } = useDatos(async () => {
+    const [liq, cobros, config] = await Promise.all([
+      sb().from("v_liquidacion_lotes").select("*").order("fecha"),
+      sb().from("v_cobros_lote").select("lote_id,fecha,cobrado").order("fecha"),
+      cargarConfig(),
+    ]);
+    return {
+      lotes: req(liq) as LiquidacionLote[],
+      cobros: req(cobros) as { lote_id: string; fecha: string; cobrado: number }[],
+      config,
+    };
+  });
+
+  if (cargando && !datos) return <Cargando />;
+  if (error || !datos) return <p className="text-rose-600">No se pudo cargar el resumen: {error}</p>;
+  const { lotes, cobros, config } = datos;
+  const total = (k: keyof LiquidacionLote) => lotes.reduce((a, l) => a + Number(l[k] ?? 0), 0);
+  const inversion = total("inversion_integral_pen");
+  const cobrado = total("cobrado");
+  const pctRec = inversion ? Math.min(100, (100 * cobrado) / inversion) : 0;
+
+  let acum = 0;
+  const porFecha = new Map<string, number>();
+  cobros.forEach((c) => porFecha.set(c.fecha, (porFecha.get(c.fecha) ?? 0) + Number(c.cobrado)));
+  const curva = [{ fecha: "Inicio", cobrado: 0 },
+    ...[...porFecha.entries()].sort(([a], [b]) => a.localeCompare(b))
+      .map(([f, m]) => ({ fecha: fecha(f).slice(0, 5), cobrado: +(acum += m).toFixed(2) }))];
+
+  return (
+    <>
+      <Encabezado titulo="Resumen de tu inversión"
+        descripcion={`Avance de recuperación y ventas de ${lotesAsignados.map((l) => l.codigo_lote).join(", ") || "tus lotes"}. Se actualiza en vivo con cada venta.`} />
+      <AvisoSoloLectura modulo="resumen" texto="Solo lectura · solo ves los lotes que tienes asignados" />
+
+      {lotes.length === 0 ? <Vacio>Aún no tienes lotes asignados. Pide al administrador que te asigne tu lote.</Vacio> : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <KPI etiqueta="Cobrado" icono={<Wallet className="h-5 w-5" />} tono="exito" valor={soles(cobrado)}
+              detalle={`Vendido ${soles(total("ventas_total"))} · por cobrar ${soles(total("por_cobrar"))}`} />
+            <KPI etiqueta="Inversión total" valor={soles(inversion)} detalle={`${numero(total("cajas"))} cajas · ${numero(total("latas"))} latas`} />
+            <KPI etiqueta="Capital por devolver" icono={<PiggyBank className="h-5 w-5" />}
+              tono={total("saldo_por_recuperar") > 0 ? "peligro" : "exito"} valor={soles(total("saldo_por_recuperar"))}>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
+                <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pctRec}%` }} />
+              </div>
+              <p className="mt-1 text-xs font-semibold text-slate-600">{pct(pctRec)} recuperado</p>
+            </KPI>
+            <KPI etiqueta={`Tu utilidad (${numero(config.porcentaje_inversor)}%)`} icono={<TrendingUp className="h-5 w-5" />}
+              valor={soles(total("utilidad_inversor"))} detalle={`${numero(total("latas_vendidas"))} latas vendidas`} />
+          </div>
+
+          <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_1fr]">
+            <Tarjeta titulo="Avance de recuperación de capital">
+              <GraficoRecuperacion datos={curva} meta={inversion} />
+            </Tarjeta>
+            <Tarjeta titulo="Detalle por lote" sinPadding>
+              <div className="overflow-x-auto">
+                <table className="tabla">
+                  <thead><tr><th>Lote</th><th className="num">Inversión</th><th className="num">Cobrado</th>
+                    <th className="num">Por devolver</th><th className="num">Avance</th><th className="num">Latas vendidas</th></tr></thead>
+                  <tbody>
+                    {lotes.map((l) => (
+                      <tr key={l.id}>
+                        <td><p className="font-semibold">{l.codigo_lote}</p><p className="text-xs text-slate-500">{fecha(l.fecha)}</p></td>
+                        <td className="num">{soles(l.inversion_integral_pen)}</td>
+                        <td className="num font-semibold text-emerald-700">{soles(l.cobrado)}</td>
+                        <td className="num">{soles(l.saldo_por_recuperar)}</td>
+                        <td className="num">{pct(l.pct_recuperado ?? 0)}</td>
+                        <td className="num">{numero(l.latas_vendidas)} / {numero(l.latas)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Tarjeta>
+          </div>
+        </>
+      )}
+    </>
+  );
+}

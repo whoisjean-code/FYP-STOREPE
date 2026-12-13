@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Link as LinkIcon, MapPin, Pencil, Plus, Store, Trash2, Upload } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 import { cargarProductos, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { borrarArchivos, subirArchivo } from "@/lib/storage";
@@ -30,6 +31,10 @@ const vacio = (skus: string[]): Form => ({ crm_cliente_id: null, nombre_publico:
 
 export default function PuntosVentaAdmin() {
   const avisar = useAvisos();
+  const { can } = usePermissions();
+  const puedeCrear = can("puntos_venta", "crear");
+  const puedeEditar = can("puntos_venta", "editar");
+  const puedeEliminar = can("puntos_venta", "eliminar");
   const { datos, cargando, recargar } = useDatos(async () => {
     const [puntos, productos, crm] = await Promise.all([
       sb().from("puntos_venta_web").select("*").order("orden"),
@@ -138,7 +143,8 @@ export default function PuntosVentaAdmin() {
   return (
     <>
       <Encabezado titulo="Puntos de Venta Web" descripcion={`Conectado a la sección "¿Dónde encontrarnos?" de la web. Desde el CRM puedes publicar un cliente con un clic.`}
-        acciones={<Boton onClick={() => setModal({ abierto: true, p: null })}><Plus className="h-4 w-4" /> Nuevo punto de venta</Boton>} />
+        acciones={puedeCrear && <Boton onClick={() => setModal({ abierto: true, p: null })}><Plus className="h-4 w-4" /> Nuevo punto de venta</Boton>} />
+      <AvisoSoloLectura modulo="puntos_venta" texto="Solo lectura · direcciones y horarios de los puntos de venta" />
 
       <Tarjeta titulo={`${lista.filter((p) => p.activo).length} visibles de ${lista.length}`} accion={
         <select className="campo !w-auto !py-1.5" value={filtroZona} onChange={(e) => setFiltroZona(e.target.value)}>
@@ -157,16 +163,20 @@ export default function PuntosVentaAdmin() {
                       <p className="truncate font-semibold">{p.nombre_publico}</p>
                       <p className="text-xs text-slate-500">{p.rubro ?? "—"} · {ubicacionTexto(p)}{p.crm_cliente_id ? " · vinculado al CRM" : ""}</p>
                     </div>
-                    <Interruptor activo={p.activo} onChange={(a) => alternar(p, a)} etiqueta={p.activo ? "Visible" : "Oculto"} />
+                    {puedeEditar ? <Interruptor activo={p.activo} onChange={(a) => alternar(p, a)} etiqueta={p.activo ? "Visible" : "Oculto"} />
+                      : <Insignia color={p.activo ? "verde" : undefined}>{p.activo ? "Visible" : "Oculto"}</Insignia>}
                   </div>
                   {p.direccion && <p className="mt-1 flex items-center gap-1 truncate text-xs text-slate-600"><MapPin className="h-3.5 w-3.5 shrink-0" />{p.direccion}</p>}
+                  {p.horario && <p className="mt-0.5 truncate text-xs text-slate-500">🕒 {p.horario}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-1">
                     {p.sabores_disponibles.map((s) => porSku.get(s) && <Insignia key={s} color={porSku.get(s)!.color_hex}>{porSku.get(s)!.nombre_corto ?? s}</Insignia>)}
                     <div className="ml-auto flex">
-                      <button onClick={() => mover(p.id, -1)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Subir"><ArrowUp className="h-4 w-4" /></button>
-                      <button onClick={() => mover(p.id, 1)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Bajar"><ArrowDown className="h-4 w-4" /></button>
-                      <button onClick={() => setModal({ abierto: true, p })} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => setBorrar(p)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>
+                      {puedeEditar && <>
+                        <button onClick={() => mover(p.id, -1)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Subir"><ArrowUp className="h-4 w-4" /></button>
+                        <button onClick={() => mover(p.id, 1)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Bajar"><ArrowDown className="h-4 w-4" /></button>
+                        <button onClick={() => setModal({ abierto: true, p })} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
+                      </>}
+                      {puedeEliminar && <button onClick={() => setBorrar(p)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>}
                     </div>
                   </div>
                 </div>

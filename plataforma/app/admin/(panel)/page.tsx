@@ -8,10 +8,17 @@ import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, pct, soles } from "@/lib/formato";
 import { exportarExcel } from "@/lib/exportar";
 import type { Configuracion, Dashboard } from "@/lib/tipos";
+import { usePermissions } from "@/components/admin/Permisos";
+import { ResumenInversor } from "@/components/admin/ResumenInversor";
 
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Set", "Oct", "Nov", "Dic"];
 
 export default function Resumen() {
+  const { rol } = usePermissions();
+  return rol === "INVERSOR" ? <ResumenInversor /> : <ResumenCompleto />;
+}
+
+function ResumenCompleto() {
   const avisar = useAvisos();
   const { datos, cargando, error, recargar } = useDatos(async () => {
     const [dash, stock, config, escalas, mensual, cobros] = await Promise.all([

@@ -8,11 +8,29 @@ import { req, useDatos } from "@/lib/useDatos";
 import { numero, pct, soles } from "@/lib/formato";
 import { matrizMargenes, simularMezcla } from "@/lib/calculos";
 import { exportarExcel } from "@/lib/exportar";
-import type { Dashboard, Escala, LoteResumen } from "@/lib/tipos";
+import type { Dashboard, Escala, LiquidacionLote, LoteResumen } from "@/lib/tipos";
+import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 
 export default function Simulador() {
   const avisar = useAvisos();
+  const { can, lotesAsignados } = usePermissions();
+  const editable = can("simulador", "editar");
   const { datos, cargando, recargar } = useDatos(async () => {
+    if (!editable) {
+      // INVERSOR: solo sus lotes asignados (filtrados por la vista en Supabase)
+      const [liq, escalas, config] = await Promise.all([
+        sb().from("v_liquidacion_lotes").select("*").order("fecha", { ascending: false }), cargarEscalas(), cargarConfig(),
+      ]);
+      const filas = req(liq) as LiquidacionLote[];
+      const s = (k: keyof LiquidacionLote) => filas.reduce((a, f) => a + Number(f[k] ?? 0), 0);
+      const inversion = s("inversion_integral_pen");
+      const dash = {
+        cobrado: s("cobrado"), inversion_total: inversion, saldo_por_recuperar: s("saldo_por_recuperar"),
+        pct_recuperado: inversion ? +(100 * s("cobrado") / inversion).toFixed(2) : 0,
+        utilidad_inversor: s("utilidad_inversor"), utilidad_gestor: s("utilidad_gestor"),
+      } as Dashboard;
+      return { lotes: filas as unknown as LoteResumen[], escalas, config, dash };
+    }
     const [lotes, escalas, config, dash] = await Promise.all([
       sb().from("v_lotes_resumen").select("*").order("fecha", { ascending: false }),
       cargarEscalas(), cargarConfig(), sb().from("v_dashboard").select("*").single(),
@@ -40,6 +58,7 @@ export default function Simulador() {
   const { lotes, config, dash } = datos;
 
   async function guardarPrecios() {
+    if (!editable) return;
     setGuardando(true);
     for (const e of precios) {
       const { error } = await sb().from("escalas_precio").update({ precio_lata: Number(e.precio_lata), nota: e.nota, activo: e.activo }).eq("id", e.id);
@@ -69,8 +88,12 @@ export default function Simulador() {
             { Concepto: "Utilidad", Monto: sim.utilidad }, { Concepto: `Inversor ${config.porcentaje_inversor}%`, Monto: sim.utilidad_inversor },
             { Concepto: `FYP Store ${config.porcentaje_gestor}%`, Monto: sim.utilidad_gestor }, { Concepto: "Total para el inversor", Monto: sim.total_inversor }] },
         ])}><Download className="h-4 w-4" /> Exportar</Boton>} />
+      <AvisoSoloLectura modulo="simulador" texto={`Solo lectura · ${lotesAsignados.map((l) => l.codigo_lote).join(", ") || "sin lotes asignados"} · puedes probar escenarios en el simulador de mezcla sin guardar`} />
+      {!editable && lotes.length === 0 && (
+        <p className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Aún no tienes lotes asignados. Pide al administrador que te asigne tu lote.</p>
+      )}
 
-      <Tarjeta titulo="Liquidación con el inversor al día de hoy (ventas reales)">
+      <Tarjeta titulo={editable ? "Liquidación con el inversor al día de hoy (ventas reales)" : `Liquidación de tu inversión al día de hoy · ${lotes.map((l) => l.codigo_lote).join(", ")}`}>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           <KPI etiqueta="Cobrado" valor={soles(dash.cobrado)} />
           <KPI etiqueta="Inversión total" valor={soles(dash.inversion_total)} />
@@ -96,7 +119,7 @@ export default function Simulador() {
       </div>
 
       <Tarjeta className="mt-6" titulo="Matriz de precios, márgenes y punto de equilibrio" sinPadding
-        accion={<><Boton variante="fantasma" onClick={() => setPrecios(datos.escalas)}><RotateCcw className="h-4 w-4" /> Deshacer</Boton>
+        accion={editable && <><Boton variante="fantasma" onClick={() => setPrecios(datos.escalas)}><RotateCcw className="h-4 w-4" /> Deshacer</Boton>
           <Boton onClick={guardarPrecios} cargando={guardando}><Save className="h-4 w-4" /> Guardar precios</Boton></>}>
         <div className="overflow-x-auto">
           <table className="tabla">
@@ -108,16 +131,16 @@ export default function Simulador() {
                 return (
                   <tr key={e.id} className={e.activo ? "" : "opacity-50"}>
                     <td><p className="font-semibold">{e.nombre}</p><p className="text-xs text-slate-500">{e.es_b2b ? "B2B" : "B2C"} · {e.latas_por_venta} lata(s)</p></td>
-                    <td><input type="number" step="0.10" min="0" className="campo !w-24 !py-1.5" value={e.precio_lata}
-                      onChange={(ev) => setPrecios(precios.map((x) => x.id === e.id ? { ...x, precio_lata: Number(ev.target.value) } : x))} /></td>
+                    <td>{!editable ? <span className="font-semibold tabular-nums">{soles(e.precio_lata)}</span> : <input type="number" step="0.10" min="0" className="campo !w-24 !py-1.5" value={e.precio_lata}
+                      onChange={(ev) => setPrecios(precios.map((x) => x.id === e.id ? { ...x, precio_lata: Number(ev.target.value) } : x))} />}</td>
                     <td className="num">{m ? soles(m.precio_venta) : "—"}</td>
                     <td className="num text-slate-500">{m ? soles(m.costo_lata, 4) : "—"}</td>
                     <td className={`num font-semibold ${m && m.ganancia_lata < 0 ? "text-rose-700" : "text-emerald-700"}`}>{m ? soles(m.ganancia_lata, 4) : "—"}</td>
                     <td className="num">{m ? <Insignia color={m.margen_pct < 10 ? "rojo" : m.margen_pct < 25 ? "ambar" : "verde"}>{pct(m.margen_pct)}</Insignia> : "—"}</td>
                     <td className="num">{m ? soles(m.ganancia_caja) : "—"}</td>
                     <td className="num text-xs">{m?.equilibrio_cajas != null ? `${numero(m.equilibrio_cajas, 1)} cj (${numero(m.equilibrio_latas)} latas)` : "—"}</td>
-                    <td><input className="campo !w-56 !py-1.5" value={e.nota ?? ""} onChange={(ev) => setPrecios(precios.map((x) => x.id === e.id ? { ...x, nota: ev.target.value } : x))} /></td>
-                    <td><input type="checkbox" className="h-4 w-4 accent-marino" checked={e.activo} onChange={(ev) => setPrecios(precios.map((x) => x.id === e.id ? { ...x, activo: ev.target.checked } : x))} /></td>
+                    <td>{!editable ? <span className="text-xs text-slate-600">{e.nota ?? "—"}</span> : <input className="campo !w-56 !py-1.5" value={e.nota ?? ""} onChange={(ev) => setPrecios(precios.map((x) => x.id === e.id ? { ...x, nota: ev.target.value } : x))} />}</td>
+                    <td><input type="checkbox" className="h-4 w-4 accent-marino" checked={e.activo} disabled={!editable} onChange={(ev) => setPrecios(precios.map((x) => x.id === e.id ? { ...x, activo: ev.target.checked } : x))} /></td>
                   </tr>
                 );
               })}

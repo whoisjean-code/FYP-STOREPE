@@ -40,6 +40,7 @@ export type VentaDetalle = {
   estado_pago: "Pagado" | "Pendiente"; lote_id: string | null; vendedor: string | null; notas: string | null;
   producto: string; sku: string | null; color_hex: string | null; codigo_lote: string | null;
   costo_aplicado: number; ganancia: number; parte_inversor: number; parte_gestor: number; grupo_pago: string;
+  registrado_por?: string | null; registrado_por_nombre?: string | null;
 };
 
 export type Lote = {
@@ -71,6 +72,16 @@ export type Gasto = {
 
 export type AjusteStock = {
   id: string; fecha: string; producto_id: string; tipo: "DEGUSTACION" | "MERMA" | "AJUSTE"; cantidad: number; motivo: string | null;
+  registrado_por?: string | null; registrado?: { nombre_completo: string } | null;
+};
+
+/** Liquidación de un lote (vista v_liquidacion_lotes; el INVERSOR solo ve sus lotes) */
+export type LiquidacionLote = {
+  id: string; codigo_lote: string; fecha: string; cajas: number; latas: number;
+  nivel_a_pen: number; nivel_b_pen: number; nivel_c_pen: number; inversion_integral_pen: number;
+  ventas_total: number; cobrado: number; por_cobrar: number; costo_vendido: number; latas_vendidas: number; num_ventas: number;
+  utilidad_neta: number; saldo_por_recuperar: number; pct_recuperado: number | null;
+  utilidad_inversor: number; utilidad_gestor: number;
 };
 
 export type CrmCliente = {

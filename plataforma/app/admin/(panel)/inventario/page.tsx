@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { ModalProducto } from "@/components/admin/ModalProducto";
-import { cargarProductos, cargarStock, sb } from "@/lib/consultas";
+import { cargarProductos, cargarStock, cargarStockOperativo, sb } from "@/lib/consultas";
+import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, hoyPeru, numero, soles } from "@/lib/formato";
 import { exportarExcel } from "@/lib/exportar";
@@ -13,12 +14,17 @@ const TIPOS = { DEGUSTACION: "Degustación", MERMA: "Merma / lata dañada", AJUS
 
 export default function Inventario() {
   const avisar = useAvisos();
+  const { can } = usePermissions();
+  const verCostos = can("inventario", "costos");
+  const auditoria = can("inventario", "auditoria");
+  const puedeEditar = can("inventario", "editar");
+  const puedeEliminar = can("inventario", "eliminar");
   const { datos, cargando, recargar } = useDatos(async () => {
     const [stock, productos, ajustes] = await Promise.all([
-      cargarStock(), cargarProductos(),
-      sb().from("ajustes_stock").select("*").order("fecha", { ascending: false }).order("created_at", { ascending: false }).limit(200),
+      verCostos ? cargarStock() : cargarStockOperativo(), cargarProductos(),
+      sb().from("ajustes_stock").select(auditoria ? "*, registrado:perfiles_usuarios(nombre_completo)" : "*").order("fecha", { ascending: false }).order("created_at", { ascending: false }).limit(200),
     ]);
-    return { stock, productos, ajustes: req(ajustes) as AjusteStock[] };
+    return { stock, productos, ajustes: req(ajustes) as unknown as AjusteStock[] };
   });
   const [modal, setModal] = useState<{ abierto: boolean; producto: Producto | null }>({ abierto: false, producto: null });
   const [form, setForm] = useState({ fecha: hoyPeru(), producto_id: "", tipo: "DEGUSTACION" as AjusteStock["tipo"], sentido: "-1", cantidad: "", motivo: "" });
@@ -29,16 +35,18 @@ export default function Inventario() {
   if (!datos) return null;
   const { stock, productos, ajustes } = datos;
   const nombre = new Map(productos.map((p) => [p.id, p]));
+  const tipos = puedeEditar ? TIPOS : { DEGUSTACION: "Degustación / entrega de muestra" };
   const tot = (k: keyof (typeof stock)[number]) => stock.reduce((s, x) => s + Number(x[k] ?? 0), 0);
 
   async function registrarAjuste(e: React.FormEvent) {
     e.preventDefault();
     const n = Math.abs(parseInt(form.cantidad, 10));
     if (!form.producto_id || !n) return avisar("error", "Elige el producto y la cantidad de latas.");
-    const cantidad = form.tipo === "AJUSTE" ? n * Number(form.sentido) : -n;
+    const tipo = puedeEditar ? form.tipo : "DEGUSTACION";
+    const cantidad = tipo === "AJUSTE" ? n * Number(form.sentido) : -n;
     setGuardando(true);
     const { error } = await sb().from("ajustes_stock").insert({
-      fecha: form.fecha, producto_id: form.producto_id, tipo: form.tipo, cantidad, motivo: form.motivo.trim() || null,
+      fecha: form.fecha, producto_id: form.producto_id, tipo, cantidad, motivo: form.motivo.trim() || null,
     });
     setGuardando(false);
     if (error) return avisar("error", mensajeError(error));
@@ -62,9 +70,10 @@ export default function Inventario() {
         SKU: s.sku, Producto: s.nombre, Marca: s.marca, "Stock inicial": s.stock_inicial, "Entradas por lotes": s.entradas_lotes,
         "Salidas ventas unidad/caja": s.salidas_individuales, "Salidas ventas pack": s.salidas_pack, Degustaciones: s.degustaciones,
         Mermas: s.mermas, Ajustes: s.ajustes, "Stock actual": s.stock_actual, "Cajas equivalentes": s.cajas_equivalentes,
-        Estado: s.estado, "Costo prom. lata": s.costo_promedio_lata, "Valor stock al costo": s.valor_stock_costo })) },
+        Estado: s.estado, ...(verCostos ? { "Costo prom. lata": s.costo_promedio_lata, "Valor stock al costo": s.valor_stock_costo } : {}) })) },
       { nombre: "Movimientos", filas: ajustes.map((a) => ({
-        Fecha: a.fecha, Producto: nombre.get(a.producto_id)?.nombre, Tipo: TIPOS[a.tipo], Latas: a.cantidad, Motivo: a.motivo })) },
+        Fecha: a.fecha, Producto: nombre.get(a.producto_id)?.nombre, Tipo: TIPOS[a.tipo], Latas: a.cantidad, Motivo: a.motivo,
+        ...(auditoria ? { "Registrado por": a.registrado?.nombre_completo ?? "" } : {}) })) },
     ]);
   }
 
@@ -74,8 +83,9 @@ export default function Inventario() {
         descripcion="Stock actual = inicial + lotes − ventas por unidad − ventas en pack − degustaciones − mermas ± ajustes. El Pack 4 Sabores descuenta 1 lata de cada sabor."
         acciones={<>
           <Boton variante="secundario" onClick={exportar}><Download className="h-4 w-4" /> Exportar</Boton>
-          <Boton onClick={() => setModal({ abierto: true, producto: null })}><Plus className="h-4 w-4" /> Agregar Nuevo Producto/Marca Internacional</Boton>
+          {can("inventario", "crear") && puedeEditar && <Boton onClick={() => setModal({ abierto: true, producto: null })}><Plus className="h-4 w-4" /> Agregar Nuevo Producto/Marca Internacional</Boton>}
         </>} />
+      <AvisoSoloLectura modulo="inventario" texto="Stock en solo lectura · puedes registrar degustaciones y entregas de muestras" />
 
       <Tarjeta titulo="Stock en vivo por SKU" sinPadding>
         <div className="overflow-x-auto">
@@ -83,7 +93,8 @@ export default function Inventario() {
             <thead><tr>
               <th>Producto</th><th className="num">Stock inicial</th><th className="num">Entradas lotes</th><th className="num">Ventas unidad</th>
               <th className="num">Ventas pack</th><th className="num">Degust.</th><th className="num">Mermas</th><th className="num">Ajustes</th>
-              <th className="num">Stock actual</th><th className="num">Cajas</th><th>Estado</th><th className="num">Costo lata</th><th className="num">Valor</th><th />
+              <th className="num">Stock actual</th><th className="num">Cajas</th><th>Estado</th>
+              {verCostos && <><th className="num">Costo lata</th><th className="num">Valor</th></>}{puedeEditar && <th />}
             </tr></thead>
             <tbody>
               {stock.map((s) => (
@@ -107,12 +118,16 @@ export default function Inventario() {
                   <td className="num text-base font-bold">{numero(s.stock_actual)}</td>
                   <td className="num">{numero(s.cajas_equivalentes, 2)}</td>
                   <td><Insignia color={s.estado === "OK" ? "verde" : s.estado === "AGOTADO" ? "rojo" : "ambar"}>{s.estado}</Insignia></td>
-                  <td className="num">{s.costo_promedio_lata != null ? soles(s.costo_promedio_lata, 4) : "—"}</td>
-                  <td className="num">{soles(s.valor_stock_costo)}</td>
-                  <td>
-                    <button className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar producto"
-                      onClick={() => setModal({ abierto: true, producto: nombre.get(s.id) ?? null })}><Pencil className="h-4 w-4" /></button>
-                  </td>
+                  {verCostos && <>
+                    <td className="num">{s.costo_promedio_lata != null ? soles(s.costo_promedio_lata, 4) : "—"}</td>
+                    <td className="num">{soles(s.valor_stock_costo)}</td>
+                  </>}
+                  {puedeEditar && (
+                    <td>
+                      <button className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar producto"
+                        onClick={() => setModal({ abierto: true, producto: nombre.get(s.id) ?? null })}><Pencil className="h-4 w-4" /></button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -123,7 +138,8 @@ export default function Inventario() {
                 <td className="num px-3">{numero(tot("salidas_individuales"))}</td><td className="num px-3">{numero(tot("salidas_pack"))}</td>
                 <td className="num px-3">{numero(tot("degustaciones"))}</td><td className="num px-3">{numero(tot("mermas"))}</td>
                 <td className="num px-3">{numero(tot("ajustes"))}</td><td className="num px-3">{numero(tot("stock_actual"))}</td>
-                <td className="num px-3">{numero(tot("cajas_equivalentes"), 2)}</td><td /><td /><td className="num px-3">{soles(tot("valor_stock_costo"))}</td><td />
+                <td className="num px-3">{numero(tot("cajas_equivalentes"), 2)}</td><td />
+                {verCostos && <><td /><td className="num px-3">{soles(tot("valor_stock_costo"))}</td></>}{puedeEditar && <td />}
               </tr>
             </tfoot>
           </table>
@@ -131,13 +147,13 @@ export default function Inventario() {
       </Tarjeta>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[380px_1fr]">
-        <Tarjeta titulo="Registrar degustación, merma o ajuste">
+        <Tarjeta titulo={puedeEditar ? "Registrar degustación, merma o ajuste" : "Registrar degustación o entrega de muestra"}>
           <form onSubmit={registrarAjuste} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <Campo etiqueta="Fecha"><input type="date" className="campo" value={form.fecha} onChange={(e) => setForm({ ...form, fecha: e.target.value })} /></Campo>
               <Campo etiqueta="Tipo">
-                <select className="campo" value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value as AjusteStock["tipo"] })}>
-                  {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                <select className="campo" value={puedeEditar ? form.tipo : "DEGUSTACION"} onChange={(e) => setForm({ ...form, tipo: e.target.value as AjusteStock["tipo"] })}>
+                  {Object.entries(tipos).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
               </Campo>
             </div>
@@ -148,7 +164,7 @@ export default function Inventario() {
               </select>
             </Campo>
             <div className="grid grid-cols-2 gap-3">
-              {form.tipo === "AJUSTE" && (
+              {puedeEditar && form.tipo === "AJUSTE" && (
                 <Campo etiqueta="Sentido">
                   <select className="campo" value={form.sentido} onChange={(e) => setForm({ ...form, sentido: e.target.value })}>
                     <option value="1">➕ Entra stock</option><option value="-1">➖ Sale stock</option>
@@ -166,7 +182,7 @@ export default function Inventario() {
           {ajustes.length === 0 ? <div className="p-5"><Vacio>Sin movimientos todavía.</Vacio></div> : (
             <div className="max-h-[420px] overflow-auto">
               <table className="tabla">
-                <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th className="num">Latas</th><th>Motivo</th><th /></tr></thead>
+                <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th className="num">Latas</th><th>Motivo</th>{auditoria && <th>Registrado por</th>}{puedeEliminar && <th />}</tr></thead>
                 <tbody>
                   {ajustes.map((a) => (
                     <tr key={a.id}>
@@ -175,7 +191,8 @@ export default function Inventario() {
                       <td>{TIPOS[a.tipo]}</td>
                       <td className={`num font-semibold ${a.cantidad > 0 ? "text-emerald-700" : "text-rose-700"}`}>{a.cantidad > 0 ? "+" : ""}{a.cantidad}</td>
                       <td className="max-w-[220px] truncate">{a.motivo}</td>
-                      <td><button onClick={() => setBorrar(a)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button></td>
+                      {auditoria && <td className="text-xs text-slate-500">{a.registrado?.nombre_completo ? `Registrado por: ${a.registrado.nombre_completo}` : "—"}</td>}
+                      {puedeEliminar && <td><button onClick={() => setBorrar(a)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button></td>}
                     </tr>
                   ))}
                 </tbody>

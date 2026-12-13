@@ -1,4 +1,5 @@
-// Crea (o reutiliza) un usuario en Supabase Auth y lo registra como administrador.
+// Crea (o reutiliza) un usuario en Supabase Auth y le da el rol ADMIN en perfiles_usuarios.
+// Útil para el primer administrador; los demás se crean desde /admin/usuarios.
 // Uso:  npm run crear-admin -- correo@ejemplo.com ClaveSegura123
 import { readFileSync, existsSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
@@ -25,14 +26,25 @@ if (!url || !service) {
 const sb = createClient(url, service, { auth: { persistSession: false } });
 const correo = email.trim().toLowerCase();
 
-const { error: errUser } = await sb.auth.admin.createUser({
-  email: correo, password, email_confirm: true,
+const { data: creado, error: errUser } = await sb.auth.admin.createUser({
+  email: correo, password, email_confirm: true, user_metadata: { nombre_completo: "Administrador", rol: "ADMIN" },
 });
 if (errUser && !/already|registered|exists/i.test(errUser.message)) {
   console.error("No se pudo crear el usuario:", errUser.message);
   process.exit(1);
 }
-const { error } = await sb.from("admin_usuarios").upsert({ email: correo, nombre: "Administrador" });
+let id = creado?.user?.id;
+for (let page = 1; !id && page <= 20; page++) {
+  const { data } = await sb.auth.admin.listUsers({ page, perPage: 200 });
+  id = data?.users.find((u) => u.email?.toLowerCase() === correo)?.id;
+  if (!data || data.users.length < 200) break;
+}
+if (!id) {
+  console.error("No se encontró el usuario en Supabase Auth.");
+  process.exit(1);
+}
+await sb.from("admin_usuarios").upsert({ email: correo, nombre: "Administrador" });
+const { error } = await sb.from("perfiles_usuarios").upsert({ id, email: correo, nombre_completo: "Administrador", rol: "ADMIN", activo: true });
 if (error) {
   console.error("No se pudo registrar como administrador:", error.message);
   process.exit(1);

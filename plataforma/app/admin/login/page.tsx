@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import { supabaseNavegador } from "@/lib/supabase/client";
 
@@ -8,6 +8,11 @@ export default function Login() {
   const [clave, setClave] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  useEffect(() => {
+    const motivo = new URLSearchParams(window.location.search).get("error");
+    if (motivo === "cuenta_suspendida") setError("Tu cuenta está suspendida. Habla con el administrador de FYP Store.");
+    if (motivo === "sin_permisos") setError("Tu correo no tiene un rol asignado en el panel. Pide acceso al administrador.");
+  }, []);
   const configurado = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
   async function entrar(e: React.FormEvent) {
@@ -16,7 +21,8 @@ export default function Login() {
     setError(null);
     const { error } = await supabaseNavegador().auth.signInWithPassword({ email: email.trim(), password: clave });
     if (error) {
-      setError(/invalid/i.test(error.message) ? "Correo o contraseña incorrectos." : error.message);
+      setError(/invalid/i.test(error.message) ? "Correo o contraseña incorrectos."
+        : /banned/i.test(error.message) ? "Tu cuenta está suspendida. Habla con el administrador de FYP Store." : error.message);
       setCargando(false);
       return;
     }

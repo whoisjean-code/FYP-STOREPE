@@ -1,27 +1,28 @@
 import { redirect } from "next/navigation";
-import { supabaseConfigurado, supabaseServidor } from "@/lib/supabase/server";
+import { supabaseConfigurado } from "@/lib/supabase/server";
+import { obtenerSesion } from "@/lib/supabase/sesion";
 import { BarraLateral } from "@/components/admin/BarraLateral";
 import { ProveedorAvisos } from "@/components/admin/ui";
 import { BotonSalir } from "@/components/admin/BotonSalir";
+import { PermissionsProvider } from "@/components/admin/Permisos";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Panel", robots: { index: false, follow: false } };
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   if (!supabaseConfigurado()) redirect("/admin/login");
-  const sb = await supabaseServidor();
-  const { data: { user } } = await sb.auth.getUser();
+  const { user, perfil, lotes } = await obtenerSesion();
   if (!user) redirect("/admin/login");
-  const { data: esAdmin } = await sb.rpc("is_admin");
+  if (perfil && !perfil.activo) redirect("/admin/login?error=cuenta_suspendida");
 
-  if (!esAdmin) {
+  if (!perfil) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-niebla p-4">
         <div className="max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl">
-          <h1 className="font-display text-xl font-extrabold">Sin permisos de administrador</h1>
+          <h1 className="font-display text-xl font-extrabold">Sin permisos asignados</h1>
           <p className="mt-3 text-sm text-slate-600">
-            El usuario <b>{user.email}</b> inició sesión, pero no está en la lista de administradores.
-            Agrégalo en Supabase con: <code className="rounded bg-slate-100 px-1">insert into admin_usuarios (email) values (&apos;{user.email?.toLowerCase()}&apos;);</code>
+            El usuario <b>{user.email}</b> inició sesión, pero todavía no tiene un rol. Pide a un administrador que lo
+            registre en <b>Usuarios &amp; Permisos</b>.
           </p>
           <div className="mt-6"><BotonSalir /></div>
         </div>
@@ -30,11 +31,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <ProveedorAvisos>
-      <div className="min-h-screen bg-niebla lg:flex">
-        <BarraLateral email={user.email ?? ""} />
-        <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
-      </div>
-    </ProveedorAvisos>
+    <PermissionsProvider perfil={perfil} lotesAsignados={lotes}>
+      <ProveedorAvisos>
+        <div className="min-h-screen bg-niebla lg:flex">
+          <BarraLateral />
+          <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+        </div>
+      </ProveedorAvisos>
+    </PermissionsProvider>
   );
 }

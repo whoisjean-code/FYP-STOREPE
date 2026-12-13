@@ -22,11 +22,12 @@ Aplicación Next.js + Supabase que reemplaza el libro de Excel **POPPING JACKY.x
 3. **Authentication → Sign In / Providers → Email**: desactiva **Allow new users to sign up**
    (solo tú creas usuarios).
 4. **Authentication → Users → Add user**: crea tu usuario con correo y contraseña (marca *Auto confirm*).
-5. Vuelve al **SQL Editor** y dale permisos de administrador (tu correo en minúsculas):
+5. Vuelve al **SQL Editor** y hazte ADMIN (tu correo en minúsculas):
    ```sql
-   insert into public.admin_usuarios (email, nombre) values ('tu-correo@ejemplo.com', 'FARID');
+   insert into public.perfiles_usuarios (id, email, nombre_completo, rol)
+   select id, lower(email), 'FARID', 'ADMIN' from auth.users where lower(email) = 'tu-correo@ejemplo.com';
    ```
-   Para sumar a otra persona al panel, repite los pasos 4 y 5 con su correo.
+   A las demás personas las creas desde el panel, en **Usuarios & Permisos** (ver "Roles y permisos").
 
 ## 2. Publicar en Vercel
 
@@ -35,10 +36,13 @@ Aplicación Next.js + Supabase que reemplaza el libro de Excel **POPPING JACKY.x
 3. **Environment Variables** (Supabase → Project Settings → API):
    - `NEXT_PUBLIC_SUPABASE_URL` = Project URL
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = clave `anon` / *publishable*
+   - `SUPABASE_SERVICE_ROLE_KEY` = clave `service_role` / *secret* (**sin** `NEXT_PUBLIC_`; la usa solo el
+     servidor para crear usuarios y cambiar roles). Escríbela tú directamente en Vercel; no la pegues en chats.
 4. **Deploy**. Cuando todo esté bien, en Vercel → Settings → Domains agrega `www.fypstore.online`
    y cambia el DNS como te indique Vercel (hoy el dominio apunta a GitHub Pages con el archivo `CNAME`).
 
-> La `SUPABASE_SERVICE_ROLE_KEY` **nunca** va en Vercel: solo se usa en tu computadora para `npm run crear-admin`.
+> La `SUPABASE_SERVICE_ROLE_KEY` **nunca** lleva el prefijo `NEXT_PUBLIC_` ni se usa en el navegador:
+> solo la leen `lib/supabase/admin.ts` (Route Handlers de `/api/admin/users`) y `npm run crear-admin`.
 
 ## 3. Probar en tu computadora (opcional)
 
@@ -91,9 +95,33 @@ Los 4 gastos de ejemplo (publicidad, boleta electrónica, roll screen, volantes)
   Al borrar un video o un punto de venta desde el panel, su archivo también se borra de Storage.
 - Videos externos: enlaces de YouTube (incluye Shorts), TikTok e Instagram Reels se muestran incrustados.
 
+## Roles y permisos (RBAC)
+
+| Rol | Entra a | Puede |
+|---|---|---|
+| `ADMIN` | `/admin` | Todo: 10 módulos, precios, liquidación de lotes y **Usuarios & Permisos** |
+| `VENDEDOR` | `/admin/ventas` | Registrar y ver **sus** ventas y su arqueo del día (sin costos, ganancia ni reparto); ver stock y registrar degustaciones; CRM sin borrar; puntos de venta en lectura |
+| `INVERSOR` | `/admin/simulador` | Solo lectura de **sus lotes** (`inversor_lotes`) en Simulador y Resumen; puede probar la mezcla de cajas sin guardar |
+| `EDITOR_WEB` | `/admin/videos` | CRUD de Videos, Puntos de Venta y Eventos web; CRM en lectura |
+
+- Tablas: `perfiles_usuarios` (rol y estado de cada correo de `auth.users`) e `inversor_lotes`.
+  Migración: `supabase/migrations/20261213000006_roles_permisos.sql`.
+- La matriz vive en `lib/permisos.ts`; en el cliente se usa con `usePermissions()` (`can`, `isReadOnly`,
+  `lotesAsignados`) y en el servidor la aplica `proxy.ts` (antes `middleware.ts` en Next.js ≤ 15): sin sesión →
+  login; cuenta suspendida → cierra sesión y va a `/login?error=cuenta_suspendida`; módulo no permitido → ruta
+  inicial del rol.
+- La seguridad real está en RLS: un VENDEDOR no puede leer la tabla `ventas` ni costos (usa las vistas
+  `v_ventas_vendedor` y `v_stock_operativo`); un INVERSOR no tiene acceso a ninguna tabla, solo a
+  `v_liquidacion_lotes`, `v_cobros_lote` y `v_mis_lotes`, filtradas por sus lotes. Cualquier escritura no
+  permitida la rechaza la base de datos.
+- `/api/admin/users` (GET / POST / PATCH) usa la llave secreta y verifica antes que quien llama sea ADMIN activo.
+  Suspender una cuenta también la bloquea en Supabase Auth (no puede volver a iniciar sesión).
+- El correo de "restablecer contraseña" lleva a `/restablecer-clave`. Agrega esa URL en Supabase →
+  Authentication → URL Configuration → **Redirect URLs** (p. ej. `https://www.fypstore.online/restablecer-clave`).
+
 ## Seguridad
 
 - RLS activado en todas las tablas. Visitantes (anon) solo leen productos, escalas de precio, videos y puntos de
   venta **activos**, y el número de WhatsApp (vista `v_config_publica`). Ventas, costos, CRM, inversión, etc.
-  solo los ve un correo registrado en `admin_usuarios`.
-- `/admin` exige sesión (proxy de Next.js) y además verifica `is_admin()` en el servidor.
+  solo los ven usuarios con un rol activo en `perfiles_usuarios`, según su rol (ver arriba).
+- `/admin` exige sesión y rol (proxy de Next.js) y el layout vuelve a verificar el perfil en el servidor.
