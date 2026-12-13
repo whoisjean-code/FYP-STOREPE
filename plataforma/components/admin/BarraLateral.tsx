@@ -1,19 +1,31 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  BarChart3, Boxes, Calculator, CalendarDays, ExternalLink, Film, MapPin, Menu, ReceiptText, ShieldCheck, ShoppingCart, Users, X,
+  BarChart3, Boxes, Calculator, CalendarDays, ChevronDown, ExternalLink, Film, Globe, LayoutDashboard, MapPin, Menu,
+  ReceiptText, Settings, ShieldCheck, ShoppingCart, Truck, Users, Wallet, X,
 } from "lucide-react";
 import clsx from "clsx";
 import { BotonSalir } from "./BotonSalir";
 import { usePermissions } from "./Permisos";
-import { MODULOS, NOMBRES_MODULO, RUTAS, type Modulo, type Rol } from "@/lib/permisos";
+import { NOMBRES_MODULO, RUTAS, type Modulo, type Rol } from "@/lib/permisos";
 
 const ICONOS: Record<Modulo, typeof BarChart3> = {
   resumen: BarChart3, inventario: Boxes, ventas: ShoppingCart, compras: ReceiptText, simulador: Calculator,
   crm: Users, videos: Film, puntos_venta: MapPin, eventos: CalendarDays, usuarios: ShieldCheck,
 };
+
+type Grupo = { id: string; titulo: string; icono: typeof BarChart3; color: string; modulos: Modulo[] };
+
+const GRUPOS: Grupo[] = [
+  { id: "inicio", titulo: "Inicio", icono: LayoutDashboard, color: "bg-marino", modulos: ["resumen"] },
+  { id: "operaciones", titulo: "Operaciones", icono: Truck, color: "bg-sky-500", modulos: ["inventario", "ventas", "compras"] },
+  { id: "finanzas", titulo: "Finanzas", icono: Wallet, color: "bg-emerald-500", modulos: ["simulador"] },
+  { id: "clientes", titulo: "Clientes", icono: Users, color: "bg-rose-500", modulos: ["crm"] },
+  { id: "web", titulo: "Web / CMS", icono: Globe, color: "bg-violet-500", modulos: ["videos", "puntos_venta", "eventos"] },
+  { id: "config", titulo: "Configuración", icono: Settings, color: "bg-amber-500", modulos: ["usuarios"] },
+];
 
 export const COLOR_ROL: Record<Rol, string> = {
   ADMIN: "bg-marino text-white",
@@ -26,10 +38,31 @@ export function BarraLateral() {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
   const { perfil, rol, etiqueta, can, isReadOnly } = usePermissions();
-  const items = MODULOS.filter((m) => can(m, "ver")).map((m) => ({
-    href: RUTAS[m], txt: NOMBRES_MODULO[m], icono: ICONOS[m], lectura: isReadOnly(m),
-  }));
   const activo = (href: string) => (href === "/admin" ? ruta === "/admin" : ruta.startsWith(href));
+
+  const grupos = GRUPOS.map((g) => ({ ...g, modulos: g.modulos.filter((m) => can(m, "ver")) })).filter((g) => g.modulos.length > 0);
+  const grupoActivo = grupos.find((g) => g.modulos.some((m) => activo(RUTAS[m])))?.id;
+  const [expandidos, setExpandidos] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    if (grupoActivo) setExpandidos((e) => ({ ...e, [grupoActivo]: true }));
+  }, [grupoActivo]);
+  const alternar = (id: string) => setExpandidos((e) => ({ ...e, [id]: !e[id] }));
+
+  const enlace = (m: Modulo, sub: boolean) => {
+    const href = RUTAS[m];
+    const Icono = ICONOS[m];
+    const lectura = isReadOnly(m);
+    return (
+      <Link key={m} href={href} onClick={() => setAbierto(false)}
+        className={clsx("flex items-center gap-3 rounded-lg py-2 text-sm font-medium transition",
+          sub ? "pl-11 pr-3" : "px-3",
+          activo(href) ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
+        {!sub && <Icono className="h-4 w-4" />}
+        <span className="flex-1">{NOMBRES_MODULO[m]}</span>
+        {lectura && rol !== "INVERSOR" && <span className={clsx("text-[10px] font-semibold uppercase", activo(href) ? "text-slate-300" : "text-slate-400")}>lectura</span>}
+      </Link>
+    );
+  };
 
   const contenido = (
     <>
@@ -47,16 +80,35 @@ export function BarraLateral() {
           <span className={clsx("mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold", COLOR_ROL[rol])}>{etiqueta}</span>
         </div>
       )}
-      <nav className="flex-1 space-y-0.5 px-3">
-        {items.map(({ href, txt, icono: Icono, lectura }) => (
-          <Link key={href} href={href} onClick={() => setAbierto(false)}
-            className={clsx("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
-              activo(href) ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
-            <Icono className="h-4 w-4" />
-            <span className="flex-1">{txt}</span>
-            {lectura && rol !== "INVERSOR" && <span className={clsx("text-[10px] font-semibold uppercase", activo(href) ? "text-slate-300" : "text-slate-400")}>lectura</span>}
-          </Link>
-        ))}
+      <p className="px-6 pb-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Menú principal</p>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
+        {grupos.map((g) => {
+          const Icono = g.icono;
+          if (g.id === "inicio") {
+            const m = g.modulos[0];
+            return (
+              <Link key={g.id} href={RUTAS[m]} onClick={() => setAbierto(false)}
+                className={clsx("flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-semibold transition",
+                  activo(RUTAS[m]) ? "bg-slate-100 text-marino" : "text-slate-700 hover:bg-slate-100")}>
+                <span className={clsx("flex h-7 w-7 items-center justify-center rounded-lg text-white", g.color)}><Icono className="h-4 w-4" /></span>
+                <span className="flex-1">{NOMBRES_MODULO[m]}</span>
+              </Link>
+            );
+          }
+          const abiertoG = !!expandidos[g.id];
+          return (
+            <div key={g.id}>
+              <button type="button" onClick={() => alternar(g.id)} aria-expanded={abiertoG}
+                className={clsx("flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm font-semibold transition hover:bg-slate-100",
+                  grupoActivo === g.id ? "text-marino" : "text-slate-700")}>
+                <span className={clsx("flex h-7 w-7 items-center justify-center rounded-lg text-white", g.color)}><Icono className="h-4 w-4" /></span>
+                <span className="flex-1">{g.titulo}</span>
+                <ChevronDown className={clsx("h-4 w-4 text-slate-400 transition-transform", abiertoG && "rotate-180")} />
+              </button>
+              {abiertoG && <div className="mt-0.5 space-y-0.5">{g.modulos.map((m) => enlace(m, true))}</div>}
+            </div>
+          );
+        })}
       </nav>
       <div className="border-t border-slate-100 p-3">
         <a href="/" target="_blank" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
