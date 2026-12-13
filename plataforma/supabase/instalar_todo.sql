@@ -1,0 +1,862 @@
+-- ARCHIVO GENERADO con "npm run sql:unir". Pégalo completo en Supabase → SQL Editor → Run.
+-- Solo para un proyecto NUEVO (vacío).
+
+-- >>> migrations/20261213000001_esquema.sql
+-- =====================================================================
+-- FYP STORE · ERP + CMS
+-- Migración 1: tablas base
+-- Réplica de "POPPING JACKY.xlsm" (hojas Ventas, Compras, Gastos, Stock,
+-- Clientes, Precios, Config) + CMS de videos y puntos de venta.
+-- =====================================================================
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------------
+-- Usuarios con acceso al panel /admin (por correo de Supabase Auth)
+-- ---------------------------------------------------------------------
+create table public.admin_usuarios (
+  email       text primary key check (email = lower(email)),
+  nombre      text,
+  created_at  timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- 10. Configuración global (una sola fila, id = 1)
+-- ---------------------------------------------------------------------
+create table public.configuracion_sistema (
+  id                    smallint primary key default 1 check (id = 1),
+  tipo_cambio_actual    numeric(8,4)  not null default 3.45 check (tipo_cambio_actual > 0),
+  porcentaje_inversor   numeric(5,2)  not null default 20  check (porcentaje_inversor between 0 and 100),
+  porcentaje_gestor     numeric(5,2)  not null default 80  check (porcentaje_gestor between 0 and 100),
+  whatsapp_oficial      text          not null default '51989072351',
+  unidades_por_caja     integer       not null default 24  check (unidades_por_caja > 0),
+  precio_simulado       numeric(6,2)  not null default 7.00 check (precio_simulado between 5 and 8),
+  igv                   numeric(5,4)  not null default 0.18 check (igv >= 0 and igv < 1),
+  stock_minimo_default  integer       not null default 12  check (stock_minimo_default >= 0),
+  updated_at            timestamptz   not null default now(),
+  constraint reparto_suma_100 check (porcentaje_inversor + porcentaje_gestor = 100)
+);
+
+-- ---------------------------------------------------------------------
+-- 1. Productos (multi-marca)
+-- ---------------------------------------------------------------------
+create table public.productos (
+  id                 uuid primary key default gen_random_uuid(),
+  sku                text not null unique,
+  nombre             text not null,
+  nombre_corto       text,
+  marca              text not null default 'POPPING JACKY',
+  fabricante         text,
+  categoria          text not null default 'Bebidas',
+  presentacion       text,
+  descripcion        text,
+  color_hex          text not null default '#0F172A' check (color_hex ~* '^#[0-9a-f]{6}$'),
+  unidades_por_caja  integer not null default 24 check (unidades_por_caja > 0),
+  imagen_url         text,
+  stock_inicial      integer not null default 0 check (stock_inicial >= 0),
+  stock_minimo       integer check (stock_minimo >= 0),
+  incluido_en_pack4  boolean not null default false,
+  orden              integer not null default 0,
+  activo             boolean not null default true,
+  created_at         timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- Matriz de precios (escalas comerciales B2C / B2B)
+-- ---------------------------------------------------------------------
+create table public.escalas_precio (
+  id                 uuid primary key default gen_random_uuid(),
+  codigo             text not null unique,
+  nombre             text not null,
+  descripcion        text,
+  precio_lata        numeric(8,2) not null check (precio_lata > 0),
+  latas_por_venta    integer not null default 1 check (latas_por_venta > 0),
+  es_b2b             boolean not null default false,
+  incluye_parante    boolean not null default false,
+  nota               text,
+  orden              integer not null default 0,
+  activo             boolean not null default true
+);
+
+-- ---------------------------------------------------------------------
+-- 2 y 3. Compras / importaciones por lote
+-- ---------------------------------------------------------------------
+create table public.lotes_compras (
+  id               uuid primary key default gen_random_uuid(),
+  codigo_lote      text not null unique,
+  fecha            date not null default current_date,
+  proveedor        text not null,
+  factura_ref      text,
+  tipo_cambio      numeric(8,4) not null check (tipo_cambio > 0),
+  flete_total_pen  numeric(12,2) not null default 0 check (flete_total_pen >= 0),
+  transportista    text,
+  guia_ref         text,
+  notas            text,
+  created_at       timestamptz not null default now()
+);
+
+create table public.lote_detalles (
+  id              uuid primary key default gen_random_uuid(),
+  lote_id         uuid not null references public.lotes_compras(id) on delete cascade,
+  producto_id     uuid not null references public.productos(id) on delete restrict,
+  cajas           integer not null check (cajas > 0),
+  costo_caja_usd  numeric(10,4) not null check (costo_caja_usd >= 0), -- precio por caja en USD con IGV
+  unique (lote_id, producto_id)
+);
+create index on public.lote_detalles (producto_id);
+
+-- ---------------------------------------------------------------------
+-- 4. Gastos operativos (3 niveles)
+--   FISICO     → Nivel A (se prorratea en el costo de las latas del lote)
+--   RECURRENTE → Nivel B (publicidad, boleta electrónica…)
+--   UNICO      → Nivel C (roll screen, volantes…)
+-- ---------------------------------------------------------------------
+create table public.gastos_operativos (
+  id                   uuid primary key default gen_random_uuid(),
+  lote_id              uuid references public.lotes_compras(id) on delete set null,
+  fecha                date not null default current_date,
+  concepto             text not null,
+  categoria            text not null default 'Otros Gastos',
+  tipo_costo           text not null check (tipo_costo in ('FISICO','RECURRENTE','UNICO')),
+  monto_presupuestado  numeric(12,2) not null default 0 check (monto_presupuestado >= 0),
+  monto_real           numeric(12,2) not null default 0 check (monto_real >= 0),
+  medio_pago           text,
+  comprobante          text,
+  notas                text,
+  created_at           timestamptz not null default now()
+);
+create index on public.gastos_operativos (lote_id);
+create index on public.gastos_operativos (fecha);
+
+-- ---------------------------------------------------------------------
+-- 7. CRM de tiendas aliadas (B2B)
+-- ---------------------------------------------------------------------
+create table public.crm_clientes (
+  id                 uuid primary key default gen_random_uuid(),
+  nombre_negocio     text not null unique,
+  contacto_nombre    text,
+  rubro              text,
+  distrito           text,
+  direccion          text,
+  whatsapp           text,
+  estado             text not null default 'Prospecto'
+                      check (estado in ('Prospecto','Muestra Entregada','Cliente Activo','Inactivo')),
+  tiene_roll_screen  boolean not null default false,
+  cantidad_volantes  integer not null default 0 check (cantidad_volantes >= 0),
+  proximo_seguimiento date,
+  notas              text,
+  created_at         timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- 5. Ventas
+--   Pack 4 Sabores: es_pack_4 = true, producto_id = null,
+--   cantidad_packs = N → descuenta N latas de CADA sabor del pack.
+-- ---------------------------------------------------------------------
+create table public.ventas (
+  id                 uuid primary key default gen_random_uuid(),
+  fecha              date not null default current_date,
+  cliente_nombre     text,
+  crm_cliente_id     uuid references public.crm_clientes(id) on delete set null,
+  canal              text not null check (canal in (
+                       'Público Directo El Tambo','Pack 4 Sabores',
+                       'Tienda Aliada / Mayorista','Feria / Evento')),
+  es_pack_4          boolean not null default false,
+  producto_id        uuid references public.productos(id) on delete restrict,
+  cantidad_packs     integer check (cantidad_packs > 0),
+  pack_productos     uuid[],            -- sabores que formaban el pack al momento de la venta
+  cantidad_unidades  integer not null check (cantidad_unidades > 0), -- latas totales
+  precio_unitario    numeric(8,2) not null check (precio_unitario >= 0), -- por lata
+  total_cobrado      numeric(12,2) not null check (total_cobrado >= 0),
+  costo_unitario     numeric(10,4),     -- costo por lata congelado al registrar (como el Excel)
+  medio_pago         text not null check (medio_pago in ('Yape','Plin','Efectivo','Transferencia BCP')),
+  estado_pago        text not null default 'Pagado' check (estado_pago in ('Pagado','Pendiente')),
+  lote_id            uuid references public.lotes_compras(id) on delete set null,
+  vendedor           text,
+  notas              text,
+  created_at         timestamptz not null default now(),
+  constraint venta_producto_o_pack check (
+    (es_pack_4 and producto_id is null and cantidad_packs is not null)
+    or (not es_pack_4 and producto_id is not null))
+);
+create index on public.ventas (fecha);
+create index on public.ventas (producto_id);
+create index on public.ventas (crm_cliente_id);
+
+-- ---------------------------------------------------------------------
+-- 6. Ajustes de stock (cantidad con signo: + entra, − sale)
+-- ---------------------------------------------------------------------
+create table public.ajustes_stock (
+  id           uuid primary key default gen_random_uuid(),
+  fecha        date not null default current_date,
+  producto_id  uuid not null references public.productos(id) on delete restrict,
+  tipo         text not null check (tipo in ('DEGUSTACION','MERMA','AJUSTE')),
+  cantidad     integer not null check (cantidad <> 0),
+  motivo       text,
+  created_at   timestamptz not null default now(),
+  constraint degustacion_merma_restan check (tipo = 'AJUSTE' or cantidad < 0)
+);
+create index on public.ajustes_stock (producto_id);
+
+-- ---------------------------------------------------------------------
+-- 8. Puntos de venta en la web ("¿Dónde encontrarnos?")
+-- ---------------------------------------------------------------------
+create table public.puntos_venta_web (
+  id                   uuid primary key default gen_random_uuid(),
+  crm_cliente_id       uuid unique references public.crm_clientes(id) on delete set null,
+  nombre_publico       text not null,
+  rubro                text,
+  zona                 text not null default 'El Tambo',
+  direccion            text,
+  referencia           text,
+  horario              text,
+  google_maps_url      text,
+  latitud              numeric(9,6),
+  longitud             numeric(9,6),
+  imagen_url           text,
+  imagen_path          text,            -- ruta en Storage (para borrarla al eliminar)
+  sabores_disponibles  text[] not null default '{}', -- SKUs
+  orden                integer not null default 0,
+  activo               boolean not null default true,
+  created_at           timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- 9. Videos de la web
+-- ---------------------------------------------------------------------
+create table public.videos_web (
+  id              uuid primary key default gen_random_uuid(),
+  titulo          text not null,
+  descripcion     text,
+  etiqueta        text,                 -- sabor o categoría asociada
+  tipo_fuente     text not null check (tipo_fuente in ('ARCHIVO_MP4','URL_EXTERNA')),
+  video_url       text not null,
+  video_path      text,                 -- ruta en Storage si se subió desde el panel
+  thumbnail_url   text,
+  thumbnail_path  text,
+  ubicacion       text not null default 'GALERIA_SABORES'
+                   check (ubicacion in ('PORTADA_HERO','GALERIA_SABORES','FERIAS_EVENTOS')),
+  orden           integer not null default 0,
+  activo          boolean not null default true,
+  created_at      timestamptz not null default now()
+);
+create index on public.videos_web (ubicacion, orden);
+
+
+-- >>> migrations/20261213000002_logica.sql
+-- =====================================================================
+-- Migración 2: lógica de negocio (funciones, triggers y vistas)
+-- Todas las fórmulas del Excel viven aquí, en un solo lugar.
+-- =====================================================================
+
+-- ¿El usuario conectado es administrador?
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.admin_usuarios
+    where email = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+-- ---------------------------------------------------------------------
+-- Costos por lote (Nivel A: mercadería + flete prorrateado + otros físicos)
+-- ---------------------------------------------------------------------
+create or replace view public.v_lote_costos
+with (security_invoker = true) as
+with fisicos as (
+  select lote_id, sum(monto_real) as fisicos_pen
+  from public.gastos_operativos
+  where tipo_costo = 'FISICO' and lote_id is not null
+  group by lote_id
+),
+base as (
+  select
+    d.id                                   as detalle_id,
+    d.lote_id,
+    l.codigo_lote,
+    l.fecha,
+    d.producto_id,
+    p.sku,
+    p.nombre                               as producto,
+    p.color_hex,
+    d.cajas,
+    p.unidades_por_caja,
+    d.cajas * p.unidades_por_caja          as latas,
+    d.costo_caja_usd,
+    round(d.costo_caja_usd / (1 + c.igv), 4)        as costo_caja_usd_base,
+    d.cajas * d.costo_caja_usd             as total_usd,
+    l.tipo_cambio,
+    round(d.cajas * d.costo_caja_usd * l.tipo_cambio, 2) as mercaderia_pen,
+    l.flete_total_pen + coalesce(f.fisicos_pen, 0)      as flete_lote_pen,
+    sum(d.cajas * p.unidades_por_caja) over (partition by d.lote_id) as latas_lote
+  from public.lote_detalles d
+  join public.lotes_compras l on l.id = d.lote_id
+  join public.productos p     on p.id = d.producto_id
+  cross join public.configuracion_sistema c
+  left join fisicos f on f.lote_id = d.lote_id
+)
+select
+  b.*,
+  round(b.flete_lote_pen * b.latas / nullif(b.latas_lote, 0), 2)                       as flete_prorrateado_pen,
+  b.mercaderia_pen + round(b.flete_lote_pen * b.latas / nullif(b.latas_lote, 0), 2)    as costo_fisico_pen,
+  (b.mercaderia_pen + b.flete_lote_pen * b.latas / nullif(b.latas_lote, 0)) / nullif(b.cajas, 0) as costo_caja_puesto_pen,
+  (b.mercaderia_pen + b.flete_lote_pen * b.latas / nullif(b.latas_lote, 0)) / nullif(b.latas, 0) as costo_lata_puesto_pen
+from base b;
+
+-- Costo por lata de un producto: del lote indicado o promedio ponderado de todos los lotes
+create or replace function public.costo_lata(p_producto uuid, p_lote uuid default null)
+returns numeric
+language sql stable
+set search_path = public
+as $$
+  select coalesce(
+    (select costo_lata_puesto_pen from public.v_lote_costos
+      where producto_id = p_producto and lote_id = p_lote),
+    (select sum(costo_fisico_pen) / nullif(sum(latas), 0) from public.v_lote_costos
+      where producto_id = p_producto)
+  );
+$$;
+
+-- ---------------------------------------------------------------------
+-- Trigger de ventas: arma el Pack 4 Sabores, calcula total y congela el costo
+-- ---------------------------------------------------------------------
+create or replace function public.ventas_preparar()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+declare
+  n_sabores integer;
+begin
+  if new.es_pack_4 then
+    new.producto_id := null;
+    if new.cantidad_packs is null or new.cantidad_packs <= 0 then
+      raise exception 'Indica cuántos packs de 4 sabores se vendieron';
+    end if;
+    if new.pack_productos is null or cardinality(new.pack_productos) = 0 then
+      select array_agg(id order by orden, sku) into new.pack_productos
+      from public.productos where incluido_en_pack4 and activo;
+    end if;
+    n_sabores := coalesce(cardinality(new.pack_productos), 0);
+    if n_sabores = 0 then
+      raise exception 'No hay productos marcados para el Pack 4 Sabores';
+    end if;
+    new.cantidad_unidades := new.cantidad_packs * n_sabores;
+  else
+    new.cantidad_packs := null;
+    new.pack_productos := null;
+  end if;
+
+  if new.total_cobrado is null then
+    new.total_cobrado := round(new.cantidad_unidades * new.precio_unitario, 2);
+  end if;
+
+  if new.costo_unitario is null
+     or (tg_op = 'UPDATE' and (new.producto_id is distinct from old.producto_id
+                               or new.es_pack_4 is distinct from old.es_pack_4
+                               or new.lote_id is distinct from old.lote_id)) then
+    if new.es_pack_4 then
+      select avg(public.costo_lata(pid, new.lote_id)) into new.costo_unitario
+      from unnest(new.pack_productos) as pid;
+    else
+      new.costo_unitario := public.costo_lata(new.producto_id, new.lote_id);
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger ventas_preparar
+before insert or update on public.ventas
+for each row execute function public.ventas_preparar();
+
+create or replace function public.tocar_updated_at()
+returns trigger language plpgsql as $$
+begin new.updated_at := now(); return new; end; $$;
+
+create trigger configuracion_updated
+before update on public.configuracion_sistema
+for each row execute function public.tocar_updated_at();
+
+-- ---------------------------------------------------------------------
+-- Inventario en vivo por producto
+-- ---------------------------------------------------------------------
+create or replace view public.v_stock
+with (security_invoker = true) as
+select
+  p.id, p.sku, p.nombre, p.nombre_corto, p.marca, p.color_hex, p.imagen_url,
+  p.unidades_por_caja, p.incluido_en_pack4, p.activo, p.orden,
+  p.stock_inicial,
+  coalesce(e.latas, 0)                 as entradas_lotes,
+  coalesce(vi.latas, 0)                as salidas_individuales,
+  coalesce(vp.latas, 0)                as salidas_pack,
+  coalesce(a.degustaciones, 0)         as degustaciones,
+  coalesce(a.mermas, 0)                as mermas,
+  coalesce(a.ajustes, 0)               as ajustes,
+  p.stock_inicial + coalesce(e.latas, 0) - coalesce(vi.latas, 0) - coalesce(vp.latas, 0)
+    - coalesce(a.degustaciones, 0) - coalesce(a.mermas, 0) + coalesce(a.ajustes, 0) as stock_actual,
+  coalesce(p.stock_minimo, c.stock_minimo_default) as stock_minimo,
+  public.costo_lata(p.id) as costo_promedio_lata
+from public.productos p
+cross join public.configuracion_sistema c
+left join (select producto_id, sum(cajas * pr.unidades_por_caja) as latas
+           from public.lote_detalles d join public.productos pr on pr.id = d.producto_id
+           group by producto_id) e on e.producto_id = p.id
+left join (select producto_id, sum(cantidad_unidades) as latas
+           from public.ventas where not es_pack_4 group by producto_id) vi on vi.producto_id = p.id
+left join (select pid as producto_id, sum(cantidad_packs) as latas
+           from public.ventas, unnest(pack_productos) as pid
+           where es_pack_4 group by pid) vp on vp.producto_id = p.id
+left join (select producto_id,
+                  -sum(cantidad) filter (where tipo = 'DEGUSTACION') as degustaciones,
+                  -sum(cantidad) filter (where tipo = 'MERMA')       as mermas,
+                   sum(cantidad) filter (where tipo = 'AJUSTE')      as ajustes
+           from public.ajustes_stock group by producto_id) a on a.producto_id = p.id;
+
+create or replace view public.v_stock_estado
+with (security_invoker = true) as
+select s.*,
+  round(s.stock_actual::numeric / s.unidades_por_caja, 2)  as cajas_equivalentes,
+  round(s.stock_actual * coalesce(s.costo_promedio_lata, 0), 2) as valor_stock_costo,
+  case when s.stock_actual <= 0 then 'AGOTADO'
+       when s.stock_actual <= s.stock_minimo then 'STOCK BAJO'
+       else 'OK' end as estado
+from public.v_stock s;
+
+-- ---------------------------------------------------------------------
+-- Ventas con cálculo por fila (total, costo, ganancia, reparto)
+-- ---------------------------------------------------------------------
+create or replace view public.v_ventas_detalle
+with (security_invoker = true) as
+select
+  v.*,
+  case when v.es_pack_4 then 'Pack 4 Sabores (1 de c/u)' else p.nombre end as producto,
+  p.sku,
+  p.color_hex,
+  l.codigo_lote,
+  round(v.cantidad_unidades * coalesce(v.costo_unitario, 0), 2) as costo_aplicado,
+  v.total_cobrado - round(v.cantidad_unidades * coalesce(v.costo_unitario, 0), 2) as ganancia,
+  round((v.total_cobrado - round(v.cantidad_unidades * coalesce(v.costo_unitario, 0), 2))
+        * c.porcentaje_inversor / 100, 2) as parte_inversor,
+  (v.total_cobrado - round(v.cantidad_unidades * coalesce(v.costo_unitario, 0), 2))
+    - round((v.total_cobrado - round(v.cantidad_unidades * coalesce(v.costo_unitario, 0), 2))
+        * c.porcentaje_inversor / 100, 2) as parte_gestor,
+  case when v.medio_pago in ('Yape','Plin') then 'Yape / Plin' else v.medio_pago end as grupo_pago
+from public.ventas v
+cross join public.configuracion_sistema c
+left join public.productos p on p.id = v.producto_id
+left join public.lotes_compras l on l.id = v.lote_id;
+
+-- ---------------------------------------------------------------------
+-- Resumen por lote: niveles A / B / C + auditoría contra el lote anterior
+-- ---------------------------------------------------------------------
+create or replace view public.v_lotes_resumen
+with (security_invoker = true) as
+with det as (
+  select lote_id,
+         sum(cajas) as cajas, sum(latas) as latas,
+         sum(total_usd) as total_usd,
+         sum(mercaderia_pen) as mercaderia_pen,
+         sum(costo_fisico_pen) as nivel_a_pen
+  from public.v_lote_costos group by lote_id
+),
+g as (
+  select lote_id,
+    sum(monto_real) filter (where tipo_costo = 'FISICO')          as fisicos_real,
+    sum(monto_real) filter (where tipo_costo = 'RECURRENTE')      as recurrente_real,
+    sum(monto_presupuestado) filter (where tipo_costo = 'RECURRENTE') as recurrente_ppto,
+    sum(monto_real) filter (where tipo_costo = 'UNICO')           as unico_real,
+    sum(monto_presupuestado) filter (where tipo_costo = 'UNICO')  as unico_ppto
+  from public.gastos_operativos where lote_id is not null group by lote_id
+),
+r as (
+  select
+    l.id, l.codigo_lote, l.fecha, l.proveedor, l.factura_ref, l.tipo_cambio,
+    l.flete_total_pen, l.transportista, l.guia_ref, l.notas,
+    coalesce(det.cajas, 0) as cajas,
+    coalesce(det.latas, 0) as latas,
+    coalesce(det.total_usd, 0) as total_usd,
+    coalesce(det.mercaderia_pen, 0) as mercaderia_pen,
+    coalesce(g.fisicos_real, 0) as otros_fisicos_pen,
+    coalesce(det.nivel_a_pen, 0) as nivel_a_pen,
+    coalesce(g.recurrente_real, 0) as nivel_b_pen,
+    coalesce(g.recurrente_ppto, 0) as nivel_b_ppto,
+    coalesce(g.unico_real, 0) as nivel_c_pen,
+    coalesce(g.unico_ppto, 0) as nivel_c_ppto,
+    coalesce(det.nivel_a_pen, 0) + coalesce(g.recurrente_real, 0) + coalesce(g.unico_real, 0) as inversion_integral_pen,
+    det.total_usd / nullif(det.cajas, 0) as precio_caja_usd_prom,
+    (l.flete_total_pen + coalesce(g.fisicos_real, 0)) / nullif(det.cajas, 0) as flete_por_caja_pen,
+    det.nivel_a_pen / nullif(det.latas, 0) as costo_lata_fisico,
+    (coalesce(det.nivel_a_pen, 0) + coalesce(g.recurrente_real, 0) + coalesce(g.unico_real, 0))
+      / nullif(det.latas, 0) as costo_lata_integral
+  from public.lotes_compras l
+  left join det on det.lote_id = l.id
+  left join g   on g.lote_id = l.id
+)
+select r.*,
+  lag(r.codigo_lote) over w as lote_anterior,
+  lag(r.precio_caja_usd_prom) over w as precio_caja_usd_anterior,
+  round(100 * (r.precio_caja_usd_prom / nullif(lag(r.precio_caja_usd_prom) over w, 0) - 1), 2) as var_precio_caja_pct,
+  lag(r.flete_por_caja_pen) over w as flete_por_caja_anterior,
+  round(100 * (r.flete_por_caja_pen / nullif(lag(r.flete_por_caja_pen) over w, 0) - 1), 2) as var_flete_pct
+from r
+window w as (order by r.fecha, r.codigo_lote);
+
+-- ---------------------------------------------------------------------
+-- Dashboard ejecutivo (una sola fila)
+-- ---------------------------------------------------------------------
+create or replace view public.v_dashboard
+with (security_invoker = true) as
+with st as (
+  select
+    coalesce(sum(stock_actual) filter (where activo), 0) as stock_total_latas,
+    coalesce(sum(stock_actual::numeric / unidades_por_caja) filter (where activo), 0) as stock_total_cajas,
+    coalesce(sum(valor_stock_costo) filter (where activo), 0) as valor_stock_costo,
+    greatest(0, coalesce(min(stock_actual) filter (where activo and incluido_en_pack4), 0)) as packs_armables,
+    count(*) filter (where activo and estado <> 'OK') as sabores_alerta
+  from public.v_stock_estado
+),
+cuello as (
+  select string_agg(coalesce(nombre_corto, nombre), ', ' order by nombre) as cuello_botella
+  from public.v_stock_estado
+  where activo and incluido_en_pack4
+    and stock_actual = (select min(stock_actual) from public.v_stock_estado where activo and incluido_en_pack4)
+),
+ve as (
+  select
+    coalesce(sum(total_cobrado), 0) as ventas_total,
+    coalesce(sum(total_cobrado) filter (where estado_pago = 'Pagado'), 0) as cobrado,
+    coalesce(sum(total_cobrado) filter (where estado_pago = 'Pendiente'), 0) as por_cobrar,
+    coalesce(sum(costo_aplicado), 0) as costo_vendido,
+    coalesce(sum(cantidad_unidades), 0) as latas_vendidas,
+    count(*) as num_ventas
+  from public.v_ventas_detalle
+),
+ga as (
+  select coalesce(sum(monto_real) filter (
+           where tipo_costo <> 'FISICO' or lote_id is null), 0) as gastos_operativos
+  from public.gastos_operativos
+),
+inv as (
+  select coalesce(sum(nivel_a_pen), 0) as inversion_mercaderia from public.v_lotes_resumen
+)
+select
+  st.stock_total_latas, round(st.stock_total_cajas, 2) as stock_total_cajas,
+  st.valor_stock_costo, st.packs_armables, st.sabores_alerta, cuello.cuello_botella,
+  ve.ventas_total, ve.cobrado, ve.por_cobrar, ve.costo_vendido, ve.latas_vendidas, ve.num_ventas,
+  ga.gastos_operativos,
+  inv.inversion_mercaderia,
+  inv.inversion_mercaderia + ga.gastos_operativos as inversion_total,
+  greatest(0, inv.inversion_mercaderia + ga.gastos_operativos - ve.cobrado) as saldo_por_recuperar,
+  round(100 * ve.cobrado / nullif(inv.inversion_mercaderia + ga.gastos_operativos, 0), 2) as pct_recuperado,
+  ve.ventas_total - ve.costo_vendido - ga.gastos_operativos as utilidad_neta,
+  round(greatest(0, ve.ventas_total - ve.costo_vendido - ga.gastos_operativos) * c.porcentaje_inversor / 100, 2) as utilidad_inversor,
+  greatest(0, ve.ventas_total - ve.costo_vendido - ga.gastos_operativos)
+    - round(greatest(0, ve.ventas_total - ve.costo_vendido - ga.gastos_operativos) * c.porcentaje_inversor / 100, 2) as utilidad_gestor
+from st, cuello, ve, ga, inv, public.configuracion_sistema c;
+
+-- Arqueo de caja por medio de pago (solo lo cobrado)
+create or replace view public.v_arqueo
+with (security_invoker = true) as
+select g.grupo_pago,
+       coalesce(sum(v.total_cobrado), 0) as monto,
+       count(v.id) as operaciones
+from (values ('Yape / Plin', 1), ('Efectivo', 2), ('Transferencia BCP', 3)) as g(grupo_pago, orden)
+left join public.v_ventas_detalle v on v.grupo_pago = g.grupo_pago and v.estado_pago = 'Pagado'
+group by g.grupo_pago, g.orden
+order by g.orden;
+
+-- Reporte mensual (como la hoja Panel)
+create or replace view public.v_reporte_mensual
+with (security_invoker = true) as
+with meses as (
+  select date_trunc('month', fecha)::date as mes from public.ventas
+  union select date_trunc('month', fecha)::date from public.gastos_operativos
+  union select date_trunc('month', fecha)::date from public.lotes_compras
+)
+select m.mes,
+  coalesce((select sum(total_cobrado) from public.ventas v where date_trunc('month', v.fecha) = m.mes), 0) as ventas,
+  coalesce((select sum(costo_aplicado) from public.v_ventas_detalle v where date_trunc('month', v.fecha) = m.mes), 0) as costo_vendido,
+  coalesce((select sum(monto_real) from public.gastos_operativos g
+            where date_trunc('month', g.fecha) = m.mes and (g.tipo_costo <> 'FISICO' or g.lote_id is null)), 0) as gastos,
+  coalesce((select sum(nivel_a_pen) from public.v_lotes_resumen l where date_trunc('month', l.fecha) = m.mes), 0) as compras,
+  coalesce((select sum(cantidad_unidades) from public.ventas v where date_trunc('month', v.fecha) = m.mes), 0) as latas
+from meses m
+order by m.mes;
+
+-- CRM con historial de compras
+create or replace view public.v_crm_resumen
+with (security_invoker = true) as
+select c.*,
+  coalesce(s.total_comprado, 0) as total_comprado,
+  coalesce(s.latas, 0) as latas_compradas,
+  round(coalesce(s.latas, 0)::numeric / cfg.unidades_por_caja, 2) as cajas_compradas,
+  coalesce(s.por_cobrar, 0) as por_cobrar,
+  s.ultima_compra,
+  coalesce(s.num_compras, 0) as num_compras,
+  pv.id as punto_venta_id,
+  pv.activo as punto_venta_activo
+from public.crm_clientes c
+cross join public.configuracion_sistema cfg
+left join lateral (
+  select sum(v.total_cobrado) as total_comprado,
+         sum(v.cantidad_unidades) as latas,
+         sum(v.total_cobrado) filter (where v.estado_pago = 'Pendiente') as por_cobrar,
+         max(v.fecha) as ultima_compra,
+         count(*) as num_compras
+  from public.ventas v
+  where v.crm_cliente_id = c.id
+     or (v.crm_cliente_id is null and lower(trim(v.cliente_nombre)) = lower(trim(c.nombre_negocio)))
+) s on true
+left join public.puntos_venta_web pv on pv.crm_cliente_id = c.id;
+
+-- Configuración visible para la web pública (solo el WhatsApp)
+create or replace view public.v_config_publica as
+select whatsapp_oficial from public.configuracion_sistema;
+
+-- ---------------------------------------------------------------------
+-- Sincronizar un cliente del CRM con "¿Dónde encontrarnos?"
+-- ---------------------------------------------------------------------
+create or replace function public.sincronizar_punto_venta(p_crm uuid)
+returns uuid
+language plpgsql
+set search_path = public
+as $$
+declare
+  v_id uuid;
+begin
+  if not public.is_admin() then
+    raise exception 'Solo administradores';
+  end if;
+  insert into public.puntos_venta_web (crm_cliente_id, nombre_publico, rubro, zona, direccion, orden, activo)
+  select c.id, c.nombre_negocio, c.rubro,
+         case when c.distrito ilike '%tambo%'   then 'El Tambo'
+              when c.distrito ilike '%chupaca%' then 'Chupaca'
+              when c.distrito ilike '%huancayo%' then 'Huancayo Centro'
+              else 'Provincias de Junín' end,
+         c.direccion,
+         coalesce((select max(orden) + 1 from public.puntos_venta_web), 1),
+         true
+  from public.crm_clientes c where c.id = p_crm
+  on conflict (crm_cliente_id) do update
+    set nombre_publico = excluded.nombre_publico,
+        rubro          = coalesce(excluded.rubro, puntos_venta_web.rubro),
+        direccion      = coalesce(excluded.direccion, puntos_venta_web.direccion)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+
+-- >>> migrations/20261213000003_seguridad_storage.sql
+-- =====================================================================
+-- Migración 3: seguridad (RLS) y Storage
+--   · La web pública (anon) solo lee registros ACTIVOS de productos,
+--     escalas de precio, videos y puntos de venta.
+--   · Todo lo demás (lectura y escritura) es solo para administradores.
+-- =====================================================================
+
+do $$
+declare t text;
+begin
+  foreach t in array array[
+    'admin_usuarios','configuracion_sistema','productos','escalas_precio',
+    'lotes_compras','lote_detalles','gastos_operativos','crm_clientes',
+    'ventas','ajustes_stock','puntos_venta_web','videos_web']
+  loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format(
+      'create policy "admin_total" on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
+  end loop;
+end $$;
+
+-- Lectura pública solo de lo activo
+create policy "publico_lee_activos" on public.productos
+  for select to anon, authenticated using (activo);
+create policy "publico_lee_activos" on public.escalas_precio
+  for select to anon, authenticated using (activo);
+create policy "publico_lee_activos" on public.puntos_venta_web
+  for select to anon, authenticated using (activo);
+create policy "publico_lee_activos" on public.videos_web
+  for select to anon, authenticated using (activo);
+
+-- Cada usuario puede comprobar si él mismo es administrador
+create policy "ver_mi_registro" on public.admin_usuarios
+  for select to authenticated
+  using (email = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+-- Permisos de tabla (RLS decide qué filas)
+revoke all on all tables in schema public from anon;
+grant select on public.productos, public.escalas_precio, public.puntos_venta_web,
+                public.videos_web, public.v_config_publica to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage on schema public to anon, authenticated;
+revoke execute on function public.sincronizar_punto_venta(uuid) from anon, public;
+grant execute on function public.sincronizar_punto_venta(uuid) to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- Storage: bucket público "media" para videos, miniaturas y fotos
+-- (lectura pública por URL; subir/editar/borrar solo administradores)
+-- ---------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('media', 'media', true, 52428800,
+        array['video/mp4','video/webm','image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+create policy "media_admin_insert" on storage.objects
+  for insert to authenticated with check (bucket_id = 'media' and public.is_admin());
+create policy "media_admin_update" on storage.objects
+  for update to authenticated using (bucket_id = 'media' and public.is_admin());
+create policy "media_admin_delete" on storage.objects
+  for delete to authenticated using (bucket_id = 'media' and public.is_admin());
+create policy "media_admin_select" on storage.objects
+  for select to authenticated using (bucket_id = 'media' and public.is_admin());
+
+
+-- >>> seed.sql
+-- =====================================================================
+-- DATOS INICIALES · tomados de "POPPING JACKY.xlsm" (dic-2026)
+-- Ejecuta este archivo UNA vez, después de las 3 migraciones.
+-- =====================================================================
+
+insert into public.configuracion_sistema
+  (id, tipo_cambio_actual, porcentaje_inversor, porcentaje_gestor, whatsapp_oficial,
+   unidades_por_caja, precio_simulado, igv, stock_minimo_default)
+values (1, 3.45, 20, 80, '51989072351', 24, 7.00, 0.18, 12)
+on conflict (id) do nothing;
+
+-- Productos (los 4 sabores POPPING JACKY de POSSMEI, lata 240 ml, caja x24)
+insert into public.productos
+  (sku, nombre, nombre_corto, marca, fabricante, categoria, presentacion, descripcion,
+   color_hex, unidades_por_caja, imagen_url, stock_inicial, stock_minimo, incluido_en_pack4, orden)
+values
+  ('C-A14004', 'Mango, Maracuyá y Té Verde', 'Mango', 'POPPING JACKY', 'POSSMEI (Taiwán)', 'Bebidas',
+   'Lata 240 ml', 'Té verde con mango y maracuyá y perlas explosivas (popping boba).',
+   '#F97316', 24, '/media/img/lata-mango.png', 0, 12, true, 1),
+  ('C-A14003', 'Durazno y Té Oolong', 'Durazno', 'POPPING JACKY', 'POSSMEI (Taiwán)', 'Bebidas',
+   'Lata 240 ml', 'Té oolong con durazno y perlas explosivas (popping boba).',
+   '#16A34A', 24, '/media/img/lata-durazno.png', 0, 12, true, 2),
+  ('C-A14002', 'Lychee (Lichi) y Té Oolong', 'Lychee', 'POPPING JACKY', 'POSSMEI (Taiwán)', 'Bebidas',
+   'Lata 240 ml', 'Té oolong con lichi y perlas explosivas (popping boba).',
+   '#0284C7', 24, '/media/img/lata-lychee.png', 0, 12, true, 3),
+  ('C-A14001', 'Fresa, Pitahaya y Té Oolong', 'Fresa', 'POPPING JACKY', 'POSSMEI (Taiwán)', 'Bebidas',
+   'Lata 240 ml', 'Té oolong con fresa y pitahaya y perlas explosivas (popping boba).',
+   '#E11D48', 24, '/media/img/lata-fresa.png', 0, 12, true, 4)
+on conflict (sku) do nothing;
+
+-- Matriz de precios (escalas comerciales)
+insert into public.escalas_precio
+  (codigo, nombre, descripcion, precio_lata, latas_por_venta, es_b2b, incluye_parante, nota, orden)
+values
+  ('UNIDAD',      'Unidad',                    'Precio por lata suelta',            8.00,  1, false, false, 'Envío gratis solo en El Tambo', 1),
+  ('PACK_MAS4',   'Pack +4 unidades',          'Desde 4 latas, sabores a elección', 7.50,  4, false, false, null, 2),
+  ('PACK_4SAB',   'Pack 4 Sabores',            '1 lata de cada sabor',              7.00,  4, false, false, 'S/ 28.00 el pack', 3),
+  ('CAJA',        'Caja cerrada tienda',       'Caja x24 latas',                    6.50, 24, true,  false, 'S/ 156.00 la caja', 4),
+  ('VOLUMEN',     'Volumen +3 cajas',          'Desde 3 cajas',                     6.00, 72, true,  false, 'S/ 144.00 por caja', 5),
+  ('DISTRIBUIDOR','Pack Distribuidor 4 cajas', '4 cajas (96 latas)',                5.00, 96, true,  true,  'S/ 480.00 + parante publicitario en préstamo', 6)
+on conflict (codigo) do nothing;
+
+-- Compra base: factura F001-0008680 de BOBA CORPORATION S.A.C. (29/10/2026)
+-- 12 cajas x USD 26.00 (con IGV), T.C. 3.45, flete S/ 90.00 → S/ 4.05 por lata
+insert into public.lotes_compras
+  (codigo_lote, fecha, proveedor, factura_ref, tipo_cambio, flete_total_pen, transportista, notas)
+values
+  ('LOTE-2', '2026-10-29', 'BOBA CORPORATION S.A.C. (Boba Market+)', 'F001-0008680', 3.45, 90.00,
+   'Expreso Marvisur', 'Importado de tu Excel (hoja Compras).')
+on conflict (codigo_lote) do nothing;
+
+insert into public.lote_detalles (lote_id, producto_id, cajas, costo_caja_usd)
+select l.id, p.id, x.cajas, 26.00
+from (values ('C-A14004', 4), ('C-A14003', 4), ('C-A14002', 1), ('C-A14001', 3)) as x(sku, cajas)
+join public.productos p on p.sku = x.sku
+cross join public.lotes_compras l
+where l.codigo_lote = 'LOTE-2'
+on conflict (lote_id, producto_id) do nothing;
+
+-- Cliente real del Excel
+insert into public.crm_clientes
+  (nombre_negocio, contacto_nombre, rubro, distrito, direccion, whatsapp, estado, notas)
+values
+  ('ARES FREQUENCIE', 'Evento electro', 'Evento', 'Huancayo', null, '904233277', 'Cliente Activo',
+   'Importado del Excel. Tarifa S/ 6.50 por lata, ~4 cajas al mes.')
+on conflict (nombre_negocio) do nothing;
+
+-- Prospectos B2B en Junín (completa dirección y WhatsApp desde el panel)
+insert into public.crm_clientes (nombre_negocio, rubro, distrito, estado, notas)
+values
+  ('Tienda de Johnny',  'Tienda Temática', 'Huancayo', 'Prospecto', 'Prospecto inicial. Completar datos.'),
+  ('K-Dog Urban',       'Comida Asiática', 'Huancayo', 'Prospecto', 'Prospecto inicial. Completar datos.'),
+  ('Sweet Sakura',      'Cafetería',       'Huancayo', 'Prospecto', 'Prospecto inicial. Completar datos.'),
+  ('Monadas Skincare',  'Skincare',        'Huancayo', 'Prospecto', 'Prospecto inicial. Completar datos.')
+on conflict (nombre_negocio) do nothing;
+
+-- Venta real del Excel: 30/11/2026, ARES FREQUENCIE, 64 latas de Mango a S/ 6.50 (costo congelado S/ 4.05)
+insert into public.ventas
+  (fecha, cliente_nombre, crm_cliente_id, canal, es_pack_4, producto_id, cantidad_unidades,
+   precio_unitario, total_cobrado, costo_unitario, medio_pago, estado_pago, lote_id, vendedor, notas)
+select '2026-11-30', 'ARES FREQUENCIE', c.id, 'Feria / Evento', false, p.id, 64,
+       6.50, 416.00, 4.05, 'Yape', 'Pagado', l.id, 'Farid', 'Importada del Excel (evento electro).'
+from public.productos p, public.crm_clientes c, public.lotes_compras l
+where p.sku = 'C-A14004' and c.nombre_negocio = 'ARES FREQUENCIE' and l.codigo_lote = 'LOTE-2'
+  and not exists (select 1 from public.ventas);
+
+-- Movimientos manuales del Excel (12/12/2026)
+insert into public.ajustes_stock (fecha, producto_id, tipo, cantidad, motivo)
+select '2026-12-12', p.id, 'AJUSTE', x.cantidad, x.motivo
+from (values ('C-A14004',  28, 'Reposición / Ingreso extra'),
+             ('C-A14003', -22, 'Corrección de conteo'),
+             ('C-A14002',  -4, 'Corrección de conteo'),
+             ('C-A14001', -26, 'Corrección de conteo')) as x(sku, cantidad, motivo)
+join public.productos p on p.sku = x.sku
+where not exists (select 1 from public.ajustes_stock);
+
+-- Gastos de implementación y operativos (montos en 0: llénalos con tus comprobantes)
+insert into public.gastos_operativos (lote_id, fecha, concepto, categoria, tipo_costo, monto_presupuestado, monto_real, notas)
+select l.id, '2026-11-01', x.concepto, x.categoria, x.tipo, 0, 0, 'Completa el monto real desde el panel.'
+from (values ('Publicidad en redes (mensual)',      'Marketing Digital',       'RECURRENTE'),
+             ('Sistema de boleta electrónica',      'Software y Contabilidad', 'RECURRENTE'),
+             ('Banner Roll Screen',                 'Publicidad Física BTL',   'UNICO'),
+             ('Millar de volantes',                 'Publicidad Física BTL',   'UNICO')) as x(concepto, categoria, tipo)
+cross join public.lotes_compras l
+where l.codigo_lote = 'LOTE-2'
+  and not exists (select 1 from public.gastos_operativos);
+
+-- Punto de venta oficial que ya estaba en la web
+insert into public.puntos_venta_web
+  (nombre_publico, rubro, zona, direccion, google_maps_url, imagen_url, sabores_disponibles, orden, activo)
+select 'Fureba', 'Distribuidor', 'Huancayo Centro', 'Jr. San Miguel 580, Huancayo',
+       'https://maps.app.goo.gl/pxX38SA63piDsNcr6', '/media/img/logo-fureba.png',
+       array['C-A14004','C-A14003','C-A14002','C-A14001'], 1, true
+where not exists (select 1 from public.puntos_venta_web);
+
+-- Videos que ya estaban en la web
+insert into public.videos_web (titulo, descripcion, etiqueta, tipo_fuente, video_url, thumbnail_url, ubicacion, orden, activo)
+select x.titulo, x.descripcion, x.etiqueta, 'ARCHIVO_MP4', x.video, x.thumb, x.ubicacion, x.orden, true
+from (values
+  ('POPPING JACKY',                           'Intro de la marca',                     'Corporativo', '/media/intro-pj/intro-16x9.mp4', '/media/redes/pj-video-6.jpg', 'PORTADA_HERO',    1),
+  ('Próxima parada: Japón',                   'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-1.mp4', '/media/redes/pj-video-1.jpg', 'GALERIA_SABORES', 1),
+  ('Lo que nadie te dice',                    'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-2.mp4', '/media/redes/pj-video-2.jpg', 'GALERIA_SABORES', 2),
+  ('Shhh… ¿lo escuchas?',                     'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-3.mp4', '/media/redes/pj-video-3.jpg', 'GALERIA_SABORES', 3),
+  ('¿Bebida taiwanesa con música electrónica?','Reel de POPPING JACKY',                'Reel',        '/media/redes/pj-video-4.mp4', '/media/redes/pj-video-4.jpg', 'GALERIA_SABORES', 4),
+  ('POPPING JACKY',                           'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-6.mp4', '/media/redes/pj-video-6.jpg', 'GALERIA_SABORES', 5),
+  ('POPPING JACKY',                           'Reel de POPPING JACKY',                 'Reel',        '/media/redes/pj-video-7.mp4', '/media/redes/pj-video-7.jpg', 'GALERIA_SABORES', 6),
+  ('POPPING JACKY × UTP',                     'Activación en la feria de la UTP',      'Feria',       '/media/redes/pj-video-5.mp4', '/media/redes/pj-video-5.jpg', 'FERIAS_EVENTOS',  1),
+  ('En evento',                               'POPPING JACKY en un evento',            'Evento',      '/media/eventos/evento-video-1.mp4', '/media/eventos/evento-video-1.jpg', 'FERIAS_EVENTOS', 2),
+  ('En fiesta',                               'POPPING JACKY en una fiesta',           'Evento',      '/media/eventos/evento-video-2.mp4', '/media/eventos/evento-video-2.jpg', 'FERIAS_EVENTOS', 3),
+  ('Activación con mascota',                  'Activación de POPPING JACKY',           'Evento',      '/media/eventos/evento-video-3.mp4', '/media/eventos/evento-video-3.jpg', 'FERIAS_EVENTOS', 4)
+) as x(titulo, descripcion, etiqueta, video, thumb, ubicacion, orden)
+where not exists (select 1 from public.videos_web);
+
+-- ---------------------------------------------------------------------
+-- ADMINISTRADOR: después de crear tu usuario en Supabase → Authentication,
+-- ejecuta (con tu correo, en minúsculas):
+--   insert into public.admin_usuarios (email, nombre) values ('tu-correo@ejemplo.com', 'FARID');
+-- o usa:  npm run crear-admin -- tu-correo@ejemplo.com TuClaveSegura
+-- ---------------------------------------------------------------------
