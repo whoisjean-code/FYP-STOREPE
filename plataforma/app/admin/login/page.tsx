@@ -2,6 +2,7 @@
 import { CampoClave } from "@/components/CampoClave";
 import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
+import clsx from "clsx";
 import { supabaseNavegador } from "@/lib/supabase/client";
 
 export default function Login() {
@@ -9,6 +10,13 @@ export default function Login() {
   const [clave, setClave] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [fase, setFase] = useState<"cerrada" | "abriendo" | "lista">("cerrada");
+  function abrir() {
+    const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducido) return setFase("lista");
+    setFase("abriendo");
+    setTimeout(() => setFase("lista"), 1900);
+  }
   useEffect(() => {
     const motivo = new URLSearchParams(window.location.search).get("error");
     if (motivo === "cuenta_suspendida") setError("Tu cuenta está suspendida. Habla con el administrador de FYP Store.");
@@ -32,11 +40,26 @@ export default function Login() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black p-4">
-      <video className="absolute inset-0 h-full w-full object-cover" src="/panel/login-intro.mp4" poster="/panel/login-intro.jpg"
-        autoPlay muted loop playsInline aria-hidden="true" />
-      <div className="absolute inset-0 bg-black/45" aria-hidden="true" />
-      <form onSubmit={entrar}
-        className="login-dorado relative w-full max-w-sm rounded-3xl border border-amber-400/50 bg-black/70 p-8 text-white shadow-[0_0_40px_rgba(251,191,36,0.25)] backdrop-blur-md">
+      <div className={clsx("escena-tienda", fase !== "cerrada" && "abriendo", fase === "lista" && "oculta")} aria-hidden="true">
+        <div className="lienzo-tienda">
+          <picture>
+            <source media="(orientation: portrait)" srcSet="/panel/tienda-9x16.jpg" />
+            <img src="/panel/tienda-16x9.jpg" alt="" className="h-full w-full" />
+          </picture>
+          <div className="puerta-tienda">
+            <div className="luz-puerta" />
+            <div className="hoja-puerta"><span className="ventana-puerta" /><span className="pomo-puerta" /></div>
+          </div>
+        </div>
+      </div>
+      {fase === "cerrada" && (
+        <button type="button" onClick={abrir}
+          className="boton-entrar-tienda absolute bottom-[12vh] left-1/2 -translate-x-1/2 rounded-full border border-amber-300/70 bg-gradient-to-r from-amber-400 to-yellow-500 px-8 py-3 font-semibold text-black shadow-[0_0_30px_rgba(251,191,36,0.45)] transition hover:brightness-110">
+          Iniciar sesión
+        </button>
+      )}
+      {fase === "lista" && <form onSubmit={entrar}
+        className="login-dorado aparecer-login relative w-full max-w-sm rounded-3xl border border-amber-400/50 bg-black/70 p-8 text-white shadow-[0_0_40px_rgba(251,191,36,0.25)] backdrop-blur-md">
         <div className="mb-6 flex items-center gap-3">
           <img src="/media/img/logo-fyp-icono.png" alt="" className="h-11 w-11 rounded-full object-cover" />
           <div>
@@ -63,7 +86,7 @@ export default function Login() {
           <Lock className="h-4 w-4" /> {cargando ? "Entrando…" : "Entrar"}
         </button>
         <a href="/" className="mt-4 block text-center text-xs text-amber-200/70 hover:text-amber-300">← Volver a la web</a>
-      </form>
+      </form>}
     </main>
   );
 }
