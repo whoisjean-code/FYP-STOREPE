@@ -34,12 +34,12 @@ export function BarraLateral({ email }: { email: string }) {
         </div>
       </div>
       <nav className="flex-1 space-y-0.5 px-3">
-        {items.map(({ href, txt, icono: Icono }, i) => (
+        {items.map(({ href, txt, icono: Icono }) => (
           <Link key={href} href={href} onClick={() => setAbierto(false)}
             className={clsx("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
               activo(href) ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
             <Icono className="h-4 w-4" />
-            <span className="flex-1">{i + 1}. {txt}</span>
+            <span className="flex-1">{txt}</span>
           </Link>
         ))}
       </nav>

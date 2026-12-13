@@ -106,8 +106,8 @@ export const RUBROS = ["Cafetería", "Minimarket", "Comida Asiática", "Skincare
 export const ZONAS = ["El Tambo", "Huancayo Centro", "Chupaca", "Provincias de Junín"] as const;
 export const UBICACIONES: Record<Video["ubicacion"], string> = {
   PORTADA_HERO: "Portada Hero (no se muestra en la web actual)",
-  GALERIA_SABORES: "Galería de Sabores (página Popping Jacky)",
-  FERIAS_EVENTOS: "Ferias y Eventos (sección Eventos de la portada)",
+  GALERIA_SABORES: "página Popping Jacky",
+  FERIAS_EVENTOS: "portada",
 };
 export const TIPOS_COSTO: Record<Gasto["tipo_costo"], string> = {
   FISICO: "Nivel A · Costo físico",
