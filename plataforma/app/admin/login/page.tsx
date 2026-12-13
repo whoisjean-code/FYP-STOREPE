@@ -53,10 +53,12 @@ export default function Login() {
         </div>
       </div>
       {fase === "cerrada" && (
+        <div className="absolute inset-x-0 bottom-[12vh] flex justify-center">
         <button type="button" onClick={abrir}
-          className="boton-entrar-tienda absolute bottom-[12vh] left-1/2 -translate-x-1/2 rounded-full border border-amber-300/70 bg-gradient-to-r from-amber-400 to-yellow-500 px-8 py-3 font-semibold text-black shadow-[0_0_30px_rgba(251,191,36,0.45)] transition hover:brightness-110">
+          className="boton-entrar-tienda rounded-full border border-amber-300/70 bg-gradient-to-r from-amber-400 to-yellow-500 px-8 py-3 font-semibold text-black shadow-[0_0_30px_rgba(251,191,36,0.45)] transition hover:brightness-110">
           Iniciar sesión
         </button>
+        </div>
       )}
       {fase === "lista" && <form onSubmit={entrar}
         className="login-dorado aparecer-login relative w-full max-w-sm rounded-3xl border border-amber-400/50 bg-black/70 p-8 text-white shadow-[0_0_40px_rgba(251,191,36,0.25)] backdrop-blur-md">
