@@ -1,4 +1,5 @@
 "use client";
+import { CampoClave } from "@/components/CampoClave";
 import { useEffect, useState } from "react";
 import { KeyRound } from "lucide-react";
 import { supabaseNavegador } from "@/lib/supabase/client";
@@ -73,11 +74,11 @@ export default function RestablecerClave() {
           <form onSubmit={guardar}>
             <label className="block">
               <span className="etiqueta">Nueva contraseña</span>
-              <input type="password" required autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} className="campo" />
+              <CampoClave required autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} className="campo" />
             </label>
             <label className="mt-4 block">
               <span className="etiqueta">Repite la contraseña</span>
-              <input type="password" required autoComplete="new-password" value={clave2} onChange={(e) => setClave2(e.target.value)} className="campo" />
+              <CampoClave required autoComplete="new-password" value={clave2} onChange={(e) => setClave2(e.target.value)} className="campo" />
             </label>
             {error && <p className="mt-3 text-sm font-medium text-rose-600">{error}</p>}
             <button disabled={guardando}
