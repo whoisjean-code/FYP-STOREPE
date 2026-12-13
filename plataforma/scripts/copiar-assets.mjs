@@ -2,7 +2,7 @@
 // app la sirva tal cual como web pública, sin duplicar archivos en git.
 //   ../assets/**            -> public/assets/**   (/media/** apunta aquí por rewrite)
 //   ../*.css, ../*.js       -> public/
-//   ../index.html, ../popping-jacky.html, ../aliados.js -> lib/plantillas.generado.ts
+//   ../index.html, ../popping-jacky.html, ../aliados.js, ../eventos-calendario.js -> lib/plantillas.generado.ts
 // Las rutas "/", "/popping-jacky.html" y "/aliados.js" leen esas plantillas y les
 // agregan los videos y puntos de venta que se editan en el panel /admin.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -22,15 +22,17 @@ if (!existsSync(join(repo, "index.html"))) {
 rmSync(join(publico, "media"), { recursive: true, force: true });
 
 rmSync(join(publico, "_plantillas"), { recursive: true, force: true });
+// eventos-calendario.js ahora lo sirve una ruta con los eventos del panel.
+rmSync(join(publico, "eventos-calendario.js"), { force: true });
 cpSync(join(repo, "assets"), join(publico, "assets"), { recursive: true });
 
-for (const archivo of ["styles.css", "tailwind.css", "app.js", "eventos-calendario.js", "ubigeo-peru.js"]) {
+for (const archivo of ["styles.css", "tailwind.css", "app.js", "ubigeo-peru.js"]) {
   if (existsSync(join(repo, archivo))) cpSync(join(repo, archivo), join(publico, archivo));
 }
 // Las plantillas también se incrustan en el código del servidor: así las rutas no
 // dependen de pedirse a sí mismas por HTTP (las vistas previas de Vercel están protegidas).
 const plantillas = {};
-for (const archivo of ["index.html", "popping-jacky.html", "aliados.js"]) {
+for (const archivo of ["index.html", "popping-jacky.html", "aliados.js", "eventos-calendario.js"]) {
   plantillas[archivo] = readFileSync(join(repo, archivo), "utf8");
 }
 writeFileSync(

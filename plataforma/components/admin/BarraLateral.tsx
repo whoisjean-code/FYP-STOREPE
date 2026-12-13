@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  BarChart3, Boxes, Calculator, ExternalLink, Film, MapPin, Menu, ReceiptText, ShoppingCart, Users, X,
+  BarChart3, Boxes, Calculator, CalendarDays, ExternalLink, Film, MapPin, Menu, ReceiptText, ShoppingCart, Users, X,
 } from "lucide-react";
 import clsx from "clsx";
 import { BotonSalir } from "./BotonSalir";
@@ -17,6 +17,7 @@ const items = [
   { href: "/admin/crm", txt: "CRM Tiendas", icono: Users },
   { href: "/admin/videos", txt: "Videos Web", icono: Film },
   { href: "/admin/puntos-venta", txt: "Puntos de Venta Web", icono: MapPin },
+  { href: "/admin/eventos", txt: "Eventos Web", icono: CalendarDays },
 ];
 
 export function BarraLateral({ email }: { email: string }) {

@@ -99,6 +99,12 @@ export type Video = {
   ubicacion: "PORTADA_HERO" | "GALERIA_SABORES" | "FERIAS_EVENTOS"; orden: number; activo: boolean;
 };
 
+export type EventoWeb = {
+  id: string; fecha: string; fecha_fin: string | null; hora: string | null; nombre: string; tipo: string | null;
+  lugar: string | null; ciudad: string | null; mapa: string | null; nota: string | null; activo: boolean;
+};
+export const TIPOS_EVENTO = ["Feria", "Activación", "Degustación", "Fiesta", "Evento universitario", "Evento corporativo"] as const;
+
 export const CANALES = ["Público Directo El Tambo", "Pack 4 Sabores", "Tienda Aliada / Mayorista", "Feria / Evento"] as const;
 export const MEDIOS_PAGO = ["Yape", "Plin", "Efectivo", "Transferencia BCP"] as const;
 export const ESTADOS_CRM = ["Prospecto", "Muestra Entregada", "Cliente Activo", "Inactivo"] as const;

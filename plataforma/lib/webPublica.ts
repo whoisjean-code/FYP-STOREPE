@@ -1,7 +1,7 @@
 // Web pública: la web estática de FYP Store (raíz del repo) servida por la app,
 // con sus videos y puntos de venta tomados de Supabase (editables en /admin).
 import { createClient } from "@supabase/supabase-js";
-import type { PuntoVenta, Video } from "@/lib/tipos";
+import type { EventoWeb, PuntoVenta, Video } from "@/lib/tipos";
 import { PLANTILLAS } from "@/lib/plantillas.generado";
 
 export const CABECERAS_HTML = {
@@ -41,6 +41,19 @@ export async function puntosDeVenta(): Promise<PuntoVenta[] | null> {
   if (!sb) return null;
   const { data, error } = await sb.from("puntos_venta_web").select("*").eq("activo", true).order("orden");
   return error ? null : (data as PuntoVenta[]);
+}
+
+export async function eventosWeb(): Promise<EventoWeb[] | null> {
+  const sb = cliente();
+  if (!sb) return null;
+  const { data, error } = await sb.from("eventos_web").select("*").eq("activo", true).order("fecha");
+  return error ? null : (data as EventoWeb[]);
+}
+
+/** Evento del panel -> formato de eventos-calendario.js que entiende app.js. */
+export function eventoCalendario(e: EventoWeb) {
+  return { fecha: e.fecha, fechaFin: e.fecha_fin ?? "", hora: e.hora ?? "", nombre: e.nombre, tipo: e.tipo ?? "",
+    lugar: e.lugar ?? "", ciudad: e.ciudad ?? "", mapa: e.mapa ?? "", nota: e.nota ?? "" };
 }
 
 export const esc = (s: unknown) => String(s ?? "")
