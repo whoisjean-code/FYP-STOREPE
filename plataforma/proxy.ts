@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { esRol, puedeVerRuta, RUTA_INICIAL } from "@/lib/permisos";
+import { normalizarRol, puedeVerRuta, RUTA_INICIAL } from "@/lib/permisos";
 
 // Next.js 16 usa "proxy.ts" (antes middleware.ts). Corre en cada ruta /admin/*:
 //  1. renueva la sesión de Supabase,
@@ -42,16 +42,17 @@ export async function proxy(request: NextRequest) {
   const { data: perfil } = await supabase.from("perfiles_usuarios")
     .select("rol,activo").eq("id", data.user.id).maybeSingle();
 
-  if (!perfil || !esRol(perfil.rol) || perfil.activo === false) {
+  const rol = normalizarRol(perfil?.rol);
+  if (!perfil || !rol || perfil.activo === false) {
     // Cuenta suspendida o sin rol asignado: se cierra la sesión.
     await supabase.auth.signOut();
     const motivo = perfil?.activo === false ? "cuenta_suspendida" : "sin_permisos";
     return enLogin && request.nextUrl.searchParams.get("error") === motivo ? respuesta : ir("/admin/login", motivo);
   }
 
-  const inicio = RUTA_INICIAL[perfil.rol];
+  const inicio = RUTA_INICIAL[rol];
   if (enLogin) return ir(inicio);
-  if (!puedeVerRuta(perfil.rol, ruta)) return ir(inicio);
+  if (!puedeVerRuta(rol, ruta)) return ir(inicio);
   return respuesta;
 }
 

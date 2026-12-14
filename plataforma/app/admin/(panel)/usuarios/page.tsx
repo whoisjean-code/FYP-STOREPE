@@ -12,10 +12,11 @@ import {
 
 type Usuario = {
   id: string; email: string; nombre_completo: string | null; rol: Rol | null; activo: boolean; tiene_perfil: boolean;
-  creado: string; ultimo_acceso: string | null; lotes: string[];
+  creado: string; ultimo_acceso: string | null; lotes: string[]; tiendas: string[];
 };
+type Tienda = { id: string; nombre_negocio: string; distrito: string | null };
 type Lote = { id: string; codigo_lote: string; fecha: string };
-type Form = { id: string | null; nombre_completo: string; email: string; password: string; rol: Rol; lotes: string[] };
+type Form = { id: string | null; nombre_completo: string; email: string; password: string; rol: Rol; lotes: string[]; tiendas: string[] };
 
 async function api<T>(url: string, metodo = "GET", cuerpo?: unknown): Promise<T> {
   const r = await fetch(url, {
@@ -33,12 +34,12 @@ function claveTemporal() {
   return "Fyp-" + Array.from(a, (n) => c[n % c.length]).join("");
 }
 
-const vacio = (): Form => ({ id: null, nombre_completo: "", email: "", password: claveTemporal(), rol: "VENDEDOR", lotes: [] });
+const vacio = (): Form => ({ id: null, nombre_completo: "", email: "", password: claveTemporal(), rol: "VENDEDOR", lotes: [], tiendas: [] });
 
 export default function Usuarios() {
   const avisar = useAvisos();
   const { datos, cargando, error, recargar } = useDatos(() =>
-    api<{ usuarios: Usuario[]; lotes: Lote[]; yo: string }>("/api/admin/users"));
+    api<{ usuarios: Usuario[]; lotes: Lote[]; tiendas: Tienda[]; yo: string }>("/api/admin/users"));
   const [modal, setModal] = useState<"nuevo" | "editar" | null>(null);
   const [f, setF] = useState<Form>(vacio);
   const [guardando, setGuardando] = useState(false);
@@ -58,28 +59,30 @@ export default function Usuarios() {
       </>
     );
   }
-  const { usuarios, lotes, yo } = datos;
+  const { usuarios, lotes, tiendas, yo } = datos;
   const codigo = new Map(lotes.map((l) => [l.id, l.codigo_lote]));
+  const nombreTienda = new Map(tiendas.map((t) => [t.id, t.nombre_negocio]));
   const cuenta = (r: Rol) => usuarios.filter((u) => u.rol === r && u.activo).length;
 
   function abrirNuevo() { setF(vacio()); setModal("nuevo"); }
   function abrirEditar(u: Usuario) {
-    setF({ id: u.id, nombre_completo: u.nombre_completo ?? u.email.split("@")[0], email: u.email, password: "", rol: u.rol ?? "VENDEDOR", lotes: u.lotes });
+    setF({ id: u.id, nombre_completo: u.nombre_completo ?? u.email.split("@")[0], email: u.email, password: "", rol: u.rol ?? "VENDEDOR", lotes: u.lotes, tiendas: u.tiendas ?? [] });
     setModal("editar");
   }
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
     if (f.rol === "INVERSOR" && f.lotes.length === 0) return avisar("error", "Elige al menos un lote para el inversor.");
+    if (f.rol === "DISTRIBUIDOR" && f.tiendas.length === 0) return avisar("error", "Elige al menos una tienda para el distribuidor.");
     setGuardando(true);
     try {
       if (modal === "nuevo") {
-        await api("/api/admin/users", "POST", { nombre_completo: f.nombre_completo, email: f.email, password: f.password, rol: f.rol, lotes: f.lotes });
+        await api("/api/admin/users", "POST", { nombre_completo: f.nombre_completo, email: f.email, password: f.password, rol: f.rol, lotes: f.lotes, tiendas: f.tiendas });
         avisar("ok", `Usuario creado. Comparte con ${f.email} su contraseña temporal.`);
       } else {
         const u = usuarios.find((x) => x.id === f.id);
         await api("/api/admin/users", "PATCH", {
-          id: f.id, nombre_completo: f.nombre_completo, rol: f.rol, lotes: f.lotes,
+          id: f.id, nombre_completo: f.nombre_completo, rol: f.rol, lotes: f.lotes, tiendas: f.tiendas,
           ...(u && !u.tiene_perfil ? { activo: true } : {}),
         });
         avisar("ok", "Permisos actualizados");
@@ -116,13 +119,13 @@ export default function Usuarios() {
   return (
     <>
       <Encabezado titulo="Usuarios & Permisos"
-        descripcion="Correos con acceso al panel (Supabase Auth). Asigna un rol, suspende cuentas y elige qué lotes ve cada inversor."
+        descripcion="Correos con acceso al panel (Supabase Auth). Asigna un rol, suspende cuentas y elige qué lotes ve cada inversor y qué tiendas cada distribuidor."
         acciones={<>
           <Boton variante="secundario" onClick={recargar}><RefreshCw className="h-4 w-4" /> Actualizar</Boton>
           <Boton onClick={abrirNuevo}><Plus className="h-4 w-4" /> Registrar Nuevo Usuario</Boton>
         </>} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {ROLES.map((r) => <KPI key={r} etiqueta={NOMBRES_ROL[r]} valor={cuenta(r)} detalle={DESCRIPCION_ROL[r]} />)}
       </div>
 
@@ -131,7 +134,7 @@ export default function Usuarios() {
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay usuarios con ese filtro.</Vacio></div> : (
           <div className="overflow-x-auto">
             <table className="tabla">
-              <thead><tr><th>Nombre completo</th><th>Correo</th><th>Rol</th><th>Lotes asignados</th><th>Estado</th><th>Último acceso</th><th /></tr></thead>
+              <thead><tr><th>Nombre completo</th><th>Correo</th><th>Rol</th><th>Lotes / tiendas</th><th>Estado</th><th>Último acceso</th><th /></tr></thead>
               <tbody>
                 {lista.map((u) => (
                   <tr key={u.id} className={u.tiene_perfil && !u.activo ? "opacity-60" : ""}>
@@ -145,7 +148,9 @@ export default function Usuarios() {
                     <td className="text-xs">
                       {u.rol === "INVERSOR"
                         ? (u.lotes.length ? u.lotes.map((l) => codigo.get(l) ?? "?").join(", ") : <span className="text-amber-700">Sin lotes</span>)
-                        : <span className="text-slate-400">—</span>}
+                        : u.rol === "DISTRIBUIDOR"
+                          ? (u.tiendas.length ? u.tiendas.map((t) => nombreTienda.get(t) ?? "?").join(", ") : <span className="text-amber-700">Sin tiendas</span>)
+                          : <span className="text-slate-400">—</span>}
                     </td>
                     <td>
                       {u.tiene_perfil ? (
@@ -211,7 +216,7 @@ export default function Usuarios() {
                 const sel = f.rol === r;
                 const mods = MODULOS.filter((m) => MATRIZ[r][m]?.includes("ver"));
                 return (
-                  <button type="button" key={r} onClick={() => setF({ ...f, rol: r, lotes: r === "INVERSOR" ? f.lotes : [] })}
+                  <button type="button" key={r} onClick={() => setF({ ...f, rol: r, lotes: r === "INVERSOR" ? f.lotes : [], tiendas: r === "DISTRIBUIDOR" ? f.tiendas : [] })}
                     disabled={modal === "editar" && f.id === yo && r !== "ADMIN"}
                     className={clsx("rounded-xl border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-40",
                       sel ? "border-marino ring-2 ring-marino/15" : "border-slate-200 hover:border-slate-300")}>
@@ -247,6 +252,27 @@ export default function Usuarios() {
                 </div>
               )}
               <p className="mt-2 text-xs text-slate-500">El inversor solo verá estos lotes en el Simulador y en su Resumen, en modo solo lectura.</p>
+            </div>
+          )}
+          {f.rol === "DISTRIBUIDOR" && (
+            <div className="sm:col-span-2">
+              <span className="etiqueta">Tiendas asignadas *</span>
+              {tiendas.length === 0 ? <p className="text-sm text-slate-500">Aún no hay tiendas en el CRM.</p> : (
+                <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto">
+                  {tiendas.map((t) => {
+                    const on = f.tiendas.includes(t.id);
+                    return (
+                      <button type="button" key={t.id} title={t.distrito ?? undefined}
+                        onClick={() => setF({ ...f, tiendas: on ? f.tiendas.filter((x) => x !== t.id) : [...f.tiendas, t.id] })}
+                        className={clsx("inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-semibold transition",
+                          on ? "border-marino bg-marino text-white" : "border-slate-300 bg-white text-slate-600 hover:border-slate-400")}>
+                        {on && <Check className="h-3.5 w-3.5" />}{t.nombre_negocio}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="mt-2 text-xs text-slate-500">El distribuidor solo verá estas tiendas y sus pedidos, sin costos internos.</p>
             </div>
           )}
         </form>

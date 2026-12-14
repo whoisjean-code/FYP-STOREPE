@@ -2,11 +2,11 @@
 // Se usa en el servidor (proxy, API) y en el cliente (PermissionsProvider).
 // La seguridad real la pone RLS en Supabase; esto decide qué se muestra y a dónde se navega.
 
-export const ROLES = ["ADMIN", "VENDEDOR", "INVERSOR", "EDITOR_WEB"] as const;
+export const ROLES = ["ADMIN", "VENDEDOR", "INVERSOR", "MARKETING", "DISTRIBUIDOR"] as const;
 export type Rol = (typeof ROLES)[number];
 
 export const MODULOS = [
-  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "usuarios",
+  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "distribuidor", "usuarios",
 ] as const;
 export type Modulo = (typeof MODULOS)[number];
 
@@ -26,6 +26,7 @@ export const RUTAS: Record<Modulo, string> = {
   videos: "/admin/videos",
   puntos_venta: "/admin/puntos-venta",
   eventos: "/admin/eventos",
+  distribuidor: "/admin/distribuidor",
   usuarios: "/admin/usuarios",
 };
 
@@ -40,6 +41,7 @@ export const NOMBRES_MODULO: Record<Modulo, string> = {
   videos: "Videos Web",
   puntos_venta: "Puntos de Venta Web",
   eventos: "Eventos Web",
+  distribuidor: "Mi Distribución",
   usuarios: "Usuarios & Permisos",
 };
 
@@ -47,14 +49,16 @@ export const NOMBRES_ROL: Record<Rol, string> = {
   ADMIN: "Administrador",
   VENDEDOR: "Vendedor",
   INVERSOR: "Inversor",
-  EDITOR_WEB: "Editor Web",
+  MARKETING: "Marketing",
+  DISTRIBUIDOR: "Distribuidor",
 };
 
 export const DESCRIPCION_ROL: Record<Rol, string> = {
   ADMIN: "Gerencia / dueño. Acceso total, precios, liquidación de lotes y usuarios.",
   VENDEDOR: "Ventas y reparto en Huancayo / Junín. Registra ventas y degustaciones, responde chats de WhatsApp y pide correcciones, sin ver costos.",
   INVERSOR: "Socio inversionista. Solo lectura de sus lotes asignados.",
-  EDITOR_WEB: "Marketing / CMS. Gestiona videos, puntos de venta y eventos de la web; sus cambios salen tras la aprobación del administrador.",
+  MARKETING: "Marketing / CMS. Gestiona videos, puntos de venta y eventos de la web; sus cambios salen tras la aprobación del administrador. Sin costos ni ventas.",
+  DISTRIBUIDOR: "Distribuidor B2B. Ve sus pedidos y sus tiendas asignadas y cotiza el Pack Distribuidor (4 cajas). Sin costos internos ni datos de otras tiendas.",
 };
 
 const TODO: Accion[] = ["ver", "crear", "editar", "eliminar", "costos", "auditoria"];
@@ -73,11 +77,14 @@ export const MATRIZ: Record<Rol, Partial<Record<Modulo, Accion[]>>> = {
     resumen: ["ver"],
     simulador: ["ver"],
   },
-  EDITOR_WEB: {
+  MARKETING: {
     videos: CRUD,
     puntos_venta: CRUD,
     eventos: CRUD,
     crm: ["ver"],
+  },
+  DISTRIBUIDOR: {
+    distribuidor: ["ver"], // sus pedidos, sus tiendas y el cotizador del pack distribuidor
   },
 };
 
@@ -85,11 +92,22 @@ export const RUTA_INICIAL: Record<Rol, string> = {
   ADMIN: "/admin",
   VENDEDOR: "/admin/ventas",
   INVERSOR: "/admin/simulador",
-  EDITOR_WEB: "/admin/videos",
+  MARKETING: "/admin/videos",
+  DISTRIBUIDOR: "/admin/distribuidor",
 };
+
+/** Nombres antiguos guardados en la base → rol actual (EDITOR_WEB pasó a llamarse MARKETING). */
+const ALIAS_ROL: Record<string, Rol> = { EDITOR_WEB: "MARKETING" };
 
 export function esRol(x: unknown): x is Rol {
   return typeof x === "string" && (ROLES as readonly string[]).includes(x);
+}
+
+/** Lee el rol tal como viene de la base, aceptando nombres antiguos. null si no es válido. */
+export function normalizarRol(x: unknown): Rol | null {
+  if (typeof x !== "string") return null;
+  if (esRol(x)) return x;
+  return ALIAS_ROL[x] ?? null;
 }
 
 export function puede(rol: Rol | null | undefined, modulo: Modulo, accion: Accion = "ver"): boolean {

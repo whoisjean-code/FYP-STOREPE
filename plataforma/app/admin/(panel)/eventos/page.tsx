@@ -22,7 +22,7 @@ const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String
 
 export default function EventosAdmin() {
   const avisar = useAvisos();
-  const editor = usePermissions().rol === "EDITOR_WEB";
+  const editor = usePermissions().rol === "MARKETING";
   const { datos, cargando, recargar } = useDatos(async () => req(await sb().from("eventos_web").select("*").order("fecha")) as EventoWeb[]);
   const [modal, setModal] = useState<{ abierto: boolean; e: EventoWeb | null }>({ abierto: false, e: null });
   const [f, setF] = useState<Form>(vacio);

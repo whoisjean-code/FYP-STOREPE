@@ -33,7 +33,7 @@ const vacio = (skus: string[]): Form => ({ crm_cliente_id: null, nombre_publico:
 export default function PuntosVentaAdmin() {
   const avisar = useAvisos();
   const { can, rol } = usePermissions();
-  const editor = rol === "EDITOR_WEB";
+  const editor = rol === "MARKETING";
   const puedeCrear = can("puntos_venta", "crear");
   const puedeEditar = can("puntos_venta", "editar");
   const puedeEliminar = can("puntos_venta", "eliminar");

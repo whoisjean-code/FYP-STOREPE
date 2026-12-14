@@ -102,7 +102,8 @@ Los 4 gastos de ejemplo (publicidad, boleta electrónica, roll screen, volantes)
 | `ADMIN` | `/admin` | Todo: 10 módulos, precios, liquidación de lotes y **Usuarios & Permisos** |
 | `VENDEDOR` | `/admin/ventas` | Registrar y ver **sus** ventas y su arqueo del día (sin costos, ganancia ni reparto); ver stock y registrar degustaciones; CRM sin borrar; puntos de venta en lectura |
 | `INVERSOR` | `/admin/simulador` | Solo lectura de **sus lotes** (`inversor_lotes`) en Simulador y Resumen; puede probar la mezcla de cajas sin guardar |
-| `EDITOR_WEB` | `/admin/videos` | CRUD de Videos, Puntos de Venta y Eventos web; CRM en lectura |
+| `MARKETING` (antes `EDITOR_WEB`) | `/admin/videos` | CRUD de Videos, Puntos de Venta y Eventos web (con aprobación del ADMIN); CRM en lectura |
+| `DISTRIBUIDOR` | `/admin/distribuidor` | Sus pedidos, sus tiendas asignadas y cotizador del Pack Distribuidor; sin costos |
 
 - Tablas: `perfiles_usuarios` (rol y estado de cada correo de `auth.users`) e `inversor_lotes`.
   Migración: `supabase/migrations/20261213000006_roles_permisos.sql`.

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
 import { exigirAdmin } from "@/lib/supabase/sesion";
-import { esRol, type Rol } from "@/lib/permisos";
+import { esRol, normalizarRol, type Rol } from "@/lib/permisos";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +27,16 @@ async function reemplazarLotes(usuarioId: string, lotes: string[]) {
   }
 }
 
+async function reemplazarTiendas(usuarioId: string, tiendas: string[]) {
+  const sb = supabaseAdmin();
+  const del = await sb.from("distribuidor_clientes").delete().eq("usuario_id", usuarioId);
+  if (del.error) throw new Error(del.error.message);
+  if (tiendas.length) {
+    const ins = await sb.from("distribuidor_clientes").insert(tiendas.map((crm_cliente_id) => ({ usuario_id: usuarioId, crm_cliente_id })));
+    if (ins.error) throw new Error(ins.error.message);
+  }
+}
+
 const listaUuid = (x: unknown): string[] =>
   Array.isArray(x) ? [...new Set(x.filter((v): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v)))] : [];
 
@@ -42,10 +52,12 @@ export async function GET() {
     usuarios.push(...data.users);
     if (data.users.length < 200) break;
   }
-  const [perfiles, asignaciones, lotes] = await Promise.all([
+  const [perfiles, asignaciones, lotes, asigTiendas, tiendas] = await Promise.all([
     sb.from("perfiles_usuarios").select("*"),
     sb.from("inversor_lotes").select("usuario_id,lote_id"),
     sb.from("lotes_compras").select("id,codigo_lote,fecha").order("fecha"),
+    sb.from("distribuidor_clientes").select("usuario_id,crm_cliente_id"),
+    sb.from("crm_clientes").select("id,nombre_negocio,distrito").order("nombre_negocio"),
   ]);
   if (perfiles.error || asignaciones.error || lotes.error) {
     return json({ error: (perfiles.error ?? asignaciones.error ?? lotes.error)!.message }, 500);
@@ -57,15 +69,17 @@ export async function GET() {
       id: u.id,
       email: u.email ?? pf?.email ?? "",
       nombre_completo: pf?.nombre_completo ?? null,
-      rol: pf?.rol ?? null,
+      rol: normalizarRol(pf?.rol),
       activo: pf?.activo ?? false,
       tiene_perfil: Boolean(pf),
       creado: u.created_at,
       ultimo_acceso: u.last_sign_in_at ?? null,
       lotes: (asignaciones.data ?? []).filter((a) => a.usuario_id === u.id).map((a) => a.lote_id),
+      // Si la migración 9 aún no está aplicada, la tabla no existe y la lista queda vacía.
+      tiendas: (asigTiendas.data ?? []).filter((a) => a.usuario_id === u.id).map((a) => a.crm_cliente_id),
     };
   }).sort((a, b) => Number(b.tiene_perfil) - Number(a.tiene_perfil) || a.email.localeCompare(b.email));
-  return json({ usuarios: filas, lotes: lotes.data, yo: p.perfil!.id });
+  return json({ usuarios: filas, lotes: lotes.data, tiendas: tiendas.data ?? [], yo: p.perfil!.id });
 }
 
 // POST: registra un nuevo usuario (sin cerrar la sesión del admin)
@@ -78,6 +92,7 @@ export async function POST(req: NextRequest) {
   const nombre_completo = String(b.nombre_completo ?? "").trim();
   const rol = b.rol as Rol;
   const lotes = rol === "INVERSOR" ? listaUuid(b.lotes) : [];
+  const tiendas = rol === "DISTRIBUIDOR" ? listaUuid(b.tiendas) : [];
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Correo no válido." }, 400);
   if (password.length < 8) return json({ error: "La contraseña temporal debe tener al menos 8 caracteres." }, 400);
   if (!nombre_completo) return json({ error: "Escribe el nombre completo." }, 400);
@@ -98,7 +113,7 @@ export async function POST(req: NextRequest) {
     await sb.auth.admin.deleteUser(id); // no dejar un correo sin perfil
     return json({ error: ins.error.message }, 500);
   }
-  try { await reemplazarLotes(id, lotes); } catch (e) { return json({ error: (e as Error).message }, 500); }
+  try { await reemplazarLotes(id, lotes); await reemplazarTiendas(id, tiendas); } catch (e) { return json({ error: (e as Error).message }, 500); }
   return json({ ok: true, id });
 }
 
@@ -120,7 +135,7 @@ export async function PATCH(req: NextRequest) {
   if (eu || !u.user) return json({ error: "Ese usuario no existe en Supabase Auth." }, 404);
   const { data: actual } = await sb.from("perfiles_usuarios").select("*").eq("id", id).maybeSingle();
 
-  const rol: Rol = b.rol ?? actual?.rol ?? "VENDEDOR";
+  const rol: Rol = b.rol ?? normalizarRol(actual?.rol) ?? "VENDEDOR";
   const activo: boolean = typeof b.activo === "boolean" ? b.activo : actual?.activo ?? true;
   const nombre_completo: string = String(b.nombre_completo ?? actual?.nombre_completo ?? u.user.user_metadata?.nombre_completo ?? u.user.email?.split("@")[0] ?? "").trim();
 
@@ -136,6 +151,8 @@ export async function PATCH(req: NextRequest) {
   try {
     if (rol !== "INVERSOR") await reemplazarLotes(id, []);
     else if (b.lotes !== undefined) await reemplazarLotes(id, listaUuid(b.lotes));
+    if (rol !== "DISTRIBUIDOR") await reemplazarTiendas(id, []);
+    else if (b.tiendas !== undefined) await reemplazarTiendas(id, listaUuid(b.tiendas));
   } catch (e) { return json({ error: (e as Error).message }, 500); }
 
   // Suspender también bloquea el inicio de sesión en Supabase Auth
