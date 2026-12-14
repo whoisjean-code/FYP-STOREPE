@@ -48,8 +48,8 @@ export async function POST(req: NextRequest) {
 
   const ahora = new Date().toISOString();
   const { data: mensaje, error } = await sb.from("kapso_mensajes").insert({
-    conversacion_id: conv.id, kapso_message_id: resp.messages?.[0]?.id ?? null, direccion: "saliente", tipo: "text",
-    contenido: texto, enviado_por: user.id, enviado_por_nombre: perfil.nombre_completo, created_at: ahora,
+    conversacion_id: conv.id, external_message_id: resp.messages?.[0]?.id ?? null, direccion: "SALIENTE", origen: "ASESOR_ERP",
+    contenido: texto, enviado_por: perfil.nombre_completo, created_at: ahora,
   }).select("*").single();
   if (error) return json({ error: `Enviado, pero no se pudo guardar: ${error.message}` }, 500);
   await sb.from("kapso_conversaciones").update({ ultimo_mensaje: texto, ultimo_mensaje_at: ahora, no_leidos: 0 }).eq("id", conv.id);

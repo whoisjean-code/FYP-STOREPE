@@ -3,7 +3,7 @@
 
 export type MensajeKapso = {
   telefono: string;              // solo dígitos
-  direccion: "entrante" | "saliente";
+  direccion: "ENTRANTE" | "SALIENTE";
   contenido: string;
   tipo: string;
   kapsoMessageId: string | null;
@@ -80,7 +80,7 @@ export function extraerMensajes(cuerpo: unknown, evento: string | null = null): 
     if (!telefono || Object.keys(m).length === 0) continue;
     salida.push({
       telefono,
-      direccion: saliente ? "saliente" : "entrante",
+      direccion: saliente ? "SALIENTE" : "ENTRANTE",
       contenido: contenidoDe(m),
       tipo: txt(m.type) ?? "text",
       kapsoMessageId: txt(m.id),

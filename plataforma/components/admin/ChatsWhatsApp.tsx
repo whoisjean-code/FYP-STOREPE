@@ -15,8 +15,8 @@ type Conversacion = {
   crm_clientes: { id: string; nombre_negocio: string; estado: string } | null;
 };
 type Mensaje = {
-  id: string; conversacion_id: string; direccion: "entrante" | "saliente"; contenido: string | null;
-  enviado_por_nombre: string | null; created_at: string;
+  id: string; conversacion_id: string; direccion: "ENTRANTE" | "SALIENTE"; origen: "CLIENTE" | "BOT_KAPSO" | "ASESOR_ERP";
+  contenido: string | null; enviado_por: string | null; created_at: string;
 };
 
 const COLUMNAS_CONV = "id,telefono,nombre_contacto,crm_cliente_id,ultimo_mensaje,ultimo_mensaje_at,no_leidos,crm_clientes(id,nombre_negocio,estado)";
@@ -92,7 +92,7 @@ export function ChatsWhatsApp() {
         const m = p.new as Mensaje;
         if (m.conversacion_id !== selRef.current) return;
         setMensajes((xs) => (xs.some((x) => x.id === m.id) ? xs : [...xs, m]));
-        if (m.direccion === "entrante" && document.visibilityState === "visible") marcarLeido(m.conversacion_id);
+        if (m.direccion === "ENTRANTE" && document.visibilityState === "visible") marcarLeido(m.conversacion_id);
       })
       .subscribe();
     return () => { sb().removeChannel(canal); };
@@ -102,7 +102,7 @@ export function ChatsWhatsApp() {
     if (!selId) return;
     let vigente = true;
     setCargandoMsgs(true);
-    sb().from("kapso_mensajes").select("id,conversacion_id,direccion,contenido,enviado_por_nombre,created_at")
+    sb().from("kapso_mensajes").select("id,conversacion_id,direccion,origen,contenido,enviado_por,created_at")
       .eq("conversacion_id", selId).order("created_at").limit(500)
       .then(({ data }) => { if (vigente) { setMensajes((data ?? []) as Mensaje[]); setCargandoMsgs(false); } });
     marcarLeido(selId);
@@ -213,11 +213,11 @@ export function ChatsWhatsApp() {
 
             <div className="flex-1 space-y-2 overflow-y-auto bg-[#efeae2] px-3 py-4 md:px-6">
               {cargandoMsgs ? <Cargando /> : mensajes.map((m) => (
-                <div key={m.id} className={clsx("flex", m.direccion === "saliente" ? "justify-end" : "justify-start")}>
-                  <div className={clsx("max-w-[85%] rounded-xl px-3 py-2 text-sm shadow-sm md:max-w-[70%]", m.direccion === "saliente" ? "bg-[#d9fdd3]" : "bg-white")}>
+                <div key={m.id} className={clsx("flex", m.direccion === "SALIENTE" ? "justify-end" : "justify-start")}>
+                  <div className={clsx("max-w-[85%] rounded-xl px-3 py-2 text-sm shadow-sm md:max-w-[70%]", m.direccion === "SALIENTE" ? (m.origen === "BOT_KAPSO" ? "bg-sky-100" : "bg-[#d9fdd3]") : "bg-white")}>
                     <p className="whitespace-pre-wrap break-words">{m.contenido}</p>
                     <p className="mt-1 text-right text-[10px] text-slate-500">
-                      {m.direccion === "saliente" && m.enviado_por_nombre ? `${m.enviado_por_nombre} · ` : ""}{hora(m.created_at)}
+                      {m.origen === "BOT_KAPSO" ? "Bot Kapso · " : m.origen === "ASESOR_ERP" && m.enviado_por ? `${m.enviado_por} · ` : ""}{hora(m.created_at)}
                     </p>
                   </div>
                 </div>

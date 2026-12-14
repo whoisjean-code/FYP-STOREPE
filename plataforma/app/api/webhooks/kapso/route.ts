@@ -40,14 +40,14 @@ async function guardar(sb: SupabaseClient, m: MensajeKapso) {
   }
 
   const ins = await sb.from("kapso_mensajes").upsert({
-    conversacion_id: conv.id, kapso_message_id: m.kapsoMessageId, direccion: m.direccion,
-    tipo: m.tipo, contenido: m.contenido, created_at: m.fecha,
-  }, { onConflict: "kapso_message_id", ignoreDuplicates: true }).select("id");
+    conversacion_id: conv.id, external_message_id: m.kapsoMessageId, direccion: m.direccion,
+    origen: m.direccion === "ENTRANTE" ? "CLIENTE" : "BOT_KAPSO", contenido: m.contenido, created_at: m.fecha,
+  }, { onConflict: "external_message_id", ignoreDuplicates: true }).select("id");
   if (ins.error) throw new Error(ins.error.message);
   if (!ins.data?.length) return; // reintento de Kapso: el mensaje ya estaba guardado
 
   const cambios: Record<string, unknown> = { ultimo_mensaje: m.contenido, ultimo_mensaje_at: m.fecha };
-  if (m.direccion === "entrante") cambios.no_leidos = (conv.no_leidos ?? 0) + 1;
+  if (m.direccion === "ENTRANTE") cambios.no_leidos = (conv.no_leidos ?? 0) + 1;
   if (m.nombreContacto && !conv.nombre_contacto) cambios.nombre_contacto = m.nombreContacto;
   if (m.phoneNumberId) cambios.phone_number_id = m.phoneNumberId;
   if (m.kapsoConversationId) cambios.kapso_conversation_id = m.kapsoConversationId;

@@ -17,7 +17,7 @@ test("webhook simple: mensaje entrante de texto", () => {
     conversation: { id: "conv-1", contact_name: "Bodega Lucía", phone_number: "+51 987654321" },
   }, "whatsapp.message.received");
   assert.equal(m.telefono, "51987654321");
-  assert.equal(m.direccion, "entrante");
+  assert.equal(m.direccion, "ENTRANTE");
   assert.equal(m.contenido, "Hola");
   assert.equal(m.nombreContacto, "Bodega Lucía");
   assert.equal(m.phoneNumberId, "111");
