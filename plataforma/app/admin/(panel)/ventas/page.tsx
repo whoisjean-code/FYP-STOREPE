@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Banknote, CheckCircle2, Download, Landmark, Pencil, Smartphone, Trash2, X } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { cargarConfig, cargarEscalas, cargarStock, cargarStockOperativo, sb } from "@/lib/consultas";
@@ -75,6 +75,11 @@ export default function Ventas() {
   const [f, setF] = useState<Form>(() => ({ ...nuevo(), vendedor: vendedorPorDefecto || "Farid" }));
   const [guardando, setGuardando] = useState(false);
   const [borrar, setBorrar] = useState<VentaDetalle | null>(null);
+  // Desde Chats WhatsApp: /admin/ventas?cliente=Nombre precarga el cliente
+  useEffect(() => {
+    const cliente = new URLSearchParams(window.location.search).get("cliente");
+    if (cliente) setF((x) => ({ ...x, cliente }));
+  }, []);
   const [filtro, setFiltro] = useState({ desde: "", hasta: "", canal: "", medio: "", texto: "" });
 
   const calc = useMemo(() => {

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import { BotonSalir } from "./BotonSalir";
+import { useChatsNoLeidos } from "./ChatsWhatsApp";
 import { usePermissions } from "./Permisos";
 import { NOMBRES_MODULO, RUTAS, type Modulo, type Rol } from "@/lib/permisos";
 
@@ -22,6 +23,7 @@ const ENLACES_CLIENTES = [
   { tab: "tiendas", txt: "CRM Tiendas" },
   { tab: "directos", txt: "Clientes Directos (B2C)" },
   { tab: "cotizador", txt: "Cotizador Rápido B2B" },
+  { tab: "chats", txt: "Chats WhatsApp", soloChats: true },
 ];
 
 const ENLACES_CONFIG = [
@@ -58,6 +60,8 @@ export function BarraLateral() {
   const [abierto, setAbierto] = useState(false);
   const { perfil, rol, etiqueta, can, isReadOnly } = usePermissions();
   const tabActual = useSearchParams().get("tab");
+  const verChats = rol === "ADMIN" || rol === "VENDEDOR";
+  const chatsNoLeidos = useChatsNoLeidos(verChats);
   const activo = (href: string) => (href === "/admin" ? ruta === "/admin" : ruta.startsWith(href) || (href === RUTAS.simulador && ruta.startsWith("/admin/finanzas")));
   const abreGrupo = (href: string) => activo(href) || (href === RUTAS.usuarios && ruta.startsWith("/admin/configuracion"));
 
@@ -136,12 +140,17 @@ export function BarraLateral() {
                     </Link>
                   );
                 })}
-                {g.id === "clientes" ? ENLACES_CLIENTES.map((e) => {
+                {g.id === "clientes" ? ENLACES_CLIENTES.filter((e) => !e.soloChats || verChats).map((e) => {
                   const on = ruta.startsWith(RUTAS.crm) && (tabActual ?? "tiendas") === e.tab;
                   return (
                     <Link key={e.tab} href={`${RUTAS.crm}?tab=${e.tab}`} onClick={() => setAbierto(false)}
                       className={clsx("flex items-center rounded-lg py-2 pl-11 pr-3 text-sm font-medium transition", on ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
-                      {e.txt}
+                      <span className="flex-1">{e.txt}</span>
+                      {e.soloChats && chatsNoLeidos > 0 && (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-[11px] font-bold text-white">
+                          {chatsNoLeidos > 99 ? "99+" : chatsNoLeidos}
+                        </span>
+                      )}
                     </Link>
                   );
                 }) : g.id === "finanzas"

@@ -10,6 +10,7 @@ import { req, useDatos } from "@/lib/useDatos";
 import { fecha, linkWhatsApp, numero, soles } from "@/lib/formato";
 import { exportarExcel } from "@/lib/exportar";
 import { ClientesDirectos, CotizadorB2B } from "@/components/admin/ClientesExtra";
+import { ChatsWhatsApp } from "@/components/admin/ChatsWhatsApp";
 import clsx from "clsx";
 import { ESTADOS_CRM, RUBROS, type CrmCliente, type CrmResumen } from "@/lib/tipos";
 
@@ -197,6 +198,7 @@ const PESTANAS = [
   { id: "tiendas", txt: "CRM Tiendas" },
   { id: "directos", txt: "Clientes Directos (B2C)" },
   { id: "cotizador", txt: "Cotizador Rápido B2B" },
+  { id: "chats", txt: "Chats WhatsApp", soloChats: true },
 ] as const;
 
 export default function Crm() {
@@ -204,19 +206,22 @@ export default function Crm() {
 }
 
 function CrmConPestanas() {
+  const { rol } = usePermissions();
+  const verChats = rol === "ADMIN" || rol === "VENDEDOR";
+  const pestanas = PESTANAS.filter((t) => !("soloChats" in t) || verChats);
   const pedida = useSearchParams().get("tab");
-  const tab = PESTANAS.find((t) => t.id === pedida)?.id ?? "tiendas";
+  const tab = pestanas.find((t) => t.id === pedida)?.id ?? "tiendas";
   return (
     <>
       <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
-        {PESTANAS.map((t) => (
+        {pestanas.map((t) => (
           <Link key={t.id} href={`/admin/crm?tab=${t.id}`}
             className={clsx("rounded-lg px-4 py-2 text-sm font-semibold transition", tab === t.id ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100")}>
             {t.txt}
           </Link>
         ))}
       </div>
-      {tab === "tiendas" ? <CrmTiendas /> : tab === "directos" ? <ClientesDirectos /> : <CotizadorB2B />}
+      {tab === "tiendas" ? <CrmTiendas /> : tab === "directos" ? <ClientesDirectos /> : tab === "chats" ? <ChatsWhatsApp /> : <CotizadorB2B />}
     </>
   );
 }
