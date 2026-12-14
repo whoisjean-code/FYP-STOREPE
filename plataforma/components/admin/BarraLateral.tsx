@@ -18,6 +18,12 @@ const ICONOS: Record<Modulo, typeof BarChart3> = {
 
 type Grupo = { id: string; titulo: string; icono: typeof BarChart3; color: string; modulos: Modulo[] };
 
+const ENLACES_CLIENTES = [
+  { tab: "tiendas", txt: "CRM Tiendas" },
+  { tab: "directos", txt: "Clientes Directos (B2C)" },
+  { tab: "cotizador", txt: "Cotizador Rápido B2B" },
+];
+
 const ENLACES_CONFIG = [
   { tab: "empresa", txt: "Empresa & Parámetros" },
   { tab: "catalogo", txt: "Catálogo & Marcas" },
@@ -130,7 +136,15 @@ export function BarraLateral() {
                     </Link>
                   );
                 })}
-                {g.id === "finanzas"
+                {g.id === "clientes" ? ENLACES_CLIENTES.map((e) => {
+                  const on = ruta.startsWith(RUTAS.crm) && (tabActual ?? "tiendas") === e.tab;
+                  return (
+                    <Link key={e.tab} href={`${RUTAS.crm}?tab=${e.tab}`} onClick={() => setAbierto(false)}
+                      className={clsx("flex items-center rounded-lg py-2 pl-11 pr-3 text-sm font-medium transition", on ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
+                      {e.txt}
+                    </Link>
+                  );
+                }) : g.id === "finanzas"
                   ? ENLACES_FINANZAS.filter((e) => !e.soloAdmin || can("simulador", "editar")).map((e) => {
                       const on = ruta.startsWith("/admin/finanzas") ? (tabActual ?? (can("simulador", "editar") ? "caja" : "rentabilidad")) === e.tab : e.tab === "simulador" && ruta.startsWith(RUTAS.simulador);
                       return (

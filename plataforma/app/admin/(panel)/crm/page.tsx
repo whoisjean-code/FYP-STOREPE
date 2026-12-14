@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Download, Globe, MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Interruptor, KPI, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { sb } from "@/lib/consultas";
@@ -198,15 +200,20 @@ const PESTANAS = [
 ] as const;
 
 export default function Crm() {
-  const [tab, setTab] = useState<(typeof PESTANAS)[number]["id"]>("tiendas");
+  return <Suspense fallback={<Cargando />}><CrmConPestanas /></Suspense>;
+}
+
+function CrmConPestanas() {
+  const pedida = useSearchParams().get("tab");
+  const tab = PESTANAS.find((t) => t.id === pedida)?.id ?? "tiendas";
   return (
     <>
       <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
         {PESTANAS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)}
+          <Link key={t.id} href={`/admin/crm?tab=${t.id}`}
             className={clsx("rounded-lg px-4 py-2 text-sm font-semibold transition", tab === t.id ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100")}>
             {t.txt}
-          </button>
+          </Link>
         ))}
       </div>
       {tab === "tiendas" ? <CrmTiendas /> : tab === "directos" ? <ClientesDirectos /> : <CotizadorB2B />}
