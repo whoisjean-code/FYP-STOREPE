@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, Clock, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { usePermissions } from "@/components/admin/Permisos";
+import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/AprobacionWeb";
 import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { TIPOS_EVENTO, type EventoWeb } from "@/lib/tipos";
@@ -20,6 +22,7 @@ const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String
 
 export default function EventosAdmin() {
   const avisar = useAvisos();
+  const editor = usePermissions().rol === "EDITOR_WEB";
   const { datos, cargando, recargar } = useDatos(async () => req(await sb().from("eventos_web").select("*").order("fecha")) as EventoWeb[]);
   const [modal, setModal] = useState<{ abierto: boolean; e: EventoWeb | null }>({ abierto: false, e: null });
   const [f, setF] = useState<Form>(vacio);
@@ -50,7 +53,7 @@ export default function EventosAdmin() {
     const r = modal.e ? await sb().from("eventos_web").update(fila).eq("id", modal.e.id) : await sb().from("eventos_web").insert(fila);
     setGuardando(false);
     if (r.error) return avisar("error", mensajeError(r.error));
-    avisar("ok", "Evento guardado; ya está en el calendario de la web" + (f.activo ? "" : " (oculto)"));
+    avisar("ok", editor ? "Evento guardado; queda pendiente de aprobación" : "Evento guardado; ya está en el calendario de la web" + (f.activo ? "" : " (oculto)"));
     setModal({ abierto: false, e: null });
     recargar();
   }
@@ -83,6 +86,7 @@ export default function EventosAdmin() {
             <p className="font-semibold">{e.nombre}</p>
             {e.tipo && <Insignia>{e.tipo}</Insignia>}
             {pasado && <Insignia color="gris">Ya pasó</Insignia>}
+            <PendienteAprobacion fila={e} tabla="eventos_web" onCambio={recargar} />
           </div>
           <p className="text-sm text-slate-600">{textoFecha(e)}</p>
           <div className="mt-0.5 flex flex-wrap gap-x-4 text-xs text-slate-500">
@@ -103,6 +107,7 @@ export default function EventosAdmin() {
     <>
       <Encabezado titulo="Eventos Web" descripcion="Las fechas que agregues aquí salen en el calendario “¿Dónde encontrarnos?” de la sección Eventos de tu web. Los eventos que ya pasaron se quedan en el calendario, pero ya no salen en “Próximos eventos”."
         acciones={<Boton onClick={() => setModal({ abierto: true, e: null })}><Plus className="h-4 w-4" /> Nuevo evento</Boton>} />
+      <AvisoAprobacion filas={datos ?? []} tabla="eventos_web" onCambio={recargar} />
 
       <div className="space-y-6">
         <Tarjeta titulo={<h2 className="font-display text-base font-bold">Próximos eventos <span className="font-normal text-slate-400">· {proximos.length}</span></h2>}>

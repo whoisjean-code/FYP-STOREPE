@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
 import { obtenerSesion } from "@/lib/supabase/sesion";
 import { telefonoWhatsApp } from "@/lib/kapso";
+import { puede } from "@/lib/permisos";
 
 // Envía una respuesta de WhatsApp por Kapso desde la bandeja del panel (solo ADMIN y VENDEDOR).
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ const json = (cuerpo: unknown, status = 200) => NextResponse.json(cuerpo, { stat
 export async function POST(req: NextRequest) {
   const { user, perfil } = await obtenerSesion();
   if (!user) return json({ error: "Inicia sesión para continuar." }, 401);
-  if (!perfil?.activo || (perfil.rol !== "ADMIN" && perfil.rol !== "VENDEDOR")) {
+  if (!perfil?.activo || !puede(perfil.rol, "chats", "crear")) {
     return json({ error: "Solo administradores y vendedores pueden responder chats." }, 403);
   }
   const apiKey = process.env.KAPSO_API_KEY;

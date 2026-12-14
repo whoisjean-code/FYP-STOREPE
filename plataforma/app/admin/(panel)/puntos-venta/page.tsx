@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Link as LinkIcon, MapPin, Pencil, Plus, Store, Trash2, Upload } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
+import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/AprobacionWeb";
 import { cargarProductos, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { borrarArchivos, subirArchivo } from "@/lib/storage";
@@ -31,7 +32,8 @@ const vacio = (skus: string[]): Form => ({ crm_cliente_id: null, nombre_publico:
 
 export default function PuntosVentaAdmin() {
   const avisar = useAvisos();
-  const { can } = usePermissions();
+  const { can, rol } = usePermissions();
+  const editor = rol === "EDITOR_WEB";
   const puedeCrear = can("puntos_venta", "crear");
   const puedeEditar = can("puntos_venta", "editar");
   const puedeEliminar = can("puntos_venta", "eliminar");
@@ -96,7 +98,7 @@ export default function PuntosVentaAdmin() {
         const r = await sb().from("puntos_venta_web").insert({ ...fila, orden: Math.max(0, ...lista.map((x) => x.orden)) + 1 });
         if (r.error) throw r.error;
       }
-      avisar("ok", f.activo ? "Punto de venta publicado en la web" : "Punto de venta guardado (oculto)");
+      avisar("ok", editor ? "Punto de venta guardado; queda pendiente de aprobación" : f.activo ? "Punto de venta publicado en la web" : "Punto de venta guardado (oculto)");
       setModal({ abierto: false, p: null });
       recargar();
     } catch (err) {
@@ -145,6 +147,7 @@ export default function PuntosVentaAdmin() {
       <Encabezado titulo="Puntos de Venta Web" descripcion={`Conectado a la sección "¿Dónde encontrarnos?" de la web. Desde el CRM puedes publicar un cliente con un clic.`}
         acciones={puedeCrear && <Boton onClick={() => setModal({ abierto: true, p: null })}><Plus className="h-4 w-4" /> Nuevo punto de venta</Boton>} />
       <AvisoSoloLectura modulo="puntos_venta" texto="Solo lectura · direcciones y horarios de los puntos de venta" />
+      <AvisoAprobacion filas={lista} tabla="puntos_venta_web" onCambio={recargar} />
 
       <Tarjeta titulo={`${lista.filter((p) => p.activo).length} visibles de ${lista.length}`} accion={
         <select className="campo !w-auto !py-1.5" value={filtroZona} onChange={(e) => setFiltroZona(e.target.value)}>
@@ -162,6 +165,7 @@ export default function PuntosVentaAdmin() {
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{p.nombre_publico}</p>
                       <p className="text-xs text-slate-500">{p.rubro ?? "—"} · {ubicacionTexto(p)}{p.crm_cliente_id ? " · vinculado al CRM" : ""}</p>
+                      <PendienteAprobacion fila={p} tabla="puntos_venta_web" onCambio={recargar} className="mt-1" />
                     </div>
                     {puedeEditar ? <Interruptor activo={p.activo} onChange={(a) => alternar(p, a)} etiqueta={p.activo ? "Visible" : "Oculto"} />
                       : <Insignia color={p.activo ? "verde" : undefined}>{p.activo ? "Visible" : "Oculto"}</Insignia>}

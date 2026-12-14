@@ -100,19 +100,19 @@ export type PuntoVenta = {
   departamento: string; provincia: string | null; distrito: string | null; etiqueta: string | null;
   direccion: string | null; referencia: string | null; horario: string | null; google_maps_url: string | null;
   latitud: number | null; longitud: number | null; imagen_url: string | null; imagen_path: string | null;
-  sabores_disponibles: string[]; orden: number; activo: boolean;
+  sabores_disponibles: string[]; orden: number; activo: boolean; aprobado?: boolean;
 };
 
 export type Video = {
   id: string; titulo: string; descripcion: string | null; etiqueta: string | null;
   tipo_fuente: "ARCHIVO_MP4" | "URL_EXTERNA"; video_url: string; video_path: string | null;
   thumbnail_url: string | null; thumbnail_path: string | null;
-  ubicacion: "PORTADA_HERO" | "GALERIA_SABORES" | "FERIAS_EVENTOS"; orden: number; activo: boolean;
+  ubicacion: "PORTADA_HERO" | "GALERIA_SABORES" | "FERIAS_EVENTOS"; orden: number; activo: boolean; aprobado?: boolean;
 };
 
 export type EventoWeb = {
   id: string; fecha: string; fecha_fin: string | null; hora: string | null; nombre: string; tipo: string | null;
-  lugar: string | null; ciudad: string | null; mapa: string | null; nota: string | null; activo: boolean;
+  lugar: string | null; ciudad: string | null; mapa: string | null; nota: string | null; activo: boolean; aprobado?: boolean;
 };
 export const TIPOS_EVENTO = ["Feria", "Activación", "Degustación", "Fiesta", "Evento universitario", "Evento corporativo"] as const;
 

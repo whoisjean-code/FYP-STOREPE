@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ExternalLink, Film, Link2, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { usePermissions } from "@/components/admin/Permisos";
+import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/AprobacionWeb";
 import { ReproductorVideo } from "@/components/publico/ReproductorVideo";
 import { cargarProductos, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
@@ -25,6 +27,7 @@ const vacio: Form = { titulo: "", descripcion: "", etiqueta: "", tipo_fuente: "A
 
 export default function Videos() {
   const avisar = useAvisos();
+  const editor = usePermissions().rol === "EDITOR_WEB";
   const { datos, cargando, recargar } = useDatos(async () => {
     const [videos, productos] = await Promise.all([
       sb().from("videos_web").select("*").order("ubicacion").order("orden"),
@@ -92,7 +95,7 @@ export default function Videos() {
         const r = await sb().from("videos_web").insert({ ...fila, orden });
         if (r.error) throw r.error;
       }
-      avisar("ok", "Video guardado; ya está en la web" + (f.activo ? "" : " (oculto)"));
+      avisar("ok", editor ? "Video guardado; queda pendiente de aprobación" : "Video guardado; ya está en la web" + (f.activo ? "" : " (oculto)"));
       setModal({ abierto: false, v: null });
       recargar();
     } catch (err) {
@@ -154,6 +157,7 @@ export default function Videos() {
     <>
       <Encabezado titulo="Videos Web" descripcion="Lo que publiques aquí aparece al instante en www.fypstore.online. Cada sección se ve igual que en la página. Arrastra o usa las flechas para cambiar el orden; el interruptor muestra u oculta el video."
         acciones={<Boton onClick={() => setModal({ abierto: true, v: null })}><Plus className="h-4 w-4" /> Subir / agregar video</Boton>} />
+      <AvisoAprobacion filas={lista} tabla="videos_web" onCambio={recargar} />
 
       <div className="space-y-6">
         {SECCIONES.map(({ ub, titulo, ayuda, fondo }) => {
@@ -173,6 +177,7 @@ export default function Videos() {
                         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-10 text-left font-serif text-sm font-bold leading-tight text-white">{v.titulo}</span>
                         {!v.activo && <span className="absolute right-2 top-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700">Oculto</span>}
                       </button>
+                      <PendienteAprobacion fila={v} tabla="videos_web" onCambio={recargar} />
                       <div className="flex flex-wrap items-center justify-between gap-y-1 rounded-xl bg-white px-2 py-1 shadow-sm">
                         <Interruptor activo={v.activo} onChange={(a) => alternar(v, a)} etiqueta={v.activo ? "Visible" : "Oculto"} />
                         <div className="flex">

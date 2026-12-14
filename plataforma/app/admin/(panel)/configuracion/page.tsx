@@ -8,12 +8,14 @@ import { Boton, Campo, Cargando, Encabezado, Interruptor, Modal, Tarjeta, Vacio,
 import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { exportarExcel } from "@/lib/exportar";
+import { HistorialCambios } from "@/components/admin/HistorialCambios";
 import type { Configuracion, Producto } from "@/lib/tipos";
 
-type Tab = "empresa" | "catalogo" | "respaldo";
+type Tab = "empresa" | "catalogo" | "historial" | "respaldo";
 const TABS: { id: Tab; txt: string }[] = [
   { id: "empresa", txt: "Empresa & Parámetros" },
   { id: "catalogo", txt: "Catálogo & Marcas" },
+  { id: "historial", txt: "Historial de cambios" },
   { id: "respaldo", txt: "Respaldo Excel" },
 ];
 // Datos de contacto fijos de la empresa (no hay columnas para ellos en configuracion_sistema)
@@ -37,7 +39,7 @@ function Contenido() {
           </Link>
         ))}
       </div>
-      {tab === "empresa" ? <Empresa /> : tab === "catalogo" ? <Catalogo /> : <Respaldo />}
+      {tab === "empresa" ? <Empresa /> : tab === "catalogo" ? <Catalogo /> : tab === "historial" ? <HistorialCambios /> : <Respaldo />}
     </div>
   );
 }
