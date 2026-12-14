@@ -1,4 +1,5 @@
 "use client";
+import { AdminNotificationBell } from "@/components/AdminNotificationBell";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Boxes, Coins, Download, Package, PiggyBank, TrendingUp, Wallet } from "lucide-react";
 import { Boton, Campo, Cargando, Encabezado, KPI, Tarjeta, mensajeError, useAvisos } from "@/components/admin/ui";
@@ -117,7 +118,7 @@ function ResumenCompleto() {
       <Encabezado
         titulo="Resumen Ejecutivo"
         descripcion="Todo se calcula en vivo con tus ventas, compras, gastos y ajustes de stock."
-        acciones={<Boton variante="secundario" onClick={exportarTodo}><Download className="h-4 w-4" /> Exportar todo a Excel</Boton>}
+        acciones={<><AdminNotificationBell /><Boton variante="secundario" onClick={exportarTodo}><Download className="h-4 w-4" /> Exportar todo a Excel</Boton></>}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
