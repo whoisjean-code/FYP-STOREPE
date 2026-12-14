@@ -117,6 +117,7 @@ export type EventoWeb = {
 export const TIPOS_EVENTO = ["Feria", "Activación", "Degustación", "Fiesta", "Evento universitario", "Evento corporativo"] as const;
 
 export const CANALES = ["Público Directo El Tambo", "Pack 4 Sabores", "Tienda Aliada / Mayorista", "Feria / Evento"] as const;
+export const ENTREGAS = ["Agencia Shalom", "Agencia Marvisur", "Delivery local", "Recojo en tienda", "Otra agencia"] as const;
 export const MEDIOS_PAGO = ["Yape", "Plin", "Efectivo", "Transferencia BCP"] as const;
 export const ESTADOS_CRM = ["Prospecto", "Muestra Entregada", "Cliente Activo", "Inactivo"] as const;
 export const RUBROS = ["Cafetería", "Minimarket", "Comida Asiática", "Skincare", "Restobar", "Tienda Temática", "Distribuidor", "Evento", "Otro"] as const;

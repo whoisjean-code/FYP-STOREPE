@@ -2,24 +2,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, ExternalLink, MessageCircle, Search, Send, ShoppingCart, Store, UserPlus } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, MessageCircle, Search, Send, ShoppingCart, Store, UserPlus } from "lucide-react";
 import { Boton, Campo, Cargando, Modal, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import { sb } from "@/lib/consultas";
 import { RUBROS } from "@/lib/tipos";
 import { ultimos9 } from "@/lib/kapso";
+import { ModalResumenPdf } from "@/components/admin/ResumenPedidoPdf";
 
 type Conversacion = {
   id: string; telefono: string; nombre_contacto: string | null; crm_cliente_id: string | null;
   ultimo_mensaje: string | null; ultimo_mensaje_at: string | null; no_leidos: number;
-  crm_clientes: { id: string; nombre_negocio: string; estado: string } | null;
+  crm_clientes: { id: string; nombre_negocio: string; estado: string; distrito: string | null } | null;
 };
 type Mensaje = {
   id: string; conversacion_id: string; direccion: "ENTRANTE" | "SALIENTE"; origen: "CLIENTE" | "BOT_KAPSO" | "ASESOR_ERP";
   contenido: string | null; enviado_por: string | null; created_at: string;
 };
 
-const COLUMNAS_CONV = "id,telefono,nombre_contacto,crm_cliente_id,ultimo_mensaje,ultimo_mensaje_at,no_leidos,crm_clientes(id,nombre_negocio,estado)";
+const COLUMNAS_CONV = "id,telefono,nombre_contacto,crm_cliente_id,ultimo_mensaje,ultimo_mensaje_at,no_leidos,crm_clientes(id,nombre_negocio,estado,distrito)";
 const URL_KAPSO = "https://app.kapso.ai";
 
 const RESPUESTAS_RAPIDAS = [
@@ -69,6 +70,7 @@ export function ChatsWhatsApp() {
   const [enviando, setEnviando] = useState(false);
   const [busca, setBusca] = useState("");
   const [modalCrm, setModalCrm] = useState(false);
+  const [modalPdf, setModalPdf] = useState(false);
   const fondo = useRef<HTMLDivElement>(null);
   const selRef = useRef<string | null>(null);
   selRef.current = selId;
@@ -204,6 +206,11 @@ export function ChatsWhatsApp() {
                     <ShoppingCart className="h-3.5 w-3.5" /> Registrar Venta
                   </Link>
                 )}
+                {can("chats", "crear") && (
+                  <Boton variante="secundario" className="shrink-0 !px-3 !py-1.5 !text-xs" onClick={() => setModalPdf(true)}>
+                    <FileText className="h-3.5 w-3.5" /> Resumen PDF
+                  </Boton>
+                )}
                 <a href={URL_KAPSO} target="_blank" rel="noopener"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                   <ExternalLink className="h-3.5 w-3.5" /> Abrir en Kapso
@@ -247,6 +254,11 @@ export function ChatsWhatsApp() {
         )}
       </section>
 
+      {sel && (
+        <ModalResumenPdf abierto={modalPdf} conversacionId={sel.id} cliente={sel.crm_clientes?.nombre_negocio ?? sel.nombre_contacto ?? ""}
+          destino={sel.crm_clientes?.distrito ?? null} onCerrar={() => setModalPdf(false)}
+          onEnviado={(m) => { if (m) setMensajes((xs) => (xs.some((x) => x.id === m.id) ? xs : [...xs, m])); }} />
+      )}
       {sel && <ModalGuardarCrm abierto={modalCrm} conv={sel} onCerrar={() => setModalCrm(false)} onGuardado={cargarConvs} />}
     </div>
   );
