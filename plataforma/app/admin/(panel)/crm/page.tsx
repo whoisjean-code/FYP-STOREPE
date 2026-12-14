@@ -13,6 +13,19 @@ const CLASE_ESTADO: Record<string, string> = { Prospecto: "bg-slate-100 text-sla
 const vacio: Partial<CrmCliente> = { nombre_negocio: "", contacto_nombre: "", rubro: "Cafetería", distrito: "El Tambo", direccion: "", whatsapp: "",
   estado: "Prospecto", tiene_roll_screen: false, cantidad_volantes: 0, proximo_seguimiento: null, notas: "" };
 
+function mensajeWhatsApp(c: CrmResumen) {
+  const hola = `Hola${c.contacto_nombre ? ` ${c.contacto_nombre}` : ""}, te saluda FYP Store (@fypstorepe).`;
+  if (c.estado === "Muestra Entregada")
+    return `${hola} ¿Qué tal les fue con la degustación de POPPING JACKY en ${c.nombre_negocio}? Nos encantaría saber qué sabores gustaron más y coordinar su primera caja para que ya lo tengan a la venta. 🧋`;
+  if (c.estado === "Cliente Activo")
+    return `${hola} Te escribimos para recordarte la reposición de POPPING JACKY en ${c.nombre_negocio}. Tenemos cajas disponibles en los 4 sabores: Lychee, Durazno, Mango y Fresa Pitahaya. ¿Cuántas cajas te separamos? 📦`;
+  return `${hola} Somos distribuidora autorizada de POPPING JACKY en Junín, la bebida con perlas explosivas. Nos gustaría presentarla en ${c.nombre_negocio} y dejarles una muestra para degustar. ¿Cuándo podríamos visitarlos? ✨`;
+}
+function abrirWhatsApp(c: CrmResumen) {
+  const num = (c.whatsapp ?? "").replace(/\D/g, "").replace(/^51(?=\d{9}$)/, "");
+  return `https://wa.me/51${num}?text=${encodeURIComponent(mensajeWhatsApp(c))}`;
+}
+
 function waPeru(n: string) { const d = n.replace(/\D/g, ""); return d.length === 9 ? `51${d}` : d; }
 
 export default function Crm() {
@@ -133,6 +146,7 @@ export default function Crm() {
                     </td>}
                     {(puedeEditar || puedeEliminar) && (
                       <td className="whitespace-nowrap">
+                        {c.whatsapp && <a href={abrirWhatsApp(c)} target="_blank" rel="noopener" className="inline-flex rounded p-1.5 text-emerald-600 hover:bg-emerald-50" aria-label={`Escribir por WhatsApp a ${c.nombre_negocio}`} title="Escribir por WhatsApp"><MessageCircle className="h-4 w-4" /></a>}
                         {puedeEditar && <button onClick={() => setModal({ abierto: true, c })} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>}
                         {puedeEliminar && <button onClick={() => setBorrar(c)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>}
                       </td>
