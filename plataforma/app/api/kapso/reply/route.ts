@@ -34,7 +34,8 @@ export async function POST(req: NextRequest) {
   const base = (process.env.KAPSO_API_URL || "https://api.kapso.ai").replace(/\/+$/, "");
   const r = await fetch(`${base}/meta/whatsapp/v24.0/${encodeURIComponent(phoneNumberId)}/messages`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}`, "X-API-Key": apiKey },
+    // Solo X-API-Key: Kapso toma "Authorization: Bearer" como token de Meta y responde "Invalid credentials".
+    headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
     body: JSON.stringify({
       messaging_product: "whatsapp", recipient_type: "individual",
       to: telefonoWhatsApp(conv.telefono), type: "text", text: { body: texto },
