@@ -7,6 +7,8 @@ import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, linkWhatsApp, numero, soles } from "@/lib/formato";
 import { exportarExcel } from "@/lib/exportar";
+import { ClientesDirectos, CotizadorB2B } from "@/components/admin/ClientesExtra";
+import clsx from "clsx";
 import { ESTADOS_CRM, RUBROS, type CrmCliente, type CrmResumen } from "@/lib/tipos";
 
 const CLASE_ESTADO: Record<string, string> = { Prospecto: "bg-slate-100 text-slate-700", "Muestra Entregada": "bg-sky-100 text-sky-800", "Cliente Activo": "bg-emerald-100 text-emerald-800", Inactivo: "bg-rose-100 text-rose-800" };
@@ -26,9 +28,14 @@ function abrirWhatsApp(c: CrmResumen) {
   return `https://wa.me/51${num}?text=${encodeURIComponent(mensajeWhatsApp(c))}`;
 }
 
+function diasDesde(iso: string | null) {
+  if (!iso) return null;
+  return Math.floor((Date.now() - new Date(`${iso.slice(0, 10)}T00:00:00-05:00`).getTime()) / 86400000);
+}
+
 function waPeru(n: string) { const d = n.replace(/\D/g, ""); return d.length === 9 ? `51${d}` : d; }
 
-export default function Crm() {
+function CrmTiendas() {
   const avisar = useAvisos();
   const { can, rol } = usePermissions();
   const puedeCrear = can("crm", "crear");
@@ -117,7 +124,7 @@ export default function Crm() {
           <div className="overflow-x-auto">
             <table className="tabla">
               <thead><tr><th>Negocio</th><th>Rubro / distrito</th><th>Contacto</th><th>Estado</th><th>Material POP</th>
-                <th className="num">Cajas</th><th className="num">Total comprado</th><th className="num">Por cobrar</th><th>Última compra</th><th>Seguimiento</th>{puedePublicar && <th>Web</th>}{(puedeEditar || puedeEliminar) && <th />}</tr></thead>
+                <th className="num">Cajas</th><th className="num">Total comprado</th><th className="num">Por cobrar</th><th>Última compra</th><th className="num">Días</th><th>Seguimiento</th>{puedePublicar && <th>Web</th>}{(puedeEditar || puedeEliminar) && <th />}</tr></thead>
               <tbody>
                 {lista.map((c) => (
                   <tr key={c.id}>
@@ -138,6 +145,8 @@ export default function Crm() {
                     <td className="num font-semibold">{soles(c.total_comprado)}</td>
                     <td className={`num ${c.por_cobrar > 0 ? "font-semibold text-amber-700" : "text-slate-400"}`}>{soles(c.por_cobrar)}</td>
                     <td>{fecha(c.ultima_compra)}</td>
+                    <td className="num">{(() => { const d = diasDesde(c.ultima_compra); return d === null ? "—" : d > 15
+                      ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800" title="Toca reposición">{d} · Toca reposición</span> : d; })()}</td>
                     <td className={c.proximo_seguimiento && c.proximo_seguimiento <= new Date().toISOString().slice(0, 10) ? "font-semibold text-rose-700" : ""}>{fecha(c.proximo_seguimiento)}</td>
                     {puedePublicar && <td>
                       <Boton variante={c.punto_venta_id ? "secundario" : "fantasma"} className="!px-2 !py-1 text-xs" onClick={() => sincronizar(c)} title="Publicar o actualizar en ¿Dónde encontrarnos?">
@@ -178,6 +187,29 @@ export default function Crm() {
       </Modal>
       <Confirmar abierto={!!borrar} titulo="Eliminar negocio" onCancelar={() => setBorrar(null)} onConfirmar={eliminar}
         mensaje={<>Se borrará <b>{borrar?.nombre_negocio}</b> del CRM. Sus ventas se conservan (quedan sin cliente vinculado) y su punto de venta en la web, si existe, se mantiene.</>} />
+    </>
+  );
+}
+
+const PESTANAS = [
+  { id: "tiendas", txt: "CRM Tiendas" },
+  { id: "directos", txt: "Clientes Directos (B2C)" },
+  { id: "cotizador", txt: "Cotizador Rápido B2B" },
+] as const;
+
+export default function Crm() {
+  const [tab, setTab] = useState<(typeof PESTANAS)[number]["id"]>("tiendas");
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
+        {PESTANAS.map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)}
+            className={clsx("rounded-lg px-4 py-2 text-sm font-semibold transition", tab === t.id ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100")}>
+            {t.txt}
+          </button>
+        ))}
+      </div>
+      {tab === "tiendas" ? <CrmTiendas /> : tab === "directos" ? <ClientesDirectos /> : <CotizadorB2B />}
     </>
   );
 }
