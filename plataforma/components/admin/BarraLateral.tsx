@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  BarChart3, Boxes, Calculator, CalendarDays, ChevronDown, ExternalLink, Film, Globe, LayoutDashboard, MapPin, Menu, MessageCircle,
+  BarChart3, Boxes, Calculator, CalendarDays, ChevronDown, ExternalLink, Film, Globe, LayoutDashboard, MapPin, Menu, MessageCircle, PackageCheck,
   ReceiptText, Settings, ShieldCheck, ShoppingCart, Truck, Users, Wallet, X,
 } from "lucide-react";
 import clsx from "clsx";
@@ -14,7 +14,7 @@ import { NOMBRES_MODULO, RUTAS, type Modulo, type Rol } from "@/lib/permisos";
 
 const ICONOS: Record<Modulo, typeof BarChart3> = {
   resumen: BarChart3, inventario: Boxes, ventas: ShoppingCart, compras: ReceiptText, simulador: Calculator,
-  crm: Users, chats: MessageCircle, videos: Film, puntos_venta: MapPin, eventos: CalendarDays, usuarios: ShieldCheck,
+  crm: Users, chats: MessageCircle, videos: Film, puntos_venta: MapPin, eventos: CalendarDays, distribuidor: PackageCheck, usuarios: ShieldCheck,
 };
 
 type Grupo = { id: string; titulo: string; icono: typeof BarChart3; color: string; modulos: Modulo[] };
@@ -24,6 +24,12 @@ const ENLACES_CLIENTES: { tab: string | null; txt: string; modulo: Modulo }[] = 
   { tab: "directos", txt: "Clientes Directos (B2C)", modulo: "crm" },
   { tab: "cotizador", txt: "Cotizador Rápido B2B", modulo: "crm" },
   { tab: null, txt: "Chats WhatsApp", modulo: "chats" },
+];
+
+const ENLACES_DISTRIBUIDOR = [
+  { tab: "pedidos", txt: "Mis pedidos" },
+  { tab: "cotizador", txt: "Cotizar Pack Distribuidor" },
+  { tab: "tiendas", txt: "Mis tiendas" },
 ];
 
 const ENLACES_CONFIG = [
@@ -45,6 +51,7 @@ const GRUPOS: Grupo[] = [
   { id: "operaciones", titulo: "Operaciones", icono: Truck, color: "bg-sky-500", modulos: ["inventario", "ventas", "compras"] },
   { id: "finanzas", titulo: "Finanzas", icono: Wallet, color: "bg-emerald-500", modulos: ["simulador"] },
   { id: "clientes", titulo: "Clientes", icono: Users, color: "bg-rose-500", modulos: ["crm", "chats"] },
+  { id: "distribucion", titulo: "Distribución", icono: PackageCheck, color: "bg-indigo-500", modulos: ["distribuidor"] },
   { id: "web", titulo: "Web / CMS", icono: Globe, color: "bg-violet-500", modulos: ["videos", "puntos_venta", "eventos"] },
   { id: "config", titulo: "Configuración", icono: Settings, color: "bg-amber-500", modulos: ["usuarios"] },
 ];
@@ -53,7 +60,8 @@ export const COLOR_ROL: Record<Rol, string> = {
   ADMIN: "bg-marino text-white",
   VENDEDOR: "bg-emerald-100 text-emerald-800",
   INVERSOR: "bg-amber-100 text-amber-800",
-  EDITOR_WEB: "bg-sky-100 text-sky-800",
+  MARKETING: "bg-sky-100 text-sky-800",
+  DISTRIBUIDOR: "bg-violet-100 text-violet-800",
 };
 
 export function BarraLateral() {
@@ -153,7 +161,17 @@ export function BarraLateral() {
                       )}
                     </Link>
                   );
-                }) : g.id === "finanzas"
+                }) : g.id === "distribucion"
+                  ? ENLACES_DISTRIBUIDOR.map((e) => {
+                      const on = ruta.startsWith(RUTAS.distribuidor) && (tabActual ?? "pedidos") === e.tab;
+                      return (
+                        <Link key={e.tab} href={`${RUTAS.distribuidor}?tab=${e.tab}`} onClick={() => setAbierto(false)}
+                          className={clsx("flex items-center rounded-lg py-2 pl-11 pr-3 text-sm font-medium transition", on ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
+                          {e.txt}
+                        </Link>
+                      );
+                    })
+                  : g.id === "finanzas"
                   ? ENLACES_FINANZAS.filter((e) => !e.soloAdmin || can("simulador", "editar")).map((e) => {
                       const on = ruta.startsWith("/admin/finanzas") ? (tabActual ?? (can("simulador", "editar") ? "caja" : "rentabilidad")) === e.tab : e.tab === "simulador" && ruta.startsWith(RUTAS.simulador);
                       return (

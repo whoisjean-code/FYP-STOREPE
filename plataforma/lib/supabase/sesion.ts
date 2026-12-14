@@ -1,4 +1,4 @@
-import { esRol, type LoteAsignado, type PerfilUsuario } from "@/lib/permisos";
+import { normalizarRol, type LoteAsignado, type PerfilUsuario } from "@/lib/permisos";
 import { supabaseServidor } from "./server";
 
 /** Usuario conectado + su perfil (rol, activo) + lotes asignados si es INVERSOR. */
@@ -8,7 +8,8 @@ export async function obtenerSesion() {
   if (!user) return { sb, user: null, perfil: null, lotes: [] as LoteAsignado[] };
   const { data } = await sb.from("perfiles_usuarios")
     .select("id,email,nombre_completo,rol,activo").eq("id", user.id).maybeSingle();
-  const perfil = data && esRol(data.rol) ? (data as PerfilUsuario) : null;
+  const rol = normalizarRol(data?.rol);
+  const perfil = data && rol ? ({ ...data, rol } as PerfilUsuario) : null;
   let lotes: LoteAsignado[] = [];
   if (perfil?.rol === "INVERSOR" && perfil.activo) {
     const r = await sb.from("v_mis_lotes").select("id,codigo_lote").order("fecha");

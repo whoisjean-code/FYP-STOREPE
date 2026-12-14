@@ -5,7 +5,7 @@ import { Boton, mensajeError, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import { sb } from "@/lib/consultas";
 
-// Lo que crea o edita un EDITOR_WEB queda con aprobado = false (trigger en Supabase)
+// Lo que crea o edita alguien de MARKETING queda con aprobado = false (trigger en Supabase)
 // y no sale en la web hasta que un ADMIN lo aprueba.
 type TablaWeb = "videos_web" | "puntos_venta_web" | "eventos_web";
 type Fila = { id: string; aprobado?: boolean };
@@ -49,7 +49,7 @@ export function AvisoAprobacion({ filas, tabla, onCambio }: { filas: Fila[]; tab
   const [guardando, setGuardando] = useState(false);
   const pendientes = filas.filter(pendiente);
 
-  if (rol === "EDITOR_WEB") {
+  if (rol === "MARKETING") {
     return (
       <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
         Lo que crees o edites queda <b>pendiente de aprobación</b> y sale en la web cuando el administrador lo aprueba.

@@ -27,7 +27,7 @@ const vacio: Form = { titulo: "", descripcion: "", etiqueta: "", tipo_fuente: "A
 
 export default function Videos() {
   const avisar = useAvisos();
-  const editor = usePermissions().rol === "EDITOR_WEB";
+  const editor = usePermissions().rol === "MARKETING";
   const { datos, cargando, recargar } = useDatos(async () => {
     const [videos, productos] = await Promise.all([
       sb().from("videos_web").select("*").order("ubicacion").order("orden"),

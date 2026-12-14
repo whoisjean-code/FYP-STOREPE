@@ -68,7 +68,7 @@ export function ClientesDirectos() {
   );
 }
 
-const ESCALAS = [
+export const ESCALAS = [
   { id: "caja", txt: "Caja x24 · S/ 156", precioCaja: 156, minimo: 1, paso: 1 },
   { id: "volumen", txt: "Volumen +3 cajas · S/ 144 c/u", precioCaja: 144, minimo: 3, paso: 1 },
   { id: "pack", txt: "Pack Distribuidor 4 cajas · S/ 480 + Roll Screen", precioCaja: 120, minimo: 4, paso: 4 },
