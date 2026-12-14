@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  BarChart3, Boxes, Calculator, CalendarDays, ChevronDown, ExternalLink, Film, Globe, LayoutDashboard, MapPin, Menu,
+  BarChart3, Boxes, Calculator, CalendarDays, ChevronDown, ExternalLink, Film, Globe, LayoutDashboard, MapPin, Menu, MessageCircle,
   ReceiptText, Settings, ShieldCheck, ShoppingCart, Truck, Users, Wallet, X,
 } from "lucide-react";
 import clsx from "clsx";
@@ -14,21 +14,22 @@ import { NOMBRES_MODULO, RUTAS, type Modulo, type Rol } from "@/lib/permisos";
 
 const ICONOS: Record<Modulo, typeof BarChart3> = {
   resumen: BarChart3, inventario: Boxes, ventas: ShoppingCart, compras: ReceiptText, simulador: Calculator,
-  crm: Users, videos: Film, puntos_venta: MapPin, eventos: CalendarDays, usuarios: ShieldCheck,
+  crm: Users, chats: MessageCircle, videos: Film, puntos_venta: MapPin, eventos: CalendarDays, usuarios: ShieldCheck,
 };
 
 type Grupo = { id: string; titulo: string; icono: typeof BarChart3; color: string; modulos: Modulo[] };
 
-const ENLACES_CLIENTES = [
-  { tab: "tiendas", txt: "CRM Tiendas" },
-  { tab: "directos", txt: "Clientes Directos (B2C)" },
-  { tab: "cotizador", txt: "Cotizador Rápido B2B" },
-  { tab: "chats", txt: "Chats WhatsApp", soloChats: true },
+const ENLACES_CLIENTES: { tab: string | null; txt: string; modulo: Modulo }[] = [
+  { tab: "tiendas", txt: "CRM Tiendas", modulo: "crm" },
+  { tab: "directos", txt: "Clientes Directos (B2C)", modulo: "crm" },
+  { tab: "cotizador", txt: "Cotizador Rápido B2B", modulo: "crm" },
+  { tab: null, txt: "Chats WhatsApp", modulo: "chats" },
 ];
 
 const ENLACES_CONFIG = [
   { tab: "empresa", txt: "Empresa & Parámetros" },
   { tab: "catalogo", txt: "Catálogo & Marcas" },
+  { tab: "historial", txt: "Historial de cambios" },
   { tab: "respaldo", txt: "Respaldo Excel" },
 ];
 
@@ -43,7 +44,7 @@ const GRUPOS: Grupo[] = [
   { id: "inicio", titulo: "Inicio", icono: LayoutDashboard, color: "bg-marino", modulos: ["resumen"] },
   { id: "operaciones", titulo: "Operaciones", icono: Truck, color: "bg-sky-500", modulos: ["inventario", "ventas", "compras"] },
   { id: "finanzas", titulo: "Finanzas", icono: Wallet, color: "bg-emerald-500", modulos: ["simulador"] },
-  { id: "clientes", titulo: "Clientes", icono: Users, color: "bg-rose-500", modulos: ["crm"] },
+  { id: "clientes", titulo: "Clientes", icono: Users, color: "bg-rose-500", modulos: ["crm", "chats"] },
   { id: "web", titulo: "Web / CMS", icono: Globe, color: "bg-violet-500", modulos: ["videos", "puntos_venta", "eventos"] },
   { id: "config", titulo: "Configuración", icono: Settings, color: "bg-amber-500", modulos: ["usuarios"] },
 ];
@@ -60,8 +61,7 @@ export function BarraLateral() {
   const [abierto, setAbierto] = useState(false);
   const { perfil, rol, etiqueta, can, isReadOnly } = usePermissions();
   const tabActual = useSearchParams().get("tab");
-  const verChats = rol === "ADMIN" || rol === "VENDEDOR";
-  const chatsNoLeidos = useChatsNoLeidos(verChats);
+  const chatsNoLeidos = useChatsNoLeidos(can("chats", "ver"));
   const activo = (href: string) => (href === "/admin" ? ruta === "/admin" : ruta.startsWith(href) || (href === RUTAS.simulador && ruta.startsWith("/admin/finanzas")));
   const abreGrupo = (href: string) => activo(href) || (href === RUTAS.usuarios && ruta.startsWith("/admin/configuracion"));
 
@@ -140,13 +140,13 @@ export function BarraLateral() {
                     </Link>
                   );
                 })}
-                {g.id === "clientes" ? ENLACES_CLIENTES.filter((e) => !e.soloChats || verChats).map((e) => {
-                  const on = ruta.startsWith(RUTAS.crm) && (tabActual ?? "tiendas") === e.tab;
+                {g.id === "clientes" ? ENLACES_CLIENTES.filter((e) => can(e.modulo, "ver")).map((e) => {
+                  const on = e.tab ? ruta.startsWith(RUTAS.crm) && (tabActual ?? "tiendas") === e.tab : ruta.startsWith(RUTAS[e.modulo]);
                   return (
-                    <Link key={e.tab} href={`${RUTAS.crm}?tab=${e.tab}`} onClick={() => setAbierto(false)}
+                    <Link key={e.txt} href={e.tab ? `${RUTAS.crm}?tab=${e.tab}` : RUTAS[e.modulo]} onClick={() => setAbierto(false)}
                       className={clsx("flex items-center rounded-lg py-2 pl-11 pr-3 text-sm font-medium transition", on ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
                       <span className="flex-1">{e.txt}</span>
-                      {e.soloChats && chatsNoLeidos > 0 && (
+                      {e.modulo === "chats" && chatsNoLeidos > 0 && (
                         <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-[11px] font-bold text-white">
                           {chatsNoLeidos > 99 ? "99+" : chatsNoLeidos}
                         </span>

@@ -6,7 +6,7 @@ export const ROLES = ["ADMIN", "VENDEDOR", "INVERSOR", "EDITOR_WEB"] as const;
 export type Rol = (typeof ROLES)[number];
 
 export const MODULOS = [
-  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "videos", "puntos_venta", "eventos", "usuarios",
+  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "usuarios",
 ] as const;
 export type Modulo = (typeof MODULOS)[number];
 
@@ -22,6 +22,7 @@ export const RUTAS: Record<Modulo, string> = {
   compras: "/admin/compras",
   simulador: "/admin/simulador",
   crm: "/admin/crm",
+  chats: "/admin/chats",
   videos: "/admin/videos",
   puntos_venta: "/admin/puntos-venta",
   eventos: "/admin/eventos",
@@ -35,6 +36,7 @@ export const NOMBRES_MODULO: Record<Modulo, string> = {
   compras: "Compras & Costos",
   simulador: "Simulador Inversor",
   crm: "CRM Tiendas",
+  chats: "Chats WhatsApp",
   videos: "Videos Web",
   puntos_venta: "Puntos de Venta Web",
   eventos: "Eventos Web",
@@ -50,9 +52,9 @@ export const NOMBRES_ROL: Record<Rol, string> = {
 
 export const DESCRIPCION_ROL: Record<Rol, string> = {
   ADMIN: "Gerencia / dueño. Acceso total, precios, liquidación de lotes y usuarios.",
-  VENDEDOR: "Ventas y reparto en Huancayo / Junín. Registra ventas y degustaciones, sin ver costos.",
+  VENDEDOR: "Ventas y reparto en Huancayo / Junín. Registra ventas y degustaciones, responde chats de WhatsApp y pide correcciones, sin ver costos.",
   INVERSOR: "Socio inversionista. Solo lectura de sus lotes asignados.",
-  EDITOR_WEB: "Marketing / CMS. Gestiona videos, puntos de venta y eventos de la web.",
+  EDITOR_WEB: "Marketing / CMS. Gestiona videos, puntos de venta y eventos de la web; sus cambios salen tras la aprobación del administrador.",
 };
 
 const TODO: Accion[] = ["ver", "crear", "editar", "eliminar", "costos", "auditoria"];
@@ -64,6 +66,7 @@ export const MATRIZ: Record<Rol, Partial<Record<Modulo, Accion[]>>> = {
     inventario: ["ver", "crear"], // solo lectura del stock + registrar degustaciones / entregas
     ventas: ["ver", "crear"],     // sus ventas y su arqueo; sin editar ni borrar
     crm: ["ver", "crear", "editar"],
+    chats: ["ver", "crear"],    // ver y responder chats de WhatsApp (Kapso)
     puntos_venta: ["ver"],
   },
   INVERSOR: {

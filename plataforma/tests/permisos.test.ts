@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { etiquetaRol, modulosPermitidos, moduloDeRuta, puede, puedeVerRuta, RUTA_INICIAL, ROLES, soloLectura } from "../lib/permisos.ts";
 
-test("ADMIN ve y edita los 10 módulos", () => {
-  assert.equal(modulosPermitidos("ADMIN").length, 10);
+test("ADMIN ve y edita los 11 módulos", () => {
+  assert.equal(modulosPermitidos("ADMIN").length, 11);
   assert.ok(puede("ADMIN", "usuarios", "eliminar"));
   assert.ok(puede("ADMIN", "ventas", "costos"));
 });
@@ -42,4 +42,12 @@ test("rutas: módulo por URL y redirección inicial permitida para cada rol", ()
   assert.ok(!puedeVerRuta("EDITOR_WEB", "/admin/usuarios"));
   assert.ok(!puedeVerRuta("VENDEDOR", "/admin/otra-cosa"));
   for (const r of ROLES) assert.ok(puedeVerRuta(r, RUTA_INICIAL[r]), r);
+});
+
+test("Chats WhatsApp: solo ADMIN y VENDEDOR", () => {
+  assert.equal(moduloDeRuta("/admin/chats"), "chats");
+  assert.ok(puedeVerRuta("ADMIN", "/admin/chats"));
+  assert.ok(puede("VENDEDOR", "chats", "crear"));
+  assert.ok(!puedeVerRuta("EDITOR_WEB", "/admin/chats"));
+  assert.ok(!puedeVerRuta("INVERSOR", "/admin/chats"));
 });

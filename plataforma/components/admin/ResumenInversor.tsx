@@ -1,6 +1,6 @@
 "use client";
 import { PiggyBank, TrendingUp, Wallet } from "lucide-react";
-import { Cargando, Encabezado, KPI, Tarjeta, Vacio } from "@/components/admin/ui";
+import { Cargando, Encabezado, Insignia, KPI, Tarjeta, Vacio } from "@/components/admin/ui";
 import { GraficoRecuperacion } from "@/components/admin/graficos";
 import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 import { cargarConfig, sb } from "@/lib/consultas";
@@ -8,25 +8,33 @@ import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, pct, soles } from "@/lib/formato";
 import type { LiquidacionLote } from "@/lib/tipos";
 
+type VentaLote = {
+  id: string; fecha: string; lote_id: string; codigo_lote: string; producto: string | null; canal: string;
+  latas: number; total_cobrado: number; estado_pago: string;
+};
+
 // Resumen Ejecutivo simplificado para el INVERSOR: solo el avance de sus lotes.
 export function ResumenInversor() {
   const { lotesAsignados } = usePermissions();
   const { datos, cargando, error } = useDatos(async () => {
-    const [liq, cobros, config] = await Promise.all([
+    const [liq, cobros, config, ventas] = await Promise.all([
       sb().from("v_liquidacion_lotes").select("*").order("fecha"),
       sb().from("v_cobros_lote").select("lote_id,fecha,cobrado").order("fecha"),
       cargarConfig(),
+      sb().rpc("ventas_de_mis_lotes"),
     ]);
     return {
       lotes: req(liq) as LiquidacionLote[],
       cobros: req(cobros) as { lote_id: string; fecha: string; cobrado: number }[],
       config,
+      // Si la función aún no existe en la base, la sección simplemente no se muestra.
+      ventas: ventas.error ? null : (ventas.data as VentaLote[]),
     };
   });
 
   if (cargando && !datos) return <Cargando />;
   if (error || !datos) return <p className="text-rose-600">No se pudo cargar el resumen: {error}</p>;
-  const { lotes, cobros, config } = datos;
+  const { lotes, cobros, config, ventas } = datos;
   const total = (k: keyof LiquidacionLote) => lotes.reduce((a, l) => a + Number(l[k] ?? 0), 0);
   const inversion = total("inversion_integral_pen");
   const cobrado = total("cobrado");
@@ -70,7 +78,8 @@ export function ResumenInversor() {
               <div className="overflow-x-auto">
                 <table className="tabla">
                   <thead><tr><th>Lote</th><th className="num">Inversión</th><th className="num">Cobrado</th>
-                    <th className="num">Por devolver</th><th className="num">Avance</th><th className="num">Latas vendidas</th></tr></thead>
+                    <th className="num">Por devolver</th><th className="num">Avance</th><th className="num">Latas vendidas</th>
+                    <th className="num">Tu utilidad</th></tr></thead>
                   <tbody>
                     {lotes.map((l) => (
                       <tr key={l.id}>
@@ -80,6 +89,7 @@ export function ResumenInversor() {
                         <td className="num">{soles(l.saldo_por_recuperar)}</td>
                         <td className="num">{pct(l.pct_recuperado ?? 0)}</td>
                         <td className="num">{numero(l.latas_vendidas)} / {numero(l.latas)}</td>
+                        <td className="num font-semibold">{soles(l.utilidad_inversor)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -87,6 +97,32 @@ export function ResumenInversor() {
               </div>
             </Tarjeta>
           </div>
+
+          {ventas && (
+            <Tarjeta className="mt-6" titulo={`Ventas de tus lotes (${ventas.length})`} sinPadding>
+              {ventas.length === 0 ? <div className="p-5"><Vacio>Todavía no hay ventas registradas en tus lotes.</Vacio></div> : (
+                <div className="max-h-[480px] overflow-auto">
+                  <table className="tabla">
+                    <thead><tr><th>Fecha</th><th>Lote</th><th>Producto</th><th>Canal</th><th className="num">Latas</th>
+                      <th className="num">Cobrado</th><th>Pago</th></tr></thead>
+                    <tbody>
+                      {ventas.map((v) => (
+                        <tr key={v.id}>
+                          <td>{fecha(v.fecha)}</td>
+                          <td className="font-semibold">{v.codigo_lote}</td>
+                          <td>{v.producto ?? "—"}</td>
+                          <td className="text-xs">{v.canal}</td>
+                          <td className="num">{numero(v.latas)}</td>
+                          <td className="num font-semibold">{soles(v.total_cobrado)}</td>
+                          <td><Insignia color={v.estado_pago === "Pagado" ? "verde" : "ambar"}>{v.estado_pago}</Insignia></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Tarjeta>
+          )}
         </>
       )}
     </>

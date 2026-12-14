@@ -225,7 +225,7 @@ export function ChatsWhatsApp() {
               <div ref={fondo} />
             </div>
 
-            <form onSubmit={enviar} className="border-t border-slate-100 p-2 md:p-3">
+            {can("chats", "crear") && <form onSubmit={enviar} className="border-t border-slate-100 p-2 md:p-3">
               <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
                 {RESPUESTAS_RAPIDAS.map((r) => (
                   <button key={r.txt} type="button" onClick={() => setTexto(r.msg)}
@@ -242,7 +242,7 @@ export function ChatsWhatsApp() {
                   <Send className="h-4 w-4" />
                 </Boton>
               </div>
-            </form>
+            </form>}
           </>
         )}
       </section>

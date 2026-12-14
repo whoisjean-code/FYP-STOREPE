@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Banknote, CheckCircle2, Download, Landmark, Pencil, Smartphone, Trash2, X } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, Download, Landmark, MessageSquareWarning, Pencil, Smartphone, Trash2, X } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { cargarConfig, cargarEscalas, cargarStock, cargarStockOperativo, sb } from "@/lib/consultas";
 import { usePermissions } from "@/components/admin/Permisos";
+import { InsigniaCorreccion, ModalSolicitarCorreccion, PanelCorrecciones, ultimaPorVenta, useCorrecciones } from "@/components/admin/CorreccionesVentas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, hoyPeru, numero, pct, soles } from "@/lib/formato";
 import { calcularVenta, precioSugerido } from "@/lib/calculos";
@@ -32,6 +33,10 @@ export default function Ventas() {
   const auditoria = can("ventas", "auditoria");
   const puedeEditar = can("ventas", "editar");
   const puedeEliminar = can("ventas", "eliminar");
+  // VENDEDOR no edita ventas: pide la corrección al administrador
+  const puedeSolicitar = !puedeEditar && can("ventas", "crear");
+  const { correcciones, recargarCorrecciones } = useCorrecciones();
+  const [solicitar, setSolicitar] = useState<VentaDetalle | null>(null);
   const vendedorPorDefecto = perfil?.nombre_completo ?? "";
   const { datos, cargando, recargar } = useDatos(async () => {
     if (!verCostos) {
@@ -175,6 +180,8 @@ export default function Ventas() {
     recargar();
   }
 
+  const correccionDe = ultimaPorVenta(correcciones);
+  const conAcciones = puedeEditar || puedeEliminar || puedeSolicitar;
   const sum = (k: keyof VentaDetalle) => lista.reduce((s, v) => s + Number(v[k] ?? 0), 0);
   const iconos: Record<string, React.ReactNode> = {
     "Yape / Plin": <Smartphone className="h-5 w-5" />, Efectivo: <Banknote className="h-5 w-5" />, "Transferencia BCP": <Landmark className="h-5 w-5" />,
@@ -308,6 +315,12 @@ export default function Ventas() {
       </Tarjeta>
       </div>
 
+      {puedeEditar && (
+        <div className="mt-6">
+          <PanelCorrecciones correcciones={correcciones} ventas={datos.ventas} onEditar={editar} onCambio={recargarCorrecciones} />
+        </div>
+      )}
+
       <Tarjeta className="mt-6" titulo={`Historial de ventas (${lista.length})`} sinPadding accion={
         <div className="flex flex-wrap gap-2">
           <input type="date" className="campo !w-auto !py-1.5" value={filtro.desde} onChange={(e) => setFiltro({ ...filtro, desde: e.target.value })} aria-label="Desde" />
@@ -329,7 +342,7 @@ export default function Ventas() {
                 {verCostos && <><th className="num">Costo</th><th className="num">Ganancia</th>
                 <th className="num">{numero(config.porcentaje_inversor)}% Inv.</th><th className="num">{numero(config.porcentaje_gestor)}% FYP</th></>}
                 {auditoria && <th>Registrado por</th>}
-                {(puedeEditar || puedeEliminar) && <th />}
+                {conAcciones && <th />}
               </tr></thead>
               <tbody>
                 {lista.map((v) => (
@@ -342,6 +355,7 @@ export default function Ventas() {
                     <td className="num">{soles(v.precio_unitario)}</td>
                     <td className="num font-semibold">{soles(v.total_cobrado)}</td>
                     <td>
+                      <InsigniaCorreccion c={correccionDe.get(v.id)} />
                       {puedeEditar ? (
                         <button onClick={() => marcarPagado(v)} title="Cambiar estado de pago">
                           <Insignia color={v.estado_pago === "Pagado" ? "verde" : "ambar"}>{v.medio_pago} · {v.estado_pago}</Insignia>
@@ -355,8 +369,12 @@ export default function Ventas() {
                       <td className="num">{soles(v.parte_gestor)}</td>
                     </>}
                     {auditoria && <td className="text-xs text-slate-500">{v.registrado_por_nombre ? `Registrado por: ${v.registrado_por_nombre}` : "—"}</td>}
-                    {(puedeEditar || puedeEliminar) && (
+                    {conAcciones && (
                       <td className="whitespace-nowrap">
+                        {puedeSolicitar && correccionDe.get(v.id)?.estado !== "Pendiente" && (
+                          <button onClick={() => setSolicitar(v)} className="rounded p-1.5 text-slate-500 hover:bg-amber-50 hover:text-amber-700"
+                            aria-label="Solicitar corrección" title="Solicitar corrección"><MessageSquareWarning className="h-4 w-4" /></button>
+                        )}
                         {puedeEditar && <button onClick={() => editar(v)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>}
                         {puedeEliminar && <button onClick={() => setBorrar(v)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>}
                       </td>
@@ -371,13 +389,14 @@ export default function Ventas() {
                 {verCostos && <><td className="num px-3">{soles(sum("costo_aplicado"))}</td><td className="num px-3">{soles(sum("ganancia"))}</td>
                 <td className="num px-3">{soles(sum("parte_inversor"))}</td><td className="num px-3">{soles(sum("parte_gestor"))}</td></>}
                 {auditoria && <td />}
-                {(puedeEditar || puedeEliminar) && <td />}
+                {conAcciones && <td />}
               </tr></tfoot>
             </table>
           </div>
         )}
       </Tarjeta>
 
+      <ModalSolicitarCorreccion venta={solicitar} onCerrar={() => setSolicitar(null)} onEnviada={recargarCorrecciones} />
       <Confirmar abierto={!!borrar} titulo="Eliminar venta" onCancelar={() => setBorrar(null)} onConfirmar={eliminar}
         mensaje={<>Se eliminará la venta de <b>{borrar?.producto}</b> del {fecha(borrar?.fecha)} por <b>{soles(borrar?.total_cobrado)}</b>. Las latas vuelven al stock.</>} />
     </>
