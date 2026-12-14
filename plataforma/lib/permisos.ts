@@ -58,7 +58,7 @@ export const DESCRIPCION_ROL: Record<Rol, string> = {
   VENDEDOR: "Ventas y reparto en Huancayo / Junín. Registra ventas y degustaciones, responde chats de WhatsApp y pide correcciones, sin ver costos.",
   INVERSOR: "Socio inversionista. Solo lectura de sus lotes asignados.",
   MARKETING: "Marketing / CMS. Gestiona videos, puntos de venta y eventos de la web; sus cambios salen tras la aprobación del administrador. Sin costos ni ventas.",
-  DISTRIBUIDOR: "Distribuidor B2B. Ve sus pedidos y sus tiendas asignadas y cotiza el Pack Distribuidor (4 cajas). Sin costos internos ni datos de otras tiendas.",
+  DISTRIBUIDOR: "Distribuidor B2B. Hace pedidos del Pack Distribuidor y sigue su estado, escribe al administrador, descarga boletas, facturas y material de venta. Solo ve sus tiendas asignadas, sin costos internos.",
 };
 
 const TODO: Accion[] = ["ver", "crear", "editar", "eliminar", "costos", "auditoria"];

@@ -9,6 +9,7 @@ import {
 import clsx from "clsx";
 import { BotonSalir } from "./BotonSalir";
 import { useChatsNoLeidos } from "./ChatsWhatsApp";
+import { useMensajesDistNoLeidos } from "./Distribucion";
 import { usePermissions } from "./Permisos";
 import { NOMBRES_MODULO, RUTAS, type Modulo, type Rol } from "@/lib/permisos";
 
@@ -28,8 +29,18 @@ const ENLACES_CLIENTES: { tab: string | null; txt: string; modulo: Modulo }[] = 
 
 const ENLACES_DISTRIBUIDOR = [
   { tab: "pedidos", txt: "Mis pedidos" },
-  { tab: "cotizador", txt: "Cotizar Pack Distribuidor" },
+  { tab: "nuevo", txt: "Nuevo pedido" },
+  { tab: "mensajes", txt: "Mensajes" },
+  { tab: "documentos", txt: "Documentos" },
+  { tab: "material", txt: "Material de venta" },
   { tab: "tiendas", txt: "Mis tiendas" },
+];
+
+const ENLACES_DISTRIBUCION_ADMIN = [
+  { tab: "pedidos", txt: "Pedidos de distribuidores" },
+  { tab: "mensajes", txt: "Mensajes" },
+  { tab: "avisos", txt: "Avisos" },
+  { tab: "material", txt: "Material de venta" },
 ];
 
 const ENLACES_CONFIG = [
@@ -70,6 +81,7 @@ export function BarraLateral() {
   const { perfil, rol, etiqueta, can, isReadOnly } = usePermissions();
   const tabActual = useSearchParams().get("tab");
   const chatsNoLeidos = useChatsNoLeidos(can("chats", "ver"));
+  const distNoLeidos = useMensajesDistNoLeidos(can("distribuidor", "ver"), rol === "ADMIN");
   const activo = (href: string) => (href === "/admin" ? ruta === "/admin" : ruta.startsWith(href) || (href === RUTAS.simulador && ruta.startsWith("/admin/finanzas")));
   const abreGrupo = (href: string) => activo(href) || (href === RUTAS.usuarios && ruta.startsWith("/admin/configuracion"));
 
@@ -162,12 +174,17 @@ export function BarraLateral() {
                     </Link>
                   );
                 }) : g.id === "distribucion"
-                  ? ENLACES_DISTRIBUIDOR.map((e) => {
+                  ? (rol === "ADMIN" ? ENLACES_DISTRIBUCION_ADMIN : ENLACES_DISTRIBUIDOR).map((e) => {
                       const on = ruta.startsWith(RUTAS.distribuidor) && (tabActual ?? "pedidos") === e.tab;
                       return (
                         <Link key={e.tab} href={`${RUTAS.distribuidor}?tab=${e.tab}`} onClick={() => setAbierto(false)}
                           className={clsx("flex items-center rounded-lg py-2 pl-11 pr-3 text-sm font-medium transition", on ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
-                          {e.txt}
+                          <span className="flex-1">{e.txt}</span>
+                          {e.tab === "mensajes" && distNoLeidos > 0 && (
+                            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-[11px] font-bold text-white">
+                              {distNoLeidos > 99 ? "99+" : distNoLeidos}
+                            </span>
+                          )}
                         </Link>
                       );
                     })
