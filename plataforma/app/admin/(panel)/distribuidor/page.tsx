@@ -1,12 +1,15 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { MessageCircle, PackageCheck, Store, Wallet } from "lucide-react";
-import { Campo, Cargando, Encabezado, Insignia, KPI, Tarjeta, Vacio } from "@/components/admin/ui";
+import { PackageCheck, Store, Wallet } from "lucide-react";
+import { Cargando, Encabezado, Insignia, KPI, Tarjeta, Vacio } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
-import { ESCALAS } from "@/components/admin/ClientesExtra";
+import {
+  AdminAvisosDist, AdminMaterialDist, AdminMensajesDist, AdminPedidosDist, AvisosDistribuidor, DocumentosDistribuidor,
+  HiloMensajes, MaterialDistribuidor, NuevoPedido, PedidosApp, type PedidoDist,
+} from "@/components/admin/Distribucion";
 import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, soles } from "@/lib/formato";
@@ -17,16 +20,26 @@ type TiendaDist = {
   whatsapp: string | null; estado: string; tiene_roll_screen: boolean; total_comprado: number; latas_compradas: number;
   por_cobrar: number; ultima_compra: string | null; num_compras: number;
 };
-type PedidoDist = {
+type CompraDist = {
   id: string; fecha: string; crm_cliente_id: string; tienda: string; producto: string | null; canal: string;
   es_pack_4: boolean; cantidad_packs: number | null; latas: number; precio_unitario: number; total_cobrado: number;
   medio_pago: string; estado_pago: string;
 };
 
-const PESTANAS = [
+const PESTANAS_DIST = [
   { id: "pedidos", txt: "Mis pedidos" },
-  { id: "cotizador", txt: "Cotizar Pack Distribuidor" },
+  { id: "nuevo", txt: "Nuevo pedido" },
+  { id: "mensajes", txt: "Mensajes" },
+  { id: "documentos", txt: "Documentos" },
+  { id: "material", txt: "Material de venta" },
   { id: "tiendas", txt: "Mis tiendas" },
+] as const;
+
+const PESTANAS_ADMIN = [
+  { id: "pedidos", txt: "Pedidos" },
+  { id: "mensajes", txt: "Mensajes" },
+  { id: "avisos", txt: "Avisos" },
+  { id: "material", txt: "Material de venta" },
 ] as const;
 
 export default function Distribuidor() {
@@ -35,56 +48,75 @@ export default function Distribuidor() {
 
 function DistribuidorConPestanas() {
   const pedida = useSearchParams().get("tab");
-  const tab = PESTANAS.find((t) => t.id === pedida)?.id ?? "pedidos";
   const { rol } = usePermissions();
-  const { datos, cargando, error } = useDatos(async () => {
-    const [tiendas, pedidos, config] = await Promise.all([
-      sb().rpc("tiendas_distribuidor"), sb().rpc("pedidos_distribuidor"), cargarConfig(),
-    ]);
-    return {
-      tiendas: req(tiendas) as TiendaDist[],
-      pedidos: req(pedidos) as PedidoDist[],
-      whatsapp: config.whatsapp_oficial,
-    };
-  });
-
+  const esAdmin = rol === "ADMIN";
+  const pestanas = esAdmin ? PESTANAS_ADMIN : PESTANAS_DIST;
+  const tab = pestanas.find((t) => t.id === pedida)?.id ?? "pedidos";
   return (
     <>
       <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
-        {PESTANAS.map((t) => (
+        {pestanas.map((t) => (
           <Link key={t.id} href={`${RUTAS.distribuidor}?tab=${t.id}`}
             className={clsx("rounded-lg px-4 py-2 text-sm font-semibold transition", tab === t.id ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100")}>
             {t.txt}
           </Link>
         ))}
       </div>
-      {rol === "ADMIN" && (
-        <p className="mb-4 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
-          Esta es la vista del distribuidor. Como administrador no tienes tiendas asignadas aquí: asígnalas a cada distribuidor en Usuarios &amp; Permisos.
-        </p>
-      )}
-      {cargando && !datos ? <Cargando /> : error || !datos
-        ? <p className="text-rose-600">No se pudo cargar tu información: {error}</p>
-        : tab === "pedidos" ? <MisPedidos pedidos={datos.pedidos} />
-        : tab === "tiendas" ? <MisTiendas tiendas={datos.tiendas} />
-        : <CotizadorPack tiendas={datos.tiendas} whatsapp={datos.whatsapp} />}
+      {esAdmin
+        ? tab === "mensajes" ? <AdminMensajesDist /> : tab === "avisos" ? <AdminAvisosDist /> : tab === "material" ? <AdminMaterialDist /> : <AdminPedidosDist />
+        : <PanelDistribuidor tab={tab} />}
     </>
   );
 }
 
-function MisPedidos({ pedidos }: { pedidos: PedidoDist[] }) {
+function PanelDistribuidor({ tab }: { tab: string }) {
+  const { perfil } = usePermissions();
+  const { datos, cargando, error, recargar } = useDatos(async () => {
+    const [tiendas, compras, config, escala, pedidos] = await Promise.all([
+      sb().rpc("tiendas_distribuidor"), sb().rpc("pedidos_distribuidor"), cargarConfig(),
+      sb().from("escalas_precio").select("precio_lata,latas_por_venta").eq("codigo", "DISTRIBUIDOR").maybeSingle(),
+      sb().from("dist_pedidos").select("*").order("created_at", { ascending: false }),
+    ]);
+    const latasCaja = config.unidades_por_caja || 24;
+    return {
+      tiendas: req(tiendas) as TiendaDist[],
+      compras: req(compras) as CompraDist[],
+      whatsapp: config.whatsapp_oficial,
+      precioCaja: Math.round(Number(escala.data?.precio_lata ?? 5) * latasCaja * 100) / 100,
+      cajasPack: Math.max(1, Math.round(Number(escala.data?.latas_por_venta ?? 96) / latasCaja)),
+      // Si la migración 10 aún no está aplicada, la lista queda vacía.
+      pedidos: pedidos.error ? [] : (pedidos.data as PedidoDist[]),
+    };
+  });
+  if (cargando && !datos) return <Cargando />;
+  if (error || !datos || !perfil) return <p className="text-rose-600">No se pudo cargar tu información: {error}</p>;
+  if (tab === "nuevo") return <NuevoPedido tiendas={datos.tiendas} precioCaja={datos.precioCaja} cajasPack={datos.cajasPack} whatsapp={datos.whatsapp} onCreado={recargar} />;
+  if (tab === "mensajes") return (<><Encabezado titulo="Mensajes" descripcion="Escribe al administrador de FYP Store. Te responderá aquí mismo." /><HiloMensajes distribuidorId={perfil.id} esAdmin={false} /></>);
+  if (tab === "documentos") return <DocumentosDistribuidor pedidos={datos.pedidos} tiendas={datos.tiendas} />;
+  if (tab === "material") return <MaterialDistribuidor />;
+  if (tab === "tiendas") return <MisTiendas tiendas={datos.tiendas} />;
+  return (
+    <>
+      <AvisosDistribuidor />
+      <Encabezado titulo="Mis pedidos" descripcion="Sigue el estado de tus pedidos y revisa tus compras registradas. Sin costos internos." />
+      <PedidosApp pedidos={datos.pedidos} tiendas={datos.tiendas} recargar={recargar} />
+      <div className="mt-8"><MisPedidos pedidos={datos.compras} /></div>
+    </>
+  );
+}
+
+function MisPedidos({ pedidos }: { pedidos: CompraDist[] }) {
   const total = pedidos.reduce((a, p) => a + Number(p.total_cobrado), 0);
   const porCobrar = pedidos.filter((p) => p.estado_pago === "Pendiente").reduce((a, p) => a + Number(p.total_cobrado), 0);
   const latas = pedidos.reduce((a, p) => a + Number(p.latas), 0);
   return (
     <>
-      <Encabezado titulo="Mis pedidos" descripcion="Pedidos registrados a nombre de tus tiendas. Sin costos internos." />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <KPI etiqueta="Total comprado" icono={<Wallet className="h-5 w-5" />} valor={soles(total)} detalle={`${pedidos.length} pedido${pedidos.length === 1 ? "" : "s"}`} />
+            <div className="grid gap-4 sm:grid-cols-3">
+        <KPI etiqueta="Total comprado" icono={<Wallet className="h-5 w-5" />} valor={soles(total)} detalle={`${pedidos.length} compra${pedidos.length === 1 ? "" : "s"} registrada${pedidos.length === 1 ? "" : "s"}`} />
         <KPI etiqueta="Por pagar" tono={porCobrar > 0 ? "alerta" : "exito"} valor={soles(porCobrar)} />
         <KPI etiqueta="Latas / cajas" icono={<PackageCheck className="h-5 w-5" />} valor={`${numero(latas)} / ${numero(Math.round((latas / 24) * 10) / 10)}`} />
       </div>
-      <Tarjeta className="mt-6" titulo="Historial" sinPadding>
+      <Tarjeta className="mt-6" titulo="Compras registradas" sinPadding>
         {pedidos.length === 0 ? <div className="p-5"><Vacio>Aún no hay pedidos registrados para tus tiendas.</Vacio></div> : (
           <div className="overflow-x-auto">
             <table className="tabla">
@@ -129,61 +161,6 @@ function MisTiendas({ tiendas }: { tiendas: TiendaDist[] }) {
           ))}
         </div>
       )}
-    </>
-  );
-}
-
-function CotizadorPack({ tiendas, whatsapp }: { tiendas: TiendaDist[]; whatsapp: string }) {
-  const pack = ESCALAS.find((e) => e.id === "pack")!;
-  const [tiendaId, setTiendaId] = useState("");
-  const [packs, setPacks] = useState(1);
-  const tienda = tiendas.find((t) => t.id === tiendaId);
-  const n = Math.max(1, Math.round(packs) || 1);
-  const cajas = n * pack.minimo;
-  const total = cajas * pack.precioCaja;
-  const num = (whatsapp ?? "").replace(/\D/g, "");
-
-  const texto = [
-    "Hola FYP Store 👋, quiero hacer un pedido de distribuidor:",
-    ...(tienda ? [`• Tienda: ${tienda.nombre_negocio}`] : []),
-    `• Pack Distribuidor: ${n} pack${n === 1 ? "" : "s"} (${cajas} cajas, ${numero(cajas * 24)} latas)`,
-    `• Precio por caja: ${soles(pack.precioCaja)} (${soles(pack.precioCaja / 24)} por lata)`,
-    `• Total: ${soles(total)}`,
-    "• Roll Screen publicitario en préstamo",
-  ].join("\n");
-
-  return (
-    <>
-      <Encabezado titulo="Cotizar Pack Distribuidor" descripcion="Precio de distribuidor por packs de 4 cajas. Envía el pedido a FYP Store por WhatsApp." />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Tarjeta titulo="Tu pedido">
-          <div className="space-y-4">
-            <Campo etiqueta="Tienda (opcional)">
-              <select className="campo" value={tiendaId} onChange={(e) => setTiendaId(e.target.value)}>
-                <option value="">Sin tienda específica</option>
-                {tiendas.map((t) => <option key={t.id} value={t.id}>{t.nombre_negocio}</option>)}
-              </select>
-            </Campo>
-            <Campo etiqueta="Cantidad de packs" ayuda={`Cada pack = ${pack.minimo} cajas de 24 latas`}>
-              <input className="campo" type="number" min={1} step={1} value={packs} onChange={(e) => setPacks(Number(e.target.value) || 1)} />
-            </Campo>
-            <div className="grid grid-cols-2 gap-4">
-              <KPI etiqueta="Cajas / latas" valor={`${cajas} / ${numero(cajas * 24)}`} />
-              <KPI etiqueta="Total" valor={soles(total)} tono="exito" />
-            </div>
-            <p className="text-xs text-slate-500">El Roll Screen va solo con el pack de 4 cajas y se presta, no se regala. El envío fuera de Lima se cotiza aparte según ciudad y agencia.</p>
-          </div>
-        </Tarjeta>
-        <Tarjeta titulo="Mensaje">
-          <pre className="whitespace-pre-wrap rounded-lg bg-niebla p-4 text-sm">{texto}</pre>
-          {num ? (
-            <a href={`https://wa.me/${num}?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700">
-              <MessageCircle className="h-4 w-4" /> Enviar pedido por WhatsApp
-            </a>
-          ) : <p className="mt-4 text-sm text-slate-500">Falta el WhatsApp oficial en Configuración.</p>}
-        </Tarjeta>
-      </div>
     </>
   );
 }
