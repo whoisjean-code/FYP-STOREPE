@@ -106,6 +106,7 @@ export function modulosPermitidos(rol: Rol | null | undefined): Modulo[] {
 export function moduloDeRuta(ruta: string): Modulo | null {
   const limpia = ruta.replace(/\/+$/, "") || "/";
   if (limpia === "/admin") return "resumen";
+  if (limpia === "/admin/finanzas" || limpia.startsWith("/admin/finanzas/")) return "simulador";
   for (const m of MODULOS) {
     const base = RUTAS[m];
     if (m !== "resumen" && (limpia === base || limpia.startsWith(base + "/"))) return m;
