@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BarChart3, Boxes, Calculator, CalendarDays, ChevronDown, ExternalLink, Film, Globe, LayoutDashboard, MapPin, Menu,
@@ -17,6 +17,13 @@ const ICONOS: Record<Modulo, typeof BarChart3> = {
 };
 
 type Grupo = { id: string; titulo: string; icono: typeof BarChart3; color: string; modulos: Modulo[] };
+
+const ENLACES_FINANZAS = [
+  { tab: "caja", txt: "Flujo de Caja", soloAdmin: true },
+  { tab: "rentabilidad", txt: "Rentabilidad" },
+  { tab: "simulador", txt: "Simulador Inversor" },
+  { tab: "liquidacion", txt: "Liquidación" },
+];
 
 const GRUPOS: Grupo[] = [
   { id: "inicio", titulo: "Inicio", icono: LayoutDashboard, color: "bg-marino", modulos: ["resumen"] },
@@ -38,7 +45,8 @@ export function BarraLateral() {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
   const { perfil, rol, etiqueta, can, isReadOnly } = usePermissions();
-  const activo = (href: string) => (href === "/admin" ? ruta === "/admin" : ruta.startsWith(href));
+  const tabActual = useSearchParams().get("tab");
+  const activo = (href: string) => (href === "/admin" ? ruta === "/admin" : ruta.startsWith(href) || (href === RUTAS.simulador && ruta.startsWith("/admin/finanzas")));
 
   const grupos = GRUPOS.map((g) => ({ ...g, modulos: g.modulos.filter((m) => can(m, "ver")) })).filter((g) => g.modulos.length > 0);
   const grupoActivo = grupos.find((g) => g.modulos.some((m) => activo(RUTAS[m])))?.id;
@@ -105,7 +113,19 @@ export function BarraLateral() {
                 <span className="flex-1">{g.titulo}</span>
                 <ChevronDown className={clsx("h-4 w-4 text-slate-400 transition-transform", abiertoG && "rotate-180")} />
               </button>
-              {abiertoG && <div className="mt-0.5 space-y-0.5">{g.modulos.map((m) => enlace(m, true))}</div>}
+              {abiertoG && <div className="mt-0.5 space-y-0.5">
+                {g.id === "finanzas"
+                  ? ENLACES_FINANZAS.filter((e) => !e.soloAdmin || can("simulador", "editar")).map((e) => {
+                      const on = ruta.startsWith("/admin/finanzas") ? (tabActual ?? (can("simulador", "editar") ? "caja" : "rentabilidad")) === e.tab : e.tab === "simulador" && ruta.startsWith(RUTAS.simulador);
+                      return (
+                        <Link key={e.tab} href={`/admin/finanzas?tab=${e.tab}`} onClick={() => setAbierto(false)}
+                          className={clsx("flex items-center rounded-lg py-2 pl-11 pr-3 text-sm font-medium transition", on ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100 hover:text-marino")}>
+                          {e.txt}
+                        </Link>
+                      );
+                    })
+                  : g.modulos.map((m) => enlace(m, true))}
+              </div>}
             </div>
           );
         })}

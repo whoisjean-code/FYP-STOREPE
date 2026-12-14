@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { supabaseConfigurado } from "@/lib/supabase/server";
 import { obtenerSesion } from "@/lib/supabase/sesion";
@@ -34,7 +35,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <PermissionsProvider perfil={perfil} lotesAsignados={lotes}>
       <ProveedorAvisos>
         <div className="min-h-screen bg-niebla lg:flex">
-          <BarraLateral />
+          <Suspense fallback={null}><BarraLateral /></Suspense>
           <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
         </div>
       </ProveedorAvisos>
