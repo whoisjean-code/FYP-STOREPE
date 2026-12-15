@@ -473,6 +473,13 @@ html.no-intro .intro { display: none; }
 .intro-skip { position: absolute; left: 50%; bottom: 2rem; translate: -50% 0; display: inline-flex; align-items: center; gap: .5rem; font-size: 1rem; font-weight: 800; letter-spacing: .04em; color: #1A1A1A; padding: .9rem 1.8rem; border-radius: 999px; background: var(--gold-grad); background-size: 200% 100%; box-shadow: 0 14px 30px -12px rgba(156,122,35,.8); transition: background-position .3s, transform .2s; }
 .intro-skip:hover { background-position: 100% 0; transform: translateY(-2px); }
 @media (min-width: 640px) { .intro-skip { left: auto; right: 2rem; translate: none; } }
+/* Botón de sonido de la intro: el celular no deja sonar audio sin un toque */
+.intro-sound { position: absolute; top: max(1.25rem, env(safe-area-inset-top)); right: 1.25rem; z-index: 2; display: inline-flex; align-items: center; gap: .5rem; padding: .6rem 1.1rem .6rem .8rem; border-radius: 999px;
+  font-size: .9rem; font-weight: 800; color: #1A1A1A; background: #fff; border: 1.5px solid rgba(212,175,55,.75); box-shadow: 0 10px 24px -12px rgba(156,122,35,.8); animation: introSonido 1.6s ease-in-out infinite; transition: opacity .3s, transform .3s; }
+.intro-sound svg { width: 1.25rem; height: 1.25rem; color: var(--gold-dark); }
+.intro-sound.is-hidden { opacity: 0; transform: scale(.85); pointer-events: none; }
+@keyframes introSonido { 0%,100% { box-shadow: 0 0 0 0 rgba(212,175,55,.5), 0 10px 24px -12px rgba(156,122,35,.8); } 50% { box-shadow: 0 0 0 10px rgba(212,175,55,0), 0 10px 24px -12px rgba(156,122,35,.8); } }
+@media (prefers-reduced-motion: reduce) { .intro-sound { animation: none; } }
 
 /* =====================================================================
    3) PÁGINA POPPING JACKY · verde/azul, tipografía redondeada, salpicaduras
