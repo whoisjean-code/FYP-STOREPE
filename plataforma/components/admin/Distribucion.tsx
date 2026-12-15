@@ -11,6 +11,7 @@ import { fecha, numero, soles } from "@/lib/formato";
 import { ENTREGAS, MEDIOS_PAGO } from "@/lib/tipos";
 import { borrarArchivos, subirArchivo } from "@/lib/storage";
 import { generarPdfPedido, nombreArchivoPedido, type Pedido } from "@/lib/resumenPedido";
+import { AvisoAprobacion, PendienteAprobacion } from "./AprobacionWeb";
 
 // ---------------------------------------------------------------------
 // Tipos y utilidades
@@ -24,13 +25,24 @@ export type PedidoDist = {
   comprobante_path: string | null; venta_id: string | null; created_at: string;
   perfiles_usuarios?: { nombre_completo: string; email: string } | null;
   crm_clientes?: { nombre_negocio: string } | null;
+  dist_pedido_items?: ItemPedidoDist[];
 };
+export type ItemPedidoDist = {
+  id: string; producto_id: string; cajas: number; precio_caja: number; subtotal: number; venta_id: string | null;
+  productos?: { nombre: string; marca: string; unidades_por_caja: number } | null;
+};
+export type ProductoCatalogo = {
+  id: string; sku: string; nombre: string; marca: string; presentacion: string | null; imagen_url: string | null; color_hex: string;
+  unidades_por_caja: number; precio_caja: number; precio_unidad: number; precio_sugerido_unidad: number | null;
+  minimo_cajas: number; incluido_en_pack4: boolean;
+};
+export const SELECT_PEDIDO_DIST = "*, dist_pedido_items(id,producto_id,cajas,precio_caja,subtotal,venta_id,productos(nombre,marca,unidades_por_caja))";
 export type TiendaBasica = { id: string; nombre_negocio: string };
 type Mensaje = { id: string; distribuidor_id: string; de_admin: boolean; texto: string; leido: boolean; created_at: string };
 type Aviso = { id: string; titulo: string; texto: string | null; activo: boolean; created_at: string };
 type Material = {
   id: string; titulo: string; tipo: "IMAGEN" | "VIDEO" | "PDF" | "OTRO"; url: string; path: string | null;
-  texto_sugerido: string | null; orden: number; activo: boolean;
+  texto_sugerido: string | null; orden: number; activo: boolean; aprobado?: boolean;
 };
 
 export const ESTADOS: Record<EstadoPedido, { txt: string; color: string }> = {
@@ -41,7 +53,17 @@ export const ESTADOS: Record<EstadoPedido, { txt: string; color: string }> = {
   CANCELADO: { txt: "Cancelado", color: "gris" },
 };
 const PASOS: EstadoPedido[] = ["RECIBIDO", "PREPARACION", "ENVIADO", "ENTREGADO"];
-const SELECT_PEDIDO = "*, perfiles_usuarios(nombre_completo,email), crm_clientes(nombre_negocio)";
+const SELECT_PEDIDO = `${SELECT_PEDIDO_DIST}, perfiles_usuarios(nombre_completo,email), crm_clientes(nombre_negocio)`;
+
+/** Cajas del Pack Distribuidor (las que no vienen de productos sueltos). */
+const cajasPack = (p: PedidoDist) => p.cajas - (p.dist_pedido_items ?? []).reduce((a, i) => a + i.cajas, 0);
+
+/** "Pack Distribuidor ×1 · Rojito 3 cajas" */
+export function detallePedido(p: PedidoDist): string {
+  const partes = p.packs > 0 ? [`Pack Distribuidor ×${p.packs} (${cajasPack(p)} cajas)`] : [];
+  for (const i of p.dist_pedido_items ?? []) partes.push(`${i.productos?.nombre ?? "Producto"} · ${i.cajas} caja${i.cajas === 1 ? "" : "s"}`);
+  return partes.join(" + ");
+}
 
 const hora = (iso: string) => new Date(iso).toLocaleString("es-PE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
@@ -65,7 +87,13 @@ export function BotonResumenPdf({ p, cliente }: { p: PedidoDist; cliente: string
         cliente: p.razon_social || cliente,
         telefono: "",
         documento: p.documento,
-        items: [{ descripcion: `Pack Distribuidor (${p.cajas} cajas de 24 latas)`, cantidad: p.cajas, precio: Number(p.precio_caja) }],
+        items: [
+          ...(p.packs > 0 ? [{ descripcion: `Pack Distribuidor Popping Jacky (cajas de 24 latas)`, cantidad: cajasPack(p), precio: Number(p.precio_caja) }] : []),
+          ...(p.dist_pedido_items ?? []).map((i) => ({
+            descripcion: `${i.productos?.marca ?? ""} ${i.productos?.nombre ?? "Producto"} (caja x${i.productos?.unidades_por_caja ?? ""})`.trim(),
+            cantidad: i.cajas, precio: Number(i.precio_caja),
+          })),
+        ],
         entrega: p.agencia || p.entrega || "Por coordinar",
         destino: p.destino,
         costoEnvio: Number(p.costo_envio ?? 0),
@@ -172,13 +200,13 @@ export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist
       {pedidos.length === 0 ? <div className="p-5"><Vacio>Aún no has enviado pedidos. Usa “Nuevo pedido”.</Vacio></div> : (
         <div className="overflow-x-auto">
           <table className="tabla">
-            <thead><tr><th>N.º</th><th>Fecha</th><th>Tienda</th><th className="num">Cajas</th><th className="num">Total</th><th>Estado</th><th>Envío</th><th /></tr></thead>
+            <thead><tr><th>N.º</th><th>Fecha</th><th>Tienda</th><th>Detalle</th><th className="num">Total</th><th>Estado</th><th>Envío</th><th /></tr></thead>
             <tbody>{pedidos.map((p) => (
               <tr key={p.id}>
                 <td className="font-mono text-xs">D-{String(p.numero).padStart(5, "0")}</td>
                 <td>{fecha(p.created_at.slice(0, 10))}</td>
                 <td>{(p.crm_cliente_id && nombre.get(p.crm_cliente_id)) || "—"}</td>
-                <td className="num">{p.cajas}</td>
+                <td className="text-xs">{detallePedido(p)}</td>
                 <td className="num font-semibold">{soles(Number(p.total) + Number(p.costo_envio ?? 0))}</td>
                 <td><Seguimiento estado={p.estado} /></td>
                 <td className="text-xs">{p.agencia || p.entrega || "—"}{p.codigo_seguimiento && <div className="font-mono text-slate-500">{p.codigo_seguimiento}</div>}</td>
@@ -199,65 +227,97 @@ export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist
   );
 }
 
-export function NuevoPedido({ tiendas, precioCaja, cajasPack, whatsapp, onCreado }: {
-  tiendas: TiendaBasica[]; precioCaja: number; cajasPack: number; whatsapp: string; onCreado: () => void;
+export function NuevoPedido({ tiendas, catalogo, precioCaja, cajasPack: cajasPorPack, whatsapp, onCreado }: {
+  tiendas: TiendaBasica[]; catalogo: ProductoCatalogo[]; precioCaja: number; cajasPack: number; whatsapp: string; onCreado: () => void;
 }) {
   const avisar = useAvisos();
+  const hayPack = catalogo.some((c) => c.incluido_en_pack4);
+  const sueltos = catalogo.filter((c) => !c.incluido_en_pack4);
+  const marcas = [...new Set(sueltos.map((c) => c.marca))];
   const [f, setF] = useState({
-    packs: 1, tienda: "", comprobante: "BOLETA" as "BOLETA" | "FACTURA", documento: "", razon: "",
+    packs: hayPack ? 1 : 0, tienda: "", comprobante: "BOLETA" as "BOLETA" | "FACTURA", documento: "", razon: "",
     entrega: ENTREGAS[0] as string, destino: "", notas: "",
   });
+  const [cajas, setCajas] = useState<Record<string, number>>({});
   const [enviando, setEnviando] = useState(false);
-  const n = Math.max(1, Math.round(f.packs) || 1);
-  const cajas = n * cajasPack;
-  const total = cajas * precioCaja;
+  const n = Math.max(0, Math.round(f.packs) || 0);
+  const lineas = sueltos.filter((c) => (cajas[c.id] ?? 0) > 0).map((c) => ({ c, cajas: cajas[c.id] }));
+  const totalPack = n * cajasPorPack * precioCaja;
+  const totalSueltos = lineas.reduce((a, l) => a + l.cajas * Number(l.c.precio_caja), 0);
+  const total = totalPack + totalSueltos;
+  const totalCajas = n * cajasPorPack + lineas.reduce((a, l) => a + l.cajas, 0);
   const doc = f.documento.replace(/\D/g, "");
   const docOk = f.comprobante === "FACTURA" ? /^(10|20)\d{9}$/.test(doc) : doc === "" || /^\d{8}$/.test(doc);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
+    if (n === 0 && lineas.length === 0) return avisar("error", "Agrega al menos un pack o un producto.");
+    const corto = lineas.find((l) => l.cajas < l.c.minimo_cajas);
+    if (corto) return avisar("error", `Pide al menos ${corto.c.minimo_cajas} caja(s) de ${corto.c.nombre}.`);
     if (!docOk) return avisar("error", f.comprobante === "FACTURA" ? "El RUC debe tener 11 dígitos y empezar con 10 o 20." : "El DNI debe tener 8 dígitos.");
     if (f.comprobante === "FACTURA" && !f.razon.trim()) return avisar("error", "Escribe la razón social para la factura.");
     setEnviando(true);
-    const { error } = await sb().from("dist_pedidos").insert({
-      packs: n, cajas, precio_caja: precioCaja, total, crm_cliente_id: f.tienda || null,
-      comprobante_tipo: f.comprobante, documento: doc || null, razon_social: f.razon.trim() || null,
-      entrega: f.entrega, destino: f.destino.trim() || null, notas: f.notas.trim() || null,
+    const { error } = await sb().rpc("dist_crear_pedido", {
+      p_packs: n, p_items: lineas.map((l) => ({ producto_id: l.c.id, cajas: l.cajas })), p_crm_cliente: f.tienda || null,
+      p_comprobante: f.comprobante, p_documento: doc, p_razon_social: f.razon, p_entrega: f.entrega, p_destino: f.destino, p_notas: f.notas,
     });
     setEnviando(false);
     if (error) return avisar("error", error.message);
     avisar("ok", "Pedido enviado. Te avisaremos aquí cuando cambie de estado.");
-    setF({ ...f, packs: 1, notas: "" });
+    setF({ ...f, packs: hayPack ? 1 : 0, notas: "" }); setCajas({});
     onCreado();
   }
 
   const texto = [
     "Hola FYP Store 👋, acabo de enviar un pedido de distribuidor desde el panel:",
-    `• ${n} pack${n === 1 ? "" : "s"} (${cajas} cajas, ${numero(cajas * 24)} latas) · ${soles(total)}`,
+    ...(n > 0 ? [`• Pack Distribuidor ×${n} (${n * cajasPorPack} cajas)`] : []),
+    ...lineas.map((l) => `• ${l.c.marca} ${l.c.nombre}: ${l.cajas} caja(s)`),
+    `• Total: ${soles(total)}`,
   ].join("\n");
 
   return (
     <>
-      <Encabezado titulo="Nuevo pedido" descripcion="Pide Packs Distribuidor de 4 cajas. El pedido llega al administrador y verás su estado en “Mis pedidos”." />
+      <Encabezado titulo="Nuevo pedido" descripcion="Pide el Pack Distribuidor de Popping Jacky y productos de otras marcas. El pedido llega al administrador y verás su estado en “Mis pedidos”." />
       <form onSubmit={enviar} className="grid gap-6 lg:grid-cols-2">
-        <Tarjeta titulo="Pedido">
-          <div className="space-y-4">
-            <Campo etiqueta="Cantidad de packs" ayuda={`Cada pack = ${cajasPack} cajas de 24 latas · ${soles(precioCaja)} por caja`}>
-              <input className="campo" type="number" min={1} step={1} value={f.packs} onChange={(e) => setF({ ...f, packs: Number(e.target.value) || 1 })} />
-            </Campo>
+        <div className="space-y-6">
+          {hayPack && (
+            <Tarjeta titulo="Popping Jacky · Pack Distribuidor">
+              <Campo etiqueta="Cantidad de packs" ayuda={`Cada pack = ${cajasPorPack} cajas de 24 latas (sabores surtidos) · ${soles(precioCaja)} por caja · Roll Screen en préstamo`}>
+                <input className="campo" type="number" min={0} step={1} value={f.packs} onChange={(e) => setF({ ...f, packs: Math.max(0, Number(e.target.value) || 0) })} />
+              </Campo>
+            </Tarjeta>
+          )}
+          {marcas.map((m) => (
+            <Tarjeta key={m} titulo={m}>
+              <div className="space-y-3">
+                {sueltos.filter((c) => c.marca === m).map((c) => (
+                  <div key={c.id} className="flex items-center gap-3">
+                    {c.imagen_url ? <img src={c.imagen_url} alt="" className="h-12 w-12 rounded-lg object-contain" /> : <span className="h-12 w-12 rounded-lg" style={{ background: c.color_hex }} />}
+                    <div className="flex-1">
+                      <p className="font-semibold">{c.nombre}</p>
+                      <p className="text-xs text-slate-500">Caja x{c.unidades_por_caja} · {soles(c.precio_caja)} ({soles(c.precio_unidad)} c/u){c.minimo_cajas > 1 ? ` · mínimo ${c.minimo_cajas} cajas` : ""}</p>
+                    </div>
+                    <input className="campo !w-20 text-center" type="number" min={0} step={1} aria-label={`Cajas de ${c.nombre}`}
+                      value={cajas[c.id] ?? 0} onChange={(e) => setCajas({ ...cajas, [c.id]: Math.max(0, Number(e.target.value) || 0) })} />
+                  </div>
+                ))}
+              </div>
+            </Tarjeta>
+          ))}
+          <Tarjeta>
             <Campo etiqueta="Tienda (opcional)">
               <select className="campo" value={f.tienda} onChange={(e) => setF({ ...f, tienda: e.target.value })}>
                 <option value="">Para mí (sin tienda específica)</option>
                 {tiendas.map((t) => <option key={t.id} value={t.id}>{t.nombre_negocio}</option>)}
               </select>
             </Campo>
-            <div className="grid grid-cols-2 gap-4">
-              <KPI etiqueta="Cajas / latas" valor={`${cajas} / ${numero(cajas * 24)}`} />
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              <KPI etiqueta="Cajas" valor={numero(totalCajas)} />
               <KPI etiqueta="Total productos" valor={soles(total)} tono="exito" />
             </div>
-            <p className="text-xs text-slate-500">El Roll Screen va con el pack de 4 cajas y se presta, no se regala. El envío por Shalom o Marvisur se cotiza aparte según ciudad y agencia.</p>
-          </div>
-        </Tarjeta>
+            <p className="mt-3 text-xs text-slate-500">El envío por Shalom o Marvisur se cotiza aparte según ciudad y agencia.</p>
+          </Tarjeta>
+        </div>
         <Tarjeta titulo="Comprobante y envío">
           <div className="space-y-4">
             <div>
@@ -293,6 +353,87 @@ export function NuevoPedido({ tiendas, precioCaja, cajasPack, whatsapp, onCreado
           </div>
         </Tarjeta>
       </form>
+    </>
+  );
+}
+
+/** Margen del distribuidor: cuánto gana por producto y cuánto le conviene pedir. */
+export type EscalaCaja = { id: string; txt: string; precioCaja: number };
+export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPack, escalasPj }: {
+  catalogo: ProductoCatalogo[]; precioCaja: number; cajasPack: number; escalasPj: EscalaCaja[];
+}) {
+  const [prodId, setProdId] = useState(catalogo[0]?.id ?? "");
+  const p = catalogo.find((c) => c.id === prodId) ?? catalogo[0];
+  const [cajasSim, setCajasSim] = useState(cajasPorPack);
+  const [precioVenta, setPrecioVenta] = useState<string>("");
+  if (!p) return <Vacio>Aún no hay productos en el catálogo.</Vacio>;
+  const costoUnidad = p.incluido_en_pack4 ? precioCaja / p.unidades_por_caja : Number(p.precio_unidad);
+  const venta = precioVenta === "" ? Number(p.precio_sugerido_unidad ?? 0) : Number(precioVenta.replace(",", ".")) || 0;
+  const unidades = cajasSim * p.unidades_por_caja;
+  const inversion = unidades * costoUnidad;
+  const ingreso = unidades * venta;
+  const ganancia = ingreso - inversion;
+  return (
+    <>
+      <Encabezado titulo="Mi margen" descripcion="Calcula cuánto ganas por producto vendiendo al precio sugerido o al tuyo. Son estimados: no incluyen envío ni tus gastos." />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Tarjeta titulo="Simulador">
+          <div className="space-y-4">
+            <Campo etiqueta="Producto">
+              <select className="campo" value={p.id} onChange={(e) => { setProdId(e.target.value); setPrecioVenta(""); }}>
+                {catalogo.map((c) => <option key={c.id} value={c.id}>{c.marca} · {c.nombre}</option>)}
+              </select>
+            </Campo>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo etiqueta="Cajas"><input className="campo" type="number" min={1} value={cajasSim} onChange={(e) => setCajasSim(Math.max(1, Number(e.target.value) || 1))} /></Campo>
+              <Campo etiqueta="Tu precio de venta por unidad" ayuda={`Sugerido: ${soles(p.precio_sugerido_unidad)}`}>
+                <input className="campo" inputMode="decimal" placeholder={String(p.precio_sugerido_unidad ?? "")} value={precioVenta} onChange={(e) => setPrecioVenta(e.target.value)} />
+              </Campo>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <KPI etiqueta="Inversión" valor={soles(inversion)} detalle={`${numero(unidades)} unidades a ${soles(costoUnidad)}`} />
+              <KPI etiqueta="Venta estimada" valor={soles(ingreso)} />
+              <KPI etiqueta="Ganancia" valor={soles(ganancia)} tono={ganancia > 0 ? "exito" : "peligro"} detalle={`${soles(venta - costoUnidad)} por unidad`} />
+              <KPI etiqueta="Margen" valor={ingreso > 0 ? `${((100 * ganancia) / ingreso).toFixed(1)} %` : "—"} />
+            </div>
+          </div>
+        </Tarjeta>
+        <div className="space-y-6">
+          <Tarjeta titulo="Margen por producto (precio sugerido)" sinPadding>
+            <div className="overflow-x-auto">
+              <table className="tabla">
+                <thead><tr><th>Producto</th><th className="num">Tu costo c/u</th><th className="num">Sugerido c/u</th><th className="num">Ganas por caja</th></tr></thead>
+                <tbody>{catalogo.map((c) => {
+                  const costo = c.incluido_en_pack4 ? precioCaja / c.unidades_por_caja : Number(c.precio_unidad);
+                  const sug = Number(c.precio_sugerido_unidad ?? 0);
+                  return (
+                    <tr key={c.id}>
+                      <td><span className="font-semibold">{c.nombre}</span> <span className="text-xs text-slate-500">{c.marca}</span></td>
+                      <td className="num">{soles(costo)}</td>
+                      <td className="num">{sug ? soles(sug) : "—"}</td>
+                      <td className="num font-semibold text-emerald-700">{sug ? soles((sug - costo) * c.unidades_por_caja) : "—"}</td>
+                    </tr>
+                  );
+                })}</tbody>
+              </table>
+            </div>
+          </Tarjeta>
+          {catalogo.some((c) => c.incluido_en_pack4) && escalasPj.length > 1 && (
+            <Tarjeta titulo="¿Cuánto te conviene pedir? (Popping Jacky)" sinPadding>
+              <table className="tabla">
+                <thead><tr><th>Compra</th><th className="num">Precio por caja</th><th className="num">Ahorro por caja</th></tr></thead>
+                <tbody>{escalasPj.map((e) => (
+                  <tr key={e.id} className={e.id === "pack" ? "bg-emerald-50" : ""}>
+                    <td className="font-semibold">{e.txt}</td>
+                    <td className="num">{soles(e.precioCaja)}</td>
+                    <td className="num">{e.precioCaja < escalasPj[0].precioCaja ? soles(escalasPj[0].precioCaja - e.precioCaja) : "—"}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </Tarjeta>
+          )}
+        </div>
+      </div>
     </>
   );
 }
@@ -463,7 +604,7 @@ export function AdminPedidosDist() {
   const lista = datos.pedidos.filter((p) => filtro === "todos" || !["ENTREGADO", "CANCELADO"].includes(p.estado));
   const pendientes = datos.pedidos.filter((p) => p.estado === "RECIBIDO").length;
   const enCurso = datos.pedidos.filter((p) => ["PREPARACION", "ENVIADO"].includes(p.estado)).length;
-  const sinVenta = datos.pedidos.filter((p) => p.estado !== "CANCELADO" && !p.venta_id).length;
+  const sinVenta = datos.pedidos.filter((p) => p.estado !== "CANCELADO" && !((p.packs === 0 || p.venta_id) && (p.dist_pedido_items ?? []).every((i) => i.venta_id))).length;
   return (
     <>
       <Encabezado titulo="Pedidos de distribuidores" descripcion="Cambia el estado, agrega el envío, sube la boleta o factura y regístralo como venta." />
@@ -478,18 +619,18 @@ export function AdminPedidosDist() {
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay pedidos {filtro === "activos" ? "en curso" : ""}.</Vacio></div> : (
           <div className="overflow-x-auto">
             <table className="tabla">
-              <thead><tr><th>N.º</th><th>Fecha</th><th>Distribuidor</th><th>Tienda</th><th className="num">Cajas</th><th className="num">Total</th><th>Comprobante</th><th>Estado</th><th>Venta</th><th /></tr></thead>
+              <thead><tr><th>N.º</th><th>Fecha</th><th>Distribuidor</th><th>Tienda</th><th>Detalle</th><th className="num">Total</th><th>Comprobante</th><th>Estado</th><th>Venta</th><th /></tr></thead>
               <tbody>{lista.map((p) => (
                 <tr key={p.id}>
                   <td className="font-mono text-xs">D-{String(p.numero).padStart(5, "0")}</td>
                   <td>{fecha(p.created_at.slice(0, 10))}</td>
                   <td className="font-semibold">{p.perfiles_usuarios?.nombre_completo ?? "—"}</td>
                   <td>{p.crm_clientes?.nombre_negocio ?? "—"}</td>
-                  <td className="num">{p.cajas}</td>
+                  <td className="text-xs">{detallePedido(p)}</td>
                   <td className="num font-semibold">{soles(p.total)}</td>
                   <td className="text-xs">{p.comprobante_tipo === "FACTURA" ? `Factura ${p.documento ?? ""}` : "Boleta"}{p.comprobante_path ? " ✓" : ""}</td>
                   <td><Insignia color={ESTADOS[p.estado].color}>{ESTADOS[p.estado].txt}</Insignia></td>
-                  <td>{p.venta_id ? <Insignia color="verde">Registrada</Insignia> : <span className="text-xs text-slate-400">—</span>}</td>
+                  <td>{(p.packs === 0 || p.venta_id) && (p.dist_pedido_items ?? []).every((i) => i.venta_id) ? <Insignia color="verde">Registrada</Insignia> : <span className="text-xs text-slate-400">—</span>}</td>
                   <td><button onClick={() => setEdit(p)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Gestionar pedido"><Pencil className="h-4 w-4" /></button></td>
                 </tr>
               ))}</tbody>
@@ -511,7 +652,9 @@ function ModalPedidoAdmin({ p, nSabores, onCerrar, onGuardado }: { p: PedidoDist
   const [archivo, setArchivo] = useState<File | null>(null);
   const [venta, setVenta] = useState({ registrar: false, medio: MEDIOS_PAGO[0] as string, estadoPago: "Pendiente" });
   const [guardando, setGuardando] = useState(false);
-  const latas = p.cajas * 24;
+  const yaRegistrado = (p.packs === 0 || !!p.venta_id) && (p.dist_pedido_items ?? []).every((i) => i.venta_id);
+  const latas = cajasPack(p) * 24;
+  const items = p.dist_pedido_items ?? [];
 
   async function guardar() {
     setGuardando(true);
@@ -527,19 +670,35 @@ function ModalPedidoAdmin({ p, nSabores, onCerrar, onGuardado }: { p: PedidoDist
         comprobante_path = path;
       }
       let venta_id = p.venta_id;
-      if (venta.registrar && !venta_id) {
-        if (!nSabores || latas % nSabores !== 0) throw new Error("No se pudo calcular el Pack 4 Sabores para este pedido. Regístralo a mano en Ventas.");
-        const ins = await sb().from("ventas").insert({
+      if (venta.registrar && !yaRegistrado) {
+        const base = {
           fecha: new Date().toISOString().slice(0, 10),
           cliente_nombre: p.crm_clientes?.nombre_negocio ?? p.razon_social ?? p.perfiles_usuarios?.nombre_completo ?? "Distribuidor",
-          crm_cliente_id: p.crm_cliente_id, canal: "Tienda Aliada / Mayorista", es_pack_4: true,
-          cantidad_packs: latas / nSabores, cantidad_unidades: latas,
-          precio_unitario: Math.round((Number(p.precio_caja) / 24) * 100) / 100, total_cobrado: Number(p.total),
+          crm_cliente_id: p.crm_cliente_id, canal: "Tienda Aliada / Mayorista",
           medio_pago: venta.medio, estado_pago: venta.estadoPago, vendedor: "Distribuidor",
           notas: `Pedido distribuidor D-${String(p.numero).padStart(5, "0")} · ${p.perfiles_usuarios?.nombre_completo ?? ""}`,
-        }).select("id").single();
-        if (ins.error) throw ins.error;
-        venta_id = ins.data.id as string;
+        };
+        if (p.packs > 0 && !venta_id) {
+          if (!nSabores || latas % nSabores !== 0) throw new Error("No se pudo calcular el Pack 4 Sabores para este pedido. Regístralo a mano en Ventas.");
+          const ins = await sb().from("ventas").insert({
+            ...base, es_pack_4: true, cantidad_packs: latas / nSabores, cantidad_unidades: latas,
+            precio_unitario: Math.round((Number(p.precio_caja) / 24) * 100) / 100,
+            total_cobrado: Math.round(cajasPack(p) * Number(p.precio_caja) * 100) / 100,
+          }).select("id").single();
+          if (ins.error) throw ins.error;
+          venta_id = ins.data.id as string;
+        }
+        for (const i of items.filter((x) => !x.venta_id)) {
+          const unidades = i.cajas * (i.productos?.unidades_por_caja ?? 24);
+          const ins = await sb().from("ventas").insert({
+            ...base, es_pack_4: false, producto_id: i.producto_id, cantidad_unidades: unidades,
+            precio_unitario: Math.round((Number(i.precio_caja) / (i.productos?.unidades_por_caja ?? 24)) * 100) / 100,
+            total_cobrado: Number(i.subtotal),
+          }).select("id").single();
+          if (ins.error) throw ins.error;
+          const up = await sb().from("dist_pedido_items").update({ venta_id: ins.data.id }).eq("id", i.id);
+          if (up.error) throw up.error;
+        }
       }
       const { error } = await sb().from("dist_pedidos").update({
         estado: f.estado, agencia: f.agencia.trim() || null, codigo_seguimiento: f.codigo.trim() || null,
@@ -558,7 +717,7 @@ function ModalPedidoAdmin({ p, nSabores, onCerrar, onGuardado }: { p: PedidoDist
         <div className="grid gap-2 rounded-xl bg-niebla p-3 text-sm sm:grid-cols-2">
           <p><b>Distribuidor:</b> {p.perfiles_usuarios?.nombre_completo} <span className="text-slate-500">({p.perfiles_usuarios?.email})</span></p>
           <p><b>Tienda:</b> {p.crm_clientes?.nombre_negocio ?? "—"}</p>
-          <p><b>Pedido:</b> {p.packs} pack(s) · {p.cajas} cajas · {soles(p.total)}</p>
+          <p className="sm:col-span-2"><b>Pedido:</b> {detallePedido(p)} · {p.cajas} cajas · {soles(p.total)}</p>
           <p><b>Comprobante:</b> {p.comprobante_tipo === "FACTURA" ? `Factura · RUC ${p.documento} · ${p.razon_social ?? ""}` : `Boleta${p.documento ? ` · DNI ${p.documento}` : ""}`}</p>
           <p><b>Entrega:</b> {p.entrega ?? "—"} · {p.destino ?? "—"}</p>
           {p.notas && <p className="sm:col-span-2"><b>Notas:</b> {p.notas}</p>}
@@ -588,7 +747,7 @@ function ModalPedidoAdmin({ p, nSabores, onCerrar, onGuardado }: { p: PedidoDist
             <input type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
           </label>
         </Campo>
-        {p.venta_id ? <p className="text-sm text-emerald-700">Este pedido ya está registrado como venta.</p> : (
+        {yaRegistrado ? <p className="text-sm text-emerald-700">Este pedido ya está registrado como venta.</p> : (
           <div className="rounded-xl border border-slate-200 p-3">
             <Interruptor activo={venta.registrar} onChange={(v) => setVenta({ ...venta, registrar: v })} etiqueta="Registrar como venta al guardar" />
             {venta.registrar && (
@@ -599,7 +758,7 @@ function ModalPedidoAdmin({ p, nSabores, onCerrar, onGuardado }: { p: PedidoDist
                 <Campo etiqueta="Estado de pago">
                   <select className="campo" value={venta.estadoPago} onChange={(e) => setVenta({ ...venta, estadoPago: e.target.value })}><option>Pendiente</option><option>Pagado</option></select>
                 </Campo>
-                <p className="text-xs text-slate-500 sm:col-span-2">Se registra como Pack 4 Sabores en el canal Tienda Aliada / Mayorista: {numero(latas)} latas a {soles(Number(p.precio_caja) / 24)} c/u, total {soles(p.total)}. Descuenta el stock.</p>
+                <p className="text-xs text-slate-500 sm:col-span-2">Se registra en el canal Tienda Aliada / Mayorista y descuenta el stock: {p.packs > 0 ? `Pack 4 Sabores (${numero(latas)} latas)` : ""}{p.packs > 0 && items.length ? " y " : ""}{items.length ? `una venta por cada producto (${items.length})` : ""}. Total {soles(p.total)}.</p>
               </div>
             )}
           </div>
@@ -768,12 +927,14 @@ export function AdminMaterialDist() {
   if (error || !datos) return <p className="text-rose-600">No se pudo cargar el material: {error}. ¿Ya se aplicó la migración 10?</p>;
   return (
     <>
-      <Encabezado titulo="Material de venta" descripcion="Lo que subas aquí lo ven y descargan los distribuidores para compartir con sus tiendas."
+      <Encabezado titulo="Material para distribuidores" descripcion="Lo que subas aquí lo ven y descargan los distribuidores para compartir con sus tiendas."
         acciones={<Boton onClick={() => setAbierto(true)}><Plus className="h-4 w-4" /> Agregar material</Boton>} />
+      <AvisoAprobacion filas={datos} tabla="dist_material" onCambio={recargar} />
       {datos.length === 0 ? <Vacio>Aún no hay material. Sube fotos, videos o el flyer.</Vacio> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {datos.map((m) => (
             <TarjetaMaterial key={m.id} m={m} acciones={<>
+              <PendienteAprobacion fila={m} tabla="dist_material" onCambio={recargar} />
               <Interruptor activo={m.activo} onChange={(v) => alternar(m, v)} etiqueta={m.activo ? "Visible" : "Oculto"} />
               <button onClick={() => setBorrar(m)} className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>
             </>} />

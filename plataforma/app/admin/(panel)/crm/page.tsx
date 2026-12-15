@@ -10,6 +10,7 @@ import { req, useDatos } from "@/lib/useDatos";
 import { fecha, linkWhatsApp, numero, soles } from "@/lib/formato";
 import { exportarExcel } from "@/lib/exportar";
 import { ClientesDirectos, CotizadorB2B } from "@/components/admin/ClientesExtra";
+import { Cobranzas } from "@/components/admin/Cobranzas";
 import { RUTAS } from "@/lib/permisos";
 import clsx from "clsx";
 import { ESTADOS_CRM, RUBROS, type CrmCliente, type CrmResumen } from "@/lib/tipos";
@@ -196,6 +197,7 @@ function CrmTiendas() {
 
 const PESTANAS = [
   { id: "tiendas", txt: "CRM Tiendas" },
+  { id: "cobranzas", txt: "Cobranzas" },
   { id: "directos", txt: "Clientes Directos (B2C)" },
   { id: "cotizador", txt: "Cotizador Rápido B2B" },
 ] as const;
@@ -207,20 +209,22 @@ export default function Crm() {
 function CrmConPestanas() {
   const router = useRouter();
   const pedida = useSearchParams().get("tab");
-  const tab = PESTANAS.find((t) => t.id === pedida)?.id ?? "tiendas";
+  const { can } = usePermissions();
+  const pestanas = PESTANAS.filter((t) => t.id !== "cobranzas" || can("crm", "crear"));
+  const tab = pestanas.find((t) => t.id === pedida)?.id ?? "tiendas";
   // Enlace antiguo: los chats ahora tienen su propia página
   useEffect(() => { if (pedida === "chats") router.replace(RUTAS.chats); }, [pedida, router]);
   return (
     <>
       <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
-        {PESTANAS.map((t) => (
+        {pestanas.map((t) => (
           <Link key={t.id} href={`/admin/crm?tab=${t.id}`}
             className={clsx("rounded-lg px-4 py-2 text-sm font-semibold transition", tab === t.id ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100")}>
             {t.txt}
           </Link>
         ))}
       </div>
-      {tab === "tiendas" ? <CrmTiendas /> : tab === "directos" ? <ClientesDirectos /> : <CotizadorB2B />}
+      {tab === "tiendas" ? <CrmTiendas /> : tab === "cobranzas" ? <Cobranzas /> : tab === "directos" ? <ClientesDirectos /> : <CotizadorB2B />}
     </>
   );
 }

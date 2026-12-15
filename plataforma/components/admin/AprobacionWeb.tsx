@@ -6,8 +6,8 @@ import { usePermissions } from "@/components/admin/Permisos";
 import { sb } from "@/lib/consultas";
 
 // Lo que crea o edita alguien de MARKETING queda con aprobado = false (trigger en Supabase)
-// y no sale en la web hasta que un ADMIN lo aprueba.
-type TablaWeb = "videos_web" | "puntos_venta_web" | "eventos_web";
+// y no se publica hasta que un ADMIN lo aprueba.
+type TablaWeb = "videos_web" | "puntos_venta_web" | "eventos_web" | "dist_material";
 type Fila = { id: string; aprobado?: boolean };
 
 export const pendiente = (x: Fila) => x.aprobado === false;
@@ -24,7 +24,7 @@ export function PendienteAprobacion({ fila, tabla, onCambio, className }: { fila
     const { error } = await sb().from(tabla).update({ aprobado: true }).eq("id", fila.id);
     setGuardando(false);
     if (error) return avisar("error", mensajeError(error));
-    avisar("ok", "Aprobado; ya sale en la web");
+    avisar("ok", "Aprobado; ya está publicado");
     onCambio();
   }
 
@@ -52,7 +52,7 @@ export function AvisoAprobacion({ filas, tabla, onCambio }: { filas: Fila[]; tab
   if (rol === "MARKETING") {
     return (
       <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        Lo que crees o edites queda <b>pendiente de aprobación</b> y sale en la web cuando el administrador lo aprueba.
+        Lo que crees o edites queda <b>pendiente de aprobación</b> y se publica cuando el administrador lo aprueba.
         Mostrar, ocultar y reordenar no necesitan aprobación.
         {pendientes.length > 0 && <> Tienes <b>{pendientes.length}</b> pendiente{pendientes.length === 1 ? "" : "s"}.</>}
       </p>
@@ -65,13 +65,13 @@ export function AvisoAprobacion({ filas, tabla, onCambio }: { filas: Fila[]; tab
     const { error } = await sb().from(tabla).update({ aprobado: true }).in("id", pendientes.map((p) => p.id));
     setGuardando(false);
     if (error) return avisar("error", mensajeError(error));
-    avisar("ok", "Todo aprobado; ya sale en la web");
+    avisar("ok", "Todo aprobado; ya está publicado");
     onCambio();
   }
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-      <span className="flex-1"><b>{pendientes.length}</b> cambio{pendientes.length === 1 ? "" : "s"} del editor web esperan tu aprobación. No salen en la web hasta que los apruebes.</span>
+      <span className="flex-1"><b>{pendientes.length}</b> cambio{pendientes.length === 1 ? "" : "s"} de Marketing esperan tu aprobación. No se publican hasta que los apruebes.</span>
       <Boton variante="exito" className="!py-1.5" cargando={guardando} onClick={aprobarTodo}><Check className="h-4 w-4" /> Aprobar todo</Boton>
     </div>
   );
