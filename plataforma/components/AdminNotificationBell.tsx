@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell } from "lucide-react";
+import { Bell, X } from "lucide-react";
 import clsx from "clsx";
 import { sb } from "@/lib/consultas";
 import { usePermissions } from "@/components/admin/Permisos";
@@ -39,7 +39,15 @@ function Campana({ miId }: { miId: string }) {
   const [items, setItems] = useState<Notificacion[]>([]);
   const [abierto, setAbierto] = useState(false);
   const [soloEquipo, setSoloEquipo] = useState(true);
+  const [alLado, setAlLado] = useState<"izquierda" | "derecha">("derecha");
   const caja = useRef<HTMLDivElement>(null);
+
+  function alternar() {
+    // En pantallas medianas la campana puede quedar a la izquierda: el panel se abre hacia donde hay espacio
+    const r = caja.current?.getBoundingClientRect();
+    if (r) setAlLado(r.right < 360 ? "izquierda" : "derecha");
+    setAbierto((v) => !v);
+  }
 
   const cargar = useCallback(async () => {
     const { data } = await sb().from("notificaciones_admin").select(COLUMNAS).order("created_at", { ascending: false }).limit(40);
@@ -72,7 +80,7 @@ function Campana({ miId }: { miId: string }) {
 
   return (
     <div className="relative" ref={caja}>
-      <button type="button" onClick={() => setAbierto((v) => !v)} aria-label={`Notificaciones${noLeidas ? `, ${noLeidas} sin leer` : ""}`}
+      <button type="button" onClick={alternar} aria-expanded={abierto} aria-label={`Notificaciones${noLeidas ? `, ${noLeidas} sin leer` : ""}`}
         className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100 hover:text-marino">
         <Bell className="h-5 w-5" />
         {noLeidas > 0 && (
@@ -82,17 +90,29 @@ function Campana({ miId }: { miId: string }) {
         )}
       </button>
       {abierto && (
-        <div className="absolute right-0 z-50 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+        <>
+        {/* En celular el panel ocupa el ancho de la pantalla, con fondo oscuro detrás */}
+        <div className="fixed inset-0 z-40 bg-slate-900/30 sm:hidden" onClick={() => setAbierto(false)} aria-hidden />
+        <div className={clsx(
+          "fixed inset-x-3 top-16 z-50 flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl",
+          "sm:absolute sm:inset-x-auto sm:top-full sm:mt-2 sm:max-h-none sm:w-[22rem] sm:max-w-[calc(100vw-2rem)]",
+          alLado === "derecha" ? "sm:right-0" : "sm:left-0",
+        )}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
             <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
               {[["Solo equipo", true], ["Todos", false]].map(([txt, v]) => (
                 <button key={String(txt)} type="button" onClick={() => setSoloEquipo(v as boolean)}
                   className={clsx("rounded-md px-2.5 py-1 transition", soloEquipo === v ? "bg-white text-marino shadow-sm" : "text-slate-500")}>{txt}</button>
               ))}
             </div>
-            <button type="button" onClick={marcarTodo} className="text-xs font-semibold text-sky-700 hover:underline">Marcar todo como leído</button>
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={marcarTodo} className="text-xs font-semibold text-sky-700 hover:underline">Marcar todo como leído</button>
+              <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="rounded-md p-1 text-slate-500 hover:bg-slate-100 sm:hidden">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
-          <ul className="max-h-[26rem] divide-y divide-slate-100 overflow-y-auto">
+          <ul className="min-h-0 flex-1 sm:max-h-[26rem] divide-y divide-slate-100 overflow-y-auto">
             {visibles.length === 0 && <li className="px-4 py-8 text-center text-sm text-slate-500">Sin actividad reciente.</li>}
             {visibles.map((n) => {
               const a = estiloAccion(n.accion);
@@ -111,6 +131,7 @@ function Campana({ miId }: { miId: string }) {
             })}
           </ul>
         </div>
+        </>
       )}
     </div>
   );
