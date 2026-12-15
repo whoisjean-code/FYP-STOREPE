@@ -204,6 +204,12 @@
       if (!terminado && music.paused) play();
       quitar();
     }
+    // Botón "Activar sonido": se oculta cuando la música ya suena
+    const btnSonido = $('#introSound');
+    if (btnSonido) {
+      music.addEventListener('playing', () => btnSonido.classList.add('is-hidden'));
+      btnSonido.addEventListener('click', () => { if (music.paused) play(); });
+    }
     play();
     EVENTOS.forEach((t) => document.addEventListener(t, unlock, true));
     document.addEventListener('fyp:intro-fin', () => {
