@@ -92,22 +92,33 @@
   // Preguntas frecuentes (Plantilla secc. 6 + Bloques 1D, 2D y 3D)
   const FAQ = [
     { id: 'general', group: 'Compras', items: [
-      ['¿Qué productos distribuye FYP Store?', 'Productos internacionales 100% originales. Hoy destacamos las bebidas POPPING JACKY y sumamos nuevas marcas constantemente.'],
-      ['¿Venden por mayor y por menor?', 'Sí. Puedes comprar por unidad (S/ 8.00), por caja de 24 bebidas (S/ 144.00) o el Pack Distribuidor de 4 cajas (S/ 480.00).'],
-      ['¿Cómo me convierto en punto de venta?', 'Llena el formulario "Registra tu negocio" o escríbenos por WhatsApp. Con el Pack Distribuidor recibes además un parante publicitario.'],
-      ['¿Emiten boleta o factura?', 'Sí. Emitimos boleta o factura electrónica en todas tus compras y te la enviamos por WhatsApp o correo.']
+      ['¿Qué productos distribuye FYP Store?', 'En FYP Store (Favoritos Y Primicias STORE) somos distribuidores autorizados de productos y bebidas internacionales en tendencia para toda la región Junín. Actualmente lideramos la distribución de POPPING JACKY, bebidas listas para tomar de 240 ml fabricadas en Taiwán por POSSMEI, elaboradas con auténtico té y perlas explosivas de jugo (popping boba) en 4 sabores: Mango Maracuyá con Té Verde, Fresa Pitahaya con Té Oolong, Durazno con Té Oolong y Lychee con Té Oolong. Todas nuestras bebidas son libres de alcohol (0.0%), cuentan con registro sanitario vigente, octógono "ALTO EN AZÚCAR" y no son aptas para menores de 3 años.',
+        { texto: 'Explorar catálogo de sabores', href: '#productos' }],
+      ['¿Venden por mayor y por menor?', 'Sí, atendemos tanto compras personales como abastecimiento para negocios con estas tarifas vigentes: Unidad (1 lata de 240 ml): S/ 8.00 | Pack promocional (+4 unidades): S/ 7.50 c/u (S/ 30.00 el pack de 4 sabores) | Caja mayorista (24 unidades): S/ 144.00 (S/ 6.00 por lata) | Pack Distribuidor (4 cajas / 96 unidades): S/ 480.00 (S/ 5.00 por lata) con parante publicitario (Roll Screen) en préstamo.',
+        { texto: 'Hacer pedido por WhatsApp', wa: 'b2c' }],
+      ['¿Cómo me convierto en punto de venta?', 'Si tienes una bodega, minimarket, cafetería, restobar o tienda temática en Junín, puedes sumarte como punto de venta oficial desde 1 caja cerrada (24 unidades a S/ 144.00) o con nuestro Pack Distribuidor (4 cajas a S/ 480.00). Te brindamos excelente margen de rentabilidad (precio sugerido al público desde S/ 8.00), facturación electrónica, difusión gratuita en nuestras redes sociales (@fypstorepe) y directorio web, además del préstamo de exhibidor Roll Screen y volantes promocionales.',
+        { texto: 'Solicitar afiliación B2B', href: '#registro' }],
+      ['¿Dónde puedo comprar una lata helada al paso?', 'Puedes adquirir tus bebidas POPPING JACKY listas para tomar en nuestra sede operativa en El Tambo – Huancayo o en cualquiera de los minimarkets, cafeterías y locales aliados registrados en nuestro directorio oficial de puntos de venta en Huancayo y provincias de Junín.',
+        { texto: 'Ver puntos de venta oficiales', href: '#puntos-venta' }],
+      ['¿Puedo pedir cajas surtidas con los 4 sabores?', 'Sí. En compras desde 4 unidades (Pack Degustación) puedes combinar los sabores a tu elección. Si adquieres cajas mayoristas (24 unidades), también podemos armar cajas mixtas con los 4 sabores sujetos a disponibilidad de stock para que pruebes cuál tiene mayor rotación en tu local.',
+        { texto: 'Consultar stock por sabor', wa: 'stock' }]
     ]},
     { id: 'pagos', group: 'Pagos', items: [
       ['¿Qué medios de pago aceptan?', 'Yape, Plin, transferencias (BCP e Interbank) y pago contra entrega.'],
       ['¿Cómo funciona el pago contra entrega?', 'Está disponible en entregas locales: pagas en efectivo, Yape o Plin al recibir tu pedido.'],
-      ['¿Cómo confirmo mi pago?', 'Envíanos la captura o constancia por WhatsApp y confirmamos tu pedido.']
+      ['¿Cómo confirmo mi pago?', 'Envíanos la captura o constancia por WhatsApp y confirmamos tu pedido.'],
+      ['¿Qué medios de pago aceptan y manejan pago contra entrega?', 'Aceptamos pagos rápidos y seguros mediante Yape, Plin y transferencias bancarias (BCP e Interbank). El pago contra entrega (en efectivo o Yape/Plin al recibir) está disponible únicamente para repartos locales dentro de El Tambo; los pedidos para Huancayo metropolitano y envíos a provincias requieren pago previo antes del despacho.'],
+      ['¿Emiten boleta o factura electrónica?', 'Sí, todas nuestras ventas son 100% formales. Emitimos boleta de venta o factura electrónica según lo necesites; solo debes indicarnos tu número de DNI o RUC al momento de confirmar tu pedido.']
     ]},
     { id: 'cobertura', group: 'Envíos', items: [
       ['¿Hacen envíos a todo el Perú?', 'Sí. Entrega local el mismo día y envíos a provincias por agencia (Shalom o Marvisur).'],
       ['¿Cuánto cuesta el envío?', 'Depende de tu ubicación y del tamaño del pedido. Te lo indicamos por WhatsApp al confirmar tu compra.'],
       ['¿Cómo llegan los pedidos a provincias?', 'En cajas selladas y embaladas. Al dejarlo en agencia te enviamos la foto del comprobante y la clave de recojo por WhatsApp.'],
       ['¿Hasta qué hora puedo pedir para recibir hoy?', 'En entregas locales, los pedidos confirmados hasta las 8:30 p. m. (lunes a viernes) o hasta las 4:30 p. m. (sábado) se entregan el mismo día. Los pedidos posteriores o de domingo salen en la primera ruta del siguiente día hábil desde las 9:00 a. m.'],
-      ['¿Atienden los domingos?', 'Atendemos de lunes a viernes de 9:00 a. m. a 10:00 p. m. y sábados de 9:00 a. m. a 6:00 p. m. El domingo puedes dejar tu pedido por WhatsApp y lo atendemos el lunes.']
+      ['¿Atienden los domingos?', 'Atendemos de lunes a viernes de 9:00 a. m. a 10:00 p. m. y sábados de 9:00 a. m. a 6:00 p. m. El domingo puedes dejar tu pedido por WhatsApp y lo atendemos el lunes.'],
+      ['¿Cuál es su horario de atención y hasta qué hora envían el mismo día?', 'Nuestro horario de atención y reparto es de lunes a viernes de 9:00 a. m. a 10:00 p. m. y sábados de 9:00 a. m. a 6:00 p. m. (domingos cerrado). Para garantizar entregas en el mismo día dentro de El Tambo y Huancayo metropolitano, confirma tu pedido hasta las 8:30 p. m. de lunes a viernes y hasta las 4:30 p. m. los sábados.'],
+      ['¿Cuál es el monto mínimo para tener envío gratuito?', 'Dentro de El Tambo, el envío es totalmente gratis desde 1 unidad (S/ 8.00). Para el resto de Huancayo metropolitano, el envío gratuito aplica a partir de 1 caja cerrada (24 unidades) o con el Pack Distribuidor de 4 cajas.'],
+      ['¿Hacen envíos a provincias de Junín y qué datos solicitan?', 'Sí, realizamos despachos debidamente embalados hacia Chupaca, Concepción, Jauja, Tarma, La Merced y Satipo mediante las agencias terrestres Shalom o Marvisur. Para emitir tu guía de encomienda necesitamos 4 datos: nombre completo, DNI o RUC, número de celular y agencia o ciudad de destino.']
     ]},
     { id: 'consumo', group: 'Consumo y nutrición', items: [
       ['¿Las bebidas POPPING JACKY contienen alcohol?', 'No. Son bebidas refrescantes 100% libres de alcohol listas para tomar, elaboradas con auténtico té (Oolong o Té Verde) y perlas de jugo frutal. También pueden usarse como mixer en coctelería.'],
@@ -122,6 +133,7 @@
     general: 'Hola FYP Store, deseo información y catálogo de productos',
     b2c: 'Hola FYP Store, quiero hacer un pedido de bebidas POPPING JACKY (S/ 8.00 c/u). Mis sabores son: [indicar sabores], mi dirección es: [dirección] y pagaré mediante: [Yape / Plin / Transferencia / Contra entrega].',
     'b2b-caja': 'Hola FYP Store, deseo abastecer mi negocio con POPPING JACKY. Me interesa: [1 Caja x 24 a S/ 144 / Pack Distribuidor 4 Cajas a S/ 480 + Parante]. Nombre de mi local: [nombre], ubicación: [distrito] y medio de pago: [Transferencia BCP/Interbank / Yape / Plin].',
+    stock: 'Hola FYP Store, quiero consultar el stock por sabor de POPPING JACKY. Me interesan: [sabores] y la cantidad: [unidades o cajas].',
     directorio: 'Hola FYP Store, quiero sumar mi negocio al directorio oficial de puntos de venta. Nombre de mi local: [nombre], rubro: [rubro], ubicación: [distrito].',
     eventos: 'Hola FYP Store, organizo un evento y me gustaría que participen con un módulo de exhibición, degustación y venta. Evento: [nombre], fecha: [fecha], lugar: [lugar].'
   };
@@ -1091,13 +1103,12 @@
     };
     const ic = (id) => ICON[id] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[id]}</svg>` : '';
     const tabs = groups.length > 1;
-    let n = 0;
     box.innerHTML = (tabs ? `<div class="faq-tabs" role="tablist">${groups.map((g, k) =>
         `<button type="button" role="tab" class="faq-tab${k ? '' : ' is-on'}" data-g="${g.id}" aria-selected="${!k}">${ic(g.id)}<span>${esc(g.group)}</span><b>${g.items.length}</b></button>`).join('')}</div>` : '') +
       groups.map((g, k) => `
       <div class="faq-group${tabs && k ? ' is-hidden' : ''}" data-g="${g.id}" role="${tabs ? 'tabpanel' : 'group'}">
         <h3>${esc(g.group)}</h3>
-        ${g.items.map(([q, a]) => `<details class="faq-item"><summary><span><span class="faq-num">${String(++n).padStart(2, '0')}</span>${esc(q)}</span></summary><div class="faq-a">${esc(a)}</div></details>`).join('')}
+        ${g.items.map(([q, a, cta], i) => `<details class="faq-item"><summary><span><span class="faq-num">${String(i + 1).padStart(2, '0')}</span>${esc(q)}</span></summary><div class="faq-a">${esc(a)}${cta ? `<a class="faq-cta" ${cta.wa ? `href="${waLink(WA_MSG[cta.wa] || WA_MSG.general)}" target="_blank" rel="noopener"` : `href="${esc(cta.href)}"`}>${esc(cta.texto)} →</a>` : ''}</div></details>`).join('')}
       </div>`).join('');
     if (tabs) {
       box.classList.add('has-tabs');
