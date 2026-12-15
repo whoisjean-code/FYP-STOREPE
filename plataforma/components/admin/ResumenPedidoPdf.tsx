@@ -22,7 +22,7 @@ export function ModalResumenPdf({ abierto, conversacionId, cliente, destino, onC
   const [productos, setProductos] = useState<string[]>([]);
   const [escalas, setEscalas] = useState<Escala[]>([]);
   const [f, setF] = useState({
-    cliente: "", documento: "", entrega: ENTREGAS[0] as string, destino: "", costoEnvio: "", codigoSeguimiento: "", clave: "",
+    cliente: "", comprobanteTipo: "BOLETA", documento: "", razonSocial: "", direccionFiscal: "", entrega: ENTREGAS[0] as string, destino: "", costoEnvio: "", codigoSeguimiento: "", clave: "",
     medioPago: "", estadoPago: "Pagado", notas: "",
   });
   const [lineas, setLineas] = useState<Linea[]>([lineaVacia()]);
@@ -30,7 +30,7 @@ export function ModalResumenPdf({ abierto, conversacionId, cliente, destino, onC
 
   useEffect(() => {
     if (!abierto) return;
-    setF((x) => ({ ...x, cliente, destino: destino ?? "", documento: "", costoEnvio: "", codigoSeguimiento: "", clave: "", notas: "" }));
+    setF((x) => ({ ...x, cliente, destino: destino ?? "", comprobanteTipo: "BOLETA", documento: "", razonSocial: "", direccionFiscal: "", costoEnvio: "", codigoSeguimiento: "", clave: "", notas: "" }));
     setLineas([lineaVacia()]);
     sb().from("productos").select("nombre").eq("activo", true).order("orden")
       .then(({ data }) => setProductos((data ?? []).map((p) => p.nombre as string)));
@@ -41,6 +41,7 @@ export function ModalResumenPdf({ abierto, conversacionId, cliente, destino, onC
   const sugerencias = [...productos, "Pack 4 Sabores (1 lata de cada sabor)", ...productos.map((p) => `Caja x24 latas · ${p}`)];
   const subtotal = lineas.reduce((a, l) => a + n(l.cantidad) * n(l.precio), 0);
   const total = subtotal + n(f.costoEnvio);
+  const esFactura = f.comprobanteTipo === "FACTURA";
   const esAgencia = f.entrega.startsWith("Agencia") || f.entrega === "Otra agencia";
 
   const cambiarLinea = (i: number, c: Partial<Linea>) => setLineas((xs) => xs.map((l, k) => (k === i ? { ...l, ...c } : l)));
@@ -88,10 +89,24 @@ export function ModalResumenPdf({ abierto, conversacionId, cliente, destino, onC
         <Boton cargando={enviando === "enviar"} onClick={() => ejecutar(false)}><FileText className="h-4 w-4" /> Enviar por WhatsApp</Boton>
       </>}>
       <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-[1fr_9rem_1fr]">
           <Campo etiqueta="Cliente"><input className="campo" value={f.cliente} onChange={(e) => setF({ ...f, cliente: e.target.value })} /></Campo>
-          <Campo etiqueta="DNI / RUC (opcional)"><input className="campo" inputMode="numeric" value={f.documento} onChange={(e) => setF({ ...f, documento: e.target.value })} /></Campo>
+          <Campo etiqueta="Comprobante">
+            <select className="campo" value={f.comprobanteTipo} onChange={(e) => setF({ ...f, comprobanteTipo: e.target.value })}>
+              <option value="BOLETA">Boleta</option><option value="FACTURA">Factura</option>
+            </select>
+          </Campo>
+          <Campo etiqueta={esFactura ? "RUC (10 u 20)" : "DNI (opcional)"}>
+            <input className="campo" inputMode="numeric" maxLength={esFactura ? 11 : 8} value={f.documento}
+              onChange={(e) => setF({ ...f, documento: e.target.value.replace(/\D/g, "") })} />
+          </Campo>
         </div>
+        {esFactura && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Campo etiqueta="Razón social"><input className="campo" value={f.razonSocial} onChange={(e) => setF({ ...f, razonSocial: e.target.value })} /></Campo>
+            <Campo etiqueta="Dirección fiscal (opcional)"><input className="campo" value={f.direccionFiscal} onChange={(e) => setF({ ...f, direccionFiscal: e.target.value })} /></Campo>
+          </div>
+        )}
 
         <div>
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
