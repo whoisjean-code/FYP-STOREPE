@@ -186,40 +186,38 @@
   /* ---------------------------------------------------------------
      Música de fondo (intro y página) con botón para activar / desactivar
      --------------------------------------------------------------- */
+  /* Música · suena solo durante la intro de FYP STORE y se apaga suave al terminar
+     (pedido de FARID 2026-12-15: sin música de fondo en el resto de la página) */
   function initMusic() {
-    const music = $('#siteMusic'), btn = $('#musicBtn');
-    if (!music || !btn) return;
-    const KEY = 'fyp_musica';
-    let wantOn = true;
-    try { wantOn = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* modo privado */ }
+    const music = $('#siteMusic'), intro = $('#intro');
+    if (!music) return;
+    if (!intro || intro.classList.contains('is-out')) { music.remove(); return; }
+    music.loop = false;
     music.volume = 0.5;
-    const ui = (on) => {
-      btn.classList.toggle('is-on', on);
-      btn.setAttribute('aria-pressed', String(on));
-      btn.setAttribute('aria-label', on ? 'Desactivar música' : 'Activar música');
-      $('.music-txt', btn).textContent = on ? 'Desactivar música' : 'Activar música';
-    };
-    const save = (on) => { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { /* nada */ } };
-    const play = () => {
-      const p = music.play();
-      if (p && p.then) p.then(() => ui(true)).catch(() => ui(false));
-      else ui(true);
-    };
-    ui(false);
-    // El navegador puede bloquear el sonido automático: entonces empieza con el primer toque o tecla
-    const unlock = (e) => {
-      if (e.target.closest && e.target.closest('#musicBtn')) return;
-      if (wantOn && music.paused) play();
-      if (!music.paused || !wantOn) ['pointerdown', 'keydown', 'touchstart'].forEach((t) => document.removeEventListener(t, unlock, true));
-    };
-    if (wantOn) {
-      play();
-      ['pointerdown', 'keydown', 'touchstart'].forEach((t) => document.addEventListener(t, unlock, true));
+    let terminado = false;
+    const EVENTOS = ['pointerdown', 'keydown', 'touchstart'];
+    const quitar = () => EVENTOS.forEach((t) => document.removeEventListener(t, unlock, true));
+    const play = () => { const p = music.play(); if (p && p.catch) p.catch(() => {}); };
+    // El navegador puede bloquear el sonido automático: entonces empieza con el primer toque de la intro
+    function unlock(e) {
+      if (e && e.target && e.target.closest && e.target.closest('#introSkip')) return; // al saltar la intro no suena
+      if (!terminado && music.paused) play();
+      quitar();
     }
-    btn.addEventListener('click', () => {
-      if (music.paused) { wantOn = true; save(true); play(); }
-      else { wantOn = false; save(false); music.pause(); ui(false); }
-    });
+    play();
+    EVENTOS.forEach((t) => document.addEventListener(t, unlock, true));
+    document.addEventListener('fyp:intro-fin', () => {
+      terminado = true;
+      quitar();
+      if (music.paused) { music.remove(); return; }
+      const v0 = music.volume, t0 = performance.now(), DUR = 900;
+      const paso = (t) => {
+        const k = Math.min(1, (t - t0) / DUR);
+        music.volume = v0 * (1 - k);
+        if (k < 1) requestAnimationFrame(paso); else { music.pause(); music.remove(); }
+      };
+      requestAnimationFrame(paso);
+    }, { once: true });
   }
 
   /* Eventos · los videos se reproducen (sin sonido) sólo cuando están a la vista */
@@ -424,6 +422,7 @@
       if (skipped) { show(FYP_MEANINGS[0]); intro.classList.add('is-assembled'); }
       intro.classList.add('is-out');
       document.body.classList.remove('intro-lock');
+      document.dispatchEvent(new Event('fyp:intro-fin'));
       setTimeout(() => intro.remove(), skipped ? 720 : 700);
     }
     $('#introSkip').addEventListener('click', () => finish(true));
