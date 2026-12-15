@@ -1,9 +1,10 @@
 // Web pública: la web estática de FYP Store (raíz del repo) servida por la app,
 // con sus videos y puntos de venta tomados de Supabase (editables en /admin).
 import { createClient } from "@supabase/supabase-js";
-import type { EventoWeb, PuntoVenta, Video } from "@/lib/tipos";
+import type { AnuncioWeb, EventoWeb, PuntoVenta, Video } from "@/lib/tipos";
 import { PLANTILLAS } from "@/lib/plantillas.generado";
 import type { TarifaEnvio } from "@/lib/envios";
+import { anuncioVigente } from "@/lib/anuncios";
 
 export const CABECERAS_HTML = {
   "Content-Type": "text/html; charset=utf-8",
@@ -57,6 +58,20 @@ export async function tarifasEnvio(): Promise<TarifaEnvio[] | null> {
   const { data, error } = await sb.from("tarifas_envio").select("*").eq("activo", true)
     .order("orden").order("departamento").order("ciudad");
   return error ? null : (data as TarifaEnvio[]);
+}
+
+/** Anuncio emergente vigente, null si no hay, o undefined si Supabase no respondió. */
+export async function anuncioWeb(): Promise<AnuncioWeb | null | undefined> {
+  const sb = cliente();
+  if (!sb) return undefined;
+  const { data, error } = await sb.from("anuncios_web").select("*").eq("activo", true)
+    .order("created_at", { ascending: false }).limit(20);
+  return error ? undefined : anuncioVigente(data as AnuncioWeb[]);
+}
+
+/** Anuncio del panel -> formato que entiende app.js (window.FYP_ANUNCIO). */
+export function anuncioPublico(a: AnuncioWeb) {
+  return { id: a.id, titulo: a.titulo, imagen: ruta(a.imagen_url), enlace: a.enlace ?? "", frecuencia: a.frecuencia };
 }
 
 /** Evento del panel -> formato de eventos-calendario.js que entiende app.js. */

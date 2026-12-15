@@ -1391,6 +1391,63 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
+  /* ---------------------------------------------------------------
+     Anuncio emergente (window.FYP_ANUNCIO, de anuncio.js / panel /admin/anuncios)
+     Sale una sola vez cuando el visitante baja por la página: una vez por
+     visita, o una sola vez por persona si el anuncio lo pide (UNA_VEZ)
+     --------------------------------------------------------------- */
+  function initAnuncio() {
+    const A = window.FYP_ANUNCIO;
+    if (!A || !A.imagen || !window.HTMLDialogElement) return;
+    const clave = 'fyp-anuncio-' + (A.id || A.imagen);
+    const almacen = (() => { try { return A.frecuencia === 'UNA_VEZ' ? localStorage : sessionStorage; } catch (_) { return null; } })();
+    try { if (almacen && almacen.getItem(clave)) return; } catch (_) { /* modo privado */ }
+
+    const enlace = String(A.enlace || '').trim();
+    const seguro = /^(https?:\/\/|#|\/|mailto:|tel:)/i.test(enlace) ? enlace : '';
+    const externo = /^https?:\/\//i.test(seguro);
+    const img = `<img src="${esc(A.imagen)}" alt="${esc(A.titulo || 'Anuncio')}" decoding="async">`;
+    const d = document.createElement('dialog');
+    d.className = 'ad-pop';
+    d.setAttribute('aria-label', A.titulo || 'Anuncio');
+    d.innerHTML = `<div class="ad-pop-card">
+        ${seguro ? `<a class="ad-pop-link" href="${esc(seguro)}"${externo ? ' target="_blank" rel="noopener"' : ''}>${img}</a>` : img}
+        <button type="button" class="ad-pop-x" aria-label="Cerrar anuncio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>
+      </div>`;
+    document.body.appendChild(d);
+
+    const cerrar = () => {
+      if (!d.open || d.classList.contains('is-closing')) return;
+      d.classList.add('is-closing');
+      const fin = () => { d.classList.remove('is-closing'); d.close(); };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) fin(); else setTimeout(fin, 220);
+    };
+    d.querySelector('.ad-pop-x').addEventListener('click', cerrar);
+    d.addEventListener('click', (e) => { if (e.target === d) cerrar(); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
+    const link = d.querySelector('.ad-pop-link');
+    if (link && !externo) link.addEventListener('click', () => { d.close(); });
+
+    let listo = false, mostrado = false;
+    const pic = d.querySelector('img');
+    const alCargar = () => { listo = true; revisar(); };
+    if (pic.complete && pic.naturalWidth) listo = true; else pic.addEventListener('load', alCargar, { once: true });
+
+    function revisar() {
+      if (mostrado || !listo) return;
+      if (window.scrollY < Math.max(320, window.innerHeight * 0.55)) return;      // aún no baja lo suficiente
+      if (document.body.classList.contains('intro-lock') || document.querySelector('dialog[open]')) return;
+      mostrado = true;
+      window.removeEventListener('scroll', alBajar);
+      try { if (almacen) almacen.setItem(clave, '1'); } catch (_) { /* modo privado */ }
+      d.showModal();
+      d.querySelector('.ad-pop-x').focus({ preventScroll: true });
+    }
+    let espera = 0;
+    function alBajar() { clearTimeout(espera); espera = setTimeout(revisar, 120); }
+    window.addEventListener('scroll', alBajar, { passive: true });
+  }
+
   function init() {
     runIntro();
     renderMeanings();
@@ -1417,6 +1474,7 @@
     openFromHash();
     window.addEventListener('hashchange', openFromHash);
     initSinPuntoFinal();
+    initAnuncio();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

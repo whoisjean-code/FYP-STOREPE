@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { etiquetaRol, modulosPermitidos, moduloDeRuta, normalizarRol, puede, puedeVerRuta, RUTA_INICIAL, ROLES, soloLectura } from "../lib/permisos.ts";
 
-test("ADMIN ve y edita los 14 módulos", () => {
-  assert.equal(modulosPermitidos("ADMIN").length, 14);
+test("ADMIN ve y edita los 15 módulos", () => {
+  assert.equal(modulosPermitidos("ADMIN").length, 15);
   assert.ok(puede("ADMIN", "usuarios", "eliminar"));
   assert.ok(puede("ADMIN", "ventas", "costos"));
 });
