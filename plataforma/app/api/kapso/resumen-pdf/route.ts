@@ -3,7 +3,8 @@ import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
 import { obtenerSesion } from "@/lib/supabase/sesion";
 import { soloDigitos, telefonoWhatsApp } from "@/lib/kapso";
 import { puede } from "@/lib/permisos";
-import { generarPdfPedido, nombreArchivoPedido, numeroPedido, totalPedido, validarPedido, type Pedido } from "@/lib/resumenPedido";
+import { generarPdfPedido, nombreArchivoPedido, numeroPedido, subtotalPedido, totalPedido, validarPedido, type Pedido } from "@/lib/resumenPedido";
+import { validarComprobante } from "@/lib/pedidosClientes";
 
 // Genera el resumen de pedido en PDF y lo envía por WhatsApp (Kapso) al cliente del chat.
 // Con { vista: true } solo devuelve el PDF para revisarlo antes de enviarlo.
@@ -34,13 +35,23 @@ export async function POST(req: NextRequest) {
   if (!/^[0-9a-f-]{36}$/i.test(convId)) return json({ error: "Elige una conversación." }, 400);
   const v = validarPedido(cuerpo.pedido);
   if (!v.ok) return json({ error: v.error }, 400);
+  const c = validarComprobante(cuerpo.pedido);
+  if (!c.ok) return json({ error: c.error }, 400);
 
   const sb = supabaseAdmin();
   const { data: conv } = await sb.from("kapso_conversaciones").select("id,telefono,phone_number_id").eq("id", convId).maybeSingle();
   if (!conv) return json({ error: "Conversación no encontrada." }, 404);
 
+  // Número único: si ya hay uno en el mismo minuto, se agrega -2, -3…
+  const base0 = numeroPedido();
+  const { data: usados } = await sb.from("pedidos_clientes").select("numero").like("numero", `${base0}%`);
+  const ocupados = new Set((usados ?? []).map((x) => x.numero as string));
+  let numero = base0;
+  for (let k = 2; ocupados.has(numero); k++) numero = `${base0}-${k}`;
+
   const pedido: Pedido = {
-    ...v.pedido, numero: numeroPedido(), fecha: hoyPeru(), telefono: soloDigitos(conv.telefono), atendidoPor: perfil.nombre_completo ?? null,
+    ...v.pedido, numero, fecha: hoyPeru(), telefono: soloDigitos(conv.telefono), atendidoPor: perfil.nombre_completo ?? null,
+    documento: c.comprobante.documento, comprobante: c.comprobante.comprobante_tipo, razonSocial: c.comprobante.razon_social,
   };
   const origen = req.nextUrl.origin;
   const [fyp, marca] = await Promise.all([
@@ -93,14 +104,24 @@ export async function POST(req: NextRequest) {
     return json({ error: `Kapso rechazó el envío${d ? `: ${d}` : ""}. Si pasaron más de 24 h desde el último mensaje del cliente, WhatsApp solo permite plantillas.` }, 502);
   }
 
+  // Guardar el pedido para que el equipo actualice su estado y el asistente pueda consultarlo.
+  const guardado = await sb.from("pedidos_clientes").insert({
+    numero: pedido.numero, conversacion_id: conv.id, telefono: pedido.telefono, cliente: pedido.cliente,
+    ...c.comprobante, items: pedido.items, subtotal: subtotalPedido(pedido), costo_envio: pedido.costoEnvio, total: totalPedido(pedido),
+    entrega: pedido.entrega, destino: pedido.destino, codigo_seguimiento: pedido.codigoSeguimiento, clave_recojo: pedido.clave,
+    medio_pago: pedido.medioPago, estado_pago: pedido.estadoPago === "Pagado" ? "Pagado" : "Pendiente",
+    estado: pedido.codigoSeguimiento ? "ENVIADO" : "RECIBIDO", notas: pedido.notas, atendido_por: pedido.atendidoPor,
+  });
+  const avisoPedido = guardado.error ? ` El PDF se envió, pero el pedido no se guardó para seguimiento: ${guardado.error.message}` : "";
+
   const ahora = new Date().toISOString();
   const contenido = `📄 ${archivo}\n${caption}`;
   const { data: mensaje, error } = await sb.from("kapso_mensajes").insert({
     conversacion_id: conv.id, external_message_id: re.messages?.[0]?.id ?? null, direccion: "SALIENTE", origen: "ASESOR_ERP",
     contenido, enviado_por: perfil.nombre_completo, created_at: ahora,
   }).select("*").single();
-  if (error) return json({ ok: true, numero: pedido.numero, aviso: `Enviado, pero no se pudo guardar en el chat: ${error.message}` });
+  if (error) return json({ ok: true, numero: pedido.numero, aviso: `Enviado, pero no se pudo guardar en el chat: ${error.message}.${avisoPedido}` });
   await sb.from("kapso_conversaciones").update({ ultimo_mensaje: `📄 Resumen de pedido ${pedido.numero}`, ultimo_mensaje_at: ahora, no_leidos: 0 }).eq("id", conv.id);
 
-  return json({ ok: true, numero: pedido.numero, mensaje });
+  return json({ ok: true, numero: pedido.numero, mensaje, ...(avisoPedido ? { aviso: avisoPedido.trim() } : {}) });
 }

@@ -106,7 +106,7 @@ function Catalogo() {
   const [modal, setModal] = useState<Partial<Producto> | null>(null);
   const [guardando, setGuardando] = useState(false);
   if (cargando && !datos) return <Cargando />;
-  // Las columnas de precio para distribuidores llegan con la migración 11.
+  // Las columnas de precio para distribuidores llegan con la migración 14.
   const tienePreciosDist = Boolean(datos?.length && "minimo_cajas_distribuidor" in datos[0]);
 
   async function guardar(e: React.FormEvent) {

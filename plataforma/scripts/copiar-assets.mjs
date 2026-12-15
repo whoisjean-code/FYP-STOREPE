@@ -24,6 +24,8 @@ rmSync(join(publico, "media"), { recursive: true, force: true });
 rmSync(join(publico, "_plantillas"), { recursive: true, force: true });
 // eventos-calendario.js ahora lo sirve una ruta con los eventos del panel.
 rmSync(join(publico, "eventos-calendario.js"), { force: true });
+// tarifas-envio.js también: lo arma una ruta con las tarifas del panel (/admin/envios).
+rmSync(join(publico, "tarifas-envio.js"), { force: true });
 cpSync(join(repo, "assets"), join(publico, "assets"), { recursive: true });
 
 for (const archivo of ["styles.css", "tailwind.css", "app.js", "ubigeo-peru.js"]) {
@@ -32,7 +34,7 @@ for (const archivo of ["styles.css", "tailwind.css", "app.js", "ubigeo-peru.js"]
 // Las plantillas también se incrustan en el código del servidor: así las rutas no
 // dependen de pedirse a sí mismas por HTTP (las vistas previas de Vercel están protegidas).
 const plantillas = {};
-for (const archivo of ["index.html", "popping-jacky.html", "aliados.js", "eventos-calendario.js"]) {
+for (const archivo of ["index.html", "popping-jacky.html", "aliados.js", "eventos-calendario.js", "tarifas-envio.js"]) {
   plantillas[archivo] = readFileSync(join(repo, archivo), "utf8");
 }
 writeFileSync(

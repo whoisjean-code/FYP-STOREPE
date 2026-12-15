@@ -3,6 +3,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { EventoWeb, PuntoVenta, Video } from "@/lib/tipos";
 import { PLANTILLAS } from "@/lib/plantillas.generado";
+import type { TarifaEnvio } from "@/lib/envios";
 
 export const CABECERAS_HTML = {
   "Content-Type": "text/html; charset=utf-8",
@@ -48,6 +49,14 @@ export async function eventosWeb(): Promise<EventoWeb[] | null> {
   if (!sb) return null;
   const { data, error } = await sb.from("eventos_web").select("*").eq("activo", true).order("fecha");
   return error ? null : (data as EventoWeb[]);
+}
+
+export async function tarifasEnvio(): Promise<TarifaEnvio[] | null> {
+  const sb = cliente();
+  if (!sb) return null;
+  const { data, error } = await sb.from("tarifas_envio").select("*").eq("activo", true)
+    .order("orden").order("departamento").order("ciudad");
+  return error ? null : (data as TarifaEnvio[]);
 }
 
 /** Evento del panel -> formato de eventos-calendario.js que entiende app.js. */

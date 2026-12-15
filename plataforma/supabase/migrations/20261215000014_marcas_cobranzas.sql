@@ -1,5 +1,5 @@
 -- =====================================================================
--- Migración 11: multimarca para distribuidores, cobranzas y material
+-- Migración 14: multimarca para distribuidores, cobranzas y material
 --   1. productos: precio de distribuidor por caja y precio sugerido de
 --      reventa por unidad (para marcas distintas a Popping Jacky).
 --   2. dist_pedido_items: productos sueltos (cualquier marca) dentro de un

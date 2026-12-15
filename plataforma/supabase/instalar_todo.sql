@@ -1762,9 +1762,212 @@ begin
 end $$;
 
 
--- >>> migrations/20261215000011_marcas_cobranzas.sql
+-- >>> migrations/20261215000011_tiktok_videos.sql
 -- =====================================================================
--- Migración 11: multimarca para distribuidores, cobranzas y material
+-- Migración 11: videos de TikTok preparados por MARKETING y aprobados
+-- por el ADMIN antes de programarse o publicarse.
+--   * Sin tablas nuevas: reutiliza public.videos_web con ubicacion = 'TIKTOK'
+--     y una columna jsonb "tiktok" (audio, hashtags, fecha propuesta,
+--     chequeo de reglas, estado y nota del administrador).
+--   * El trigger web_requiere_aprobacion (migración 9) ya deja en
+--     aprobado = false todo lo que MARKETING crea o edita.
+--   * Los videos de TikTok nunca se leen desde la web pública.
+-- Idempotente: se puede correr más de una vez.
+-- =====================================================================
+
+-- 1. Nueva ubicación TIKTOK
+do $$
+declare c text;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'public.videos_web'::regclass and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%ubicacion%'
+  loop
+    execute format('alter table public.videos_web drop constraint %I', c);
+  end loop;
+end $$;
+alter table public.videos_web add constraint videos_web_ubicacion_check
+  check (ubicacion in ('PORTADA_HERO','GALERIA_SABORES','FERIAS_EVENTOS','TIKTOK'));
+
+-- 2. Datos propios de TikTok
+alter table public.videos_web add column if not exists tiktok jsonb;
+comment on column public.videos_web.tiktok is
+  'Solo para ubicacion TIKTOK: {audio_tipo, audio_detalle, hashtags, fecha_propuesta, checklist{audio,marca_agua,contacto,precios}, estado BORRADOR|PROGRAMADO|PUBLICADO, enlace_publicado, nota_admin}';
+
+-- 3. La web pública no ve los videos de TikTok
+drop policy if exists "publico_lee_activos" on public.videos_web;
+create policy "publico_lee_activos" on public.videos_web for select to anon, authenticated
+  using (activo and aprobado and ubicacion <> 'TIKTOK');
+
+-- 4. MARKETING no puede marcar un video de TikTok como programado o publicado;
+--    eso lo hace el ADMIN. Si MARKETING lo vuelve a guardar, la nota de
+--    "cambios pedidos" se borra porque el video vuelve a revisión.
+create or replace function public.tiktok_estado_solo_admin()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.ubicacion = 'TIKTOK' and public.mi_rol() = 'MARKETING' then
+    new.tiktok := coalesce(new.tiktok, '{}'::jsonb)
+      || jsonb_build_object(
+           'estado', coalesce(case when tg_op = 'UPDATE' then old.tiktok->>'estado' end, 'BORRADOR'),
+           'enlace_publicado', case when tg_op = 'UPDATE' then old.tiktok->'enlace_publicado' end,
+           'nota_admin', null);
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists tiktok_estado_solo_admin on public.videos_web;
+create trigger tiktok_estado_solo_admin before insert or update on public.videos_web
+  for each row execute function public.tiktok_estado_solo_admin();
+
+
+-- >>> migrations/20261215000012_pedidos_clientes.sql
+-- =====================================================================
+-- Migración 12: pedidos de clientes de WhatsApp (boleta/factura y estado)
+--   pedidos_clientes: se guarda un pedido cada vez que el equipo envía el
+--   "Resumen PDF" desde Chats WhatsApp. El equipo cambia el estado en el panel
+--   y el asistente de Kapso lo consulta en /api/bot/pedidos (solo lectura,
+--   con token, y solo los pedidos del número que escribe).
+-- =====================================================================
+
+create table if not exists public.pedidos_clientes (
+  id                  uuid primary key default gen_random_uuid(),
+  numero              text not null unique,            -- FYP-261215-1035
+  conversacion_id     uuid references public.kapso_conversaciones(id) on delete set null,
+  telefono            text not null,                   -- solo dígitos, como en kapso_conversaciones
+  cliente             text not null,
+  comprobante_tipo    text not null default 'BOLETA' check (comprobante_tipo in ('BOLETA','FACTURA')),
+  documento           text,                            -- DNI (boleta) o RUC 10 / RUC 20 (factura)
+  razon_social        text,                            -- solo factura
+  direccion_fiscal    text,                            -- solo factura (opcional)
+  items               jsonb not null default '[]'::jsonb,
+  subtotal            numeric(12,2) not null default 0 check (subtotal >= 0),
+  costo_envio         numeric(10,2) not null default 0 check (costo_envio >= 0),
+  total               numeric(12,2) not null default 0 check (total >= 0),
+  entrega             text,
+  destino             text,
+  codigo_seguimiento  text,
+  clave_recojo        text,                            -- nunca sale por el asistente
+  medio_pago          text,
+  estado_pago         text not null default 'Pendiente' check (estado_pago in ('Pagado','Pendiente')),
+  estado              text not null default 'RECIBIDO'
+                       check (estado in ('RECIBIDO','PREPARACION','ENVIADO','EN_AGENCIA','ENTREGADO','CANCELADO')),
+  notas               text,
+  atendido_por        text,
+  created_at          timestamptz not null default now(),
+  updated_at          timestamptz not null default now(),
+  constraint pedido_factura_completa check (
+    comprobante_tipo = 'BOLETA'
+    or (documento ~ '^(10|20)[0-9]{9}$' and coalesce(razon_social, '') <> '')),
+  constraint pedido_boleta_dni check (
+    comprobante_tipo = 'FACTURA' or documento is null or documento ~ '^[0-9]{8}$')
+);
+create index if not exists pedidos_clientes_tel_idx on public.pedidos_clientes (telefono, created_at desc);
+create index if not exists pedidos_clientes_conv_idx on public.pedidos_clientes (conversacion_id, created_at desc);
+
+create or replace function public.pedidos_clientes_tocar()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+
+drop trigger if exists trg_pedidos_clientes_tocar on public.pedidos_clientes;
+create trigger trg_pedidos_clientes_tocar before update on public.pedidos_clientes
+  for each row execute function public.pedidos_clientes_tocar();
+
+-- RLS: los mismos que atienden los chats (ADMIN y VENDEDOR).
+alter table public.pedidos_clientes enable row level security;
+drop policy if exists "Equipo gestiona pedidos de clientes" on public.pedidos_clientes;
+create policy "Equipo gestiona pedidos de clientes" on public.pedidos_clientes for all to authenticated
+  using (public.tiene_rol('ADMIN','VENDEDOR')) with check (public.tiene_rol('ADMIN','VENDEDOR'));
+grant select, insert, update, delete on public.pedidos_clientes to authenticated;
+revoke all on public.pedidos_clientes from anon;
+
+
+-- >>> migrations/20261215000013_tarifas_envio.sql
+-- =====================================================================
+-- Migración 13: tarifas de envío por agencia (calculadora de la web)
+--   Una fila por departamento + ciudad + agencia. Se editan en /admin/envios y
+--   la web pública las lee en /tarifas-envio.js para la calculadora "¿Cuánto cuesta
+--   el envío?". Los montos son REFERENCIALES: siempre los confirma un asesor.
+--
+--   Supuesto de tamaño (pedido típico de POPPING JACKY, latas de 240 ml):
+--     · precio_caja  = 1 caja x24 latas ≈ 7 kg, ~33 × 22 × 14 cm → Caja L de Shalom (máx. 10 kg)
+--     · precio_media = hasta 12 latas   ≈ 3.5 kg               → Caja M de Shalom (máx. 5 kg)
+--   Cada caja adicional se cobra a precio_caja_adicional (si está vacío, igual que precio_caja).
+-- =====================================================================
+create table if not exists public.tarifas_envio (
+  id                     uuid primary key default gen_random_uuid(),
+  departamento           text not null,
+  ciudad                 text not null,
+  agencia                text not null check (agencia in ('SHALOM', 'MARVISUR')),
+  precio_media           numeric(10,2) check (precio_media is null or precio_media >= 0),
+  precio_caja            numeric(10,2) check (precio_caja is null or precio_caja >= 0),
+  precio_caja_adicional  numeric(10,2) check (precio_caja_adicional is null or precio_caja_adicional >= 0),
+  tiempo                 text,
+  nota                   text,
+  referencial            boolean not null default true,
+  activo                 boolean not null default true,
+  orden                  integer not null default 0,
+  created_at             timestamptz not null default now(),
+  updated_at             timestamptz not null default now(),
+  constraint tarifas_envio_unica unique (departamento, ciudad, agencia)
+);
+create index if not exists tarifas_envio_dep_idx on public.tarifas_envio (departamento, ciudad);
+
+drop trigger if exists tarifas_envio_updated on public.tarifas_envio;
+create trigger tarifas_envio_updated before update on public.tarifas_envio
+for each row execute function public.tocar_updated_at();
+
+alter table public.tarifas_envio enable row level security;
+drop policy if exists "admin_total" on public.tarifas_envio;
+create policy "admin_total" on public.tarifas_envio for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "publico_lee_activos" on public.tarifas_envio;
+create policy "publico_lee_activos" on public.tarifas_envio
+  for select to anon, authenticated using (activo);
+
+grant select on public.tarifas_envio to anon;
+grant select, insert, update, delete on public.tarifas_envio to authenticated;
+
+-- Datos iniciales: calculadora oficial de Shalom (13-oct-2026, agencia a agencia,
+-- origen Lima). FYP Store despacha desde Huancayo, así que son solo referencia.
+-- Lima/Callao usan la tarifa de la ruta Lima–Huancayo. Arequipa no tenía Caja L en
+-- la fuente: queda vacía (la web dice "te lo cotiza un asesor").
+-- Marvisur no publica tabla por caja: sus filas quedan ocultas y vacías para llenarlas.
+insert into public.tarifas_envio (departamento, ciudad, agencia, precio_media, precio_caja, tiempo, nota, activo, orden) values
+  ('Lima',        'Lima Metropolitana', 'SHALOM', 14, 18, '1 día',     null, true, 10),
+  ('Callao',      'Callao',             'SHALOM', 14, 18, '1 día',     null, true, 20),
+  ('Ayacucho',    'Ayacucho',           'SHALOM', 13, 18, '1 día',     null, true, 30),
+  ('La Libertad', 'Trujillo',           'SHALOM', 14, 19, '1 día',     null, true, 40),
+  ('Arequipa',    'Arequipa',           'SHALOM', 15, null, '2 días',  'Caja de 24 latas: te la cotiza un asesor', true, 50),
+  ('Cajamarca',   'Cajamarca',          'SHALOM', 15, 20, '2 días',    null, true, 60),
+  ('Ucayali',     'Pucallpa',           'SHALOM', 15, 20, '2 días',    null, true, 70),
+  ('Lambayeque',  'Chiclayo',           'SHALOM', 16, 22, '2 días',    null, true, 80),
+  ('Piura',       'Piura',              'SHALOM', 16, 22, '2 días',    null, true, 90),
+  ('Tacna',       'Tacna',              'SHALOM', 16, 22, '2 días',    null, true, 100),
+  ('Cusco',       'Cusco',              'SHALOM', 18, 24, '2 días',    null, true, 110),
+  ('Puno',        'Puno',               'SHALOM', 18, 24, '2 días',    null, true, 120),
+  ('Loreto',      'Iquitos',            'SHALOM', 23, 46, '~10 días (terrestre y fluvial)', null, true, 130),
+  ('Lima',        'Lima Metropolitana', 'MARVISUR', null, null, null, null, false, 10),
+  ('Callao',      'Callao',             'MARVISUR', null, null, null, null, false, 20),
+  ('Ayacucho',    'Ayacucho',           'MARVISUR', null, null, null, null, false, 30),
+  ('La Libertad', 'Trujillo',           'MARVISUR', null, null, null, null, false, 40),
+  ('Arequipa',    'Arequipa',           'MARVISUR', null, null, null, null, false, 50),
+  ('Cajamarca',   'Cajamarca',          'MARVISUR', null, null, null, null, false, 60),
+  ('Ucayali',     'Pucallpa',           'MARVISUR', null, null, null, null, false, 70),
+  ('Lambayeque',  'Chiclayo',           'MARVISUR', null, null, null, null, false, 80),
+  ('Piura',       'Piura',              'MARVISUR', null, null, null, null, false, 90),
+  ('Tacna',       'Tacna',              'MARVISUR', null, null, null, null, false, 100),
+  ('Cusco',       'Cusco',              'MARVISUR', null, null, null, null, false, 110),
+  ('Puno',        'Puno',               'MARVISUR', null, null, null, null, false, 120)
+on conflict (departamento, ciudad, agencia) do nothing;
+
+
+-- >>> migrations/20261215000014_marcas_cobranzas.sql
+-- =====================================================================
+-- Migración 14: multimarca para distribuidores, cobranzas y material
 --   1. productos: precio de distribuidor por caja y precio sugerido de
 --      reventa por unidad (para marcas distintas a Popping Jacky).
 --   2. dist_pedido_items: productos sueltos (cualquier marca) dentro de un

@@ -2,13 +2,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, ExternalLink, FileText, MessageCircle, Search, Send, ShoppingCart, Store, UserPlus } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, Package, MessageCircle, Search, Send, ShoppingCart, Store, UserPlus } from "lucide-react";
 import { Boton, Campo, Cargando, Modal, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import { sb } from "@/lib/consultas";
 import { RUBROS } from "@/lib/tipos";
 import { ultimos9 } from "@/lib/kapso";
 import { ModalResumenPdf } from "@/components/admin/ResumenPedidoPdf";
+import { ModalPedidosChat } from "@/components/admin/PedidosChat";
 
 type Conversacion = {
   id: string; telefono: string; nombre_contacto: string | null; crm_cliente_id: string | null;
@@ -71,6 +72,7 @@ export function ChatsWhatsApp() {
   const [busca, setBusca] = useState("");
   const [modalCrm, setModalCrm] = useState(false);
   const [modalPdf, setModalPdf] = useState(false);
+  const [modalPedidos, setModalPedidos] = useState(false);
   const fondo = useRef<HTMLDivElement>(null);
   const selRef = useRef<string | null>(null);
   selRef.current = selId;
@@ -211,6 +213,9 @@ export function ChatsWhatsApp() {
                     <FileText className="h-3.5 w-3.5" /> Resumen PDF
                   </Boton>
                 )}
+                <Boton variante="secundario" className="shrink-0 !px-3 !py-1.5 !text-xs" onClick={() => setModalPedidos(true)}>
+                  <Package className="h-3.5 w-3.5" /> Pedidos
+                </Boton>
                 <a href={URL_KAPSO} target="_blank" rel="noopener"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                   <ExternalLink className="h-3.5 w-3.5" /> Abrir en Kapso
@@ -258,6 +263,9 @@ export function ChatsWhatsApp() {
         <ModalResumenPdf abierto={modalPdf} conversacionId={sel.id} cliente={sel.crm_clientes?.nombre_negocio ?? sel.nombre_contacto ?? ""}
           destino={sel.crm_clientes?.distrito ?? null} onCerrar={() => setModalPdf(false)}
           onEnviado={(m) => { if (m) setMensajes((xs) => (xs.some((x) => x.id === m.id) ? xs : [...xs, m])); }} />
+      )}
+      {sel && (
+        <ModalPedidosChat abierto={modalPedidos} conversacionId={sel.id} puedeEditar={can("chats", "crear")} onCerrar={() => setModalPedidos(false)} />
       )}
       {sel && <ModalGuardarCrm abierto={modalCrm} conv={sel} onCerrar={() => setModalCrm(false)} onGuardado={cargarConvs} />}
     </div>

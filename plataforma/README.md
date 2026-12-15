@@ -94,6 +94,7 @@ Los 4 gastos de ejemplo (publicidad, boleta electrónica, roll screen, volantes)
 - Lo que subas desde el panel va al bucket `media` de Supabase Storage (máx. 50 MB por archivo en el plan gratis).
   Al borrar un video o un punto de venta desde el panel, su archivo también se borra de Storage.
 - Videos externos: enlaces de YouTube (incluye Shorts), TikTok e Instagram Reels se muestran incrustados.
+- Videos de TikTok (`/admin/videos/tiktok`, migración 11): MARKETING sube el video con título, descripción, hashtags, audio, portada, fecha propuesta y el chequeo de reglas (audio sin derechos, sin marcas de agua, sin QR/teléfonos/correos/enlaces, sin precios); queda pendiente hasta que el ADMIN lo aprueba o pide cambios. El ADMIN marca después «programado» y «publicado». Se guardan en `videos_web` con `ubicacion = 'TIKTOK'` (sin tablas nuevas) y la web pública nunca los lee. No llama a ninguna API de TikTok.
 
 ## Roles y permisos (RBAC)
 

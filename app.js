@@ -850,32 +850,60 @@
      --------------------------------------------------------------- */
   const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
   const placeOf = (p) => [p.dist, p.prov !== p.dist ? p.prov : '', p.dep].filter(Boolean).join(' · ');
+  const MAPS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>';
+  const PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const initials = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const mapsBtn = (url) => url
+    ? `<a class="pv-btn pv-btn-maps" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Abrir en Google Maps">${MAPS_SVG}<span>Google Maps</span></a>`
+    : '';
   function pvCard(p) {
     if (p.type === 'hq') return `
       <article class="pv pv-hq">
-        <div class="pv-logo pv-logo-dark"><img src="${p.logo}" alt="Logo de FYP Store" loading="lazy"></div>
-        <div class="pv-top"><span class="pv-badge pv-badge-dark">★ ${esc(p.label)}</span></div>
-        <h3>${esc(p.name)}</h3>
-        <p class="pv-place">${PIN_SVG}${esc(p.line1)}</p>
-        <a class="pv-map" href="${p.maps}" target="_blank" rel="noopener">Ver en Google Maps →</a>
+        <div class="pv-head">
+          <div class="pv-logo pv-logo-dark"><img src="${esc(p.logo)}" alt="Logo de FYP Store" loading="lazy"></div>
+          <div class="pv-id">
+            <span class="pv-badge pv-badge-dark">★ ${esc(p.label)}</span>
+            <h3>${esc(p.name)}</h3>
+          </div>
+        </div>
+        <div class="pv-body"><p class="pv-place">${PIN_SVG}<span>${esc(p.line1)}</span></p></div>
+        <div class="pv-foot">${mapsBtn(p.maps)}</div>
       </article>`;
     if (p.type === 'store') return `
       <article class="pv pv-store">
-        ${p.logo ? `<div class="pv-logo"><img src="${esc(p.logo)}" alt="Logo de ${esc(p.name)}" loading="lazy"></div>` : ''}
-        <div class="pv-top"><span class="pv-badge">✓ ${esc(p.label)}</span></div>
-        <h3>${esc(p.name)}</h3>
-        <p class="pv-place">${PIN_SVG}${esc(placeOf(p))}</p>
-        ${p.rubro ? `<p><strong>Rubro:</strong> ${esc(p.rubro)}</p>` : ''}
-        ${p.line1 ? `<p>${esc(p.line1)}</p>` : ''}${p.line3 ? `<p>${esc(p.line3)}</p>` : ''}
-        ${p.maps ? `<a class="pv-map" href="${esc(p.maps)}" target="_blank" rel="noopener">Ver en Google Maps →</a>` : ''}
+        <div class="pv-head">
+          <div class="pv-logo">${p.logo
+            ? `<img src="${esc(p.logo)}" alt="Logo de ${esc(p.name)}" loading="lazy">`
+            : `<span class="pv-initials" aria-hidden="true">${esc(initials(p.name))}</span>`}</div>
+          <div class="pv-id">
+            <span class="pv-badge">✓ ${esc(p.label)}</span>
+            <h3>${esc(p.name)}</h3>
+          </div>
+        </div>
+        <div class="pv-body">
+          <p class="pv-place">${PIN_SVG}<span>${esc(placeOf(p))}</span></p>
+          ${p.line1 ? `<p class="pv-addr">${esc(p.line1)}</p>` : ''}
+          ${p.rubro ? `<p class="pv-addr"><strong>Rubro:</strong> ${esc(p.rubro)}</p>` : ''}
+          ${p.line3 ? `<p class="pv-addr">${esc(p.line3)}</p>` : ''}
+        </div>
+        <div class="pv-foot">${mapsBtn(p.maps)}</div>
       </article>`;
     return `
       <article class="pv pv-open">
-        <div class="pv-top"><span class="pv-badge pv-badge-open">Espacio disponible</span></div>
-        <h3>${esc(p.name)}</h3>
-        <p class="pv-place">${PIN_SVG}${esc(p.where)}</p>
-        <p>Espacio disponible para un nuevo punto de venta oficial en esta zona.</p>
-        <a class="pv-map" href="${waLink(WA_MSG.directorio)}" target="_blank" rel="noopener">➕ Sumar mi negocio →</a>
+        <div class="pv-head">
+          <div class="pv-logo pv-logo-empty">${PLUS_SVG}</div>
+          <div class="pv-id">
+            <span class="pv-badge pv-badge-open">Espacio disponible</span>
+            <h3>${esc(p.name)}</h3>
+          </div>
+        </div>
+        <div class="pv-body">
+          <p class="pv-place">${PIN_SVG}<span>${esc(p.where)}</span></p>
+          <p class="pv-addr">Tu negocio puede ser el punto de venta oficial de esta zona.</p>
+        </div>
+        <div class="pv-foot">
+          <a class="pv-btn pv-btn-join" href="${waLink(WA_MSG.directorio)}" target="_blank" rel="noopener">${PLUS_SVG}<span>Sumar mi negocio</span></a>
+        </div>
       </article>`;
   }
   function renderPoints(f = {}) {
@@ -889,7 +917,7 @@
     const open = has
       ? [{ type: 'open', name: 'Tu negocio aquí', where: [f.dist, f.prov && f.prov !== f.dist ? f.prov : '', f.dep].filter(Boolean).join(' · ') }]
       : ESPACIOS.filter((d) => !POINTS.some((p) => norm(p.dep) === norm(d)))
-          .map((d) => ({ type: 'open', name: 'Punto Oficial Autorizado disponible', where: d }));
+          .map((d) => ({ type: 'open', name: 'Punto Oficial Autorizado', where: d }));
     grid.innerHTML = [...list, ...open].map(pvCard).join('');
     const c = $('#pvCount');
     if (c) {
@@ -898,6 +926,108 @@
       c.textContent = n ? `${n} punto${n > 1 ? 's' : ''} de venta${where}` : `Aún no hay puntos de venta${where}. ¡Puede ser el tuyo!`;
     }
   }
+  /* ---------------------------------------------------------------
+     Calculadora de envío por agencia (#envios)
+     Tarifas en window.FYP_TARIFAS_ENVIO (tarifas-envio.js, editable en /admin/envios).
+     media = hasta 12 latas · caja = 1 caja x24 (~7 kg); cada caja extra cuesta
+     cajaAdicional (o lo mismo que la primera si no tiene precio propio).
+     --------------------------------------------------------------- */
+  function initEnvios() {
+    const dep = $('#shipDep'), city = $('#shipCity'), qty = $('#shipQty');
+    const box = $('#shipAgencies'), pills = $('#shipPills'), out = $('#shipResult');
+    if (!dep || !city || !qty || !out) return;
+    const TARIFAS = Array.isArray(window.FYP_TARIFAS_ENVIO) ? window.FYP_TARIFAS_ENVIO : [];
+    const num = (v) => (v === null || v === undefined || v === '' || !isFinite(Number(v)) ? null : Number(v));
+    const OTRA = '__otra__';
+    const KG_CAJA = 7;
+    let agencia = '';
+
+    const deps = Array.from(new Set([...Object.keys(window.FYP_UBIGEO || {}), ...TARIFAS.map((t) => t.departamento)]))
+      .sort((a, b) => a.localeCompare(b, 'es'));
+    dep.innerHTML = '<option value="">Elige tu departamento</option>' + deps.map((d) => `<option>${esc(d)}</option>`).join('');
+    const cantidades = [['media', 'Hasta 12 latas']];
+    for (let n = 1; n <= 10; n++) cantidades.push([String(n), n === 1 ? '1 caja (24 latas)' : n === 4 ? '4 cajas · Pack distribuidor' : `${n} cajas (${n * 24} latas)`]);
+    qty.innerHTML = cantidades.map(([v, l]) => `<option value="${v}"${v === '1' ? ' selected' : ''}>${l}</option>`).join('');
+
+    const filas = () => TARIFAS.filter((t) => t.departamento === dep.value && t.ciudad === city.value);
+
+    const cotizar = (t) => {
+      if (qty.value === 'media') {
+        const p = num(t.media);
+        return p === null ? null : { total: p, detalle: 'hasta 12 latas (~3.5 kg)' };
+      }
+      const n = Math.max(1, parseInt(qty.value, 10) || 1);
+      const primera = num(t.caja);
+      if (primera === null) return null;
+      const extra = num(t.cajaAdicional) ?? primera;
+      return { total: Math.round((primera + extra * (n - 1)) * 100) / 100, detalle: `${n} ${n === 1 ? 'caja' : 'cajas'} x24 (~${n * KG_CAJA} kg)` };
+    };
+
+    const pedidoTxt = () => qty.value === 'media' ? 'hasta 12 latas' : `${qty.value} ${qty.value === '1' ? 'caja' : 'cajas'} x24`;
+    const destinoTxt = () => (city.value && city.value !== OTRA ? `${city.value}, ${dep.value}` : dep.value);
+    const waBtn = (texto, label) => `<a class="btn btn-gold" href="${waLink(texto)}" target="_blank" rel="noopener"><span>${label}</span><span class="btn-ico" aria-hidden="true">${WA_SVG}</span></a>`;
+    const preguntar = () => waBtn(`Hola FYP Store, quiero cotizar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt() || '[mi ciudad]'}. ¿Cuánto costaría por Shalom o Marvisur?`, 'Cotizar con un asesor');
+
+    function pintar() {
+      out.classList.remove('is-ready');
+      if (!dep.value) {
+        out.innerHTML = '<p class="ship-empty">Elige tu departamento para ver el costo de envío.</p>';
+        return;
+      }
+      const opciones = city.value === OTRA ? [] : filas();
+      if (!city.value || !opciones.length) {
+        const local = dep.value === 'Junín' ? '<p class="ship-empty">En Huancayo y El Tambo hacemos delivery local el mismo día.</p>' : '';
+        out.innerHTML = `${local}<p class="ship-msg">Aún no tenemos una tarifa cargada para ${esc(destinoTxt())}.</p><p class="ship-empty">Escríbenos y te cotizamos el envío al momento.</p>${preguntar()}`;
+        return;
+      }
+      const t = opciones.find((o) => o.agencia === agencia) || opciones[0];
+      const c = cotizar(t);
+      if (!c) {
+        out.innerHTML = `<p class="ship-msg">${esc(t.nota || 'Este envío te lo cotiza un asesor.')}</p><p class="ship-empty">${esc(t.agencia)} · ${esc(destinoTxt())}</p>${preguntar()}`;
+        return;
+      }
+      out.classList.add('is-ready');
+      const ref = t.referencial !== false;
+      const msg = `Hola FYP Store, quiero confirmar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt()} por ${t.agencia}. En la web sale ${soles(c.total)}${ref ? ' (referencial)' : ''}.`;
+      out.innerHTML = `
+        <span class="ship-kicker">Envío por ${esc(t.agencia)}</span>
+        <p class="ship-price">${soles(c.total)}<small>${ref ? 'aprox.' : ''}</small></p>
+        <p class="ship-meta"><span>Destino: <b>${esc(destinoTxt())}</b></span>${t.tiempo ? `<span>Tiempo: <b>${esc(t.tiempo)}</b></span>` : ''}<span>Pedido: <b>${esc(c.detalle)}</b></span></p>
+        ${ref ? '<span class="ship-ref">Costo referencial · lo confirma un asesor</span>' : ''}
+        ${t.nota ? `<p class="ship-meta">${esc(t.nota)}</p>` : ''}
+        ${waBtn(msg, 'Confirmar con un asesor')}`;
+    }
+
+    function pintarAgencias() {
+      const opciones = city.value && city.value !== OTRA ? filas() : [];
+      box.hidden = !opciones.length;
+      if (!opciones.some((o) => o.agencia === agencia)) agencia = opciones[0] ? opciones[0].agencia : '';
+      pills.innerHTML = opciones.map((o) => {
+        const c = cotizar(o);
+        return `<button type="button" class="ship-pill" data-agencia="${esc(o.agencia)}" aria-pressed="${o.agencia === agencia}">${esc(o.agencia)}<small>${c ? soles(c.total) : 'cotizar'}</small></button>`;
+      }).join('');
+      pintar();
+    }
+
+    dep.addEventListener('change', () => {
+      const ciudades = Array.from(new Set(TARIFAS.filter((t) => t.departamento === dep.value).map((t) => t.ciudad)));
+      city.innerHTML = ciudades.map((c) => `<option>${esc(c)}</option>`).join('') +
+        `<option value="${OTRA}">${ciudades.length ? 'Otra ciudad' : 'Mi ciudad no aparece'}</option>`;
+      city.disabled = !dep.value;
+      if (!dep.value) city.innerHTML = '';
+      pintarAgencias();
+    });
+    city.addEventListener('change', pintarAgencias);
+    qty.addEventListener('change', pintarAgencias);
+    pills.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-agencia]');
+      if (!b) return;
+      agencia = b.dataset.agencia;
+      pintarAgencias();
+    });
+    pintar();
+  }
+
   function initPoints() {
     if (!$('#pvGrid')) return;
     const sDep = $('#pvDep'), sProv = $('#pvProv'), sDist = $('#pvDist'), reset = $('#pvReset');
@@ -1190,6 +1320,7 @@
     renderFlavors();
     Calc.render();
     initPoints();
+    initEnvios();
     renderFaq();
     initChrome();      // después de render (observa .reveal creados)
     initModals();

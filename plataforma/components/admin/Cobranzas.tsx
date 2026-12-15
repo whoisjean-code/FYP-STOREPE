@@ -50,7 +50,7 @@ export function Cobranzas() {
   }, [datos, orden]);
 
   if (cargando && !datos) return <Cargando />;
-  if (error || !datos) return <p className="text-rose-600">No se pudieron cargar las cobranzas: {error}. ¿Ya se aplicó la migración 11?</p>;
+  if (error || !datos) return <p className="text-rose-600">No se pudieron cargar las cobranzas: {error}. ¿Ya se aplicó la migración 14?</p>;
 
   const total = grupos.reduce((a, g) => a + g.total, 0);
   const vencidos = grupos.filter((g) => g.dias > 7);

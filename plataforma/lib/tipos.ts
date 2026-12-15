@@ -3,7 +3,7 @@ export type Producto = {
   fabricante: string | null; categoria: string; presentacion: string | null; descripcion: string | null;
   color_hex: string; unidades_por_caja: number; imagen_url: string | null; stock_inicial: number;
   stock_minimo: number | null; incluido_en_pack4: boolean; orden: number; activo: boolean;
-  /** Migración 11: precios para distribuidores (null → escala DISTRIBUIDOR / UNIDAD) */
+  /** Migración 14: precios para distribuidores (null → escala DISTRIBUIDOR / UNIDAD) */
   precio_distribuidor_caja?: number | null; precio_sugerido_unidad?: number | null; minimo_cajas_distribuidor?: number;
 };
 
@@ -109,7 +109,9 @@ export type Video = {
   id: string; titulo: string; descripcion: string | null; etiqueta: string | null;
   tipo_fuente: "ARCHIVO_MP4" | "URL_EXTERNA"; video_url: string; video_path: string | null;
   thumbnail_url: string | null; thumbnail_path: string | null;
-  ubicacion: "PORTADA_HERO" | "GALERIA_SABORES" | "FERIAS_EVENTOS"; orden: number; activo: boolean; aprobado?: boolean;
+  ubicacion: "PORTADA_HERO" | "GALERIA_SABORES" | "FERIAS_EVENTOS" | "TIKTOK"; orden: number; activo: boolean; aprobado?: boolean;
+  /** Solo para ubicacion TIKTOK (ver lib/tiktok.ts). */
+  tiktok?: import("./tiktok.ts").DatosTikTok | null;
 };
 
 export type EventoWeb = {
@@ -128,6 +130,7 @@ export const UBICACIONES: Record<Video["ubicacion"], string> = {
   PORTADA_HERO: "Portada Hero (no se muestra en la web actual)",
   GALERIA_SABORES: "página Popping Jacky",
   FERIAS_EVENTOS: "portada",
+  TIKTOK: "TikTok (no se muestra en la web)",
 };
 export const TIPOS_COSTO: Record<Gasto["tipo_costo"], string> = {
   FISICO: "Nivel A · Costo físico",
