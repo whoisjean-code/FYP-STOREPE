@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
 import { soloDigitos, ultimos9 } from "@/lib/kapso";
+import { demasiadosIntentos, ipDeSolicitud, limitador, REGLAS } from "@/lib/seguridad/limite";
 import { respuestaParaBot, type PedidoParaBot } from "@/lib/pedidosClientes";
 
 // Estado de pedido para el asistente de WhatsApp (Kapso). Solo lectura.
@@ -45,15 +46,30 @@ async function consultar(telefonoCrudo: unknown, numeroCrudo: unknown) {
   return json(respuestaParaBot(propios));
 }
 
+/** Límite por IP: pocos tokens incorrectos y un tope de consultas por minuto. */
+function revisarLimite(req: NextRequest): Response | null {
+  const ip = ipDeSolicitud(req.headers);
+  const malos = limitador.estado(`bot-malo:${ip}`, REGLAS.credencialMala);
+  if (!malos.permitido) return demasiadosIntentos(malos);
+  if (!tokenValido(req)) {
+    limitador.intentar(`bot-malo:${ip}`, REGLAS.credencialMala);
+    return json({ error: "No autorizado" }, 401);
+  }
+  const trafico = limitador.intentar(`bot:${ip}`, REGLAS.bot);
+  return trafico.permitido ? null : demasiadosIntentos(trafico);
+}
+
 export async function POST(req: NextRequest) {
-  if (!tokenValido(req)) return json({ error: "No autorizado" }, 401);
+  const bloqueo = revisarLimite(req);
+  if (bloqueo) return bloqueo;
   if (!supabaseAdminConfigurado()) return json({ error: "Falta SUPABASE_SERVICE_ROLE_KEY en el servidor." }, 500);
   const cuerpo = (await req.json().catch(() => ({}))) as { telefono?: unknown; numero?: unknown };
   return consultar(cuerpo.telefono, cuerpo.numero);
 }
 
 export async function GET(req: NextRequest) {
-  if (!tokenValido(req)) return json({ error: "No autorizado" }, 401);
+  const bloqueo = revisarLimite(req);
+  if (bloqueo) return bloqueo;
   if (!supabaseAdminConfigurado()) return json({ error: "Falta SUPABASE_SERVICE_ROLE_KEY en el servidor." }, 500);
   return consultar(req.nextUrl.searchParams.get("telefono"), req.nextUrl.searchParams.get("numero"));
 }

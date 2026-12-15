@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
+import { demasiadosIntentos, ipDeSolicitud, limitador, REGLAS } from "@/lib/seguridad/limite";
 import { eventoDeMensaje, extraerMensajes, mismoTelefono, type MensajeKapso } from "@/lib/kapso";
 
 // Webhook de Kapso: recibe los mensajes de WhatsApp y los guarda en la bandeja del panel.
@@ -60,7 +61,16 @@ async function guardar(sb: SupabaseClient, m: MensajeKapso) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!secretoValido(req)) return json({ error: "No autorizado" }, 401);
+  // Límite por IP: pocos intentos con secreto incorrecto y un tope amplio para el tráfico normal.
+  const ip = ipDeSolicitud(req.headers);
+  const malos = limitador.estado(`webhook-malo:${ip}`, REGLAS.credencialMala);
+  if (!malos.permitido) return demasiadosIntentos(malos);
+  if (!secretoValido(req)) {
+    limitador.intentar(`webhook-malo:${ip}`, REGLAS.credencialMala);
+    return json({ error: "No autorizado" }, 401);
+  }
+  const trafico = limitador.intentar(`webhook:${ip}`, REGLAS.webhook);
+  if (!trafico.permitido) return demasiadosIntentos(trafico);
   if (!supabaseAdminConfigurado()) return json({ error: "Falta SUPABASE_SERVICE_ROLE_KEY en el servidor." }, 500);
 
   const evento = req.headers.get("x-webhook-event");

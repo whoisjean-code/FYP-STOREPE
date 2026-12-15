@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { exigirAdmin } from "@/lib/supabase/sesion";
+import { demasiadosIntentos, limitador, REGLAS } from "@/lib/seguridad/limite";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ export async function POST(req: NextRequest) {
   const { email } = await req.json().catch(() => ({ email: "" }));
   const correo = String(email ?? "").trim().toLowerCase();
   if (!correo) return NextResponse.json({ error: "Falta el correo." }, { status: 400 });
+  const limite = limitador.intentar(`recuperar:${a.perfil.id}`, REGLAS.recuperarClave);
+  if (!limite.permitido) return demasiadosIntentos(limite, "Enviaste muchos correos de restablecimiento. Espera unos minutos.");
 
   // Cliente sin sesión y con flujo "implicit": el enlace funciona en el
   // dispositivo del usuario aunque lo haya pedido el administrador.

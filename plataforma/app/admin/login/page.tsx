@@ -3,7 +3,6 @@ import { CampoClave } from "@/components/CampoClave";
 import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import clsx from "clsx";
-import { supabaseNavegador } from "@/lib/supabase/client";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -28,10 +27,18 @@ export default function Login() {
     e.preventDefault();
     setCargando(true);
     setError(null);
-    const { error } = await supabaseNavegador().auth.signInWithPassword({ email: email.trim(), password: clave });
-    if (error) {
-      setError(/invalid/i.test(error.message) ? "Correo o contraseña incorrectos."
-        : /banned/i.test(error.message) ? "Tu cuenta está suspendida. Habla con el administrador de FYP Store." : error.message);
+    // El login pasa por el servidor (/api/auth/login), que limita los intentos fallidos.
+    const r = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), password: clave }),
+    }).catch(() => null);
+    if (!r || !r.ok) {
+      const datos = (await r?.json().catch(() => ({}))) as { error?: string; reintentar_en_seg?: number } | undefined;
+      const minutos = datos?.reintentar_en_seg ? Math.ceil(datos.reintentar_en_seg / 60) : 0;
+      setError(!r ? "No se pudo conectar. Revisa tu internet."
+        : r.status === 429 && minutos ? `Demasiados intentos fallidos. Vuelve a intentar en ${minutos} min.`
+        : datos?.error ?? "No se pudo iniciar sesión.");
       setCargando(false);
       return;
     }

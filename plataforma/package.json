@@ -8,12 +8,14 @@
     "prebuild": "node scripts/copiar-assets.mjs",
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/verificar-secretos.mjs",
     "start": "next start",
     "pretypecheck": "node scripts/copiar-assets.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "crear-admin": "node scripts/crear-admin.mjs",
-    "sql:unir": "node scripts/unir-sql.mjs"
+    "sql:unir": "node scripts/unir-sql.mjs",
+    "verificar-secretos": "node scripts/verificar-secretos.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
