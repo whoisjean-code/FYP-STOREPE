@@ -6,7 +6,7 @@ export const ROLES = ["ADMIN", "VENDEDOR", "INVERSOR", "MARKETING", "DISTRIBUIDO
 export type Rol = (typeof ROLES)[number];
 
 export const MODULOS = [
-  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "material", "envios", "distribuidor", "usuarios",
+  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "anuncios", "material", "envios", "distribuidor", "usuarios",
 ] as const;
 export type Modulo = (typeof MODULOS)[number];
 
@@ -26,6 +26,7 @@ export const RUTAS: Record<Modulo, string> = {
   videos: "/admin/videos",
   puntos_venta: "/admin/puntos-venta",
   eventos: "/admin/eventos",
+  anuncios: "/admin/anuncios",
   material: "/admin/material",
   envios: "/admin/envios",
   distribuidor: "/admin/distribuidor",
@@ -43,6 +44,7 @@ export const NOMBRES_MODULO: Record<Modulo, string> = {
   videos: "Videos Web",
   puntos_venta: "Puntos de Venta Web",
   eventos: "Eventos Web",
+  anuncios: "Anuncio Web",
   material: "Material Distribuidores",
   envios: "Tarifas de Envío",
   distribuidor: "Mi Distribución",
@@ -61,7 +63,7 @@ export const DESCRIPCION_ROL: Record<Rol, string> = {
   ADMIN: "Gerencia / dueño. Acceso total, precios, liquidación de lotes y usuarios.",
   VENDEDOR: "Ventas y reparto en Huancayo / Junín. Registra ventas y degustaciones, responde chats de WhatsApp y pide correcciones, sin ver costos.",
   INVERSOR: "Socio inversionista. Solo lectura de sus lotes asignados.",
-  MARKETING: "Marketing / CMS. Gestiona videos, puntos de venta y eventos de la web; sus cambios salen tras la aprobación del administrador. Sin costos ni ventas.",
+  MARKETING: "Marketing / CMS. Gestiona videos, puntos de venta, eventos y el anuncio de la web; sus cambios salen tras la aprobación del administrador. Sin costos ni ventas.",
   DISTRIBUIDOR: "Distribuidor B2B. Hace pedidos del Pack Distribuidor y sigue su estado, escribe al administrador, descarga boletas, facturas y material de venta. Solo ve sus tiendas asignadas, sin costos internos.",
 };
 
@@ -85,6 +87,7 @@ export const MATRIZ: Record<Rol, Partial<Record<Modulo, Accion[]>>> = {
     videos: CRUD,
     puntos_venta: CRUD,
     eventos: CRUD,
+    anuncios: CRUD, // anuncio emergente de la web, con aprobación del ADMIN
     material: CRUD, // material de venta para distribuidores, con aprobación del ADMIN
     crm: ["ver"],
   },

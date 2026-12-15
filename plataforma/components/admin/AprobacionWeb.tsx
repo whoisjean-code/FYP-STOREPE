@@ -7,7 +7,7 @@ import { sb } from "@/lib/consultas";
 
 // Lo que crea o edita alguien de MARKETING queda con aprobado = false (trigger en Supabase)
 // y no se publica hasta que un ADMIN lo aprueba.
-type TablaWeb = "videos_web" | "puntos_venta_web" | "eventos_web" | "dist_material";
+type TablaWeb = "videos_web" | "puntos_venta_web" | "eventos_web" | "anuncios_web" | "dist_material";
 type Fila = { id: string; aprobado?: boolean };
 
 export const pendiente = (x: Fila) => x.aprobado === false;

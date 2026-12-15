@@ -118,6 +118,10 @@ export type EventoWeb = {
   id: string; fecha: string; fecha_fin: string | null; hora: string | null; nombre: string; tipo: string | null;
   lugar: string | null; ciudad: string | null; mapa: string | null; nota: string | null; activo: boolean; aprobado?: boolean;
 };
+export type AnuncioWeb = {
+  id: string; titulo: string; imagen_url: string; imagen_path: string | null; enlace: string | null;
+  desde: string | null; hasta: string | null; frecuencia: "VISITA" | "UNA_VEZ"; activo: boolean; aprobado?: boolean; created_at: string;
+};
 export const TIPOS_EVENTO = ["Feria", "Activación", "Degustación", "Fiesta", "Evento universitario", "Evento corporativo"] as const;
 
 export const CANALES = ["Público Directo El Tambo", "Pack 4 Sabores", "Tienda Aliada / Mayorista", "Feria / Evento"] as const;
