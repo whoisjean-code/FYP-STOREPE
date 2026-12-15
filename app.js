@@ -926,6 +926,108 @@
       c.textContent = n ? `${n} punto${n > 1 ? 's' : ''} de venta${where}` : `Aún no hay puntos de venta${where}. ¡Puede ser el tuyo!`;
     }
   }
+  /* ---------------------------------------------------------------
+     Calculadora de envío por agencia (#envios)
+     Tarifas en window.FYP_TARIFAS_ENVIO (tarifas-envio.js, editable en /admin/envios).
+     media = hasta 12 latas · caja = 1 caja x24 (~7 kg); cada caja extra cuesta
+     cajaAdicional (o lo mismo que la primera si no tiene precio propio).
+     --------------------------------------------------------------- */
+  function initEnvios() {
+    const dep = $('#shipDep'), city = $('#shipCity'), qty = $('#shipQty');
+    const box = $('#shipAgencies'), pills = $('#shipPills'), out = $('#shipResult');
+    if (!dep || !city || !qty || !out) return;
+    const TARIFAS = Array.isArray(window.FYP_TARIFAS_ENVIO) ? window.FYP_TARIFAS_ENVIO : [];
+    const num = (v) => (v === null || v === undefined || v === '' || !isFinite(Number(v)) ? null : Number(v));
+    const OTRA = '__otra__';
+    const KG_CAJA = 7;
+    let agencia = '';
+
+    const deps = Array.from(new Set([...Object.keys(window.FYP_UBIGEO || {}), ...TARIFAS.map((t) => t.departamento)]))
+      .sort((a, b) => a.localeCompare(b, 'es'));
+    dep.innerHTML = '<option value="">Elige tu departamento</option>' + deps.map((d) => `<option>${esc(d)}</option>`).join('');
+    const cantidades = [['media', 'Hasta 12 latas']];
+    for (let n = 1; n <= 10; n++) cantidades.push([String(n), n === 1 ? '1 caja (24 latas)' : n === 4 ? '4 cajas · Pack distribuidor' : `${n} cajas (${n * 24} latas)`]);
+    qty.innerHTML = cantidades.map(([v, l]) => `<option value="${v}"${v === '1' ? ' selected' : ''}>${l}</option>`).join('');
+
+    const filas = () => TARIFAS.filter((t) => t.departamento === dep.value && t.ciudad === city.value);
+
+    const cotizar = (t) => {
+      if (qty.value === 'media') {
+        const p = num(t.media);
+        return p === null ? null : { total: p, detalle: 'hasta 12 latas (~3.5 kg)' };
+      }
+      const n = Math.max(1, parseInt(qty.value, 10) || 1);
+      const primera = num(t.caja);
+      if (primera === null) return null;
+      const extra = num(t.cajaAdicional) ?? primera;
+      return { total: Math.round((primera + extra * (n - 1)) * 100) / 100, detalle: `${n} ${n === 1 ? 'caja' : 'cajas'} x24 (~${n * KG_CAJA} kg)` };
+    };
+
+    const pedidoTxt = () => qty.value === 'media' ? 'hasta 12 latas' : `${qty.value} ${qty.value === '1' ? 'caja' : 'cajas'} x24`;
+    const destinoTxt = () => (city.value && city.value !== OTRA ? `${city.value}, ${dep.value}` : dep.value);
+    const waBtn = (texto, label) => `<a class="btn btn-gold" href="${waLink(texto)}" target="_blank" rel="noopener"><span>${label}</span><span class="btn-ico" aria-hidden="true">${WA_SVG}</span></a>`;
+    const preguntar = () => waBtn(`Hola FYP Store, quiero cotizar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt() || '[mi ciudad]'}. ¿Cuánto costaría por Shalom o Marvisur?`, 'Cotizar con un asesor');
+
+    function pintar() {
+      out.classList.remove('is-ready');
+      if (!dep.value) {
+        out.innerHTML = '<p class="ship-empty">Elige tu departamento para ver el costo de envío.</p>';
+        return;
+      }
+      const opciones = city.value === OTRA ? [] : filas();
+      if (!city.value || !opciones.length) {
+        const local = dep.value === 'Junín' ? '<p class="ship-empty">En Huancayo y El Tambo hacemos delivery local el mismo día.</p>' : '';
+        out.innerHTML = `${local}<p class="ship-msg">Aún no tenemos una tarifa cargada para ${esc(destinoTxt())}.</p><p class="ship-empty">Escríbenos y te cotizamos el envío al momento.</p>${preguntar()}`;
+        return;
+      }
+      const t = opciones.find((o) => o.agencia === agencia) || opciones[0];
+      const c = cotizar(t);
+      if (!c) {
+        out.innerHTML = `<p class="ship-msg">${esc(t.nota || 'Este envío te lo cotiza un asesor.')}</p><p class="ship-empty">${esc(t.agencia)} · ${esc(destinoTxt())}</p>${preguntar()}`;
+        return;
+      }
+      out.classList.add('is-ready');
+      const ref = t.referencial !== false;
+      const msg = `Hola FYP Store, quiero confirmar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt()} por ${t.agencia}. En la web sale ${soles(c.total)}${ref ? ' (referencial)' : ''}.`;
+      out.innerHTML = `
+        <span class="ship-kicker">Envío por ${esc(t.agencia)}</span>
+        <p class="ship-price">${soles(c.total)}<small>${ref ? 'aprox.' : ''}</small></p>
+        <p class="ship-meta"><span>Destino: <b>${esc(destinoTxt())}</b></span>${t.tiempo ? `<span>Tiempo: <b>${esc(t.tiempo)}</b></span>` : ''}<span>Pedido: <b>${esc(c.detalle)}</b></span></p>
+        ${ref ? '<span class="ship-ref">Costo referencial · lo confirma un asesor</span>' : ''}
+        ${t.nota ? `<p class="ship-meta">${esc(t.nota)}</p>` : ''}
+        ${waBtn(msg, 'Confirmar con un asesor')}`;
+    }
+
+    function pintarAgencias() {
+      const opciones = city.value && city.value !== OTRA ? filas() : [];
+      box.hidden = !opciones.length;
+      if (!opciones.some((o) => o.agencia === agencia)) agencia = opciones[0] ? opciones[0].agencia : '';
+      pills.innerHTML = opciones.map((o) => {
+        const c = cotizar(o);
+        return `<button type="button" class="ship-pill" data-agencia="${esc(o.agencia)}" aria-pressed="${o.agencia === agencia}">${esc(o.agencia)}<small>${c ? soles(c.total) : 'cotizar'}</small></button>`;
+      }).join('');
+      pintar();
+    }
+
+    dep.addEventListener('change', () => {
+      const ciudades = Array.from(new Set(TARIFAS.filter((t) => t.departamento === dep.value).map((t) => t.ciudad)));
+      city.innerHTML = ciudades.map((c) => `<option>${esc(c)}</option>`).join('') +
+        `<option value="${OTRA}">${ciudades.length ? 'Otra ciudad' : 'Mi ciudad no aparece'}</option>`;
+      city.disabled = !dep.value;
+      if (!dep.value) city.innerHTML = '';
+      pintarAgencias();
+    });
+    city.addEventListener('change', pintarAgencias);
+    qty.addEventListener('change', pintarAgencias);
+    pills.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-agencia]');
+      if (!b) return;
+      agencia = b.dataset.agencia;
+      pintarAgencias();
+    });
+    pintar();
+  }
+
   function initPoints() {
     if (!$('#pvGrid')) return;
     const sDep = $('#pvDep'), sProv = $('#pvProv'), sDist = $('#pvDist'), reset = $('#pvReset');
@@ -1218,6 +1320,7 @@
     renderFlavors();
     Calc.render();
     initPoints();
+    initEnvios();
     renderFaq();
     initChrome();      // después de render (observa .reveal creados)
     initModals();
