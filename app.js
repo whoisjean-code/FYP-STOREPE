@@ -1341,6 +1341,56 @@
   /* ---------------------------------------------------------------
      Arranque
      --------------------------------------------------------------- */
+  /* ---------------------------------------------------------------
+     Sin punto final: quita el "." con que termina cada texto visible
+     (pedido de FARID). Respeta abreviaturas (a. m., p. m., etc.) y no
+     toca los documentos legales (términos, privacidad, libro de
+     reclamaciones) ni nada marcado con data-con-punto.
+     --------------------------------------------------------------- */
+  function initSinPuntoFinal() {
+    const INLINE = /^(SPAN|B|STRONG|EM|I|A|SMALL|MARK|SUP|SUB|U|ABBR|TIME|Q|CITE)$/;
+    const SALTAR = 'script,style,textarea,noscript,code,pre,[data-con-punto],#modalReclamos,#modalTerminos,#modalPrivacidad';
+    const ABREV = /(?:\b[ap]\.\s?m|\betc|\baprox|\bej|\bSr|\bSra|\bDr|\bAv|\bJr|\bInc|\bLtd|\bCo|\bS\.A\.C|\bE\.I\.R\.L|\.\.)\.$/i;
+    // Un hermano que sigue cuenta como "más texto" solo si va en la misma línea (inline);
+    // un botón o enlace en bloque (CTA) ya no es parte de la frase.
+    const sigueTexto = (x) => (x.textContent || '').trim() && (x.nodeType === 3 || getComputedStyle(x).display === 'inline');
+    const sinTexto = (n) => { for (let x = n.nextSibling; x; x = x.nextSibling) if (sigueTexto(x)) return false; return true; };
+    const esFinal = (t) => {
+      if (!sinTexto(t)) return false;
+      let el = t.parentElement;
+      while (el && INLINE.test(el.tagName)) { if (!sinTexto(el)) return false; el = el.parentElement; }
+      return true;
+    };
+    const limpiar = (t) => {
+      const v = t.nodeValue;
+      if (!v || !/\.\s*$/.test(v)) return;
+      const p = t.parentElement;
+      if (!p || p.closest(SALTAR)) return;
+      const recortado = v.replace(/\s+$/, '');
+      if (ABREV.test(recortado) || !esFinal(t)) return;
+      t.nodeValue = recortado.slice(0, -1) + v.slice(recortado.length);
+    };
+    const recorrer = (raiz) => {
+      if (raiz.nodeType === 3) { limpiar(raiz); return; }
+      if (raiz.nodeType !== 1) return;
+      const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+      for (let t = w.nextNode(); t; t = w.nextNode()) limpiar(t);
+    };
+    recorrer(document.body);
+    // Textos que se crean después (puntos de venta, eventos, calculadora, horario en vivo...)
+    let cola = new Set(), pendiente = false;
+    new MutationObserver((muts) => {
+      muts.forEach((m) => {
+        if (m.type === 'characterData') cola.add(m.target);
+        else m.addedNodes.forEach((n) => cola.add(n));
+        if (m.target && m.target.nodeType === 1 && m.type === 'childList') cola.add(m.target);
+      });
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => { pendiente = false; const c = cola; cola = new Set(); c.forEach((n) => n.isConnected && recorrer(n)); });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
   function init() {
     runIntro();
     renderMeanings();
@@ -1366,6 +1416,7 @@
     };
     openFromHash();
     window.addEventListener('hashchange', openFromHash);
+    initSinPuntoFinal();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
