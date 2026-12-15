@@ -765,7 +765,15 @@ html.no-intro .intro { display: none; }
 .faq-cierre { margin: 2rem auto 0; max-width: 46rem; text-align: center; background: #111; color: #f5f5f4; border: 1px solid rgba(201, 162, 39, .5); border-radius: 1.5rem; padding: 1.75rem 1.5rem; box-shadow: 0 14px 40px -18px rgba(0, 0, 0, .45); }
 .faq-cierre h3 { font-family: inherit; font-weight: 800; font-size: 1.2rem; color: #e8c766; line-height: 1.3; }
 .faq-cierre p { margin-top: .6rem; font-size: .95rem; color: #d6d3d1; line-height: 1.55; }
-.faq-cierre p a { color: #e8c766; font-weight: 700; text-decoration: underline; }
+.faq-cierre-datos { list-style: none; margin: 1.1rem auto 0; padding: 0; display: grid; gap: .6rem; max-width: 30rem; text-align: left; }
+@media (min-width: 640px) { .faq-cierre-datos { grid-template-columns: 1fr 1fr; } }
+.faq-cierre-datos a { display: flex; align-items: center; gap: .75rem; padding: .7rem .9rem; border-radius: 1rem; border: 1px solid rgba(232, 199, 102, .3); background: rgba(255, 255, 255, .04); color: #f5f5f4; text-decoration: none; transition: border-color .2s, background .2s; }
+.faq-cierre-datos a:hover { border-color: #e8c766; background: rgba(232, 199, 102, .08); }
+.faq-cierre-datos small { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #a8a29e; }
+.faq-cierre-datos strong { display: block; font-size: .95rem; font-weight: 700; color: #e8c766; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.faq-cierre-datos a > span:last-child { min-width: 0; }
+.faq-cierre-ico { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 999px; background: rgba(232, 199, 102, .14); color: #e8c766; }
+.faq-cierre-ico svg { width: 1.15rem; height: 1.15rem; display: block; }
 .faq-cierre-btn { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.1rem; padding: .8rem 1.5rem; border-radius: 999px; background: #25d366; color: #fff; font-weight: 800; text-decoration: none; transition: filter .2s; }
 .faq-cierre-btn:hover { filter: brightness(1.08); }
 .faq-cierre-btn [data-wa-icon] svg { width: 1.2rem; height: 1.2rem; display: block; }
