@@ -1,8 +1,22 @@
 import type { NextConfig } from "next";
+import { cabecerasPanel, cabecerasSeguridad } from "./lib/seguridad/cabeceras";
 
 const nextConfig: NextConfig = {
   images: { unoptimized: true },
+  poweredByHeader: false,
   experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // Cabeceras de seguridad (CSP, HSTS, X-Frame-Options, ...): ver lib/seguridad/cabeceras.ts
+  async headers() {
+    const seguridad = cabecerasSeguridad({
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      desarrollo: process.env.NODE_ENV !== "production",
+    });
+    return [
+      { source: "/:ruta*", headers: seguridad },
+      { source: "/admin/:ruta*", headers: cabecerasPanel },
+      { source: "/api/:ruta*", headers: cabecerasPanel },
+    ];
+  },
   // La web pública es la web estática de la raíz del repo (ver scripts/copiar-assets.mjs).
   async redirects() {
     return [{ source: "/index.html", destination: "/", permanent: true }];

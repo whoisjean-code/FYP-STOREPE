@@ -9,6 +9,9 @@ export function supabaseAdminConfigurado() {
 }
 
 export function supabaseAdmin(): SupabaseClient {
+  if (typeof window !== "undefined") {
+    throw new Error("supabaseAdmin() solo puede usarse en el servidor.");
+  }
   if (!supabaseAdminConfigurado()) {
     throw new Error("Falta SUPABASE_SERVICE_ROLE_KEY en las variables de entorno del servidor (Vercel).");
   }
