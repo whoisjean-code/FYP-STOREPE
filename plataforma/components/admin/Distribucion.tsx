@@ -186,7 +186,10 @@ export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist
   const avisar = useAvisos();
   const [cancelar, setCancelar] = useState<PedidoDist | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [verCancelados, setVerCancelados] = useState(false);
   const nombre = new Map(tiendas.map((t) => [t.id, t.nombre_negocio]));
+  const nCancelados = pedidos.filter((p) => p.estado === "CANCELADO").length;
+  const visibles = verCancelados ? pedidos : pedidos.filter((p) => p.estado !== "CANCELADO");
   async function confirmarCancelar() {
     if (!cancelar) return;
     setOcupado(true);
@@ -196,12 +199,17 @@ export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist
     avisar("ok", "Pedido cancelado"); recargar();
   }
   return (
-    <Tarjeta titulo="Pedidos enviados desde el sistema" sinPadding>
-      {pedidos.length === 0 ? <div className="p-5"><Vacio>Aún no has enviado pedidos. Usa “Nuevo pedido”.</Vacio></div> : (
+    <Tarjeta titulo="Pedidos enviados desde el sistema" sinPadding
+      accion={nCancelados > 0 ? (
+        <button type="button" className="text-xs text-slate-500 underline" onClick={() => setVerCancelados((v) => !v)}>
+          {verCancelados ? "Ocultar cancelados" : `Ver cancelados (${nCancelados})`}
+        </button>
+      ) : undefined}>
+      {visibles.length === 0 ? <div className="p-5"><Vacio>{pedidos.length === 0 ? "Aún no has enviado pedidos. Usa “Nuevo pedido”." : "No tienes pedidos activos. Usa “Nuevo pedido”."}</Vacio></div> : (
         <div className="overflow-x-auto">
           <table className="tabla">
             <thead><tr><th>N.º</th><th>Fecha</th><th>Tienda</th><th>Detalle</th><th className="num">Total</th><th>Estado</th><th>Envío</th><th /></tr></thead>
-            <tbody>{pedidos.map((p) => (
+            <tbody>{visibles.map((p) => (
               <tr key={p.id}>
                 <td className="font-mono text-xs">D-{String(p.numero).padStart(5, "0")}</td>
                 <td>{fecha(p.created_at.slice(0, 10))}</td>
