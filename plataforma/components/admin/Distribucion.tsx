@@ -231,7 +231,7 @@ export function NuevoPedido({ tiendas, catalogo, precioCaja, cajasPack: cajasPor
   tiendas: TiendaBasica[]; catalogo: ProductoCatalogo[]; precioCaja: number; cajasPack: number; whatsapp: string; onCreado: () => void;
 }) {
   const avisar = useAvisos();
-  const hayPack = catalogo.some((c) => c.incluido_en_pack4);
+  const hayPack = catalogo.length === 0 || catalogo.some((c) => c.incluido_en_pack4);
   const sueltos = catalogo.filter((c) => !c.incluido_en_pack4);
   const marcas = [...new Set(sueltos.map((c) => c.marca))];
   const [f, setF] = useState({
