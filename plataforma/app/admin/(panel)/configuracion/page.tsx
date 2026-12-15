@@ -8,6 +8,7 @@ import { Boton, Campo, Cargando, Encabezado, Interruptor, Modal, Tarjeta, Vacio,
 import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { exportarExcel } from "@/lib/exportar";
+import { soles } from "@/lib/formato";
 import { HistorialCambios } from "@/components/admin/HistorialCambios";
 import type { Configuracion, Producto } from "@/lib/tipos";
 
@@ -93,6 +94,11 @@ function Empresa() {
 
 const PRODUCTO_VACIO: Partial<Producto> = { sku: "", nombre: "", marca: "POPPING JACKY", color_hex: "#0F172A", unidades_por_caja: 24, activo: true };
 
+const numeroONull = (x: unknown) => {
+  const t = String(x ?? "").trim().replace(",", ".");
+  return t === "" || !Number.isFinite(Number(t)) ? null : Number(t);
+};
+
 function Catalogo() {
   const avisar = useAvisos();
   const { datos, cargando, recargar } = useDatos(async () =>
@@ -100,6 +106,8 @@ function Catalogo() {
   const [modal, setModal] = useState<Partial<Producto> | null>(null);
   const [guardando, setGuardando] = useState(false);
   if (cargando && !datos) return <Cargando />;
+  // Las columnas de precio para distribuidores llegan con la migración 14.
+  const tienePreciosDist = Boolean(datos?.length && "minimo_cajas_distribuidor" in datos[0]);
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
@@ -108,6 +116,11 @@ function Catalogo() {
     const fila = {
       sku: modal.sku?.trim().toUpperCase(), nombre: modal.nombre?.trim(), marca: modal.marca?.trim() || "POPPING JACKY",
       color_hex: modal.color_hex, unidades_por_caja: Number(modal.unidades_por_caja) || 24, activo: Boolean(modal.activo),
+      ...(tienePreciosDist ? {
+        precio_distribuidor_caja: numeroONull(modal.precio_distribuidor_caja),
+        precio_sugerido_unidad: numeroONull(modal.precio_sugerido_unidad),
+        minimo_cajas_distribuidor: Math.max(1, Number(modal.minimo_cajas_distribuidor) || 1),
+      } : {}),
     };
     const r = modal.id ? await sb().from("productos").update(fila).eq("id", modal.id) : await sb().from("productos").insert(fila);
     setGuardando(false);
@@ -128,12 +141,16 @@ function Catalogo() {
       <Tarjeta titulo={`Productos (${datos?.length ?? 0})`} sinPadding accion={<Boton onClick={() => setModal(PRODUCTO_VACIO)}><Plus className="h-4 w-4" /> Nuevo producto</Boton>}>
         {!datos?.length ? <div className="p-5"><Vacio>No hay productos.</Vacio></div> : (
           <div className="overflow-x-auto"><table className="tabla">
-            <thead><tr><th>Color</th><th>SKU</th><th>Nombre</th><th>Marca</th><th className="num">Unid./caja</th><th>Activo</th><th /></tr></thead>
+            <thead><tr><th>Color</th><th>SKU</th><th>Nombre</th><th>Marca</th><th className="num">Unid./caja</th>{tienePreciosDist && <><th className="num">Caja distribuidor</th><th className="num">Sugerido c/u</th></>}<th>Activo</th><th /></tr></thead>
             <tbody>{datos.map((p) => (
               <tr key={p.id}>
                 <td><span className="inline-block h-5 w-5 rounded-full border border-slate-200" style={{ background: p.color_hex }} /></td>
                 <td className="font-mono text-xs">{p.sku}</td><td className="font-semibold">{p.nombre}</td><td>{p.marca}</td>
                 <td className="num">{p.unidades_por_caja}</td>
+                {tienePreciosDist && <>
+                  <td className="num">{p.precio_distribuidor_caja != null ? soles(p.precio_distribuidor_caja) : <span className="text-xs text-slate-400">{p.incluido_en_pack4 ? "Pack" : "Escala"}</span>}</td>
+                  <td className="num">{p.precio_sugerido_unidad != null ? soles(p.precio_sugerido_unidad) : <span className="text-xs text-slate-400">—</span>}</td>
+                </>}
                 <td><Interruptor activo={p.activo} onChange={(v) => alternar(p, v)} /></td>
                 <td><button onClick={() => setModal(p)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button></td>
               </tr>
@@ -151,6 +168,18 @@ function Catalogo() {
             <Campo etiqueta="Unidades por caja"><input className="campo" type="number" min="1" required value={modal.unidades_por_caja ?? 24} onChange={(e) => setModal({ ...modal, unidades_por_caja: Number(e.target.value) })} /></Campo>
             <Campo etiqueta="Color"><input className="h-10 w-full cursor-pointer rounded-lg border border-slate-300" type="color" value={modal.color_hex ?? "#0F172A"} onChange={(e) => setModal({ ...modal, color_hex: e.target.value.toUpperCase() })} /></Campo>
             <Campo etiqueta="Activo"><Interruptor activo={Boolean(modal.activo)} onChange={(v) => setModal({ ...modal, activo: v })} /></Campo>
+            {tienePreciosDist && <>
+              <p className="sm:col-span-2 mt-2 text-xs font-bold uppercase tracking-wide text-slate-500">Distribuidores</p>
+              <Campo etiqueta="Precio por caja (S/)" ayuda="Vacío = escala Pack Distribuidor">
+                <input className="campo" inputMode="decimal" value={modal.precio_distribuidor_caja ?? ""} onChange={(e) => setModal({ ...modal, precio_distribuidor_caja: e.target.value as unknown as number })} />
+              </Campo>
+              <Campo etiqueta="Precio sugerido de reventa c/u (S/)" ayuda="Para el cálculo de margen del distribuidor">
+                <input className="campo" inputMode="decimal" value={modal.precio_sugerido_unidad ?? ""} onChange={(e) => setModal({ ...modal, precio_sugerido_unidad: e.target.value as unknown as number })} />
+              </Campo>
+              <Campo etiqueta="Mínimo de cajas por pedido">
+                <input className="campo" type="number" min={1} value={modal.minimo_cajas_distribuidor ?? 1} onChange={(e) => setModal({ ...modal, minimo_cajas_distribuidor: Number(e.target.value) })} />
+              </Campo>
+            </>}
           </form>
         )}
       </Modal>

@@ -3,6 +3,8 @@ export type Producto = {
   fabricante: string | null; categoria: string; presentacion: string | null; descripcion: string | null;
   color_hex: string; unidades_por_caja: number; imagen_url: string | null; stock_inicial: number;
   stock_minimo: number | null; incluido_en_pack4: boolean; orden: number; activo: boolean;
+  /** Migración 14: precios para distribuidores (null → escala DISTRIBUIDOR / UNIDAD) */
+  precio_distribuidor_caja?: number | null; precio_sugerido_unidad?: number | null; minimo_cajas_distribuidor?: number;
 };
 
 export type StockFila = {

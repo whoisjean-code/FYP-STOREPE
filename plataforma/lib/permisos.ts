@@ -6,7 +6,7 @@ export const ROLES = ["ADMIN", "VENDEDOR", "INVERSOR", "MARKETING", "DISTRIBUIDO
 export type Rol = (typeof ROLES)[number];
 
 export const MODULOS = [
-  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "envios", "distribuidor", "usuarios",
+  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "material", "envios", "distribuidor", "usuarios",
 ] as const;
 export type Modulo = (typeof MODULOS)[number];
 
@@ -26,6 +26,7 @@ export const RUTAS: Record<Modulo, string> = {
   videos: "/admin/videos",
   puntos_venta: "/admin/puntos-venta",
   eventos: "/admin/eventos",
+  material: "/admin/material",
   envios: "/admin/envios",
   distribuidor: "/admin/distribuidor",
   usuarios: "/admin/usuarios",
@@ -42,6 +43,7 @@ export const NOMBRES_MODULO: Record<Modulo, string> = {
   videos: "Videos Web",
   puntos_venta: "Puntos de Venta Web",
   eventos: "Eventos Web",
+  material: "Material Distribuidores",
   envios: "Tarifas de Envío",
   distribuidor: "Mi Distribución",
   usuarios: "Usuarios & Permisos",
@@ -83,6 +85,7 @@ export const MATRIZ: Record<Rol, Partial<Record<Modulo, Accion[]>>> = {
     videos: CRUD,
     puntos_venta: CRUD,
     eventos: CRUD,
+    material: CRUD, // material de venta para distribuidores, con aprobación del ADMIN
     crm: ["ver"],
   },
   DISTRIBUIDOR: {

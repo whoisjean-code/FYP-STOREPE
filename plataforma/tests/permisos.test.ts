@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { etiquetaRol, modulosPermitidos, moduloDeRuta, normalizarRol, puede, puedeVerRuta, RUTA_INICIAL, ROLES, soloLectura } from "../lib/permisos.ts";
 
-test("ADMIN ve y edita los 13 módulos", () => {
-  assert.equal(modulosPermitidos("ADMIN").length, 13);
+test("ADMIN ve y edita los 14 módulos", () => {
+  assert.equal(modulosPermitidos("ADMIN").length, 14);
   assert.ok(puede("ADMIN", "usuarios", "eliminar"));
   assert.ok(puede("ADMIN", "ventas", "costos"));
 });
@@ -64,4 +64,11 @@ test("EDITOR_WEB guardado en la base se lee como MARKETING", () => {
   assert.equal(normalizarRol("EDITOR_WEB"), "MARKETING");
   assert.equal(normalizarRol("DISTRIBUIDOR"), "DISTRIBUIDOR");
   assert.equal(normalizarRol("OTRO"), null);
+});
+
+test("MARKETING gestiona el material de distribuidores; DISTRIBUIDOR no entra ahí", () => {
+  assert.ok(puede("MARKETING", "material", "crear"));
+  assert.ok(puedeVerRuta("MARKETING", "/admin/material"));
+  assert.ok(!puedeVerRuta("DISTRIBUIDOR", "/admin/material"));
+  assert.ok(!puedeVerRuta("VENDEDOR", "/admin/material"));
 });

@@ -7,8 +7,9 @@ import { PackageCheck, Store, Wallet } from "lucide-react";
 import { Cargando, Encabezado, Insignia, KPI, Tarjeta, Vacio } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import {
-  AdminAvisosDist, AdminMaterialDist, AdminMensajesDist, AdminPedidosDist, AvisosDistribuidor, DocumentosDistribuidor,
-  HiloMensajes, MaterialDistribuidor, NuevoPedido, PedidosApp, type PedidoDist,
+  AdminAvisosDist, AdminMensajesDist, AdminPedidosDist, AvisosDistribuidor, DocumentosDistribuidor,
+  HiloMensajes, MargenDistribuidor, MaterialDistribuidor, NuevoPedido, PedidosApp, SELECT_PEDIDO_DIST,
+  type PedidoDist, type ProductoCatalogo,
 } from "@/components/admin/Distribucion";
 import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
@@ -32,6 +33,7 @@ const PESTANAS_DIST = [
   { id: "mensajes", txt: "Mensajes" },
   { id: "documentos", txt: "Documentos" },
   { id: "material", txt: "Material de venta" },
+  { id: "margen", txt: "Mi margen" },
   { id: "tiendas", txt: "Mis tiendas" },
 ] as const;
 
@@ -39,7 +41,6 @@ const PESTANAS_ADMIN = [
   { id: "pedidos", txt: "Pedidos" },
   { id: "mensajes", txt: "Mensajes" },
   { id: "avisos", txt: "Avisos" },
-  { id: "material", txt: "Material de venta" },
 ] as const;
 
 export default function Distribuidor() {
@@ -63,7 +64,7 @@ function DistribuidorConPestanas() {
         ))}
       </div>
       {esAdmin
-        ? tab === "mensajes" ? <AdminMensajesDist /> : tab === "avisos" ? <AdminAvisosDist /> : tab === "material" ? <AdminMaterialDist /> : <AdminPedidosDist />
+        ? tab === "mensajes" ? <AdminMensajesDist /> : tab === "avisos" ? <AdminAvisosDist /> : <AdminPedidosDist />
         : <PanelDistribuidor tab={tab} />}
     </>
   );
@@ -72,25 +73,33 @@ function DistribuidorConPestanas() {
 function PanelDistribuidor({ tab }: { tab: string }) {
   const { perfil } = usePermissions();
   const { datos, cargando, error, recargar } = useDatos(async () => {
-    const [tiendas, compras, config, escala, pedidos] = await Promise.all([
+    const [tiendas, compras, config, escalas, pedidos, catalogo] = await Promise.all([
       sb().rpc("tiendas_distribuidor"), sb().rpc("pedidos_distribuidor"), cargarConfig(),
-      sb().from("escalas_precio").select("precio_lata,latas_por_venta").eq("codigo", "DISTRIBUIDOR").maybeSingle(),
-      sb().from("dist_pedidos").select("*").order("created_at", { ascending: false }),
+      sb().from("escalas_precio").select("codigo,nombre,precio_lata,latas_por_venta").in("codigo", ["CAJA", "VOLUMEN", "DISTRIBUIDOR"]),
+      sb().from("dist_pedidos").select(SELECT_PEDIDO_DIST).order("created_at", { ascending: false }),
+      sb().rpc("catalogo_distribuidor"),
     ]);
     const latasCaja = config.unidades_por_caja || 24;
+    const filasEscala = (escalas.data ?? []) as { codigo: string; nombre: string; precio_lata: number; latas_por_venta: number }[];
+    const escala = filasEscala.find((e) => e.codigo === "DISTRIBUIDOR");
+    const orden = ["CAJA", "VOLUMEN", "DISTRIBUIDOR"];
     return {
       tiendas: req(tiendas) as TiendaDist[],
       compras: req(compras) as CompraDist[],
       whatsapp: config.whatsapp_oficial,
-      precioCaja: Math.round(Number(escala.data?.precio_lata ?? 5) * latasCaja * 100) / 100,
-      cajasPack: Math.max(1, Math.round(Number(escala.data?.latas_por_venta ?? 96) / latasCaja)),
-      // Si la migración 10 aún no está aplicada, la lista queda vacía.
-      pedidos: pedidos.error ? [] : (pedidos.data as PedidoDist[]),
+      precioCaja: Math.round(Number(escala?.precio_lata ?? 5) * latasCaja * 100) / 100,
+      cajasPack: Math.max(1, Math.round(Number(escala?.latas_por_venta ?? 96) / latasCaja)),
+      // Si las migraciones 10/11 aún no están aplicadas, las listas quedan vacías.
+      pedidos: pedidos.error ? [] : (pedidos.data as unknown as PedidoDist[]),
+      catalogo: catalogo.error ? [] : (catalogo.data as ProductoCatalogo[]),
+      escalasPj: filasEscala.sort((a, b) => orden.indexOf(a.codigo) - orden.indexOf(b.codigo))
+        .map((e) => ({ id: e.codigo, txt: e.nombre, precioCaja: Math.round(Number(e.precio_lata) * latasCaja * 100) / 100 })),
     };
   });
   if (cargando && !datos) return <Cargando />;
   if (error || !datos || !perfil) return <p className="text-rose-600">No se pudo cargar tu información: {error}</p>;
-  if (tab === "nuevo") return <NuevoPedido tiendas={datos.tiendas} precioCaja={datos.precioCaja} cajasPack={datos.cajasPack} whatsapp={datos.whatsapp} onCreado={recargar} />;
+  if (tab === "nuevo") return <NuevoPedido tiendas={datos.tiendas} catalogo={datos.catalogo} precioCaja={datos.precioCaja} cajasPack={datos.cajasPack} whatsapp={datos.whatsapp} onCreado={recargar} />;
+  if (tab === "margen") return <MargenDistribuidor catalogo={datos.catalogo} precioCaja={datos.precioCaja} cajasPack={datos.cajasPack} escalasPj={datos.escalasPj} />;
   if (tab === "mensajes") return (<><Encabezado titulo="Mensajes" descripcion="Escribe al administrador de FYP Store. Te responderá aquí mismo." /><HiloMensajes distribuidorId={perfil.id} esAdmin={false} /></>);
   if (tab === "documentos") return <DocumentosDistribuidor pedidos={datos.pedidos} tiendas={datos.tiendas} />;
   if (tab === "material") return <MaterialDistribuidor />;
