@@ -358,13 +358,54 @@ body.intro-lock { overflow: hidden; }
 /* Cobertura y horario */
 .pay-ico-blue { background: linear-gradient(135deg, #DCEBFB, #7FB0E6); color: #0f3460; }
 .pay-ico-dark { background: linear-gradient(135deg, #2a2a2a, #111); color: #E8C766; }
-.hours-box { display: flex; align-items: flex-start; gap: .8rem; border-radius: 1.1rem; background: var(--cream); border: 1px solid rgba(201,162,39,.22); padding: .85rem .9rem; font-size: .875rem; }
-.hours-txt { flex: 1; min-width: 0; }
-.hours-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
-.hours-head strong { color: #1A1A1A; }
-.hours-grid { margin-top: .45rem; display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; font-size: .8rem; }
-.hours-grid dt { color: #1A1A1A; font-weight: 600; }
-.hours-grid dd { color: #71717a; margin: 0; }
+/* Cobertura: ruta animada */
+.cov-route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .7rem; border-radius: 1.1rem; background: #fff; border: 1px solid rgba(201,162,39,.22); padding: .9rem 1rem; }
+.cov-stop { display: grid; justify-items: start; gap: .05rem; font-size: .8rem; line-height: 1.2; }
+.cov-stop-end { justify-items: end; text-align: right; }
+.cov-stop strong { color: #1A1A1A; font-weight: 800; font-size: .88rem; }
+.cov-stop small { color: #71717a; font-size: .72rem; }
+.cov-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(212,175,55,.2); margin-bottom: .25rem; }
+.cov-pin { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #DCEBFB, #7FB0E6); color: #0f3460; margin-bottom: .1rem; animation: covPin 2.4s ease-in-out infinite; }
+.cov-pin svg { width: 15px; height: 15px; }
+.cov-track { position: relative; height: 34px; min-width: 70px; }
+.cov-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed #E6D6A6; background-size: 12px 2px; }
+.cov-track::after { content: ""; position: absolute; left: 0; top: calc(50% - 1px); height: 2px; width: 100%; background: var(--gold-grad); transform-origin: left; animation: covRoad 3.6s cubic-bezier(.6,0,.3,1) infinite; }
+.cov-truck { position: absolute; top: 50%; left: 0; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; margin-top: -17px; border-radius: 11px; background: var(--gold-grad); color: #2b1f03; box-shadow: 0 8px 18px -8px rgba(156,122,35,.9); animation: covDrive 3.6s cubic-bezier(.6,0,.3,1) infinite; }
+.cov-truck svg { width: 20px; height: 20px; animation: covBump .32s ease-in-out infinite alternate; }
+@keyframes covDrive { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 80% { left: calc(100% - 34px); opacity: 1; } 92%, 100% { left: calc(100% - 34px); opacity: 0; } }
+@keyframes covRoad { 0% { transform: scaleX(0); opacity: 1; } 80% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes covBump { to { transform: translateY(-1.5px); } }
+@keyframes covPin { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-4px); } 90% { transform: translateY(0); } }
+
+/* Horario vivo */
+.clock-box { border-radius: 1.1rem; background: #141414; color: #e7e2d4; padding: 1rem 1.05rem 1.05rem; font-size: .85rem; position: relative; overflow: hidden; }
+.clock-box::before { content: ""; position: absolute; inset: -40% -10% auto auto; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(212,175,55,.22), transparent 70%); pointer-events: none; }
+.clock-status { position: relative; display: flex; align-items: center; gap: .55rem; font-weight: 800; font-size: .95rem; color: #fff; }
+.clock-status i { position: relative; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: #a1a1aa; }
+.clock-status.is-open i { background: #22c55e; }
+.clock-status.is-closed i { background: #f43f5e; }
+.clock-status.is-open i::after, .clock-status.is-closed i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: clockPing 1.8s cubic-bezier(0,0,.2,1) infinite; }
+.clock-status em { font-style: normal; font-weight: 600; color: #a8a29e; }
+@keyframes clockPing { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+.week { position: relative; margin-top: .8rem; display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; }
+.week li { display: grid; place-items: center; height: 2.1rem; border-radius: .7rem; background: rgba(255,255,255,.07); color: #e7e2d4; font-weight: 800; font-size: .8rem; opacity: 0; transform: translateY(8px); transition: opacity .4s var(--ease-out), transform .4s var(--ease-out), background .3s; }
+.week li.week-half { background: rgba(255,255,255,.04); }
+.week li.week-off { color: #57534e; background: transparent; border: 1px dashed #3f3f46; }
+.week li.is-today { background: var(--gold-grad); color: #1A1A1A; box-shadow: 0 6px 16px -6px rgba(212,175,55,.8); }
+.week li.is-today.week-off { color: #1A1A1A; border-color: transparent; opacity: .85; }
+.is-in .week li { opacity: 1; transform: none; }
+.is-in .week li:nth-child(2) { transition-delay: .05s; } .is-in .week li:nth-child(3) { transition-delay: .1s; } .is-in .week li:nth-child(4) { transition-delay: .15s; }
+.is-in .week li:nth-child(5) { transition-delay: .2s; } .is-in .week li:nth-child(6) { transition-delay: .25s; } .is-in .week li:nth-child(7) { transition-delay: .3s; }
+.week-hours { position: relative; margin-top: .6rem; display: flex; flex-wrap: wrap; gap: .15rem 1rem; font-size: .75rem; color: #a8a29e; }
+.week-hours span { white-space: nowrap; }
+.week-hours b { color: #e7e2d4; font-weight: 700; }
+.cut-line { position: relative; margin-top: .7rem; display: flex; align-items: center; gap: .45rem; border-radius: .8rem; background: rgba(212,175,55,.12); border: 1px solid rgba(212,175,55,.3); padding: .5rem .7rem; font-size: .8rem; font-weight: 700; color: #F1D27A; }
+.cut-line span { flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) {
+  .cov-truck, .cov-truck svg, .cov-pin, .cov-track::after, .clock-status i::after { animation: none !important; }
+  .cov-truck { left: calc(50% - 17px); }
+  .week li { opacity: 1; transform: none; transition: none; }
+}
 .zone-row { display: grid; gap: .1rem; border-left: 3px solid var(--gold); padding: .2rem 0 .2rem .9rem; }
 .zone-row strong { color: #1A1A1A; }
 .zone-row span { color: #71717a; }

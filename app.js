@@ -488,14 +488,35 @@
     }), { threshold: 0.12 });
     $$('.reveal').forEach((el) => rv.observe(el));
 
-    // Indicador abierto/cerrado (hora de Perú, UTC-5)
+    // Horario vivo (hora de Perú, UTC-5): estado, cuenta regresiva, día de hoy y corte de entrega
     const badge = $('#openNow');
     if (badge) {
-      const now = new Date(Date.now() + (new Date().getTimezoneOffset() - 300) * 60000);
-      const d = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
-      const open = (d >= 1 && d <= 5 && h >= 9 && h < 22) || (d === 6 && h >= 9 && h < 18);
-      badge.textContent = open ? '● Abierto ahora' : '● Cerrado ahora · deja tu pedido por WhatsApp';
-      badge.className += open ? ' bg-green-100 text-green-800' : ' bg-rose-100 text-rose-700';
+      const HORARIO = { 1: [9, 22, 20.5], 2: [9, 22, 20.5], 3: [9, 22, 20.5], 4: [9, 22, 20.5], 5: [9, 22, 20.5], 6: [9, 18, 16.5] }; // [abre, cierra, corte entrega]
+      const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+      const hora = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); const h12 = ((hh + 11) % 12) + 1; return `${h12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${hh < 12 ? 'a. m.' : 'p. m.'}`; };
+      const falta = (x) => { const m = Math.max(1, Math.round(x * 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}`; };
+      const sigApertura = (d) => { for (let k = 1; k <= 7; k++) { const nd = (d + k) % 7; if (HORARIO[nd]) return { k, nd }; } return { k: 1, nd: 1 }; };
+      const cut = $('#cutNow');
+      const pintar = () => {
+        const now = new Date(Date.now() + (new Date().getTimezoneOffset() - 300) * 60000);
+        const d = now.getDay(), h = now.getHours() + now.getMinutes() / 60, hoy = HORARIO[d];
+        const open = !!hoy && h >= hoy[0] && h < hoy[1];
+        let txt;
+        if (open) txt = `Abierto ahora <em>· cierra en ${falta(hoy[1] - h)}</em>`;
+        else if (hoy && h < hoy[0]) txt = `Cerrado <em>· abrimos hoy ${hora(hoy[0])}</em>`;
+        else { const s = sigApertura(d); txt = `Cerrado <em>· abrimos ${s.k === 1 ? 'mañana' : 'el ' + DIAS[s.nd]} ${hora(HORARIO[s.nd][0])}</em>`; }
+        badge.className = `clock-status ${open ? 'is-open' : 'is-closed'}`;
+        badge.innerHTML = `<i></i><span>${txt}</span>`;
+        $$('#weekDays li').forEach((li) => li.classList.toggle('is-today', +li.dataset.d === d));
+        if (cut) {
+          let c;
+          if (hoy && h < hoy[2]) c = hoy[2] - h > 3 ? `Pide hasta las ${hora(hoy[2])} y llega hoy.` : `Pide en los próximos ${falta(hoy[2] - h)} y llega hoy.`;
+          else { const s = sigApertura(d); c = `Pide ahora y sale en la primera ruta ${s.k === 1 ? 'de mañana' : 'del ' + DIAS[s.nd]}.`; }
+          cut.innerHTML = `<span aria-hidden="true">⚡</span> ${c}`;
+        }
+      };
+      pintar();
+      setInterval(pintar, 60000);
     }
   }
 
