@@ -589,21 +589,42 @@ html.no-intro .intro { display: none; }
   body.printing-lr .modal-x { display: none; }
 }
 
-/* Tarjetas de puntos de venta: más contraste */
-.pv { gap: .55rem; }
-.pv h3 { font-size: 1.3rem; color: #111; }
-.pv p { font-size: .95rem; color: #3f3f46; line-height: 1.5; }
-.pv-place { font-size: 1rem !important; color: #18181b !important; }
-.pv-hq { background: #fff; border: 2px solid var(--gold); }
-.pv-store { border: 2px solid #E6D6A6; }
-.pv-logo { height: 150px; margin: -.35rem -.35rem .5rem; }
-.pv-logo img { max-height: 112px; }
-.pv-logo-dark { background: #000; border: 2px solid #D4AF37; box-shadow: inset 0 0 0 1px rgba(255,215,120,.15); }
-.pv-logo-dark img { max-height: 118px; }
-.pv-badge { font-size: .72rem; padding: .3rem .75rem; color: #7a5c06; background: #F8EBC4; }
+/* Tarjetas de puntos de venta (rediseño: logo 1:1 + botones) */
+.pv { gap: 0; padding: 1.25rem; border-radius: 1.5rem; border: 1.5px solid #EDE2C2; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.02), 0 18px 40px -34px rgba(0,0,0,.45); transition: transform .25s var(--ease-out), box-shadow .25s, border-color .25s; }
+.pv:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 28px 50px -32px rgba(156,122,35,.55); }
+.pv-head { display: flex; align-items: center; gap: 1rem; }
+.pv-logo { flex: 0 0 auto; width: 96px; height: auto; aspect-ratio: 1 / 1; margin: 0; padding: 6px; border-radius: 1.15rem; background: #fff; border: 1.5px solid #EFE6CF; display: grid; place-items: center; overflow: hidden; box-shadow: 0 10px 22px -18px rgba(0,0,0,.5); }
+.pv-logo img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
+.pv-logo-dark { background: #000; border: 1.5px solid #D4AF37; box-shadow: inset 0 0 0 1px rgba(255,215,120,.15), 0 10px 22px -16px rgba(156,122,35,.8); }
+.pv-logo-dark img { max-height: none; }
+.pv-logo-empty { background: repeating-linear-gradient(135deg, #FBF6E8 0 8px, #fff 8px 16px); border: 1.5px dashed #D9C48A; color: var(--gold-dark); box-shadow: none; }
+.pv-logo-empty svg { width: 34px; height: 34px; }
+.pv-initials { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 1.9rem; letter-spacing: .02em; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pv-id { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; }
+.pv h3 { font-weight: 800; font-size: 1.25rem; line-height: 1.2; color: #111; overflow-wrap: anywhere; }
+.pv-badge { font-size: .66rem; padding: .28rem .65rem; color: #7a5c06; background: #F8EBC4; line-height: 1.2; }
 .pv-badge-dark { background: #1A1A1A; color: #F1D27A; }
 .pv-badge-open { background: #F4F4F5; color: #52525b; }
-.pv-map { margin-top: auto; padding-top: .9rem; border-top: 1px solid #F0E6C8; width: 100%; font-size: .92rem; color: #8a6a0c; }
+.pv-body { margin-top: 1rem; display: grid; gap: .3rem; }
+.pv p { font-size: .92rem; color: #52525b; line-height: 1.5; }
+.pv-place { display: flex; align-items: flex-start; gap: .4rem; font-size: .95rem !important; font-weight: 700; color: #18181b !important; }
+.pv-place svg { width: 16px; height: 16px; margin-top: .2rem; }
+.pv-addr { padding-left: 1.4rem; }
+.pv-foot { margin-top: auto; padding-top: 1.1rem; }
+.pv-foot:empty { display: none; }
+.pv-btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .72rem 1rem; font-weight: 800; font-size: .9rem; transition: background .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s; }
+.pv-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.pv-btn:active { transform: scale(.98); }
+.pv-btn-maps { background: #fff; color: #1A1A1A; border: 1.5px solid #E4E4E7; }
+.pv-btn-maps:hover { border-color: #1A1A1A; box-shadow: 0 10px 22px -16px rgba(0,0,0,.55); }
+.pv-btn-join { background: #1A1A1A; color: var(--gold-light); border: 1.5px solid #1A1A1A; }
+.pv-btn-join:hover { background: var(--gold-grad); color: #1A1A1A; border-color: var(--gold); box-shadow: 0 14px 30px -16px rgba(156,122,35,.9); }
+.pv-hq { background: linear-gradient(180deg, #FFFBF0 0%, #fff 55%); border: 2px solid var(--gold); }
+.pv-store { border: 1.5px solid #EDE2C2; }
+.pv-open { border: 1.5px dashed #DCC98F; background: #FFFDF7; }
+.pv-open h3 { color: #3f3f46; }
+@media (max-width: 380px) { .pv-logo { width: 80px; } .pv h3 { font-size: 1.12rem; } }
+@media (prefers-reduced-motion: reduce) { .pv, .pv-btn { transition: none; } .pv:hover { transform: none; } }
 
 /* ---------- Registro B2B ---------- */
 .b2b { position: relative; overflow: hidden; }

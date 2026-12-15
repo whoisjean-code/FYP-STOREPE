@@ -222,9 +222,9 @@ export default function PuntosVentaAdmin() {
           </Campo>
           <Campo etiqueta="Latitud (opcional)"><input className="campo" inputMode="decimal" value={f.latitud} onChange={(e) => setF({ ...f, latitud: e.target.value })} placeholder="-12.0464" /></Campo>
           <Campo etiqueta="Longitud (opcional)"><input className="campo" inputMode="decimal" value={f.longitud} onChange={(e) => setF({ ...f, longitud: e.target.value })} placeholder="-75.2137" /></Campo>
-          <Campo etiqueta="Foto del local o logo" className="sm:col-span-2">
+          <Campo etiqueta="Logo (cuadrado 1:1, ej. 500×500 px)" className="sm:col-span-2">
             <div className="flex items-center gap-3">
-              {(f.archivo || f.imagen_url) && <img src={f.archivo ? URL.createObjectURL(f.archivo) : f.imagen_url!} alt="" className="h-16 w-16 rounded-lg bg-slate-50 object-contain" />}
+              {(f.archivo || f.imagen_url) && <img src={f.archivo ? URL.createObjectURL(f.archivo) : f.imagen_url!} alt="" className="aspect-square h-16 w-16 rounded-xl border border-slate-200 bg-white p-1 object-contain" />}
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">
                 <Upload className="h-4 w-4" /> Subir foto
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => setF({ ...f, archivo: e.target.files?.[0] ?? null })} />
