@@ -850,32 +850,60 @@
      --------------------------------------------------------------- */
   const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
   const placeOf = (p) => [p.dist, p.prov !== p.dist ? p.prov : '', p.dep].filter(Boolean).join(' · ');
+  const MAPS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>';
+  const PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const initials = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const mapsBtn = (url) => url
+    ? `<a class="pv-btn pv-btn-maps" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Abrir en Google Maps">${MAPS_SVG}<span>Google Maps</span></a>`
+    : '';
   function pvCard(p) {
     if (p.type === 'hq') return `
       <article class="pv pv-hq">
-        <div class="pv-logo pv-logo-dark"><img src="${p.logo}" alt="Logo de FYP Store" loading="lazy"></div>
-        <div class="pv-top"><span class="pv-badge pv-badge-dark">★ ${esc(p.label)}</span></div>
-        <h3>${esc(p.name)}</h3>
-        <p class="pv-place">${PIN_SVG}${esc(p.line1)}</p>
-        <a class="pv-map" href="${p.maps}" target="_blank" rel="noopener">Ver en Google Maps →</a>
+        <div class="pv-head">
+          <div class="pv-logo pv-logo-dark"><img src="${esc(p.logo)}" alt="Logo de FYP Store" loading="lazy"></div>
+          <div class="pv-id">
+            <span class="pv-badge pv-badge-dark">★ ${esc(p.label)}</span>
+            <h3>${esc(p.name)}</h3>
+          </div>
+        </div>
+        <div class="pv-body"><p class="pv-place">${PIN_SVG}<span>${esc(p.line1)}</span></p></div>
+        <div class="pv-foot">${mapsBtn(p.maps)}</div>
       </article>`;
     if (p.type === 'store') return `
       <article class="pv pv-store">
-        ${p.logo ? `<div class="pv-logo"><img src="${esc(p.logo)}" alt="Logo de ${esc(p.name)}" loading="lazy"></div>` : ''}
-        <div class="pv-top"><span class="pv-badge">✓ ${esc(p.label)}</span></div>
-        <h3>${esc(p.name)}</h3>
-        <p class="pv-place">${PIN_SVG}${esc(placeOf(p))}</p>
-        ${p.rubro ? `<p><strong>Rubro:</strong> ${esc(p.rubro)}</p>` : ''}
-        ${p.line1 ? `<p>${esc(p.line1)}</p>` : ''}${p.line3 ? `<p>${esc(p.line3)}</p>` : ''}
-        ${p.maps ? `<a class="pv-map" href="${esc(p.maps)}" target="_blank" rel="noopener">Ver en Google Maps →</a>` : ''}
+        <div class="pv-head">
+          <div class="pv-logo">${p.logo
+            ? `<img src="${esc(p.logo)}" alt="Logo de ${esc(p.name)}" loading="lazy">`
+            : `<span class="pv-initials" aria-hidden="true">${esc(initials(p.name))}</span>`}</div>
+          <div class="pv-id">
+            <span class="pv-badge">✓ ${esc(p.label)}</span>
+            <h3>${esc(p.name)}</h3>
+          </div>
+        </div>
+        <div class="pv-body">
+          <p class="pv-place">${PIN_SVG}<span>${esc(placeOf(p))}</span></p>
+          ${p.line1 ? `<p class="pv-addr">${esc(p.line1)}</p>` : ''}
+          ${p.rubro ? `<p class="pv-addr"><strong>Rubro:</strong> ${esc(p.rubro)}</p>` : ''}
+          ${p.line3 ? `<p class="pv-addr">${esc(p.line3)}</p>` : ''}
+        </div>
+        <div class="pv-foot">${mapsBtn(p.maps)}</div>
       </article>`;
     return `
       <article class="pv pv-open">
-        <div class="pv-top"><span class="pv-badge pv-badge-open">Espacio disponible</span></div>
-        <h3>${esc(p.name)}</h3>
-        <p class="pv-place">${PIN_SVG}${esc(p.where)}</p>
-        <p>Espacio disponible para un nuevo punto de venta oficial en esta zona.</p>
-        <a class="pv-map" href="${waLink(WA_MSG.directorio)}" target="_blank" rel="noopener">➕ Sumar mi negocio →</a>
+        <div class="pv-head">
+          <div class="pv-logo pv-logo-empty">${PLUS_SVG}</div>
+          <div class="pv-id">
+            <span class="pv-badge pv-badge-open">Espacio disponible</span>
+            <h3>${esc(p.name)}</h3>
+          </div>
+        </div>
+        <div class="pv-body">
+          <p class="pv-place">${PIN_SVG}<span>${esc(p.where)}</span></p>
+          <p class="pv-addr">Tu negocio puede ser el punto de venta oficial de esta zona.</p>
+        </div>
+        <div class="pv-foot">
+          <a class="pv-btn pv-btn-join" href="${waLink(WA_MSG.directorio)}" target="_blank" rel="noopener">${PLUS_SVG}<span>Sumar mi negocio</span></a>
+        </div>
       </article>`;
   }
   function renderPoints(f = {}) {
@@ -889,7 +917,7 @@
     const open = has
       ? [{ type: 'open', name: 'Tu negocio aquí', where: [f.dist, f.prov && f.prov !== f.dist ? f.prov : '', f.dep].filter(Boolean).join(' · ') }]
       : ESPACIOS.filter((d) => !POINTS.some((p) => norm(p.dep) === norm(d)))
-          .map((d) => ({ type: 'open', name: 'Punto Oficial Autorizado disponible', where: d }));
+          .map((d) => ({ type: 'open', name: 'Punto Oficial Autorizado', where: d }));
     grid.innerHTML = [...list, ...open].map(pvCard).join('');
     const c = $('#pvCount');
     if (c) {
