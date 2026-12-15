@@ -760,6 +760,15 @@ html.no-intro .intro { display: none; }
 #faq .faq-a { padding: 0 1.25rem 1.15rem 3.9rem; font-size: .95rem; color: #3f3f46; line-height: 1.55; }
 .faq-more { margin-top: 1.25rem; text-align: center; font-size: .92rem; color: #52525b; }
 .faq-more a { font-weight: 800; color: #8a6a0c; text-decoration: underline; }
+#faq .faq-cta { display: inline-block; margin-top: .7rem; font-weight: 800; font-size: .9rem; color: #8a6a0c; text-decoration: none; border-bottom: 2px solid rgba(201, 162, 39, .45); }
+#faq .faq-cta:hover { color: #6b520a; border-bottom-color: #c9a227; }
+.faq-cierre { margin: 2rem auto 0; max-width: 46rem; text-align: center; background: #111; color: #f5f5f4; border: 1px solid rgba(201, 162, 39, .5); border-radius: 1.5rem; padding: 1.75rem 1.5rem; box-shadow: 0 14px 40px -18px rgba(0, 0, 0, .45); }
+.faq-cierre h3 { font-family: inherit; font-weight: 800; font-size: 1.2rem; color: #e8c766; line-height: 1.3; }
+.faq-cierre p { margin-top: .6rem; font-size: .95rem; color: #d6d3d1; line-height: 1.55; }
+.faq-cierre p a { color: #e8c766; font-weight: 700; text-decoration: underline; }
+.faq-cierre-btn { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.1rem; padding: .8rem 1.5rem; border-radius: 999px; background: #25d366; color: #fff; font-weight: 800; text-decoration: none; transition: filter .2s; }
+.faq-cierre-btn:hover { filter: brightness(1.08); }
+.faq-cierre-btn [data-wa-icon] svg { width: 1.2rem; height: 1.2rem; display: block; }
 @media (max-width: 480px) { #faq .faq-a { padding-left: 1.25rem; } .faq-tab { padding: .5rem .8rem; font-size: .85rem; } }
 @media (prefers-reduced-motion: reduce) { .faq-group .faq-item { animation: none !important; } }
 #faq .faq-item summary > span { display: flex; align-items: center; }
