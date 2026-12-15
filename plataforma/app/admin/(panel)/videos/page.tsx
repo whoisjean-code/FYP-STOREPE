@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Film, Link2, Pencil, Plus, Trash2,
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/AprobacionWeb";
+import { PestanasVideos } from "@/components/admin/PestanasVideos";
 import { ReproductorVideo } from "@/components/publico/ReproductorVideo";
 import { cargarProductos, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
@@ -30,7 +31,7 @@ export default function Videos() {
   const editor = usePermissions().rol === "MARKETING";
   const { datos, cargando, recargar } = useDatos(async () => {
     const [videos, productos] = await Promise.all([
-      sb().from("videos_web").select("*").order("ubicacion").order("orden"),
+      sb().from("videos_web").select("*").neq("ubicacion", "TIKTOK").order("ubicacion").order("orden"),
       cargarProductos(),
     ]);
     return { videos: req(videos) as Video[], productos };
@@ -155,6 +156,7 @@ export default function Videos() {
 
   return (
     <>
+      <PestanasVideos />
       <Encabezado titulo="Videos Web" descripcion="Lo que publiques aquí aparece al instante en www.fypstore.online. Cada sección se ve igual que en la página. Arrastra o usa las flechas para cambiar el orden; el interruptor muestra u oculta el video."
         acciones={<Boton onClick={() => setModal({ abierto: true, v: null })}><Plus className="h-4 w-4" /> Subir / agregar video</Boton>} />
       <AvisoAprobacion filas={lista} tabla="videos_web" onCambio={recargar} />

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Migración 11: pedidos de clientes de WhatsApp (boleta/factura y estado)
+-- Migración 12: pedidos de clientes de WhatsApp (boleta/factura y estado)
 --   pedidos_clientes: se guarda un pedido cada vez que el equipo envía el
 --   "Resumen PDF" desde Chats WhatsApp. El equipo cambia el estado en el panel
 --   y el asistente de Kapso lo consulta en /api/bot/pedidos (solo lectura,
