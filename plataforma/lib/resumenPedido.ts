@@ -10,6 +10,8 @@ export type Pedido = {
   cliente: string;
   telefono: string;            // solo dígitos
   documento: string | null;    // DNI / RUC del cliente (opcional)
+  comprobante?: "BOLETA" | "FACTURA" | null; // comprobante que pidió el cliente
+  razonSocial?: string | null;              // solo factura
   items: ItemPedido[];
   entrega: string;
   destino: string | null;      // ciudad / dirección
@@ -191,7 +193,11 @@ export async function generarPdfPedido(p: Pedido, logos: LogosPdf = {}): Promise
     return yy;
   };
   const yIzq = bloque("CLIENTE", [
-    ["Nombre", p.cliente], ["DNI/RUC", p.documento], ["WhatsApp", telBonito(p.telefono) || null],
+    ["Nombre", p.cliente],
+    ["Comprobante", p.comprobante === "FACTURA" ? "Factura" : p.comprobante === "BOLETA" ? "Boleta" : null],
+    [p.comprobante === "FACTURA" ? "RUC" : p.comprobante === "BOLETA" ? "DNI" : "DNI/RUC", p.documento],
+    ["Razón social", p.razonSocial ?? null],
+    ["WhatsApp", telBonito(p.telefono) || null],
   ], M);
   const yDer = bloque("ENTREGA", [
     ["Modalidad", p.entrega], ["Destino", p.destino], ["Código de seguimiento", p.codigoSeguimiento], ["Clave de recojo", p.clave],
