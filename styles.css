@@ -1440,3 +1440,31 @@ html.no-intro .intro { display: none; }
 .gold-text { background-image: linear-gradient(105deg, transparent 40%, rgba(255,250,225,.95) 50%, transparent 60%), var(--gold-grad); background-size: 250% 100%, 100% 100%; background-repeat: no-repeat; background-position: 150% 0, 0 0; animation: goldShine 10s ease-in-out infinite 1.5s; }
 @keyframes goldShine { 0% { background-position: 150% 0, 0 0; } 14% { background-position: -50% 0, 0 0; } 100% { background-position: -50% 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { .gold-text { animation: none; } }
+
+/* ---------- Calculadora de envío (#envios) ---------- */
+.ship-head { display: flex; gap: .9rem; align-items: flex-start; }
+.ship-sub { margin-top: .25rem; font-size: .92rem; color: #57534E; }
+.ship-grid { display: grid; gap: 1.25rem; }
+@media (min-width: 1024px) { .ship-grid { grid-template-columns: 1.35fr 1fr; align-items: stretch; } }
+.ship-selects { display: grid; gap: .75rem; }
+@media (min-width: 640px) { .ship-selects { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .ship-selects { grid-template-columns: 1fr 1fr; } .ship-selects label:last-child { grid-column: 1 / -1; } }
+.ship-agencies { margin-top: 1rem; border: 0; padding: 0; }
+.ship-agencies legend { margin-bottom: .35rem; }
+.ship-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ship-pill { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; border: 1.5px solid #E6D6A6; background: #fff; padding: .55rem 1rem; font-weight: 700; font-size: .9rem; cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+.ship-pill:hover { border-color: var(--gold); }
+.ship-pill[aria-pressed="true"] { background: #1A1A1A; border-color: #1A1A1A; color: var(--gold-light); }
+.ship-pill small { font-weight: 600; opacity: .75; }
+.ship-result { border-radius: 1.25rem; background: var(--cream); border: 1px dashed #E6D6A6; padding: 1.25rem; display: flex; flex-direction: column; justify-content: center; gap: .5rem; min-height: 11rem; }
+.ship-result.is-ready { background: #1A1A1A; border: 1px solid #1A1A1A; color: #fff; }
+.ship-empty { color: #78716C; font-size: .92rem; }
+.ship-kicker { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-light); }
+.ship-price { font-family: "Plus Jakarta Sans", sans-serif; font-size: 2.4rem; font-weight: 800; line-height: 1; }
+.ship-price small { font-size: .85rem; font-weight: 700; color: #D6D3D1; margin-left: .35rem; }
+.ship-meta { display: flex; flex-wrap: wrap; gap: .35rem .9rem; font-size: .88rem; color: #E7E5E4; }
+.ship-meta b { color: #fff; }
+.ship-ref { display: inline-flex; align-self: flex-start; border-radius: 999px; background: rgba(241,210,122,.15); color: var(--gold-light); font-size: .72rem; font-weight: 800; padding: .2rem .6rem; }
+.ship-msg { font-size: .95rem; font-weight: 600; }
+.ship-result .btn { align-self: flex-start; margin-top: .35rem; }
+.ship-note { margin-top: 1rem; font-size: .8rem; color: #78716C; }

@@ -77,6 +77,7 @@
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#productos">Productos</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="popping-jacky.html">Popping Jacky</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#como-comprar">Cómo comprar</a></li>
+      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#envios">Costo de envío</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#puntos-venta">Puntos de venta</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#eventos">Eventos</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#faq">Preguntas frecuentes</a></li>
@@ -321,6 +322,32 @@
         </div>
       </div>
     </div>
+
+    <!-- Calculadora de envío (tarifas en tarifas-envio.js, editables en /admin/envios) -->
+    <div id="envios" class="ship info-card reveal mt-6">
+      <div class="ship-head">
+        <span class="pay-ico pay-ico-svg pay-ico-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span>
+        <div>
+          <h3 class="info-title">¿Cuánto cuesta el envío a tu ciudad?</h3>
+          <p class="ship-sub">Elige tu ciudad, lo que vas a pedir y la agencia. Te mostramos un costo referencial.</p>
+        </div>
+      </div>
+      <div class="ship-grid mt-5">
+        <div class="ship-form">
+          <div class="ship-selects">
+            <label class="pv-field"><span>Departamento</span><select id="shipDep" aria-label="Departamento de destino"></select></label>
+            <label class="pv-field"><span>Ciudad</span><select id="shipCity" aria-label="Ciudad de destino" disabled></select></label>
+            <label class="pv-field"><span>¿Qué vas a pedir?</span><select id="shipQty" aria-label="Cantidad del pedido"></select></label>
+          </div>
+          <fieldset class="ship-agencies" id="shipAgencies" hidden>
+            <legend class="pv-field"><span>Agencia</span></legend>
+            <div class="ship-pills" id="shipPills"></div>
+          </fieldset>
+        </div>
+        <div class="ship-result" id="shipResult" aria-live="polite"></div>
+      </div>
+      <p class="ship-note">Costo referencial de agencia a agencia (recoges en la agencia de tu ciudad). Despachamos desde Huancayo, así que un asesor te confirma el monto final por WhatsApp antes de que pagues. Una caja de 24 latas pesa aprox. 7 kg.</p>
+    </div>
   </div>
 </section>
 
@@ -542,6 +569,7 @@
         <p class="foot-h">Ayuda</p>
         <ul class="ft-list">
           <li><a class="footer-link" href="#como-comprar">Cómo comprar</a></li>
+          <li><a class="footer-link" href="#envios">Costo de envío</a></li>
           <li><a class="footer-link" href="#faq">Preguntas frecuentes</a></li>
           <li><button type="button" class="footer-link" data-open="modalTerminos">Términos y condiciones</button></li>
           <li><button type="button" class="footer-link" data-open="modalPrivacidad">Política de privacidad</button></li>
@@ -632,6 +660,7 @@
 <script src="ubigeo-peru.js" defer></script>
 <script src="aliados.js" defer></script>
 <script src="eventos-calendario.js?v=20261210a" defer></script>
-<script src="app.js?v=20261210a" defer></script>
+<script src="tarifas-envio.js?v=20261215a" defer></script>
+<script src="app.js?v=20261215a" defer></script>
 </body>
 </html>

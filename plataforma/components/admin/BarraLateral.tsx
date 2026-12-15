@@ -15,7 +15,7 @@ import { NOMBRES_MODULO, RUTAS, type Modulo, type Rol } from "@/lib/permisos";
 
 const ICONOS: Record<Modulo, typeof BarChart3> = {
   resumen: BarChart3, inventario: Boxes, ventas: ShoppingCart, compras: ReceiptText, simulador: Calculator,
-  crm: Users, chats: MessageCircle, videos: Film, puntos_venta: MapPin, eventos: CalendarDays, distribuidor: PackageCheck, usuarios: ShieldCheck,
+  crm: Users, chats: MessageCircle, videos: Film, puntos_venta: MapPin, eventos: CalendarDays, envios: Truck, distribuidor: PackageCheck, usuarios: ShieldCheck,
 };
 
 type Grupo = { id: string; titulo: string; icono: typeof BarChart3; color: string; modulos: Modulo[] };
@@ -63,7 +63,7 @@ const GRUPOS: Grupo[] = [
   { id: "finanzas", titulo: "Finanzas", icono: Wallet, color: "bg-emerald-500", modulos: ["simulador"] },
   { id: "clientes", titulo: "Clientes", icono: Users, color: "bg-rose-500", modulos: ["crm", "chats"] },
   { id: "distribucion", titulo: "Distribución", icono: PackageCheck, color: "bg-indigo-500", modulos: ["distribuidor"] },
-  { id: "web", titulo: "Web / CMS", icono: Globe, color: "bg-violet-500", modulos: ["videos", "puntos_venta", "eventos"] },
+  { id: "web", titulo: "Web / CMS", icono: Globe, color: "bg-violet-500", modulos: ["videos", "puntos_venta", "eventos", "envios"] },
   { id: "config", titulo: "Configuración", icono: Settings, color: "bg-amber-500", modulos: ["usuarios"] },
 ];
 
