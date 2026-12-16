@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261215f" />
+  <link rel="stylesheet" href="styles.css?v=20261216a" />
 </head>
 
 <body class="site-pj antialiased">
@@ -70,6 +70,19 @@
       <a href="#faq">FAQ</a>
     </div>
     <div class="flex items-center gap-2">
+      <div class="lang-wrap notranslate" translate="no">
+      <button id="langBtn" type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="langPanel" aria-label="Cambiar idioma" title="Idioma">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+        <span class="lang-code">ES</span>
+        <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div id="langPanel" class="lang-panel" hidden>
+        <p class="lang-title">Elige tu idioma</p>
+        <input type="search" class="lang-search" placeholder="Buscar idioma" aria-label="Buscar idioma" autocomplete="off" />
+        <ul class="lang-list" role="listbox" aria-label="Idiomas"></ul>
+        <p class="lang-note">Traducción automática de Google</p>
+      </div>
+    </div>
       <a data-wa="b2c" href="#" target="_blank" rel="noopener" class="pj-btn pj-btn-sm hidden sm:inline-flex">Pedir ahora</a>
       <button id="menuBtn" type="button" class="rounded-full p-2 text-white xl:hidden" aria-expanded="false" aria-controls="mobileMenu" aria-label="Abrir menú">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -103,7 +116,7 @@
 
   <div class="relative mx-auto max-w-7xl px-4 pt-12 text-center sm:px-6 sm:pt-16">
     <p class="pj-kicker">Bebida con popping boba</p>
-    <h1 class="pj-title mt-5">P<span class="pj-eye">o</span>pping<br />Jacky</h1>
+    <h1 class="pj-title mt-5 notranslate" translate="no">P<span class="pj-eye">o</span>pping<br />Jacky</h1>
     <p class="pj-tagline mt-5">Encuentra tu sabor explosivo</p>
     <p class="mx-auto mt-3 max-w-md text-lg font-semibold text-white/90">Té auténtico con perlas de jugo que explotan en tu boca.</p>
     <div class="mt-7 flex flex-wrap justify-center gap-4">
@@ -623,7 +636,7 @@
 
 <script src="ubigeo-peru.js?v=20261210a" defer></script>
 <script src="anuncio.js" defer></script>
-<script src="app.js?v=20261215f" defer></script>
+<script src="app.js?v=20261216a" defer></script>
 <script>
 (function(){
   var box=document.getElementById('profit'); if(!box) return;

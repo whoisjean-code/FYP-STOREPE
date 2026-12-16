@@ -1453,6 +1453,171 @@
     window.addEventListener('scroll', alBajar, { passive: true });
   }
 
+  /* ---------------------------------------------------------------
+     Idioma · botón con todos los idiomas que traduce Google (248 + español)
+     La web está en español; al elegir otro idioma se carga el traductor de
+     Google (translate.googleapis.com) y la página se traduce al instante.
+     La elección se guarda en la cookie "googtrans", así sigue al cambiar de
+     página (FYP Store ↔ Popping Jacky). Español vuelve al texto original.
+     --------------------------------------------------------------- */
+  const IDIOMAS = 'ab:Abjasio|ace:Acehnés|ach:Acholí|aa:Afar|af:Afrikáans|ay:Aimara|sq:Albanés|de:Alemán|alz:Alur|am:Amárico|ar:Árabe|hy:Armenio|as:Asamés|av:Avar|awa:Awadi|az:Azerí|ban:Balinés|bal:Baluchi|bm:Bambara|bci:Baoulé|ba:Baskir|bts:Batak Simalungun|bem:Bemba|bn:Bengalí|bew:Betawi|bho:Bhojpuri|bik:Bicolano|be:Bielorruso|bs:Bosnio|br:Bretón|bg:Búlgaro|bua:Buriato|km:Camboyano|kn:Canarés|yue:Cantonés|ca:Catalán|ceb:Cebuano|ch:Chamorro|ce:Checheno|cs:Checo|ny:Chichewa|zh-CN:Chino (simplificado)|zh-TW:Chino (tradicional)|chk:Chuukés|cv:Chuvasio|si:Cingalés|ko:Coreano|co:Corso|ht:Criollo haitiano|mfe:Criollo mauriciano|crs:Criollo Seychelense|hr:Croata|da:Danés|fa-AF:Dari|jam:Dialecto jamaiquino|din:Dinka|dyu:Diula|doi:Dogri|dz:Dzongkha|sk:Eslovaco|sl:Esloveno|eo:Esperanto|et:Estonio|ee:Ewe|fo:Feroés|fi:Finlandés|fj:Fiyiano|fon:Fon|fr:Francés|fr-CA:Francés (Canadá)|fy:Frisón|fur:Friulano|ff:Fula|gaa:Gaa|gd:Gaélico escocés|cy:Galés|gl:Gallego|ka:Georgiano|el:Griego|gn:Guaraní|gu:Gujarati|cnh:Hacka chin|ha:Hausa|haw:Hawaiano|iw:Hebreo|hil:Hiligainón|hi:Hindi|hmn:Hmong|nl:Holandés|hu:Húngaro|hrx:Hunsrik|iba:Iban|ig:Igbo|ilo:Ilocano|id:Indonesio|en:Inglés|iu-Latn:Inuktut (latino)|iu:Inuktut (silábico)|ga:Irlandés|is:Islandés|it:Italiano|ja:Japonés|jw:Javanés|kac:Jingpo|kl:Kalaallisut|kr:Kanuri|btx:Karo|kk:Kazajo|kha:Khasi|cgg:Kiga|kg:Kikongo|rw:Kiñaruanda|ky:Kirguís|rn:Kirundi|ktu:Kituba|trp:Kokborok|kv:Komi|gom:Konkani|kri:Krio|ku:Kurdo (kurmanyi)|ckb:Kurdo (sorani)|lo:Lao|ltg:Latgaliano|la:Latín|ber-Latn:Lenguas bereberes|ber:Lenguas bereberes (tifinagh)|lv:Letón|lij:Ligur|li:Limburgués|ln:Lingala|lt:Lituano|lmo:Lombardo|lg:Luganda|luo:Luo|lb:Luxemburgués|mk:Macedonio|mad:Madurés|mai:Maithili|mak:Makassar|ml:Malayalam|ms:Malayo|ms-Arab:Malayo (jawi)|dv:Maldivo|mg:Malgache|mt:Maltés|mam:Mam|gv:Manés|mi:Maorí|mr:Maratí|chm:Mari de las praderas|mh:Marshalés|mwr:Marwari|yua:Maya yucateco|mni-Mtei:Meiteilon (manipuri)|min:Minangkabau|lus:Mizo|mn:Mongol|my:Myanmar (birmano)|bm-Nkoo:N\'Ko|nhe:Náhuatl (Huasteca oriental)|ndc-ZW:Ndau|nr:Ndebele del sur|dov:Ndombe|new:Nepalbhasa (newarí)|ne:Nepalí|no:Noruego|nus:Nuer|oc:Occitano|or:Odia (oriya)|om:Oromo|os:Osetio|pam:Pampango|pag:Pangasinán|pa:Panyabí (gurmukhi)|pa-Arab:Panyabí (shahmukhi)|pap:Papiamento|ps:Pastún|fa:Persa|pl:Polaco|pt:Portugués (Brasil)|pt-PT:Portugués (Portugal)|kek:Q\'eqchi\'|qu:Quechua|rom:Romaní|ro:Rumano|ru:Ruso|se:Sami del norte|sm:Samoano|sg:Sango|sa:Sánscrito|sat-Latn:Santali (latino)|sat:Santali (Ol Chiki)|nso:Sepedi|sr:Serbio|st:Sesotho|tn:Setsuana|shn:Shan|sn:Shona|scn:Siciliano|szl:Silesio|sd:Sindhi|so:Somalí|sw:Suajili|ss:Suazi|sv:Sueco|su:Sundanés|sus:Susu|tl:Tagalo|ty:Tahitiano|th:Tailandés|ta:Tamil|tt:Tártaro|crh:Tártaro de Crimea (cirílico)|crh-Latn:Tártaro de Crimea (latino)|tg:Tayiko|te:Telugu|tet:Tetun|bo:Tibetano|ti:Tigriña|tiv:Tiv|bbc:Toba batak|tpi:Tok pisin|to:Tongano|lua:Tshiluba|ts:Tsonga|tcy:Tulu|tum:Tumbuka|tr:Turco|tk:Turcomano|tyv:Tuvano|ak:Twi|uk:Ucraniano|udm:Udmurt|ug:Uigur|ur:Urdu|uz:Uzbeco|eu:Vasco|ve:Venda|vec:Veneciano|vi:Vietnamita|war:Waray|wo:Wólof|xh:Xhosa|sah:Yakuto|yi:Yidis|yo:Yoruba|zap:Zapoteco|zu:Zulú'
+    .split('|').map((s) => { const i = s.indexOf(':'); return [s.slice(0, i), s.slice(i + 1)]; });
+  const IDIOMAS_TOP = ['en', 'pt', 'zh-CN', 'ja', 'ko', 'fr', 'de', 'it', 'qu', 'ay', 'ru', 'ar', 'hi'];
+
+  function initIdioma() {
+    const btn = document.getElementById('langBtn');
+    const panel = document.getElementById('langPanel');
+    if (!btn || !panel) return;
+    const lista = panel.querySelector('.lang-list');
+    const buscar = panel.querySelector('.lang-search');
+
+    const leerCookie = () => {
+      const m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]*)/);
+      const v = m ? decodeURIComponent(m[1]).split('/').pop() : '';
+      return v && v !== 'es' ? v : 'es';
+    };
+    const dominios = () => {
+      const h = location.hostname, partes = h.split('.');
+      const d = ['', h];
+      if (partes.length > 2) d.push('.' + partes.slice(-2).join('.'));
+      if (partes.length > 1) d.push('.' + h);
+      return d;
+    };
+    const ponerCookie = (lang) => {
+      const caduca = lang ? '; max-age=31536000' : '; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+      const valor = lang ? `/es/${lang}` : '';
+      dominios().forEach((d) => { document.cookie = `googtrans=${valor}; path=/${d ? '; domain=' + d : ''}${caduca}; SameSite=Lax`; });
+    };
+
+    // Nombre del idioma en su propio idioma (English, 日本語, Runasimi...) si el navegador lo sabe.
+    const INTL = { iw: 'he', jw: 'jv', 'zh-CN': 'zh-Hans', 'zh-TW': 'zh-Hant', 'fa-AF': 'prs', 'pt-PT': 'pt-PT' };
+    const nativo = (code) => {
+      try {
+        const c = INTL[code] || code;
+        const n = new Intl.DisplayNames([c], { type: 'language' }).of(c);
+        if (!n || n.toLowerCase() === c.toLowerCase()) return '';
+        return n.charAt(0).toLocaleUpperCase(c) + n.slice(1);
+      } catch (e) { return ''; }
+    };
+    const sinTildes = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const todos = [['es', 'Español']].concat(IDIOMAS).map(([code, es]) => {
+      const nat = code === 'es' ? '' : nativo(code);
+      const ver = nat && sinTildes(nat) !== sinTildes(es) ? nat : '';
+      return { code, es, nat: ver, clave: sinTildes(`${es} ${ver} ${code}`) };
+    });
+    const porCodigo = Object.fromEntries(todos.map((l) => [l.code, l]));
+
+    let actual = leerCookie();
+    const etiqueta = btn.querySelector('.lang-code');
+    const pintarBoton = () => {
+      if (etiqueta) etiqueta.textContent = actual.split('-')[0].toUpperCase().slice(0, 3);
+      const l = porCodigo[actual];
+      btn.setAttribute('aria-label', `Idioma: ${l ? l.es : actual}. Cambiar idioma`);
+    };
+
+    const fila = (l) => `<li><button type="button" role="option" data-lang="${l.code}" aria-selected="${l.code === actual}" class="lang-opt${l.code === actual ? ' is-active' : ''}">` +
+      `<span class="lang-opt-main">${l.code === 'es' ? 'Español <small>(original)</small>' : (l.nat || l.es)}</span>` +
+      (l.nat ? `<span class="lang-opt-sub">${l.es}</span>` : '') +
+      `<svg class="lang-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></button></li>`;
+    const pintarLista = () => {
+      const q = sinTildes(buscar.value.trim());
+      if (q) {
+        const r = todos.filter((l) => l.clave.includes(q));
+        lista.innerHTML = r.length ? r.map(fila).join('') : '<li class="lang-empty">No encontramos ese idioma</li>';
+        return;
+      }
+      const top = ['es'].concat(IDIOMAS_TOP).map((c) => porCodigo[c]).filter(Boolean);
+      lista.innerHTML = `<li class="lang-group">Más usados</li>${top.map(fila).join('')}` +
+        `<li class="lang-group">Todos los idiomas · ${todos.length}</li>${todos.filter((l) => l.code !== 'es').map(fila).join('')}`;
+    };
+
+    // Las marcas no se traducen (Google convertía "Popping Jacky" en palabras sueltas).
+    const MARCAS = /(Popping\s+Jacky|FYP\s+Store|POSSMEI|Rojito)/gi;
+    const protegerMarcas = () => {
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: (t) => (MARCAS.test(t.nodeValue) && (MARCAS.lastIndex = 0, true) && t.parentElement &&
+          !t.parentElement.closest('script,style,textarea,.notranslate,[translate="no"]') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+      });
+      const nodos = [];
+      for (let t = w.nextNode(); t; t = w.nextNode()) nodos.push(t);
+      nodos.forEach((t) => {
+        const frag = document.createDocumentFragment();
+        t.nodeValue.split(MARCAS).forEach((parte, i) => {
+          if (!parte) return;
+          if (i % 2) { const s = document.createElement('span'); s.className = 'notranslate'; s.translate = false; s.textContent = parte; frag.appendChild(s); }
+          else frag.appendChild(document.createTextNode(parte));
+        });
+        t.replaceWith(frag);
+      });
+    };
+
+    // Traductor de Google: se carga solo cuando hace falta.
+    let cargado = null;
+    const cargarGoogle = () => {
+      if (cargado) return cargado;
+      protegerMarcas();
+      cargado = new Promise((ok) => {
+        let caja = document.getElementById('google_translate_element');
+        if (!caja) { caja = document.createElement('div'); caja.id = 'google_translate_element'; caja.className = 'notranslate'; document.body.appendChild(caja); }
+        window.fypIniciarTraductor = () => {
+          try { new window.google.translate.TranslateElement({ pageLanguage: 'es', autoDisplay: false }, 'google_translate_element'); } catch (e) { /* sin traductor */ }
+          const t0 = Date.now();
+          (function esperar() {
+            const combo = document.querySelector('.goog-te-combo');
+            if (combo && combo.options.length > 1) ok(combo);
+            else if (Date.now() - t0 < 15000) setTimeout(esperar, 150);
+            else ok(null);
+          })();
+        };
+        const s = document.createElement('script');
+        s.src = 'https://translate.googleapis.com/translate_a/element.js?cb=fypIniciarTraductor';
+        s.async = true;
+        s.onerror = () => ok(null);
+        document.head.appendChild(s);
+      });
+      return cargado;
+    };
+
+    const abrir = (si) => {
+      panel.hidden = !si;
+      btn.setAttribute('aria-expanded', String(si));
+      if (si) { buscar.value = ''; pintarLista(); setTimeout(() => buscar.focus({ preventScroll: true }), 30); }
+    };
+    const elegir = (lang) => {
+      abrir(false);
+      if (lang === actual) return;
+      const antes = actual;
+      actual = lang;
+      pintarBoton();
+      if (lang === 'es') { ponerCookie(''); if (antes !== 'es') location.reload(); return; }
+      ponerCookie(lang);
+      document.documentElement.classList.add('lang-cargando');
+      cargarGoogle().then((combo) => {
+        document.documentElement.classList.remove('lang-cargando');
+        if (!combo) { location.reload(); return; }
+        combo.value = lang;
+        combo.dispatchEvent(new Event('change'));
+      });
+    };
+
+    btn.addEventListener('click', (e) => { e.stopPropagation(); abrir(panel.hidden); });
+    panel.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = e.target.closest('[data-lang]');
+      if (b) elegir(b.dataset.lang);
+    });
+    buscar.addEventListener('input', pintarLista);
+    buscar.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { const b = lista.querySelector('[data-lang]'); if (b) elegir(b.dataset.lang); }
+    });
+    document.addEventListener('click', () => { if (!panel.hidden) abrir(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { abrir(false); btn.focus(); } });
+
+    pintarBoton();
+    // Si ya se eligió un idioma (en esta u otra página), traducir apenas carga.
+    if (actual !== 'es') cargarGoogle();
+  }
+
   function init() {
     runIntro();
     renderMeanings();
@@ -1480,6 +1645,7 @@
     window.addEventListener('hashchange', openFromHash);
     initSinPuntoFinal();
     initAnuncio();
+    initIdioma();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

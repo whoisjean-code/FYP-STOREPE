@@ -70,7 +70,15 @@ test("cabeceras: en desarrollo no hay HSTS y se permite eval (recarga en calient
   assert.ok(!h.some((c) => c.key === "Strict-Transport-Security"));
   assert.match(politicaContenido({ desarrollo: true }), /'unsafe-eval'/);
   // Sin URL de Supabase válida la CSP no se rompe.
-  assert.match(politicaContenido({ supabaseUrl: "no es url" }), /connect-src 'self';/);
+  const sinUrl = politicaContenido({ supabaseUrl: "no es url" });
+  assert.match(sinUrl, /connect-src 'self'[^;]*;/);
+  assert.doesNotMatch(sinUrl, /no es url/);
+});
+
+test("cabeceras: la CSP deja cargar el traductor de Google del botón de idioma", () => {
+  const csp = politicaContenido({});
+  assert.match(csp, /script-src [^;]*https:\/\/translate\.googleapis\.com/);
+  assert.match(csp, /connect-src [^;]*https:\/\/translate-pa\.googleapis\.com/);
 });
 
 // ---------------------------------------------------------------- claves secretas

@@ -14,6 +14,15 @@ function origenDe(url: string | undefined): string | null {
   }
 }
 
+// Traductor de Google (botón de idioma de la web pública).
+const TRADUCTOR = [
+  "https://translate.googleapis.com",
+  "https://translate-pa.googleapis.com",
+  "https://translate.google.com",
+  "https://www.gstatic.com",
+  "https://www.google.com",
+];
+
 export function politicaContenido(opciones: { supabaseUrl?: string; desarrollo?: boolean } = {}): string {
   const supabase = origenDe(opciones.supabaseUrl);
   const supabaseWs = supabase ? supabase.replace(/^http/, "ws") : null;
@@ -22,13 +31,19 @@ export function politicaContenido(opciones: { supabaseUrl?: string; desarrollo?:
     "default-src": ["'self'"],
     // Next.js inyecta scripts en línea para hidratar la página y la web estática
     // trae los suyos; por eso 'unsafe-inline'. 'unsafe-eval' solo en desarrollo.
-    "script-src": ["'self'", "'unsafe-inline'", ...(opciones.desarrollo ? ["'unsafe-eval'"] : [])],
-    "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+    // translate.googleapis.com / translate-pa / gstatic: traductor de Google del botón de idioma.
+    "script-src": [
+      "'self'",
+      "'unsafe-inline'",
+      ...TRADUCTOR,
+      ...(opciones.desarrollo ? ["'unsafe-eval'"] : []),
+    ],
+    "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", ...TRADUCTOR],
     "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
     // Fotos y videos: los del bucket de Supabase y enlaces https que se pegan en el panel.
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "media-src": ["'self'", "blob:", "https:"],
-    "connect-src": ["'self'", ...(supabase ? [supabase] : []), ...(supabaseWs ? [supabaseWs] : [])],
+    "connect-src": ["'self'", ...(supabase ? [supabase] : []), ...(supabaseWs ? [supabaseWs] : []), ...TRADUCTOR],
     // Reproductores incrustados y el Libro de Reclamaciones (Google Forms).
     "frame-src": [
       "'self'",
@@ -37,6 +52,8 @@ export function politicaContenido(opciones: { supabaseUrl?: string; desarrollo?:
       "https://www.tiktok.com",
       "https://www.instagram.com",
       "https://docs.google.com",
+      "https://translate.google.com",
+      "https://translate.googleapis.com",
     ],
     "worker-src": ["'self'", "blob:"],
     // 'self' y blob: para poder abrir el PDF del resumen de pedido en otra pestaña.

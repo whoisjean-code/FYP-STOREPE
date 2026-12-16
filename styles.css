@@ -1538,3 +1538,48 @@ html.no-intro .intro { display: none; }
 @keyframes adX { from { opacity: 0; transform: scale(.4) rotate(-90deg); } to { opacity: 1; transform: none; } }
 @media (max-width: 480px) { .ad-pop-x { top: -.7rem; right: -.5rem; width: 2.8rem; height: 2.8rem; } }
 @media (prefers-reduced-motion: reduce) { .ad-pop-card, .ad-pop-x, .ad-pop::backdrop { animation: none; } }
+
+/* ---------- Idioma (botón + lista de todos los idiomas, traductor de Google) ---------- */
+.lang-wrap { position: relative; }
+.lang-btn { display: inline-flex; align-items: center; gap: .4rem; height: 2.5rem; padding: 0 .8rem; border-radius: 999px; border: 1px solid #E6D6A6; background: #fff; color: var(--ink); font-weight: 800; font-size: .8rem; letter-spacing: .08em; transition: border-color .2s, background .2s, transform .15s var(--ease-out); }
+.lang-btn:hover { border-color: var(--gold); background: var(--cream); }
+.lang-btn:active { transform: scale(.96); }
+.lang-btn svg:first-child { color: var(--gold-dark); }
+.lang-caret { opacity: .55; transition: transform .2s; }
+.lang-btn[aria-expanded="true"] .lang-caret { transform: rotate(180deg); }
+.lang-panel { position: absolute; right: 0; top: calc(100% + .6rem); z-index: 60; width: 20rem; display: flex; flex-direction: column; max-height: min(34rem, 75vh); background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 1.1rem; box-shadow: 0 24px 60px -20px rgba(0,0,0,.35); padding: .9rem; transform-origin: top right; animation: langIn .22s var(--ease-out); text-align: left; }
+.lang-panel[hidden] { display: none; }
+@keyframes langIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+.lang-title { font-weight: 800; font-size: .95rem; margin: 0 0 .6rem .2rem; }
+.lang-search { width: 100%; border: 1px solid var(--line); border-radius: .7rem; padding: .6rem .8rem; font-size: .9rem; background: var(--cream); outline: none; }
+.lang-search:focus { border-color: var(--gold); background: #fff; }
+.lang-list { list-style: none; margin: .5rem 0 0; padding: 0; overflow-y: auto; flex: 1; overscroll-behavior: contain; }
+.lang-group { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--gold-dark); padding: .7rem .5rem .3rem; }
+.lang-opt { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .5rem; text-align: left; padding: .5rem .6rem; border-radius: .6rem; transition: background .15s; }
+.lang-opt:hover, .lang-opt:focus-visible { background: var(--cream); }
+.lang-opt-main { font-weight: 700; font-size: .9rem; }
+.lang-opt-main small { font-weight: 500; color: #8a8a8a; }
+.lang-opt-sub { grid-column: 1; font-size: .75rem; color: #8a8a8a; }
+.lang-check { grid-column: 2; grid-row: 1 / span 2; color: var(--gold-dark); opacity: 0; }
+.lang-opt.is-active { background: #FBF3DA; }
+.lang-opt.is-active .lang-check { opacity: 1; }
+.lang-empty { padding: 1rem .6rem; font-size: .85rem; color: #8a8a8a; }
+.lang-note { margin: .5rem .2rem 0; font-size: .7rem; color: #9a9a9a; }
+.lang-cargando .lang-btn .lang-code { animation: langPulso .8s ease-in-out infinite alternate; }
+@keyframes langPulso { to { opacity: .3; } }
+@media (max-width: 640px) {
+  .lang-btn { padding: 0 .65rem; }
+  .lang-panel { position: fixed; left: .75rem; right: .75rem; top: 5.2rem; width: auto; max-height: calc(100dvh - 6.5rem); }
+}
+/* Popping Jacky: botón sobre la barra verde */
+.site-pj .lang-btn { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.35); color: #fff; font-family: "Fredoka", sans-serif; letter-spacing: .04em; }
+.site-pj .lang-btn:hover { background: #fff; color: var(--pj-green); }
+.site-pj .lang-btn svg:first-child { color: inherit; }
+.site-pj .lang-panel { font-family: "Fredoka", sans-serif; }
+.site-pj .lang-group, .site-pj .lang-check { color: var(--pj-green); }
+.site-pj .lang-opt.is-active { background: #E8F5EC; }
+/* Ocultar la barra, globos y resaltados que agrega Google */
+#google_translate_element, .goog-te-banner-frame, iframe.skiptranslate, body > .skiptranslate, #goog-gt-tt, .goog-te-balloon-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-yAWNEb-L7lbkb, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+html, body { top: 0 !important; }
+.goog-text-highlight, font[class^="VIpgJd-"] { background: none !important; box-shadow: none !important; }
