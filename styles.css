@@ -1589,3 +1589,17 @@ html, body { top: 0 !important; }
 .sec-cta { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
 .sec-cta-left { justify-content: flex-start; margin-top: 2rem; }
 @media (max-width: 640px) { .sec-cta .btn { width: 100%; justify-content: center; } }
+
+/* ---------- Ritmo de secciones: mismo espacio arriba y abajo en todas, y una línea fina
+   entre secciones para que nunca se vean pegadas (laptop y celular) ---------- */
+main > section:not(#inicio) { padding-top: clamp(4.5rem, 8vw, 7rem) !important; padding-bottom: clamp(4.5rem, 8vw, 7rem) !important; }
+main > section + section { border-top: 1px solid var(--line); }
+#marcas .marcas-cinta { margin-top: clamp(2.5rem, 4vw, 3.5rem); }
+#marcas .marcas-cinta + div > .grid { margin-top: clamp(2.5rem, 4vw, 3.5rem); }
+/* Celular y tablet: encabezados de Nosotros y Para negocios centrados como el resto */
+@media (max-width: 1023px) {
+  #nosotros .reveal > .eyebrow-line, #registro .b2b-left > .eyebrow-line { justify-content: center; }
+  #nosotros .reveal > .section-title, #registro .b2b-left > .section-title { text-align: center !important; }
+  #nosotros .reveal > .section-title + p, #registro .b2b-left > .section-title + p { text-align: center; }
+  #nosotros .sec-cta-left { justify-content: center; }
+}
