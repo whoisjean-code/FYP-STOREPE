@@ -8,7 +8,7 @@ export function Pie({ whatsapp }: { whatsapp: string }) {
           <img src="/media/img/logo-fyp-icono.png" alt="" className="h-10 w-10 rounded-full object-cover" />
           <div>
             <p className="font-display font-extrabold text-marino">FYP STORE</p>
-            <p>Favoritos Y Primicias · El Tambo, Huancayo – Junín, Perú</p>
+            <p>Fuerza Y Presencia · El Tambo, Huancayo – Junín, Perú</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-5">
