@@ -167,7 +167,7 @@ body.intro-lock { overflow: hidden; }
 
 /* Etiqueta dorada de sección: es el título principal (FARID: más grande que el texto de abajo) */
 .eyebrow-line { display: flex; align-items: center; gap: 1rem; font-size: clamp(1.7rem, 4.2vw, 3rem); line-height: 1.08; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-dark); text-wrap: balance; }
-.eyebrow-line::before { content: ""; flex: none; width: clamp(2rem, 4vw, 3.5rem); height: 4px; border-radius: 4px; background: var(--gold-grad); }
+/* Sin la rayita dorada delante (pedido de FARID 2026-12-16) */
 .section-head { text-align: center; max-width: 42rem; margin-inline: auto; }
 .section-head .eyebrow-line { justify-content: center; }
 .section-title { margin-top: .7rem; font-weight: 800; font-size: clamp(1.3rem, 2.3vw, 1.8rem); line-height: 1.15; letter-spacing: -.02em; color: #1A1A1A; }
