@@ -165,11 +165,12 @@ body.intro-lock { overflow: hidden; }
 .site-fyp .nav-link:hover, .site-fyp .nav-link.is-active { color: var(--gold-dark); }
 .site-fyp .nav-link:hover::after, .site-fyp .nav-link.is-active::after { transform: scaleX(1); }
 
-.eyebrow-line { display: flex; align-items: center; gap: .9rem; font-size: clamp(.95rem, 1.5vw, 1.15rem); font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-dark); }
-.eyebrow-line::before { content: ""; width: 3rem; height: 3px; border-radius: 3px; background: var(--gold-grad); }
+/* Etiqueta dorada de sección: es el título principal (FARID: más grande que el texto de abajo) */
+.eyebrow-line { display: flex; align-items: center; gap: 1rem; font-size: clamp(1.7rem, 4.2vw, 3rem); line-height: 1.08; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-dark); text-wrap: balance; }
+.eyebrow-line::before { content: ""; flex: none; width: clamp(2rem, 4vw, 3.5rem); height: 4px; border-radius: 4px; background: var(--gold-grad); }
 .section-head { text-align: center; max-width: 42rem; margin-inline: auto; }
 .section-head .eyebrow-line { justify-content: center; }
-.section-title { margin-top: .6rem; font-weight: 800; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.08; letter-spacing: -.02em; color: #1A1A1A; }
+.section-title { margin-top: .7rem; font-weight: 800; font-size: clamp(1.3rem, 2.3vw, 1.8rem); line-height: 1.15; letter-spacing: -.02em; color: #1A1A1A; }
 .section-sub { margin-top: .8rem; color: #71717a; font-size: 1.05rem; }
 
 .hero-fyp { background: radial-gradient(700px 420px at 85% 20%, rgba(241,210,122,.28), transparent 65%), linear-gradient(#fff, #FFFDF7); }
@@ -727,7 +728,7 @@ html.no-intro .intro { display: none; }
 
 /* B2B: columnas equilibradas */
 .b2b-left { display: flex; flex-direction: column; }
-.b2b-left .section-title { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.05; }
+.b2b-left .section-title { font-size: clamp(1.3rem, 2.3vw, 1.8rem); line-height: 1.15; }
 .b2b-stage { flex: 1 1 auto; min-height: 250px; height: auto; margin-top: 1.5rem; }
 .b2b-perks { margin-top: 1rem; gap: .75rem; }
 .b2b-perks li { min-height: 64px; padding: .75rem .9rem; font-size: .92rem; }
@@ -1295,7 +1296,7 @@ html.no-intro .intro { display: none; }
 .cal { margin-top: 4rem; background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: clamp(1.25rem, 3vw, 2.25rem); box-shadow: 0 30px 60px -40px rgba(26,26,26,.35); position: relative; overflow: hidden; }
 .cal::before { content: ""; position: absolute; inset: -40% -10% auto auto; width: 420px; height: 420px; background: radial-gradient(closest-side, rgba(212,175,55,.16), transparent); pointer-events: none; }
 .cal-head { position: relative; margin-bottom: 1.5rem; }
-.cal-title { font-family: inherit; font-weight: 800; font-size: clamp(1.5rem, 2.6vw, 2rem); color: var(--ink); letter-spacing: -.01em; margin-top: .35rem; }
+.cal-title { font-family: inherit; font-weight: 800; font-size: clamp(1.1rem, 1.8vw, 1.4rem); color: var(--ink); letter-spacing: -.01em; margin-top: .35rem; }
 .cal-sub { color: #6b6b6b; margin-top: .35rem; font-size: .95rem; }
 .cal-body { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); }
 @media (max-width: 860px) { .cal-body { grid-template-columns: 1fr; } }
