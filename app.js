@@ -47,7 +47,7 @@
 
   // Significados de FYP (Prompt_Animacion_Inicio_Web_FYP_STORE.docx)
   const FYP_MEANINGS = [
-    { tag: 'ESPAÑOL',      main: 'Favoritos Y Primicias',                          sub: 'Lo mejor del mundo, primero para ti' },
+    { tag: 'ESPAÑOL',      main: 'Fuerza Y Presencia',                             sub: 'Solidez comercial y presencia en todo el Perú' },
     { tag: 'ENGLISH',    main: 'Foreign Yielding Products',                      sub: 'Productos internacionales de alta rotación' },
     { tag: '中文',        main: 'Fēngmí, Yǐnjìn & Pǐnpái (风靡 · 引进 · 品牌)',    sub: 'Marcas y tendencias virales importadas' },
     { tag: '日本語',       main: 'Foreign Yunyūhin Pick (輸入品)',                  sub: 'Selección de productos importados' },
@@ -92,7 +92,7 @@
   // Preguntas frecuentes (Plantilla secc. 6 + Bloques 1D, 2D y 3D)
   const FAQ = [
     { id: 'general', group: 'Compras', items: [
-      ['¿Qué productos distribuye FYP Store?', 'En FYP Store (Favoritos Y Primicias STORE) somos distribuidores autorizados de productos y bebidas internacionales en tendencia para toda la región Junín. Actualmente lideramos la distribución de POPPING JACKY, bebidas listas para tomar de 240 ml fabricadas en Taiwán por POSSMEI, elaboradas con auténtico té y perlas explosivas de jugo (popping boba) en 4 sabores: Mango Maracuyá con Té Verde, Fresa Pitahaya con Té Oolong, Durazno con Té Oolong y Lychee con Té Oolong. Todas nuestras bebidas son libres de alcohol (0.0%), cuentan con registro sanitario vigente, octógono "ALTO EN AZÚCAR" y no son aptas para menores de 3 años.',
+      ['¿Qué productos distribuye FYP Store?', 'En FYP Store (Fuerza Y Presencia) somos distribuidores autorizados de productos y bebidas internacionales en tendencia para toda la región Junín. Actualmente lideramos la distribución de POPPING JACKY, bebidas listas para tomar de 240 ml fabricadas en Taiwán por POSSMEI, elaboradas con auténtico té y perlas explosivas de jugo (popping boba) en 4 sabores: Mango Maracuyá con Té Verde, Fresa Pitahaya con Té Oolong, Durazno con Té Oolong y Lychee con Té Oolong. Todas nuestras bebidas son libres de alcohol (0.0%), cuentan con registro sanitario vigente, octógono "ALTO EN AZÚCAR" y no son aptas para menores de 3 años.',
         { texto: 'Explorar catálogo de sabores', href: '#marcas' }],
       ['¿Venden por mayor y por menor?', 'Sí, atendemos tanto compras personales como abastecimiento para negocios con estas tarifas vigentes: Unidad (1 lata de 240 ml): S/ 8.00 | Pack promocional (+4 unidades): S/ 7.50 c/u (S/ 30.00 el pack de 4 sabores) | Caja mayorista (24 unidades): S/ 144.00 (S/ 6.00 por lata) | Pack Distribuidor (4 cajas / 96 unidades): S/ 480.00 (S/ 5.00 por lata) con parante publicitario (Roll Screen) en préstamo.',
         { texto: 'Hacer pedido por WhatsApp', wa: 'b2c' }],
@@ -414,7 +414,7 @@
     const ORDER = FYP_MEANINGS.slice(1).concat(FYP_MEANINGS[0]);
     at(1200, () => intro.classList.add('is-rotating'));
     ORDER.forEach((m, i) => at(1200 + i * STEP, () => show(m)));
-    // Fase 3 · 9.6 s → 11.2 s : se queda en "Favoritos Y Primicias" (español) y entra STORE
+    // Fase 3 · 9.6 s → 11.2 s : se queda en "Fuerza Y Presencia" (español) y entra STORE
     const END = 1200 + ORDER.length * STEP;
     at(END, () => intro.classList.add('is-assembled'));
     // Fase 4 · 11.2 s → 11.9 s : cortina hacia arriba
