@@ -454,6 +454,10 @@
         btn.setAttribute('aria-expanded', String(open));
       });
       $$('#mobileMenu a').forEach((a) => a.addEventListener('click', () => { menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); }));
+      $$('#mobileMenu .mm-toggle').forEach((t) => t.addEventListener('click', () => {
+        const g = t.closest('.mm-group'), on = !g.classList.contains('is-open');
+        g.classList.toggle('is-open', on); t.setAttribute('aria-expanded', String(on));
+      }));
     }
 
     // Redes sociales e icono de WhatsApp
