@@ -67,8 +67,8 @@
   const HQ = {
     type: 'hq', label: 'Sede central y almacén',
     dep: 'Junín', prov: 'Huancayo', dist: 'El Tambo',
-    name: 'FYP Store', line1: 'Mariscal Castilla (Real) N° 1801, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.png',
-    maps: MAPS('Mariscal Castilla 1801, Huancayo 12006, Junín, Perú')
+    name: 'FYP Store', line1: 'C. Moquegua N° 1779, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.png',
+    maps: 'https://maps.app.goo.gl/jieFYZu4Acr7XJaBA'
   };
   /* Aliados: se editan en aliados.js (window.FYP_ALIADOS). */
   const UBI = window.FYP_UBIGEO || {};
@@ -1319,7 +1319,7 @@
       const rows = [
         ['Hoja N°', record.code], ['Fecha y hora', record.date],
         ['Proveedor', 'Porras Cerron Farid Jeanpierre (FYP Store) · RUC 10776901666'],
-        ['Dirección', 'Jr. 28 de Julio N° 935, Chilca – Huancayo, Junín'],
+        ['Dirección', 'C. Moquegua N° 1779, Huancayo 12006, Junín'],
         ['Consumidor', record.nombre], ['Documento', record.doc], ['Teléfono', record.telefono], ['Correo', record.email], ['Domicilio', record.domicilio],
         ...(record.apoderado ? [['Apoderado', record.apoderado]] : []),
         ['Bien contratado', `${record.tipoBien} · ${record.descripcion}`], ['Monto reclamado', record.monto],
