@@ -1826,3 +1826,22 @@ main > section + section { border-top: 1px solid var(--line); }
   .rd-truck { width: 22px; height: 22px; margin: -11px 0 0 -11px; } .rd-truck svg { width: 13px; height: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .rd-ring, .rd-halo, .rd-node i { animation: none !important; } }
+
+/* Cobertura y horario · panel de horario ordenado (v2) */
+.cv-clock { display: flex; flex-direction: column; gap: 1rem; padding: 1.1rem 1.15rem 1.15rem; }
+.cv-sec { position: relative; }
+.cv-sec-t { font-size: .6rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8a8270; margin-bottom: .5rem; }
+.cv-clock .cv-day { margin-top: 0; }
+.cv-day-cut::after { content: none; }
+.cv-scale { position: relative; display: flex; justify-content: space-between; margin-top: .45rem; font-size: .66rem; font-weight: 600; color: #a8a29e; }
+.cv-sec-t { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.cv-scale-cut { display: inline-flex; align-items: center; gap: .3rem; color: #F1D27A; letter-spacing: .1em; }
+.cv-scale-cut::before { content: ""; width: 2px; height: 10px; border-radius: 2px; background: #F1D27A; }
+.cv-clock .week { margin-top: 0; }
+.cv-hours { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-top: .45rem; }
+.cv-hours li { display: flex; flex-direction: column; gap: .1rem; border-radius: .7rem; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.06); padding: .5rem .6rem; }
+.cv-hours small { font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #a8a29e; }
+.cv-hours b { font-size: .78rem; font-weight: 700; color: #e7e2d4; white-space: nowrap; }
+.cv-hours .cv-hours-off b { color: #78716c; }
+.cv-clock .cut-line { margin-top: auto; }
+@media (max-width: 520px) { .cv-hours { grid-template-columns: 1fr; gap: .3rem; } .cv-hours li { flex-direction: row; justify-content: space-between; align-items: center; padding: .5rem .7rem; } }

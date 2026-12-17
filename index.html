@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261217g" />
+  <link rel="stylesheet" href="styles.css?v=20261217h" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -343,11 +343,22 @@
             <p id="openNow" class="clock-status" aria-live="polite"><i></i><span>Lun – Vie 9 a. m. – 10 p. m.</span></p>
             <span class="cv-clock-tag">Hora de Perú</span>
           </div>
-          <div class="cv-day" aria-hidden="true"><span class="cv-day-fill" id="dayFill"></span><span class="cv-day-cut" id="dayCut"></span></div>
-          <ol class="week" id="weekDays" aria-label="Días de atención">
-            <li data-d="1">L</li><li data-d="2">M</li><li data-d="3">M</li><li data-d="4">J</li><li data-d="5">V</li><li data-d="6" class="week-half">S</li><li data-d="0" class="week-off">D</li>
-          </ol>
-          <p class="week-hours"><span>Lun – Vie <b>9 a. m. – 10 p. m.</b></span><span>Sáb <b>9 a. m. – 6 p. m.</b></span><span>Dom <b>cerrado</b></span></p>
+          <div class="cv-sec">
+            <p class="cv-sec-t"><span>Hoy</span><span class="cv-scale-cut" id="dayCutLbl">Corte 8:30 p. m.</span></p>
+            <div class="cv-day" aria-hidden="true"><span class="cv-day-fill" id="dayFill"></span><span class="cv-day-cut" id="dayCut"></span></div>
+            <div class="cv-scale" aria-hidden="true"><span id="dayOpen">9 a. m.</span><span id="dayClose">10 p. m.</span></div>
+          </div>
+          <div class="cv-sec">
+            <p class="cv-sec-t">Horario semanal</p>
+            <ol class="week" id="weekDays" aria-label="Días de atención">
+              <li data-d="1">L</li><li data-d="2">M</li><li data-d="3">M</li><li data-d="4">J</li><li data-d="5">V</li><li data-d="6" class="week-half">S</li><li data-d="0" class="week-off">D</li>
+            </ol>
+            <ul class="cv-hours">
+              <li><small>Lun – Vie</small><b>9 a. m. – 10 p. m.</b></li>
+              <li><small>Sábado</small><b>9 a. m. – 6 p. m.</b></li>
+              <li class="cv-hours-off"><small>Domingo</small><b>Cerrado</b></li>
+            </ul>
+          </div>
           <p id="cutNow" class="cut-line"><span aria-hidden="true">⚡</span> Pide hasta las 8:30 p. m. (sáb 4:30) y llega hoy.</p>
         </div>
       </div>
@@ -725,6 +736,6 @@
 <script src="eventos-calendario.js?v=20261210a" defer></script>
 <script src="tarifas-envio.js?v=20261215a" defer></script>
 <script src="anuncio.js" defer></script>
-<script src="app.js?v=20261217c" defer></script>
+<script src="app.js?v=20261217d" defer></script>
 </body>
 </html>
