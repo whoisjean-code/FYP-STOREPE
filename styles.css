@@ -1661,3 +1661,42 @@ main > section + section { border-top: 1px solid var(--line); }
   .rd::after, .rd-live i::after, .rd-flow, .rd-orbit, .rd-wave, .rd-truck, .rd-truck svg, .rd-node { animation: none !important; }
   .rd-trucks, .rd-wave { display: none; }
 }
+
+
+/* ---------- Medios de pago (estilo corporativo) ---------- */
+.pay-card { position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.pay-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #A07C14, #F1D27A, #A07C14); background-size: 200% 100%; animation: payBar 4s linear infinite; }
+@keyframes payBar { to { background-position: -200% 0; } }
+.pay-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.pay-kicker { font-size: .68rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #A07C14; margin-bottom: .2rem; }
+.pay-badge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; background: #111; color: #F1D27A; padding: .38rem .75rem .38rem .55rem; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 8px 18px -10px rgba(0,0,0,.6); }
+.pay-badge svg { width: 16px; height: 16px; }
+.pay-card .pay-chip { position: relative; overflow: hidden; padding: .8rem .9rem; border-color: rgba(201,162,39,.28); background: linear-gradient(180deg, #fff, #FFFCF3); opacity: 0; transform: translateY(14px); }
+.pay-card.is-in .pay-chip, .no-reveal .pay-card .pay-chip { animation: payIn .6s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * .12s + .15s); }
+@keyframes payIn { to { opacity: 1; transform: none; } }
+.pay-card .pay-chip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 45%; left: -60%; background: linear-gradient(100deg, transparent, rgba(241,210,122,.35), transparent); animation: paySheen 5s ease-in-out infinite; animation-delay: calc(var(--i) * .35s + 1s); pointer-events: none; }
+@keyframes paySheen { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+.pay-card .pay-chip:hover { transform: translateY(-3px); }
+.pay-card .pay-txt span { font-size: .74rem; font-weight: 600; color: #8a6a0c; letter-spacing: .01em; }
+.pay-ok { margin-left: auto; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #E9F8EF; color: #16a34a; transform: scale(0); }
+.pay-card.is-in .pay-ok, .no-reveal .pay-card .pay-ok { animation: payOk .45s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: calc(var(--i) * .12s + .7s); }
+.pay-ok svg { width: 13px; height: 13px; }
+@keyframes payOk { to { transform: scale(1); } }
+.pay-flow { margin-top: auto; padding-top: 1.25rem; }
+.pay-flow-title { font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #52525b; margin-bottom: .8rem; }
+.pf-steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; border-radius: 1.1rem; background: #111; padding: 1rem .75rem .9rem; box-shadow: 0 20px 40px -28px rgba(0,0,0,.8); }
+.pf-line { position: absolute; left: 16.66%; right: 16.66%; top: calc(1rem + 19px); height: 2px; background: rgba(212,175,55,.22); border-radius: 2px; }
+.pf-line i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: linear-gradient(90deg, #C9A227, #F1D27A); box-shadow: 0 0 10px rgba(241,210,122,.7); animation: pfLine 4.5s ease-in-out infinite; }
+@keyframes pfLine { 0%, 8% { width: 0; } 45% { width: 50%; } 80%, 92% { width: 100%; } 100% { width: 100%; opacity: 0; } }
+.pf-step { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: .15rem; }
+.pf-ico { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #1c1c1c; border: 1.5px solid rgba(212,175,55,.45); color: #E8C766; margin-bottom: .35rem; animation: pfStep 4.5s ease-in-out infinite; animation-delay: calc(var(--s) * 1.6s); }
+.pf-ico svg { width: 18px; height: 18px; }
+@keyframes pfStep { 0%, 100% { background: #1c1c1c; color: #E8C766; box-shadow: none; transform: scale(1); } 8%, 30% { background: linear-gradient(135deg, #F3DC8A, #C9A227); color: #1a1405; box-shadow: 0 0 0 6px rgba(212,175,55,.18); transform: scale(1.08); } 40% { background: #1c1c1c; color: #E8C766; box-shadow: none; transform: scale(1); } }
+.pf-step strong { font-size: .8rem; font-weight: 800; color: #F7EED2; }
+.pf-step small { font-size: .68rem; color: #a9a08a; font-weight: 600; }
+@media (max-width: 480px) { .pay-badge span { display: none; } .pay-badge { padding: .4rem; } .pf-step strong { font-size: .72rem; } .pf-step small { font-size: .62rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .pay-card::before, .pay-card .pay-chip::after, .pf-line i, .pf-ico { animation: none !important; }
+  .pay-card .pay-chip, .pay-ok { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .pf-line i { width: 100%; }
+}
