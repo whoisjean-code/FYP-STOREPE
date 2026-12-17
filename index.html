@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261217h" />
+  <link rel="stylesheet" href="styles.css?v=20261217i" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -88,8 +88,15 @@
   <div id="mobileMenu" class="hidden border-t border-gold/20 bg-white lg:hidden">
     <ul class="mx-auto grid max-w-7xl gap-1 px-4 py-3 text-sm font-bold uppercase tracking-widest text-ink">
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#nosotros">Nosotros</a></li>
-      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#marcas">Marcas</a></li>
-      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="popping-jacky.html">Popping Jacky</a></li>
+      <li class="mm-group is-open">
+        <div class="mm-row">
+          <a class="block flex-1 rounded-lg px-3 py-2 hover:bg-cream" href="#marcas">Marcas</a>
+          <button type="button" class="mm-toggle" aria-expanded="true" aria-controls="mmMarcas" aria-label="Ver marcas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <ul class="mm-sub" id="mmMarcas">
+          <li><a class="mm-sub-link notranslate" href="popping-jacky.html"><img src="assets/img/logo-popping-jacky.png" alt="" aria-hidden="true" /><span>Popping Jacky</span></a></li>
+        </ul>
+      </li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#como-comprar">Cómo comprar</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#envios">Costo de envío</a></li>
       <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#puntos-venta">Puntos de venta</a></li>
@@ -736,6 +743,6 @@
 <script src="eventos-calendario.js?v=20261210a" defer></script>
 <script src="tarifas-envio.js?v=20261215a" defer></script>
 <script src="anuncio.js" defer></script>
-<script src="app.js?v=20261217d" defer></script>
+<script src="app.js?v=20261217e" defer></script>
 </body>
 </html>
