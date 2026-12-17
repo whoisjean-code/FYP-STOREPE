@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261217d" />
+  <link rel="stylesheet" href="styles.css?v=20261217e" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -328,29 +328,32 @@
           <ol class="pf-steps"><span class="pf-line" aria-hidden="true"><i></i></span><li class="pf-step" style="--s:0"><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v10H3z"/><path d="M3 10h18"/></svg></span><strong>Pagas</strong><small>Yape, Plin o banco</small></li><li class="pf-step" style="--s:1"><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z"/></svg></span><strong>Envías la captura</strong><small>Por WhatsApp</small></li><li class="pf-step" style="--s:2"><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><strong>Confirmamos</strong><small>Boleta o factura</small></li></ol>
         </div>
       </div>
-      <div class="info-card reveal">
-        <h3 class="info-title">Cobertura y horario</h3>
-        <!-- Ruta animada: camión de tu ciudad a todo el Perú -->
-        <div class="cov-route mt-5" aria-label="Entrega el mismo día en tu ciudad y envíos a todo el Perú por Shalom o Marvisur">
-          <div class="cov-stop">
-            <span class="cov-dot"></span>
-            <strong>Tu ciudad</strong><small>El mismo día</small>
-          </div>
-          <div class="cov-track" aria-hidden="true">
-            <span class="cov-truck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span>
-          </div>
-          <div class="cov-stop cov-stop-end">
-            <span class="cov-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
-            <strong>Todo el Perú</strong><small>Shalom · Marvisur</small>
-          </div>
+      <div class="info-card pay-card cov-card reveal">
+        <div class="pay-head">
+          <div><p class="pay-kicker">Logística</p><h3 class="info-title">Cobertura y horario</h3></div>
+          <span class="pay-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Desde Huancayo</span></span>
+        </div>
+        <!-- Ruta animada: despacho desde Huancayo, entrega local y envíos a todo el Perú -->
+        <div class="cv-route mt-5" aria-label="Entrega el mismo día en tu ciudad y envíos a todo el Perú por Shalom o Marvisur">
+          <div class="cv-stop"><span class="cv-node cv-node-hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-6h4v6"/></svg></span><strong>Tu ciudad</strong><small>El mismo día</small></div>
+          <div class="cv-track" aria-hidden="true"><span class="cv-road"></span><span class="cv-truck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span></div>
+          <div class="cv-stop"><span class="cv-node cv-node-pe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><strong>Todo el Perú</strong><small>Shalom · Marvisur</small></div>
+        </div>
+        <div class="cv-kpis">
+          <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><p><b>Entrega local</b><small>El mismo día</small></p></div>
+          <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><p><b>Provincias</b><small>Por agencia, bien embalado</small></p></div>
         </div>
         <!-- Horario vivo (hora de Perú; lo arma app.js) -->
-        <div class="clock-box mt-3">
-          <p id="openNow" class="clock-status" aria-live="polite"><i></i><span>Lun – Vie 9 a. m. – 10 p. m.</span></p>
+        <div class="clock-box cv-clock">
+          <div class="cv-clock-head">
+            <p id="openNow" class="clock-status" aria-live="polite"><i></i><span>Lun – Vie 9 a. m. – 10 p. m.</span></p>
+            <span class="cv-clock-tag">Hora de Perú</span>
+          </div>
+          <div class="cv-day" aria-hidden="true"><span class="cv-day-fill" id="dayFill"></span><span class="cv-day-cut" id="dayCut"></span></div>
           <ol class="week" id="weekDays" aria-label="Días de atención">
             <li data-d="1">L</li><li data-d="2">M</li><li data-d="3">M</li><li data-d="4">J</li><li data-d="5">V</li><li data-d="6" class="week-half">S</li><li data-d="0" class="week-off">D</li>
           </ol>
-          <p class="week-hours"><span>Lun – Vie <b>9 a. m. – 10 p. m.</b></span><span>Sáb <b>9 a. m. – 6 p. m.</b></span></p>
+          <p class="week-hours"><span>Lun – Vie <b>9 a. m. – 10 p. m.</b></span><span>Sáb <b>9 a. m. – 6 p. m.</b></span><span>Dom <b>cerrado</b></span></p>
           <p id="cutNow" class="cut-line"><span aria-hidden="true">⚡</span> Pide hasta las 8:30 p. m. (sáb 4:30) y llega hoy.</p>
         </div>
       </div>
@@ -733,6 +736,6 @@
 <script src="eventos-calendario.js?v=20261210a" defer></script>
 <script src="tarifas-envio.js?v=20261215a" defer></script>
 <script src="anuncio.js" defer></script>
-<script src="app.js?v=20261217a" defer></script>
+<script src="app.js?v=20261217b" defer></script>
 </body>
 </html>

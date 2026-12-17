@@ -513,6 +513,12 @@
         badge.className = `clock-status ${open ? 'is-open' : 'is-closed'}`;
         badge.innerHTML = `<i></i><span>${txt}</span>`;
         $$('#weekDays li').forEach((li) => li.classList.toggle('is-today', +li.dataset.d === d));
+        const fill = $('#dayFill'), cutM = $('#dayCut');
+        if (fill) {
+          const pct = hoy ? Math.min(100, Math.max(0, (h - hoy[0]) / (hoy[1] - hoy[0]) * 100)) : 0;
+          fill.style.width = pct + '%';
+          if (cutM) { cutM.hidden = !hoy; if (hoy) cutM.style.left = ((hoy[2] - hoy[0]) / (hoy[1] - hoy[0]) * 100) + '%'; }
+        }
         if (cut) {
           let c;
           if (hoy && h < hoy[2]) c = hoy[2] - h > 3 ? `Pide hasta las ${hora(hoy[2])} y llega hoy.` : `Pide en los próximos ${falta(hoy[2] - h)} y llega hoy.`;
