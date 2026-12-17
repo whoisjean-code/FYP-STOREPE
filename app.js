@@ -517,7 +517,12 @@
         if (fill) {
           const pct = hoy ? Math.min(100, Math.max(0, (h - hoy[0]) / (hoy[1] - hoy[0]) * 100)) : 0;
           fill.style.width = pct + '%';
-          if (cutM) { cutM.hidden = !hoy; if (hoy) cutM.style.left = ((hoy[2] - hoy[0]) / (hoy[1] - hoy[0]) * 100) + '%'; }
+          const cutPct = hoy ? ((hoy[2] - hoy[0]) / (hoy[1] - hoy[0]) * 100) + '%' : '';
+          if (cutM) { cutM.hidden = !hoy; if (hoy) cutM.style.left = cutPct; }
+          const ref = hoy || HORARIO[sigApertura(d).nd], lbl = $('#dayCutLbl');
+          if ($('#dayOpen')) $('#dayOpen').textContent = hora(ref[0]);
+          if ($('#dayClose')) $('#dayClose').textContent = hoy ? hora(ref[1]) : 'Hoy cerrado';
+          if (lbl) { lbl.hidden = !hoy; if (hoy) { lbl.textContent = 'Corte de entrega ' + hora(ref[2]); } }
         }
         if (cut) {
           let c;
