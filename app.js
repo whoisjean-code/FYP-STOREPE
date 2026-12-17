@@ -1184,6 +1184,7 @@
     const f = $('#b2bForm');
     if (!f) return;
     f.elements.whatsapp.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 9); });
+    if (f.elements.ruc) f.elements.ruc.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11); });
     // Departamento → Provincia → Distrito (datos de ubigeo-peru.js)
     const U = window.FYP_UBIGEO || {};
     const sortEs = (arr) => arr.slice().sort((x, y) => x.localeCompare(y, 'es'));
@@ -1205,16 +1206,21 @@
       ok = setErr(el.departamento, !el.departamento.value ? 'Elige el departamento.' : '') && ok;
       ok = setErr(el.provincia, !el.provincia.value ? 'Elige la provincia.' : '') && ok;
       ok = setErr(el.distrito, !el.distrito.value ? 'Elige el distrito.' : '') && ok;
+      const ruc = el.ruc ? el.ruc.value.trim() : '';
+      if (el.ruc) ok = setErr(el.ruc, ruc && !/^(10|20)\d{9}$/.test(ruc) ? 'El RUC tiene 11 dígitos y empieza con 10 o 20.' : '') && ok;
+      if (el.contacto) ok = setErr(el.contacto, el.contacto.value.trim().length < 2 ? 'Escribe el nombre de la persona de contacto.' : '') && ok;
       ok = setErr(el.whatsapp, !PHONE_RE.test(el.whatsapp.value) ? 'Ingresa un celular de 9 dígitos que empiece con 9.' : '') && ok;
       if (!ok) { f.querySelector('.is-invalid').focus(); return; }
       const msg = [
-        'Hola FYP Store, quiero registrar mi negocio como Punto de Venta (registro B2B web):',
-        `1. Negocio: ${el.negocio.value.trim()}`,
-        `2. Rubro: ${el.rubro.value}`,
-        `3. Ubicación: ${el.distrito.value}, ${el.provincia.value} – ${el.departamento.value}`,
-        `4. WhatsApp: +51 ${el.whatsapp.value}`,
-        `5. Interés: ${el.interes.value}`
-      ].join('\n');
+        'Hola FYP Store, quiero registrar mi negocio (registro de negocios web):',
+        `• Negocio: ${el.negocio.value.trim()}`,
+        `• Rubro: ${el.rubro.value}`,
+        ruc ? `• RUC: ${ruc}` : '',
+        `• Ubicación: ${el.distrito.value}, ${el.provincia.value} – ${el.departamento.value}`,
+        el.contacto ? `• Contacto: ${el.contacto.value.trim()}` : '',
+        `• WhatsApp: +51 ${el.whatsapp.value}`,
+        `• Tipo de alianza: ${el.interes.value}`
+      ].filter(Boolean).join('\n');
       const ok2 = $('#b2bOk');
       ok2.innerHTML = '<strong>¡Gracias por registrar tu negocio en FYP Store!</strong> Hemos recibido tus datos correctamente. Un asesor comercial se comunicará a tu WhatsApp dentro de nuestro horario de atención (Lun–Vie 9:00 a. m. – 10:00 p. m. / Sáb 9:00 a. m. – 6:00 p. m.) para atender tu solicitud.' +
         `<br><a class="mt-2 inline-block font-bold underline" href="${waLink(msg)}" target="_blank" rel="noopener">Si WhatsApp no se abrió, toca aquí para enviar tu registro →</a>`;
