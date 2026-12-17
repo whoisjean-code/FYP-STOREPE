@@ -1775,3 +1775,14 @@ main > section + section { border-top: 1px solid var(--line); }
   .cv-node-pe, .cv-road, .cv-truck, .cv-truck svg { animation: none !important; }
   .cv-truck { left: 50%; }
 }
+
+/* Medios de pago: cada tarjeta anima en el color de su ícono (--c en el HTML) */
+.pay-card .pay-chip { --c: 176,138,24; border-color: rgba(var(--c),.28); background: linear-gradient(180deg, #fff, rgba(var(--c),.06)); animation-name: payIn, payGlow; animation-duration: .6s, 3.2s; animation-timing-function: cubic-bezier(.2,.8,.2,1), ease-in-out; animation-iteration-count: 1, infinite; animation-fill-mode: forwards, none; }
+.pay-card:not(.is-in) .pay-chip { animation: none; }
+.pay-card.is-in .pay-chip { animation-delay: calc(var(--i) * .12s + .15s), calc(var(--i) * .4s + 1s); }
+@keyframes payGlow { 0%, 100% { box-shadow: 0 1px 2px rgba(0,0,0,.03); border-color: rgba(var(--c),.28); } 50% { box-shadow: 0 10px 26px -14px rgba(var(--c),.75), 0 0 0 3px rgba(var(--c),.10); border-color: rgba(var(--c),.6); } }
+.pay-card .pay-chip::after { background: linear-gradient(100deg, transparent, rgba(var(--c),.22), transparent); }
+.pay-card .pay-chip:hover { border-color: rgba(var(--c),.7); box-shadow: 0 12px 28px -14px rgba(var(--c),.8); }
+.pay-card .pay-txt span { color: rgb(var(--c)); }
+.pay-card .pay-ok { background: rgba(var(--c),.12); color: rgb(var(--c)); }
+@media (prefers-reduced-motion: reduce) { .pay-card .pay-chip { animation: none !important; opacity: 1; transform: none; } }
