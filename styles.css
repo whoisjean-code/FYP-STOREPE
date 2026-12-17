@@ -682,6 +682,15 @@ html.no-intro .intro { display: none; }
 .b2b-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
 .b2b-lines line { stroke: #C9A227; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-dasharray: 4 7; stroke-linecap: round; opacity: .75; animation: b2bFlow 1.6s linear infinite; }
 @keyframes b2bFlow { to { stroke-dashoffset: -22; } }
+.b2b-trucks { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.b2b-truck { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 8px; background: linear-gradient(135deg, #F3DC8A, #C9A227); color: #2b1f03; box-shadow: 0 6px 14px -6px rgba(156,122,35,.9); opacity: 0; transform: scaleX(var(--f)); animation: b2bTruck 2.4s cubic-bezier(.45,0,.35,1) infinite; animation-delay: calc(var(--d) + .8s); }
+.b2b-truck svg { width: 16px; height: 16px; animation: covBump .3s ease-in-out infinite alternate; }
+@keyframes b2bTruck {
+  0% { left: 50%; top: 50%; opacity: 0; }
+  12% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { left: calc(50% + (var(--x) - 50%) * .8); top: calc(50% + (var(--y) - 50%) * .8); opacity: 0; }
+}
 .b2b-core { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; transform: translate(-50%, -50%); border-radius: 24px; background: #000; border: 2px solid #D4AF37; display: grid; place-items: center; box-shadow: 0 12px 30px -10px rgba(160,120,20,.7); z-index: 2; }
 .b2b-core img { width: 66px; height: auto; max-width: none; }
 .b2b-ring { position: absolute; inset: -2px; border-radius: 26px; border: 2px solid rgba(212,175,55,.7); animation: b2bPulse 2.4s ease-out infinite; }
@@ -720,9 +729,10 @@ html.no-intro .intro { display: none; }
 .b2b-submit { position: relative; overflow: hidden; }
 .b2b-submit::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: b2bShine 3.2s ease-in-out infinite; }
 @keyframes b2bShine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
-@media (max-width: 480px) { .b2b-sat { left: calc(50% + (var(--x) - 50%) * .78); } .b2b-stage { height: 230px; } .b2b-sat { font-size: .72rem; padding: .35rem .65rem; } .b2b-core { width: 78px; height: 78px; } .b2b-core img { width: 56px; } }
+@media (max-width: 480px) { .b2b-sat { left: calc(50% + (var(--x) - 50%) * .78); } .b2b-truck { width: 22px; height: 22px; margin: -11px 0 0 -11px; } .b2b-truck svg { width: 14px; height: 14px; } .b2b-stage { height: 230px; } .b2b-sat { font-size: .72rem; padding: .35rem .65rem; } .b2b-core { width: 78px; height: 78px; } .b2b-core img { width: 56px; } }
 @media (prefers-reduced-motion: reduce) {
-  .b2b-lines line, .b2b-ring, .b2b-sat, .b2b-sat-you, .b2b-submit::after { animation: none !important; }
+  .b2b-lines line, .b2b-ring, .b2b-sat, .b2b-sat-you, .b2b-submit::after, .b2b-truck, .b2b-truck svg { animation: none !important; }
+  .b2b-trucks { display: none; }
   .b2b-ring { display: none; }
 }
 
