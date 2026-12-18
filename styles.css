@@ -1912,3 +1912,9 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 .corp-mv .corp-p { margin-top: .9rem; }
 .about-grid .corp-about { justify-content: center; }
 @media (min-width: 1024px) { .about-grid .corp-about-h { font-size: 2.1rem; } .about-grid .corp-about-p { font-size: 1.1rem; line-height: 1.85; } }
+
+/* Menú de tres líneas también en laptop: panel desplegable a la derecha */
+@media (min-width: 1024px) {
+  #mobileMenu { position: absolute; top: calc(100% + .5rem); right: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem)); width: 20rem; border: 1px solid rgba(212,175,55,.35); border-radius: 1rem; box-shadow: 0 24px 48px -20px rgba(26,26,26,.35); overflow: hidden; }
+  #mobileMenu > ul { padding: .75rem; }
+}
