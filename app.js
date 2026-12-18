@@ -453,7 +453,10 @@
         const open = menu.classList.toggle('hidden') === false;
         btn.setAttribute('aria-expanded', String(open));
       });
-      $$('#mobileMenu a').forEach((a) => a.addEventListener('click', () => { menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); }));
+      const cerrarMenu = () => { menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); };
+      $$('#mobileMenu a').forEach((a) => a.addEventListener('click', cerrarMenu));
+      document.addEventListener('click', (e) => { if (!menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) cerrarMenu(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { cerrarMenu(); btn.focus(); } });
       $$('#mobileMenu .mm-toggle').forEach((t) => t.addEventListener('click', () => {
         const g = t.closest('.mm-group'), on = !g.classList.contains('is-open');
         g.classList.toggle('is-open', on); t.setAttribute('aria-expanded', String(on));
