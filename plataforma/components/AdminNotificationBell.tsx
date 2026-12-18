@@ -1,9 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, X } from "lucide-react";
+import { Bell, BellOff, CheckCheck, X } from "lucide-react";
+import Link from "next/link";
 import clsx from "clsx";
 import { sb } from "@/lib/consultas";
 import { usePermissions } from "@/components/admin/Permisos";
+import { NotificacionItem } from "@/components/admin/NotificacionItem";
+import { grupoDia, horaCorta } from "@/lib/notificaciones";
 
 type Notificacion = {
   id: string; usuario_id: string | null; usuario_nombre: string | null; usuario_rol: string | null; modulo: string | null;
@@ -11,23 +14,6 @@ type Notificacion = {
 };
 
 const COLUMNAS = "id,usuario_id,usuario_nombre,usuario_rol,modulo,accion,mensaje,detalle_cambios,leido,created_at";
-
-function estiloAccion(accion: string | null) {
-  const a = (accion ?? "").toUpperCase();
-  if (a.startsWith("CRE") || a === "INSERT") return { txt: "CREÓ", cls: "bg-emerald-100 text-emerald-800" };
-  if (a.startsWith("ELI") || a === "DELETE") return { txt: "ELIMINÓ", cls: "bg-rose-100 text-rose-800" };
-  if (a.startsWith("EDI") || a === "UPDATE") return { txt: "EDITÓ", cls: "bg-sky-100 text-sky-800" };
-  return { txt: a || "—", cls: "bg-slate-100 text-slate-700" };
-}
-
-function haceCuanto(iso: string) {
-  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "hace un momento";
-  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
-  if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
-  if (s < 172800) return "ayer";
-  return new Date(iso).toLocaleDateString("es-PE", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-}
 
 export function AdminNotificationBell() {
   const { perfil, rol } = usePermissions();
@@ -78,13 +64,27 @@ function Campana({ miId }: { miId: string }) {
     if (!error) setItems((xs) => xs.map((n) => ({ ...n, leido: true })));
   }
 
+  async function marcarUna(id: string) {
+    setItems((xs) => xs.map((n) => (n.id === id ? { ...n, leido: true } : n)));
+    await sb().from("notificaciones_admin").update({ leido: true }).eq("id", id);
+  }
+
+  // Agrupar por día (Hoy, Ayer, …) para leer la lista de un vistazo
+  const grupos: { titulo: string; items: Notificacion[] }[] = [];
+  for (const n of visibles) {
+    const t = grupoDia(n.created_at);
+    if (grupos.at(-1)?.titulo !== t) grupos.push({ titulo: t, items: [] });
+    grupos.at(-1)!.items.push(n);
+  }
+
   return (
     <div className="relative" ref={caja}>
       <button type="button" onClick={alternar} aria-expanded={abierto} aria-label={`Notificaciones${noLeidas ? `, ${noLeidas} sin leer` : ""}`}
-        className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100 hover:text-marino">
-        <Bell className="h-5 w-5" />
+        className={clsx("relative rounded-lg border bg-white p-2 transition hover:bg-slate-100 hover:text-marino",
+          abierto ? "border-marino text-marino" : "border-slate-200 text-slate-600")}>
+        <Bell className={clsx("h-5 w-5", noLeidas > 0 && !abierto && "origin-top animate-[campana_1.2s_ease-in-out_1]")} />
         {noLeidas > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold text-white">
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold text-white ring-2 ring-white">
             {noLeidas > 99 ? "99+" : noLeidas}
           </span>
         )}
@@ -93,43 +93,56 @@ function Campana({ miId }: { miId: string }) {
         <>
         {/* En celular el panel ocupa el ancho de la pantalla, con fondo oscuro detrás */}
         <div className="fixed inset-0 z-40 bg-slate-900/30 sm:hidden" onClick={() => setAbierto(false)} aria-hidden />
-        <div className={clsx(
-          "fixed inset-x-3 top-16 z-50 flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl",
-          "sm:absolute sm:inset-x-auto sm:top-full sm:mt-2 sm:max-h-none sm:w-[22rem] sm:max-w-[calc(100vw-2rem)]",
+        <div role="dialog" aria-label="Notificaciones" className={clsx(
+          "fixed inset-x-3 top-16 z-50 flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10",
+          "sm:absolute sm:inset-x-auto sm:top-full sm:mt-2 sm:max-h-none sm:w-[25rem] sm:max-w-[calc(100vw-2rem)]",
           alLado === "derecha" ? "sm:right-0" : "sm:left-0",
         )}>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-            <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
-              {[["Solo equipo", true], ["Todos", false]].map(([txt, v]) => (
-                <button key={String(txt)} type="button" onClick={() => setSoloEquipo(v as boolean)}
-                  className={clsx("rounded-md px-2.5 py-1 transition", soloEquipo === v ? "bg-white text-marino shadow-sm" : "text-slate-500")}>{txt}</button>
+          <div className="border-b border-slate-100 px-4 pb-3 pt-3.5">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-bold text-marino">Notificaciones</h2>
+              {noLeidas > 0 && <span className="hidden whitespace-nowrap rounded-full bg-rose-100 px-2 py-0.5 sm:inline text-[11px] font-bold text-rose-700">{noLeidas} {noLeidas === 1 ? "nueva" : "nuevas"}</span>}
+              <div className="ml-auto flex items-center gap-1">
+                <button type="button" onClick={marcarTodo} disabled={noLeidas === 0} title="Marcar todas como leídas"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 disabled:cursor-default disabled:text-slate-300 disabled:hover:bg-transparent">
+                  <CheckCheck className="h-4 w-4" /> Marcar leídas
+                </button>
+                <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="rounded-md p-1 text-slate-500 hover:bg-slate-100 sm:hidden">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <div className="mt-3 grid grid-cols-2 rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+              {([["De mi equipo", true], ["Todo, también lo mío", false]] as const).map(([txt, v]) => (
+                <button key={txt} type="button" onClick={() => setSoloEquipo(v)}
+                  className={clsx("rounded-md px-2.5 py-1.5 transition", soloEquipo === v ? "bg-white text-marino shadow-sm" : "text-slate-500 hover:text-slate-700")}>{txt}</button>
               ))}
             </div>
-            <div className="flex items-center gap-3">
-              <button type="button" onClick={marcarTodo} className="text-xs font-semibold text-sky-700 hover:underline">Marcar todo como leído</button>
-              <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="rounded-md p-1 text-slate-500 hover:bg-slate-100 sm:hidden">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
           </div>
-          <ul className="min-h-0 flex-1 sm:max-h-[26rem] divide-y divide-slate-100 overflow-y-auto">
-            {visibles.length === 0 && <li className="px-4 py-8 text-center text-sm text-slate-500">Sin actividad reciente.</li>}
-            {visibles.map((n) => {
-              const a = estiloAccion(n.accion);
-              return (
-                <li key={n.id} className={clsx("px-4 py-3 text-sm", !n.leido && "bg-sky-50/60")}>
-                  <div className="flex items-center gap-2">
-                    <span className={clsx("rounded-full px-2 py-0.5 text-[10px] font-bold", a.cls)}>{a.txt}</span>
-                    {n.modulo && <span className="text-xs font-semibold text-slate-500">{n.modulo}</span>}
-                    <span className="ml-auto whitespace-nowrap text-[11px] text-slate-400">{haceCuanto(n.created_at)}</span>
-                  </div>
-                  <p className="mt-1 font-semibold">{n.usuario_nombre ?? "Usuario"} <span className="font-normal text-slate-500">· {n.usuario_rol ?? "—"}</span></p>
-                  {n.mensaje && <p className="text-slate-700">{n.mensaje}</p>}
-                  {n.detalle_cambios && <p className="mt-1 whitespace-pre-wrap text-xs text-slate-500">{n.detalle_cambios}</p>}
-                </li>
-              );
-            })}
-          </ul>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain sm:max-h-[30rem]">
+            {visibles.length === 0 && (
+              <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400"><BellOff className="h-5 w-5" /></span>
+                <p className="text-sm font-semibold text-marino">Todo tranquilo por aquí</p>
+                <p className="text-xs text-slate-500">{soloEquipo ? "Cuando alguien de tu equipo haga un cambio, lo verás aquí" : "Aún no hay actividad registrada"}</p>
+              </div>
+            )}
+            {grupos.map((g) => (
+              <section key={g.titulo}>
+                <h3 className="sticky top-0 z-10 border-b border-slate-100 bg-white/95 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400 backdrop-blur">{g.titulo}</h3>
+                <ul className="divide-y divide-slate-100">
+                  {g.items.map((n) => (
+                    <li key={n.id}>
+                      <NotificacionItem n={n} hora={horaCorta(n.created_at)} noLeida={!n.leido} onAbrir={n.leido ? undefined : () => marcarUna(n.id)} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+          <Link href="/admin/configuracion?tab=historial" onClick={() => setAbierto(false)} className="block border-t border-slate-100 px-4 py-2.5 text-center text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-marino">
+            Ver historial completo
+          </Link>
         </div>
         </>
       )}

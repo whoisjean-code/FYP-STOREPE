@@ -56,3 +56,14 @@ body { @apply bg-white text-marino antialiased; }
 @keyframes aparecer-boton { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .aparecer-login { animation: aparecer-form .6s ease both; }
 @keyframes aparecer-form { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+/* Campana del panel: se mueve una vez cuando hay notificaciones nuevas */
+@keyframes campana {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(14deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(8deg); }
+  60% { transform: rotate(-5deg); }
+  75% { transform: rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) { .animate-\[campana_1\.2s_ease-in-out_1\] { animation: none; } }
