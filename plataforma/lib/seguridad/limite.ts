@@ -79,6 +79,8 @@ export const REGLAS = {
   bot: { max: 60, ventanaMs: 60_000 },
   // Correos de restablecimiento que manda un administrador.
   recuperarClave: { max: 5, ventanaMs: 10 * 60_000 },
+  // Pedidos a la IA del panel (por usuario): cuida la cuota gratuita de Gemini/Groq.
+  ia: { max: 20, ventanaMs: 60_000 },
 } satisfies Record<string, ReglaLimite>;
 
 /** IP del cliente detrás del proxy de Vercel. */

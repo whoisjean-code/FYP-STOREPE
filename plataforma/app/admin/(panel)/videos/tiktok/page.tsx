@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CalendarClock, Check, Copy, Download, ExternalLink, Film, MessageSquareWarning, Music2, Pencil, Plus, Send, Trash2, Undo2 } from "lucide-react";
+import { RedactarIA } from "@/components/admin/ia/RedactarIA";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import { PestanasVideos } from "@/components/admin/PestanasVideos";
@@ -265,7 +266,11 @@ export default function VideosTikTok() {
           <Campo etiqueta="Título (texto de la portada) *" className="sm:col-span-2">
             <input className="campo" maxLength={90} value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} />
           </Campo>
-          <Campo etiqueta="Descripción *" className="sm:col-span-2" ayuda={`${f.descripcion.length} / ${LIMITE_DESCRIPCION}. Sin enlaces, teléfonos ni precios; para contacto: “escríbenos por mensaje”.`}>
+          <Campo etiqueta="Descripción *" className="sm:col-span-2" accion={<RedactarIA tipo="tiktok" etiqueta="Escribir con IA" pedidoInicial={f.titulo ? `Video: ${f.titulo}` : ""} onUsar={(t) => {
+            const tags = (t.match(/#[\p{L}\p{N}_]+/gu) ?? []).join(" ");
+            const desc = t.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/[ \t]+\n/g, "\n").trim().slice(0, LIMITE_DESCRIPCION);
+            setF((x) => ({ ...x, descripcion: desc, hashtags: tags || x.hashtags }));
+          }} />} ayuda={`${f.descripcion.length} / ${LIMITE_DESCRIPCION}. Sin enlaces, teléfonos ni precios; para contacto: “escríbenos por mensaje”.`}>
             <textarea className="campo min-h-24" maxLength={LIMITE_DESCRIPCION} value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} />
           </Campo>
           <Campo etiqueta="Hashtags" className="sm:col-span-2" ayuda={f.hashtags ? `Quedará: ${limpiarHashtags(f.hashtags) || "—"}` : "Ej. #poppingjacky #boba #huancayo"}>

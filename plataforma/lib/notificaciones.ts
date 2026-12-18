@@ -19,6 +19,8 @@ export type NotificacionLegible = {
   referencia: string | null; // nombre del registro, si la BD lo guardó
   seccion: string;        // etiqueta corta del módulo
   cambios: Cambio[];
+  /** Texto libre de los avisos automáticos (resumen diario del Asistente FYP) */
+  texto?: string;
 };
 
 // modulo (tal como lo escribe la BD) → [etiqueta corta, cómo se nombra un registro]
@@ -38,6 +40,7 @@ const MODULOS: Record<string, [string, string]> = {
   "Escalas Precio": ["Precios", "una escala de precio"],
   "Ventas Correcciones": ["Correcciones de ventas", "una corrección de venta"],
   "Admin Usuarios": ["Usuarios", "un administrador"],
+  "Resumen diario": ["Resumen diario", "el resumen del día"],
 };
 
 const VERBOS: Record<TipoAccion, string> = { crear: "agregó", editar: "cambió", eliminar: "borró", otro: "modificó" };
@@ -161,6 +164,15 @@ export function referencia(mensaje: string | null, modulo: string | null): strin
 }
 
 export function legible(n: NotificacionBD): NotificacionLegible {
+  if ((n.accion ?? "").toUpperCase() === "AVISO") {
+    // Avisos que escribe la automatización: la frase viene lista en "mensaje"
+    const [seccion] = MODULOS[n.modulo ?? ""] ?? [n.modulo ?? "Panel"];
+    return {
+      tipo: "otro", esSistema: true, actor: n.usuario_nombre || "El sistema", rol: "Automático",
+      frase: n.mensaje ?? "dejó un aviso", referencia: null, seccion, cambios: [],
+      texto: n.detalle_cambios ?? undefined,
+    };
+  }
   const tipo = tipoAccion(n.accion);
   const esSistema = (n.usuario_rol ?? "").toUpperCase() === "SISTEMA" || !n.usuario_nombre;
   const [seccion, objeto] = MODULOS[n.modulo ?? ""] ?? [n.modulo ?? "Panel", `un registro en ${n.modulo ?? "el panel"}`];

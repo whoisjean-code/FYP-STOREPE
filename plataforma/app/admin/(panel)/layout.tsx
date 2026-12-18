@@ -6,6 +6,9 @@ import { BarraLateral } from "@/components/admin/BarraLateral";
 import { ProveedorAvisos } from "@/components/admin/ui";
 import { BotonSalir } from "@/components/admin/BotonSalir";
 import { PermissionsProvider } from "@/components/admin/Permisos";
+import { BarraSuperior } from "@/components/admin/BarraSuperior";
+import { BuscadorComandos } from "@/components/admin/BuscadorComandos";
+import { AsistenteIA } from "@/components/admin/ia/AsistenteIA";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Panel", robots: { index: false, follow: false } };
@@ -34,10 +37,15 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <PermissionsProvider perfil={perfil} lotesAsignados={lotes}>
       <ProveedorAvisos>
-        <div className="min-h-screen bg-niebla lg:flex">
+        <div className="fondo-panel min-h-screen lg:flex">
           <Suspense fallback={null}><BarraLateral /></Suspense>
-          <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+          <div className="min-w-0 flex-1">
+            <BarraSuperior />
+            <main className="px-4 py-6 md:px-8 md:py-8">{children}</main>
+          </div>
         </div>
+        <BuscadorComandos />
+        <AsistenteIA />
       </ProveedorAvisos>
     </PermissionsProvider>
   );

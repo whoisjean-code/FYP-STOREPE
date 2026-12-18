@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { CalendarDays, Clock, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { RedactarIA } from "@/components/admin/ia/RedactarIA";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/AprobacionWeb";
@@ -141,7 +142,7 @@ export default function EventosAdmin() {
           <Campo etiqueta="Enlace de Google Maps" className="sm:col-span-2" ayuda="En Google Maps: Compartir, Copiar vínculo. Si lo dejas vacío no sale el botón “Cómo llegar”.">
             <input className="campo" value={f.mapa} onChange={(e) => setF({ ...f, mapa: e.target.value })} placeholder="https://maps.app.goo.gl/…" />
           </Campo>
-          <Campo etiqueta="Nota" className="sm:col-span-2">
+          <Campo etiqueta="Nota" className="sm:col-span-2" accion={<RedactarIA tipo="evento" etiqueta="Escribir con IA" contexto={[f.nombre, f.tipo, f.lugar, f.ciudad, f.fecha].filter(Boolean).join(" · ")} pedidoInicial={f.nombre ? `Nota corta para el evento ${f.nombre}` : ""} onUsar={(t) => setF((x) => ({ ...x, nota: t.replace(/\s+/g, " ").slice(0, 160) }))} />}>
             <input className="campo" maxLength={160} value={f.nota} onChange={(e) => setF({ ...f, nota: e.target.value })} placeholder="Ej. Degustación gratis de POPPING JACKY" />
           </Campo>
           <div className="sm:col-span-2"><Interruptor activo={f.activo} onChange={(a) => setF({ ...f, activo: a })} etiqueta={f.activo ? "Visible en la web" : "Oculto"} /></div>

@@ -55,6 +55,13 @@ export function NotificacionItem({ n, hora, noLeida, onAbrir, compacto }: {
           {l.rol && <span className="text-slate-400">{l.esSistema ? "Automático" : l.rol}</span>}
         </div>
 
+        {l.texto && (
+          <p className={clsx("mt-2.5 whitespace-pre-line rounded-lg border border-amber-100 bg-amber-50/60 p-2.5 text-xs leading-relaxed text-slate-700", !verTodo && "line-clamp-6")}
+            onClick={(ev) => { ev.stopPropagation(); setVerTodo((v) => !v); }}>
+            {l.texto}
+          </p>
+        )}
+
         {cambios.length > 0 && (
           <ul className={clsx("mt-2.5 space-y-1.5 rounded-lg border border-slate-100 bg-white p-2.5", compacto && "text-[13px]")}>
             {cambios.map((c, i) => {
