@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Copy } from "lucide-react";
 import clsx from "clsx";
 import { Boton, Cargando, Encabezado, KPI, Tarjeta, Vacio, useAvisos } from "@/components/admin/ui";
+import { BotonPdf } from "@/components/admin/BotonPdf";
+import { reporteLiquidacion } from "@/lib/pdf/reportes";
 import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, pct, soles } from "@/lib/formato";
@@ -182,7 +184,10 @@ function Liquidacion({ lotes, config }: { lotes: LiquidacionLote[]; config: Conf
         <KPI etiqueta={`${pi}% Inversor`} valor={soles(inversor)} tono="exito" />
         <KPI etiqueta={`${pg}% FYP CORP`} valor={soles(gestor)} />
       </div>
-      <Tarjeta titulo="Mensaje de liquidación" accion={<Boton onClick={copiar} className="!bg-emerald-600 hover:!bg-emerald-700"><Copy className="h-4 w-4" /> Copiar Liquidación WhatsApp</Boton>}>
+      <Tarjeta titulo="Mensaje de liquidación" accion={<div className="flex flex-wrap gap-2">
+        <BotonPdf nombre="Liquidacion" generar={() => reporteLiquidacion(lotes, { pctInversor: pi, pctGestor: pg })} />
+        <Boton onClick={copiar} className="!bg-emerald-600 hover:!bg-emerald-700"><Copy className="h-4 w-4" /> Copiar Liquidación WhatsApp</Boton>
+      </div>}>
         <pre className="whitespace-pre-wrap rounded-lg bg-niebla p-4 text-sm">{texto}</pre>
       </Tarjeta>
     </div>

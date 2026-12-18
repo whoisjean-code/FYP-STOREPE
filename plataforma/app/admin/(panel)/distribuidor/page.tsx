@@ -8,13 +8,15 @@ import { Cargando, Encabezado, Insignia, KPI, Tarjeta, Vacio } from "@/component
 import { usePermissions } from "@/components/admin/Permisos";
 import {
   AdminAvisosDist, AdminMensajesDist, AdminPedidosDist, AvisosDistribuidor, DocumentosDistribuidor,
-  HiloMensajes, MargenDistribuidor, MaterialDistribuidor, NuevoPedido, PedidosApp, SELECT_PEDIDO_DIST,
+  HiloMensajes, MargenDistribuidor, MaterialDistribuidor, NuevoPedido, PedidosApp, SELECT_PEDIDO_DIST, pedidosParaPdf,
   type PedidoDist, type ProductoCatalogo,
 } from "@/components/admin/Distribucion";
 import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, soles } from "@/lib/formato";
 import { RUTAS } from "@/lib/permisos";
+import { BotonPdf } from "@/components/admin/BotonPdf";
+import { reportePedidosDist } from "@/lib/pdf/reportes";
 
 type TiendaDist = {
   id: string; nombre_negocio: string; contacto_nombre: string | null; distrito: string | null; direccion: string | null;
@@ -107,7 +109,8 @@ function PanelDistribuidor({ tab }: { tab: string }) {
   return (
     <>
       <AvisosDistribuidor />
-      <Encabezado titulo="Mis pedidos" descripcion="Sigue el estado de tus pedidos y revisa tus compras registradas. Sin costos internos." />
+      <Encabezado titulo="Mis pedidos" descripcion="Sigue el estado de tus pedidos y revisa tus compras registradas. Sin costos internos."
+        acciones={<BotonPdf nombre="Mis_pedidos" etiqueta="Historial en PDF" generar={() => reportePedidosDist(pedidosParaPdf(datos.pedidos, datos.tiendas), { distribuidor: perfil.nombre_completo })} />} />
       <PedidosApp pedidos={datos.pedidos} tiendas={datos.tiendas} recargar={recargar} />
       <div className="mt-8"><MisPedidos pedidos={datos.compras} /></div>
     </>

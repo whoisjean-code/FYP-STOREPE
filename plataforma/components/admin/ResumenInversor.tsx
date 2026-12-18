@@ -7,6 +7,8 @@ import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, pct, soles } from "@/lib/formato";
 import type { LiquidacionLote } from "@/lib/tipos";
+import { BotonPdf } from "@/components/admin/BotonPdf";
+import { reporteInversor } from "@/lib/pdf/reportes";
 
 type VentaLote = {
   id: string; fecha: string; lote_id: string; codigo_lote: string; producto: string | null; canal: string;
@@ -50,7 +52,9 @@ export function ResumenInversor() {
   return (
     <>
       <Encabezado titulo="Resumen de tu inversión"
-        descripcion={`Avance de recuperación y ventas de ${lotesAsignados.map((l) => l.codigo_lote).join(", ") || "tus lotes"}. Se actualiza en vivo con cada venta.`} />
+        descripcion={`Avance de recuperación y ventas de ${lotesAsignados.map((l) => l.codigo_lote).join(", ") || "tus lotes"}. Se actualiza en vivo con cada venta.`}
+        acciones={lotes.length > 0 && <BotonPdf nombre="Estado_de_mi_inversion" etiqueta="Estado de mi inversión (PDF)" variante="primario"
+          generar={() => reporteInversor(lotes, ventas, { pctInversor: config.porcentaje_inversor, pctGestor: config.porcentaje_gestor })} />} />
       <AvisoSoloLectura modulo="resumen" texto="Solo lectura · solo ves los lotes que tienes asignados" />
 
       {lotes.length === 0 ? <Vacio>Aún no tienes lotes asignados. Pide al administrador que te asigne tu lote.</Vacio> : (

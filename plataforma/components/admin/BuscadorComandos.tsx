@@ -5,6 +5,7 @@ import { ArrowRight, CornerDownLeft, Search, Sparkles } from "lucide-react";
 import clsx from "clsx";
 import { usePermissions } from "./Permisos";
 import { MODULOS, NOMBRES_MODULO, RUTAS, type Modulo } from "@/lib/permisos";
+import { menuDeRol } from "@/lib/menu";
 import { abrirAsistente } from "@/lib/ia/cliente";
 
 type Item = { titulo: string; grupo: string; href: string; claves?: string };
@@ -50,10 +51,13 @@ export function BuscadorComandos() {
   useEffect(() => { if (abierto) { setQ(""); setSel(0); setTimeout(() => input.current?.focus(), 30); } }, [abierto]);
 
   const items = useMemo<Item[]>(() => {
-    const mods = MODULOS.filter((m) => can(m, "ver")).map((m) => ({ titulo: NOMBRES_MODULO[m], grupo: "Ir a", href: RUTAS[m] }));
-    const extra = EXTRA.filter((e) => can(e.modulo, "ver") && (!e.soloAdmin || rol === "ADMIN"))
+    // Primero el menú propio del rol (con sus nombres), luego los accesos directos
+    const menu = rol ? menuDeRol(rol).flatMap((g) => g.items.map((i) => ({ titulo: i.txt, grupo: g.directo ? "Ir a" : g.titulo, href: i.href }))) : [];
+    const vistos = new Set(menu.map((i) => i.href));
+    const mods = MODULOS.filter((m) => can(m, "ver") && !vistos.has(RUTAS[m])).map((m) => ({ titulo: NOMBRES_MODULO[m], grupo: "Ir a", href: RUTAS[m] }));
+    const extra = EXTRA.filter((e) => can(e.modulo, "ver") && (!e.soloAdmin || rol === "ADMIN") && !vistos.has(e.href))
       .map((e) => ({ titulo: e.titulo, grupo: "Accesos", href: e.href, claves: e.claves }));
-    return [...mods, ...extra];
+    return [...menu, ...mods, ...extra];
   }, [can, rol]);
 
   const filtrados = useMemo(() => {

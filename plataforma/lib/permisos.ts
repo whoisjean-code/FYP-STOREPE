@@ -96,12 +96,15 @@ export const MATRIZ: Record<Rol, Partial<Record<Modulo, Accion[]>>> = {
   },
 };
 
+/** Página de inicio propia de cada rol (Mi día, Mi tablero, Mi negocio). La abre cualquier rol. */
+export const RUTA_INICIO_ROL = "/admin/inicio";
+
 export const RUTA_INICIAL: Record<Rol, string> = {
   ADMIN: "/admin",
-  VENDEDOR: "/admin/ventas",
-  INVERSOR: "/admin/simulador",
-  MARKETING: "/admin/videos",
-  DISTRIBUIDOR: "/admin/distribuidor",
+  VENDEDOR: RUTA_INICIO_ROL,
+  INVERSOR: "/admin",
+  MARKETING: RUTA_INICIO_ROL,
+  DISTRIBUIDOR: RUTA_INICIO_ROL,
 };
 
 /** Nombres antiguos guardados en la base → rol actual (EDITOR_WEB pasó a llamarse MARKETING). */
@@ -146,6 +149,7 @@ export function moduloDeRuta(ruta: string): Modulo | null {
 
 /** ¿Puede el rol abrir esta ruta de /admin? Rutas desconocidas: solo ADMIN. */
 export function puedeVerRuta(rol: Rol | null | undefined, ruta: string): boolean {
+  if ((ruta.replace(/\/+$/, "") || "/") === RUTA_INICIO_ROL) return Boolean(rol);
   const m = moduloDeRuta(ruta);
   return m ? puede(rol, m, "ver") : rol === "ADMIN";
 }
