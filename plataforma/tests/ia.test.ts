@@ -66,3 +66,15 @@ test("los avisos del resumen diario se muestran con su texto", () => {
   assert.equal(l.seccion, "Resumen diario");
   assert.equal(l.texto, "- Stock bajo en Mango");
 });
+
+test("generarTexto reintenta una vez si el proveedor responde 503 saturado", async () => {
+  let n = 0;
+  const fetcher = (async () => {
+    n++;
+    if (n === 1) return new Response("{}", { status: 503 });
+    return Response.json({ choices: [{ message: { content: "listo" } }] });
+  }) as unknown as typeof fetch;
+  const r = await generarTexto([{ role: "user", content: "x" }], { fetcher, lista: [prov("gemini", "a")] });
+  assert.equal(r.texto, "listo");
+  assert.equal(n, 2);
+});
