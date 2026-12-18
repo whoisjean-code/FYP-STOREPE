@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Banknote, CheckCircle2, Download, Landmark, MessageSquareWarning, Pencil, Smartphone, Trash2, X } from "lucide-react";
+import { CentroAlertas } from "@/components/admin/CentroAlertas";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { cargarConfig, cargarEscalas, cargarStock, cargarStockOperativo, sb } from "@/lib/consultas";
 import { usePermissions } from "@/components/admin/Permisos";
@@ -201,6 +202,7 @@ export default function Ventas() {
           Vendedor: v.vendedor, ...(auditoria ? { "Registrado por": v.registrado_por_nombre } : {}), Notas: v.notas })) }])}>
           <Download className="h-4 w-4" /> Exportar
         </Boton>} />
+      {!can("resumen", "ver") && <CentroAlertas />}
 
       <div className="flex flex-col gap-6">
       <div className="order-2 grid grid-cols-2 gap-3 md:order-1 md:gap-4 xl:grid-cols-4">

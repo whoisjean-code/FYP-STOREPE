@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, ImagePlus, Megaphone, Pencil, Plus, Trash2, X } from "lucide-react";
+import { RedactarIA } from "@/components/admin/ia/RedactarIA";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/AprobacionWeb";
@@ -163,7 +164,7 @@ export default function AnunciosAdmin() {
           <Boton type="submit" form="form-anuncio" cargando={guardando}>Guardar</Boton></>}>
         <form id="form-anuncio" onSubmit={guardar} className="grid gap-5 sm:grid-cols-[1fr_260px]">
           <div className="grid content-start gap-4">
-            <Campo etiqueta="Nombre del anuncio *" ayuda="Solo lo ves tú; también sirve como descripción de la imagen.">
+            <Campo etiqueta="Nombre del anuncio *" ayuda="Solo lo ves tú; también sirve como descripción de la imagen." accion={<RedactarIA tipo="anuncio" etiqueta="Idea con IA" onUsar={(t) => setF((x) => ({ ...x, titulo: t.split("\n")[0].slice(0, 80) }))} />}>
               <input required className="campo" maxLength={80} value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} placeholder="Ej. Promo Navidad 20% de descuento" />
             </Campo>
             <Campo etiqueta="Imagen *" ayuda="Vertical u horizontal, JPG o PNG. Recomendado 1080 × 1350 px.">

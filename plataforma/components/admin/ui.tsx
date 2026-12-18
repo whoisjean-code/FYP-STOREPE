@@ -7,7 +7,7 @@ export function Tarjeta({ titulo, accion, children, className = "", sinPadding =
   titulo?: React.ReactNode; accion?: React.ReactNode; children: React.ReactNode; className?: string; sinPadding?: boolean;
 }) {
   return (
-    <section className={clsx("rounded-2xl border border-slate-200 bg-white shadow-sm", className)}>
+    <section className={clsx("rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/.04),0_8px_24px_-12px_rgb(15_23_42/.08)]", className)}>
       {(titulo || accion) && (
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
           {typeof titulo === "string" ? <h2 className="font-display text-base font-bold">{titulo}</h2> : titulo}
@@ -24,16 +24,16 @@ export function KPI({ etiqueta, valor, detalle, icono, tono = "normal", children
   tono?: "normal" | "alerta" | "exito" | "peligro"; children?: React.ReactNode;
 }) {
   const tonos = {
-    normal: "border-slate-200 bg-white",
-    alerta: "border-amber-300 bg-amber-50",
-    exito: "border-emerald-200 bg-emerald-50/60",
-    peligro: "border-rose-300 bg-rose-50",
+    normal: { caja: "border-slate-200/80 bg-white", chip: "bg-slate-900 text-amber-300" },
+    alerta: { caja: "border-amber-200 bg-gradient-to-br from-amber-50 to-white", chip: "bg-amber-500 text-white" },
+    exito: { caja: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white", chip: "bg-emerald-600 text-white" },
+    peligro: { caja: "border-rose-200 bg-gradient-to-br from-rose-50 to-white", chip: "bg-rose-600 text-white" },
   };
   return (
-    <div className={clsx("rounded-2xl border p-4 shadow-sm", tonos[tono])}>
+    <div className={clsx("group rounded-2xl border p-4 shadow-[0_1px_2px_rgb(15_23_42/.04)] transition hover:-translate-y-0.5 hover:shadow-md", tonos[tono].caja)}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{etiqueta}</p>
-        {icono && <span className="text-slate-400">{icono}</span>}
+        {icono && <span className={clsx("flex h-8 w-8 shrink-0 items-center justify-center rounded-xl [&>svg]:h-4 [&>svg]:w-4", tonos[tono].chip)}>{icono}</span>}
       </div>
       <p className="mt-2 font-display text-2xl font-extrabold tracking-tight tabular-nums">{valor}</p>
       {detalle && <p className="mt-1 text-xs text-slate-500">{detalle}</p>}
@@ -42,21 +42,22 @@ export function KPI({ etiqueta, valor, detalle, icono, tono = "normal", children
   );
 }
 
-type Variante = "primario" | "secundario" | "peligro" | "fantasma" | "exito";
+type Variante = "primario" | "secundario" | "peligro" | "fantasma" | "exito" | "ia";
 export function Boton({ variante = "primario", cargando, className, children, ...props }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante; cargando?: boolean }) {
   const v: Record<Variante, string> = {
-    primario: "bg-marino text-white hover:bg-slate-700",
+    primario: "bg-tinta text-white shadow-sm hover:bg-slate-800",
     secundario: "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50",
     peligro: "bg-rose-600 text-white hover:bg-rose-700",
     fantasma: "text-slate-600 hover:bg-slate-100",
     exito: "bg-emerald-600 text-white hover:bg-emerald-700",
+    ia: "bg-gradient-to-r from-amber-400 via-amber-500 to-violet-500 text-white shadow-sm shadow-amber-500/20 hover:brightness-105",
   };
   return (
     <button
       {...props}
       disabled={props.disabled || cargando}
-      className={clsx("inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50", v[variante], className)}
+      className={clsx("inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50", v[variante], className)}
     >
       {cargando && <Loader2 className="h-4 w-4 animate-spin" />}
       {children}
@@ -64,10 +65,12 @@ export function Boton({ variante = "primario", cargando, className, children, ..
   );
 }
 
-export function Campo({ etiqueta, ayuda, children, className }: { etiqueta: string; ayuda?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Campo({ etiqueta, ayuda, children, className, accion }: { etiqueta: string; ayuda?: React.ReactNode; children: React.ReactNode; className?: string; accion?: React.ReactNode }) {
   return (
     <label className={clsx("block", className)}>
-      <span className="etiqueta">{etiqueta}</span>
+      {accion ? (
+        <span className="mb-1 flex items-center justify-between gap-2"><span className="etiqueta !mb-0">{etiqueta}</span>{accion}</span>
+      ) : <span className="etiqueta">{etiqueta}</span>}
       {children}
       {ayuda && <span className="mt-1 block text-xs text-slate-500">{ayuda}</span>}
     </label>
@@ -120,11 +123,11 @@ export function Modal({ abierto, onCerrar, titulo, children, pie, ancho = "max-w
   }, [abierto, onCerrar]);
   if (!abierto) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" onMouseDown={onCerrar}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={onCerrar}>
       <div
         role="dialog" aria-modal="true" aria-label={titulo}
         onMouseDown={(e) => e.stopPropagation()}
-        className={clsx("flex max-h-[95vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl", ancho)}
+        className={clsx("entrar-arriba flex max-h-[95vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl", ancho)}
       >
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
           <h3 className="font-display text-lg font-bold">{titulo}</h3>
@@ -189,9 +192,9 @@ export function ProveedorAvisos({ children }: { children: React.ReactNode }) {
   return (
     <CtxAvisos.Provider value={avisar}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[60] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite">
+      <div className="fixed bottom-24 right-4 z-[60] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite">
         {avisos.map((a) => (
-          <div key={a.id} className={clsx("flex items-start gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg",
+          <div key={a.id} className={clsx("entrar-derecha flex items-start gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg",
             a.tipo === "ok" ? "bg-emerald-600 text-white" : "bg-rose-600 text-white")}>
             {a.tipo === "ok" ? <CheckCircle2 className="h-5 w-5 shrink-0" /> : <XCircle className="h-5 w-5 shrink-0" />}
             <span>{a.texto}</span>

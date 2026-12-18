@@ -4,7 +4,9 @@
   --font-display: var(--fuente-display), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--fuente-texto), ui-sans-serif, system-ui, sans-serif;
   --color-marino: #0f172a;
-  --color-niebla: #f8fafc;
+  --color-niebla: #f5f6fa;
+  --color-oro: #e8b931;
+  --color-tinta: #0b0b10;
   --color-mango: #f97316;
   --color-durazno: #16a34a;
   --color-lychee: #0284c7;
@@ -67,3 +69,26 @@ body { @apply bg-white text-marino antialiased; }
   75% { transform: rotate(2deg); }
 }
 @media (prefers-reduced-motion: reduce) { .animate-\[campana_1\.2s_ease-in-out_1\] { animation: none; } }
+
+/* ---------- Panel moderno: fondo, barra superior y asistente IA ---------- */
+.fondo-panel {
+  background:
+    radial-gradient(1200px 380px at 85% -120px, rgb(232 185 49 / .13), transparent 70%),
+    radial-gradient(900px 300px at 0% -140px, rgb(99 102 241 / .07), transparent 70%),
+    var(--color-niebla);
+}
+/* Sin backdrop-filter: crearía un contenedor para los paneles "fixed" de la campana */
+.vidrio { @apply border-b border-slate-200/70 bg-white/90; }
+.texto-ia { background: linear-gradient(90deg, #b7791f, #e8b931 40%, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.borde-ia { background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, #e8b931, #f59e0b 40%, #8b5cf6) border-box; border: 1.5px solid transparent; }
+@keyframes entrar-derecha { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.entrar-derecha { animation: entrar-derecha .28s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes entrar-arriba { from { transform: translateY(8px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+.entrar-arriba { animation: entrar-arriba .2s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes puntos-ia { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.punto-ia { animation: puntos-ia 1.2s infinite ease-in-out; }
+.punto-ia:nth-child(2) { animation-delay: .15s; }
+.punto-ia:nth-child(3) { animation-delay: .3s; }
+@media (prefers-reduced-motion: reduce) { .entrar-derecha, .entrar-arriba, .punto-ia { animation: none; } }
+/* Barra lateral oscura: scroll discreto */
+.bg-tinta nav { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .12) transparent; }

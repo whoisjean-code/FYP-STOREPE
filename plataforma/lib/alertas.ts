@@ -1,0 +1,121 @@
+// Alertas automáticas del panel: revisan los datos y dicen qué atender primero.
+// Funciones puras: las usa el Centro de alertas (navegador) y el resumen diario (cron).
+
+export type NivelAlerta = "alta" | "media" | "info";
+
+export type Alerta = {
+  id: string;
+  nivel: NivelAlerta;
+  titulo: string;
+  detalle: string;
+  href: string;
+  accion: string;
+};
+
+export type DatosAlertas = {
+  stock?: { nombre: string; stock_actual: number; stock_minimo: number; activo: boolean; unidades_por_caja?: number }[];
+  packsArmables?: number;
+  cuelloBotella?: string | null;
+  cobranzas?: { cliente: string; total: number; dias: number }[];
+  pedidosDist?: { numero: number | string; estado: string; created_at: string }[];
+  chats?: { nombre: string; no_leidos: number; ultimo_mensaje_at: string | null }[];
+  pendientesAprobacion?: number;
+  eventos?: { titulo: string; fecha: string }[];
+  ahora?: Date;
+};
+
+const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+const lista = (xs: string[], max = 3) => (xs.length <= max ? xs.join(", ") : `${xs.slice(0, max).join(", ")} y ${xs.length - max} más`);
+
+const ORDEN: Record<NivelAlerta, number> = { alta: 0, media: 1, info: 2 };
+
+export function calcularAlertas(d: DatosAlertas): Alerta[] {
+  const ahora = d.ahora ?? new Date();
+  const horas = (iso: string) => (ahora.getTime() - new Date(iso).getTime()) / 3_600_000;
+  const out: Alerta[] = [];
+
+  // Stock
+  const activos = (d.stock ?? []).filter((s) => s.activo);
+  const agotados = activos.filter((s) => s.stock_actual <= 0);
+  const bajos = activos.filter((s) => s.stock_actual > 0 && s.stock_actual <= Math.max(s.stock_minimo, 0));
+  if (agotados.length) {
+    out.push({ id: "stock-agotado", nivel: "alta", titulo: `${plural(agotados.length, "producto agotado", "productos agotados")}`,
+      detalle: `Sin stock: ${lista(agotados.map((s) => s.nombre))}. Programa una compra o desactívalo en la web`, href: "/admin/compras", accion: "Registrar compra" });
+  }
+  if (bajos.length) {
+    out.push({ id: "stock-bajo", nivel: "media", titulo: `Stock bajo en ${plural(bajos.length, "producto", "productos")}`,
+      detalle: bajos.map((s) => `${s.nombre}: ${s.stock_actual} u.`).slice(0, 4).join(" · "), href: "/admin/inventario", accion: "Ver inventario" });
+  }
+  if (d.packsArmables != null && d.packsArmables < 12 && activos.length) {
+    out.push({ id: "packs", nivel: d.packsArmables === 0 ? "alta" : "media", titulo: `Solo alcanzan ${plural(d.packsArmables, "pack", "packs")} de 4 sabores`,
+      detalle: d.cuelloBotella ? `El sabor que limita es ${d.cuelloBotella}` : "Revisa el sabor con menos stock", href: "/admin/inventario", accion: "Ver stock" });
+  }
+
+  // Cobranzas
+  const cobr = d.cobranzas ?? [];
+  const vencidas = cobr.filter((c) => c.dias >= 7);
+  if (vencidas.length) {
+    const total = vencidas.reduce((a, c) => a + Number(c.total), 0);
+    out.push({ id: "cobranzas", nivel: vencidas.some((c) => c.dias >= 15) ? "alta" : "media",
+      titulo: `${soles(total)} por cobrar hace más de una semana`,
+      detalle: `${plural(vencidas.length, "venta", "ventas")} pendientes: ${lista([...new Set(vencidas.map((c) => c.cliente))])}`,
+      href: "/admin/crm?tab=cobranzas", accion: "Enviar recordatorios" });
+  } else if (cobr.length) {
+    const total = cobr.reduce((a, c) => a + Number(c.total), 0);
+    out.push({ id: "cobranzas-recientes", nivel: "info", titulo: `${soles(total)} por cobrar`,
+      detalle: `${plural(cobr.length, "venta reciente", "ventas recientes")} aún sin pagar`, href: "/admin/crm?tab=cobranzas", accion: "Ver cobranzas" });
+  }
+
+  // Pedidos de distribuidores
+  const ped = d.pedidosDist ?? [];
+  const sinAtender = ped.filter((p) => p.estado === "RECIBIDO");
+  const atrasados = ped.filter((p) => p.estado === "PREPARACION" && horas(p.created_at) > 72);
+  if (sinAtender.length) {
+    const viejos = sinAtender.filter((p) => horas(p.created_at) > 24).length;
+    out.push({ id: "pedidos-nuevos", nivel: viejos ? "alta" : "media",
+      titulo: `${plural(sinAtender.length, "pedido de distribuidor", "pedidos de distribuidores")} sin atender`,
+      detalle: viejos ? `${viejos} con más de 24 h esperando` : `N.º ${lista(sinAtender.map((p) => String(p.numero)))}`,
+      href: "/admin/distribuidor?tab=pedidos", accion: "Atender pedidos" });
+  }
+  if (atrasados.length) {
+    out.push({ id: "pedidos-atrasados", nivel: "media", titulo: `${plural(atrasados.length, "pedido lleva", "pedidos llevan")} más de 3 días en preparación`,
+      detalle: `N.º ${lista(atrasados.map((p) => String(p.numero)))}`, href: "/admin/distribuidor?tab=pedidos", accion: "Revisar envío" });
+  }
+
+  // Chats de WhatsApp
+  const chats = (d.chats ?? []).filter((c) => c.no_leidos > 0);
+  if (chats.length) {
+    const esperando = chats.filter((c) => c.ultimo_mensaje_at && horas(c.ultimo_mensaje_at) > 2);
+    out.push({ id: "chats", nivel: esperando.length ? "alta" : "media",
+      titulo: `${plural(chats.length, "chat de WhatsApp", "chats de WhatsApp")} sin leer`,
+      detalle: esperando.length ? `${lista(esperando.map((c) => c.nombre))} esperan respuesta hace más de 2 h` : lista(chats.map((c) => c.nombre)),
+      href: "/admin/chats", accion: "Responder" });
+  }
+
+  // Aprobaciones de contenido web
+  if (d.pendientesAprobacion) {
+    out.push({ id: "aprobaciones", nivel: "info", titulo: `${plural(d.pendientesAprobacion, "cambio web espera", "cambios web esperan")} tu aprobación`,
+      detalle: "Videos, puntos de venta o eventos editados por Marketing", href: "/admin/videos", accion: "Revisar" });
+  }
+
+  // Eventos próximos (7 días)
+  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime();
+  const proximos = (d.eventos ?? []).filter((e) => {
+    const [a, m, dd] = e.fecha.slice(0, 10).split("-").map(Number);
+    const dias = (new Date(a, m - 1, dd).getTime() - hoy) / 86_400_000;
+    return dias >= 0 && dias <= 7;
+  });
+  if (proximos.length) {
+    out.push({ id: "eventos", nivel: "info", titulo: `${plural(proximos.length, "evento", "eventos")} esta semana`,
+      detalle: `${lista(proximos.map((e) => e.titulo))}. Prepara stock, parante y material`, href: "/admin/eventos", accion: "Ver eventos" });
+  }
+
+  return out.sort((a, b) => ORDEN[a.nivel] - ORDEN[b.nivel]);
+}
+
+/** Texto plano de las alertas, para la IA y para el resumen diario. */
+export function alertasComoTexto(alertas: Alerta[]): string {
+  if (!alertas.length) return "Sin alertas: todo en orden";
+  return alertas.map((a) => `- [${a.nivel}] ${a.titulo}: ${a.detalle}`).join("\n");
+}

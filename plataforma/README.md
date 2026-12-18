@@ -121,6 +121,26 @@ Los 4 gastos de ejemplo (publicidad, boleta electrónica, roll screen, volantes)
 - El correo de "restablecer contraseña" lleva a `/restablecer-clave`. Agrega esa URL en Supabase →
   Authentication → URL Configuration → **Redirect URLs** (p. ej. `https://www.fypstore.online/restablecer-clave`).
 
+## IA gratuita y automatización
+
+El panel trae un **Asistente FYP** (botón dorado abajo a la derecha o `Ctrl + J`), un buscador rápido
+(`Ctrl + K`), botones **Redactar con IA** (anuncio, eventos, TikTok), **Sugerir con IA** en Chats WhatsApp
+y **Analizar con IA** en el Centro de alertas del Resumen.
+
+| Variable (Vercel, sin `NEXT_PUBLIC_`) | Para qué | Dónde se saca (gratis, sin tarjeta) |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | IA principal (Google Gemini) | https://aistudio.google.com/apikey |
+| `GROQ_API_KEY` | Respaldo si Gemini llega a su límite (Llama en Groq) | https://console.groq.com/keys |
+| `GEMINI_MODEL` / `GROQ_MODEL` | Opcional: otro modelo (por defecto `gemini-flash-latest` y `llama-3.3-70b-versatile`) | — |
+| `CRON_SECRET` | Protege el resumen automático de cada mañana | Cualquier texto largo al azar |
+
+- Basta una de las dos llaves de IA. Sin ninguna, el panel funciona igual y los botones de IA no aparecen.
+- La IA solo recibe los datos que el rol del usuario puede ver (RLS + matriz de permisos). Límite: 20 consultas por minuto por usuario.
+- **Alertas automáticas** (`/api/alertas`, sin IA): stock agotado o bajo, packs armables, cobranzas de más de 7 días,
+  pedidos de distribuidores sin atender, chats sin leer, cambios web por aprobar y eventos de la semana.
+- **Resumen diario** (`vercel.json`): a las 8:00 a. m. de Lima, `/api/cron/resumen-diario` deja en la campana el resumen
+  del día (con IA si está activa). Necesita `CRON_SECRET` y `SUPABASE_SERVICE_ROLE_KEY`.
+
 ## Seguridad
 
 - RLS activado en todas las tablas. Visitantes (anon) solo leen productos, escalas de precio, videos y puntos de

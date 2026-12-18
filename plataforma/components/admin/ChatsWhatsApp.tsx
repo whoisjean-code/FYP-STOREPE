@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft, ExternalLink, FileText, Package, MessageCircle, Search, Send, ShoppingCart, Store, UserPlus } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, Package, MessageCircle, Search, Send, ShoppingCart, Sparkles, Store, UserPlus } from "lucide-react";
+import { pedirIA, useIAEstado } from "@/lib/ia/cliente";
 import { Boton, Campo, Cargando, Modal, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import { sb } from "@/lib/consultas";
@@ -65,6 +66,20 @@ export function ChatsWhatsApp() {
   const { can } = usePermissions();
   const [convs, setConvs] = useState<Conversacion[] | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
+  const iaEstado = useIAEstado();
+  const [sugiriendo, setSugiriendo] = useState(false);
+  async function sugerirRespuesta() {
+    if (!selId) return;
+    setSugiriendo(true);
+    try {
+      const r = await pedirIA({ tarea: "responder_chat", conversacion_id: selId });
+      setTexto(r.texto);
+    } catch (e) {
+      avisar("error", (e as Error).message);
+    } finally {
+      setSugiriendo(false);
+    }
+  }
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [cargandoMsgs, setCargandoMsgs] = useState(false);
   const [texto, setTexto] = useState("");
@@ -239,6 +254,12 @@ export function ChatsWhatsApp() {
 
             {can("chats", "crear") && <form onSubmit={enviar} className="border-t border-slate-100 p-2 md:p-3">
               <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
+                {iaEstado?.configurada && (
+                  <button type="button" onClick={sugerirRespuesta} disabled={sugiriendo} title="La IA lee el chat y propone una respuesta (la revisas antes de enviar)"
+                    className="borde-ia flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-60">
+                    <Sparkles className={clsx("h-3.5 w-3.5 text-amber-500", sugiriendo && "animate-spin")} /><span className="texto-ia">{sugiriendo ? "Pensando…" : "Sugerir con IA"}</span>
+                  </button>
+                )}
                 {RESPUESTAS_RAPIDAS.map((r) => (
                   <button key={r.txt} type="button" onClick={() => setTexto(r.msg)}
                     className="shrink-0 rounded-full border border-slate-200 bg-niebla px-3 py-1 text-xs font-semibold text-slate-600 hover:border-marino hover:text-marino">

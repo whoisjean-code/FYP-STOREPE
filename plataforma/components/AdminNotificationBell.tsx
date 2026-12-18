@@ -80,7 +80,7 @@ function Campana({ miId }: { miId: string }) {
   return (
     <div className="relative" ref={caja}>
       <button type="button" onClick={alternar} aria-expanded={abierto} aria-label={`Notificaciones${noLeidas ? `, ${noLeidas} sin leer` : ""}`}
-        className={clsx("relative rounded-lg border bg-white p-2 transition hover:bg-slate-100 hover:text-marino",
+        className={clsx("relative flex h-10 w-10 items-center justify-center rounded-xl border bg-white shadow-sm transition hover:bg-slate-100 hover:text-marino",
           abierto ? "border-marino text-marino" : "border-slate-200 text-slate-600")}>
         <Bell className={clsx("h-5 w-5", noLeidas > 0 && !abierto && "origin-top animate-[campana_1.2s_ease-in-out_1]")} />
         {noLeidas > 0 && (

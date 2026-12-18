@@ -1,5 +1,4 @@
 "use client";
-import { AdminNotificationBell } from "@/components/AdminNotificationBell";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Boxes, Coins, Download, Package, PiggyBank, TrendingUp, Wallet } from "lucide-react";
 import { Boton, Campo, Cargando, Encabezado, KPI, Tarjeta, mensajeError, useAvisos } from "@/components/admin/ui";
@@ -11,6 +10,7 @@ import { exportarExcel } from "@/lib/exportar";
 import type { Configuracion, Dashboard } from "@/lib/tipos";
 import { usePermissions } from "@/components/admin/Permisos";
 import { ResumenInversor } from "@/components/admin/ResumenInversor";
+import { CentroAlertas } from "@/components/admin/CentroAlertas";
 
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Set", "Oct", "Nov", "Dic"];
 
@@ -118,8 +118,10 @@ function ResumenCompleto() {
       <Encabezado
         titulo="Resumen Ejecutivo"
         descripcion="Todo se calcula en vivo con tus ventas, compras, gastos y ajustes de stock."
-        acciones={<><AdminNotificationBell /><Boton variante="secundario" onClick={exportarTodo}><Download className="h-4 w-4" /> Exportar todo a Excel</Boton></>}
+        acciones={<><Boton variante="secundario" onClick={exportarTodo}><Download className="h-4 w-4" /> Exportar todo a Excel</Boton></>}
       />
+
+      <CentroAlertas />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPI etiqueta="Stock disponible" icono={<Boxes className="h-5 w-5" />}
