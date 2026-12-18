@@ -399,13 +399,13 @@
     const intro = $('#intro');
     if (!intro || document.documentElement.classList.contains('no-intro')) { intro && intro.remove(); return; }
     document.body.classList.add('intro-lock');
-    const tag = $('#introTag'), main = $('#introMain'), sub = $('#introSub'), slot = $('.intro-slot', intro);
+    const main = $('#introMain'), sub = $('#introSub'), slot = $('.intro-slot', intro);
     const timers = [];
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
     let finished = false;
 
     const show = (m) => {
-      tag.textContent = `[${m.tag}]`; main.textContent = m.main; sub.textContent = m.sub;
+      main.textContent = m.main; sub.textContent = m.sub;
       slot.classList.remove('is-swap'); void slot.offsetWidth; slot.classList.add('is-swap');
     };
 

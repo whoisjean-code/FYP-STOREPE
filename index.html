@@ -12,21 +12,21 @@
   <link rel="icon" href="assets/img/logo-fyp-icono.png" />
   <link rel="apple-touch-icon" href="assets/img/logo-fyp-icono.png" />
 
-  <!-- La intro sólo se ve una vez por sesión -->
+  <!-- La intro se ve una vez por sesión, en laptop y en celular
+       (ya no se salta con "reducir movimiento" del sistema) -->
   <script>
     try {
-      if (sessionStorage.getItem('fyp_intro_vista') === '1' ||
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (sessionStorage.getItem('fyp_intro_vista') === '1') {
         document.documentElement.classList.add('no-intro');
       }
-    } catch (e) { document.documentElement.classList.add('no-intro'); }
+    } catch (e) { /* modo privado: la intro se muestra igual */ }
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261218a" />
+  <link rel="stylesheet" href="styles.css?v=20261218b" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -38,7 +38,6 @@
     <div class="intro-logo" aria-hidden="true"><span class="intro-fyp">FYP</span><span class="intro-store">CORP</span></div>
     <div class="intro-rotor" aria-live="off">
       <div class="intro-slot">
-        <span class="intro-tag" id="introTag"></span>
         <span class="intro-main" id="introMain"></span>
         <span class="intro-sub" id="introSub"></span>
       </div>
@@ -777,6 +776,6 @@
 <script src="eventos-calendario.js?v=20261210a" defer></script>
 <script src="tarifas-envio.js?v=20261215a" defer></script>
 <script src="anuncio.js" defer></script>
-<script src="app.js?v=20261217e" defer></script>
+<script src="app.js?v=20261218a" defer></script>
 </body>
 </html>

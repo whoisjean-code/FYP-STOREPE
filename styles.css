@@ -466,12 +466,11 @@ html.no-intro .intro { display: none; }
 @keyframes fypIn { to { opacity: 1; transform: scale(1); filter: blur(0); } }
 .intro-store { display: inline-block; overflow: hidden; max-width: 0; opacity: 0; transform: translateX(70px); color: transparent; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; transition: max-width 1s var(--ease-out), opacity .6s ease, transform 1s var(--ease-out), margin .8s var(--ease-out); }
 .intro.is-assembled .intro-store { max-width: 4.2em; margin-left: .22em; opacity: 1; transform: none; }
-.intro-rotor { margin-top: 1.2rem; height: 6.6rem; overflow: hidden; width: min(92vw, 720px); opacity: 0; transition: opacity .4s; }
+.intro-rotor { margin-top: 1.2rem; height: 5.2rem; overflow: hidden; width: min(92vw, 720px); opacity: 0; transition: opacity .4s; }
 .intro.is-rotating .intro-rotor, .intro.is-assembled .intro-rotor { opacity: 1; }
 .intro-slot { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
 .intro-slot.is-swap { animation: slotIn .65s var(--ease-out); }
 @keyframes slotIn { from { transform: translateY(70%); opacity: 0; filter: blur(4px); } to { transform: none; opacity: 1; filter: none; } }
-.intro-tag { font-size: .7rem; font-weight: 800; letter-spacing: .22em; color: var(--gold-dark); border: 1px solid rgba(212,175,55,.5); border-radius: 999px; padding: .2rem .7rem; background: #fff; }
 .intro-main { font-family: "Plus Jakarta Sans", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", sans-serif; font-weight: 800; font-size: clamp(1.1rem, 3.4vw, 1.9rem); line-height: 1.15; }
 .intro-sub { font-size: clamp(.8rem, 2vw, 1rem); color: #71717a; font-style: italic; }
 .intro-final { margin-top: .4rem; font-size: clamp(.8rem, 2vw, 1.05rem); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-dark); opacity: 0; transform: translateY(10px); transition: opacity .6s ease .35s, transform .6s var(--ease-out) .35s; }
