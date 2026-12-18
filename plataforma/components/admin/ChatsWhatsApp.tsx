@@ -25,7 +25,7 @@ const COLUMNAS_CONV = "id,telefono,nombre_contacto,crm_cliente_id,ultimo_mensaje
 const URL_KAPSO = "https://app.kapso.ai";
 
 const RESPUESTAS_RAPIDAS = [
-  { txt: "Saludo", msg: "¡Hola! 👋 Gracias por escribir a FYP Corp, distribuidora autorizada de POPPING JACKY en Junín. ¿En qué te ayudamos?" },
+  { txt: "Saludo", msg: "¡Hola! 👋 Gracias por escribir a FYP CORP, distribuidora autorizada de POPPING JACKY en Junín. ¿En qué te ayudamos?" },
   { txt: "Precios", msg: "Nuestros precios de POPPING JACKY:\n• 1 lata (240 ml): S/ 8.00\n• 1 caja x 24 latas: S/ 144.00 (S/ 6.00 c/u)\n• Pack Distribuidor 4 cajas (96 latas): S/ 480.00 (S/ 5.00 c/u)" },
   { txt: "Sabores", msg: "Tenemos 4 sabores con perlas explosivas: Lychee, Durazno, Mango y Fresa Pitahaya 🧋 ¿Cuál te gustaría probar?" },
   { txt: "Envíos", msg: "En El Tambo y Huancayo hacemos delivery el mismo día o dentro de las 24 h hábiles tras confirmar el pago. A todo el Perú enviamos por agencia (Shalom o Marvisur)." },

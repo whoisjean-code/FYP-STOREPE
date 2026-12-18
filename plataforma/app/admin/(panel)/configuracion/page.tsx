@@ -75,7 +75,7 @@ function Empresa() {
           <Campo etiqueta="Tipo de cambio (S/ por US$)"><input className="campo" type="number" step="0.0001" min="0.0001" required value={f.tipo_cambio_actual} onChange={(e) => setF({ ...f, tipo_cambio_actual: Number(e.target.value) })} /></Campo>
           <Campo etiqueta="Unidades por caja"><input className="campo" type="number" min="1" required value={f.unidades_por_caja} onChange={(e) => setF({ ...f, unidades_por_caja: Number(e.target.value) })} /></Campo>
           <Campo etiqueta="% Inversor"><input className="campo" type="number" step="0.01" min="0" max="100" required value={f.porcentaje_inversor} onChange={(e) => setF({ ...f, porcentaje_inversor: Number(e.target.value), porcentaje_gestor: 100 - Number(e.target.value) })} /></Campo>
-          <Campo etiqueta="% Gestor (FYP Corp)" ayuda="Se calcula solo: 100 − % inversor"><input className="campo" value={f.porcentaje_gestor} disabled /></Campo>
+          <Campo etiqueta="% Gestor (FYP CORP)" ayuda="Se calcula solo: 100 − % inversor"><input className="campo" value={f.porcentaje_gestor} disabled /></Campo>
           <Campo etiqueta="WhatsApp de la web" ayuda="Número de los botones de WhatsApp de la web pública" className="sm:col-span-2"><input className="campo" inputMode="tel" required value={f.whatsapp_oficial} onChange={(e) => setF({ ...f, whatsapp_oficial: e.target.value })} /></Campo>
           <div className="sm:col-span-2"><Boton cargando={guardando}><Save className="h-4 w-4" /> Guardar parámetros</Boton></div>
         </form>
@@ -198,7 +198,7 @@ function Respaldo() {
         sb().from("ventas").select("*").order("fecha"), sb().from("productos").select("*").order("sku"),
         sb().from("lotes_compras").select("*").order("fecha"), sb().from("crm_clientes").select("*").order("nombre_negocio"),
       ]);
-      exportarExcel("Respaldo_FYP_Corp", [
+      exportarExcel("Respaldo_FYP_CORP", [
         { nombre: "Ventas", filas: req(ventas) as Record<string, unknown>[] },
         { nombre: "Productos", filas: req(productos) as Record<string, unknown>[] },
         { nombre: "Lotes de compra", filas: req(lotes) as Record<string, unknown>[] },

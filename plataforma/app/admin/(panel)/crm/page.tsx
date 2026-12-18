@@ -20,7 +20,7 @@ const vacio: Partial<CrmCliente> = { nombre_negocio: "", contacto_nombre: "", ru
   estado: "Prospecto", tiene_roll_screen: false, cantidad_volantes: 0, proximo_seguimiento: null, notas: "" };
 
 function mensajeWhatsApp(c: CrmResumen) {
-  const hola = `Hola${c.contacto_nombre ? ` ${c.contacto_nombre}` : ""}, te saluda FYP Corp (@fypstorepe).`;
+  const hola = `Hola${c.contacto_nombre ? ` ${c.contacto_nombre}` : ""}, te saluda FYP CORP (@fypstorepe).`;
   if (c.estado === "Muestra Entregada")
     return `${hola} ¿Qué tal les fue con la degustación de POPPING JACKY en ${c.nombre_negocio}? Nos encantaría saber qué sabores gustaron más y coordinar su primera caja para que ya lo tengan a la venta. 🧋`;
   if (c.estado === "Cliente Activo")

@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     if (!a.permitido || !b.permitido) return demasiadosIntentos(a.permitido ? b : a, MENSAJE_LIMITE);
     // Supabase también tiene su propio límite; se respeta.
     if (error.status === 429) return json({ error: MENSAJE_LIMITE }, 429);
-    if (/banned/i.test(error.message)) return json({ error: "Tu cuenta está suspendida. Habla con el administrador de FYP Corp." }, 403);
+    if (/banned/i.test(error.message)) return json({ error: "Tu cuenta está suspendida. Habla con el administrador de FYP CORP." }, 403);
     // Mismo mensaje para correo inexistente o clave mala: no se revela qué cuentas existen.
     return json({ error: "Correo o contraseña incorrectos.", intentos_restantes: Math.min(a.restantes, b.restantes) }, 401);
   }

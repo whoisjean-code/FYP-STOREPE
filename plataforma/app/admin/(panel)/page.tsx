@@ -99,7 +99,7 @@ function ResumenCompleto() {
       sb().from("gastos_operativos").select("*").order("fecha"),
       sb().from("v_crm_resumen").select("*").order("nombre_negocio"),
     ]);
-    exportarExcel("FYP_Corp_reporte", [
+    exportarExcel("FYP_CORP_reporte", [
       { nombre: "Resumen", filas: Object.entries(dash).map(([k, v]) => ({ Indicador: k, Valor: v })) },
       { nombre: "Stock", filas: stock.map((s) => ({ SKU: s.sku, Producto: s.nombre, "Stock inicial": s.stock_inicial, Entradas: s.entradas_lotes,
         "Ventas unidad": s.salidas_individuales, "Ventas pack": s.salidas_pack, Degustaciones: s.degustaciones, Mermas: s.mermas,
