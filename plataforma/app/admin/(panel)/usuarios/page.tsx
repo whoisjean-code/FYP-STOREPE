@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Check, KeyRound, Mail, Pencil, Plus, RefreshCw, Shuffle, UserPlus } from "lucide-react";
+import { Check, KeyRound, Mail, Pencil, Plus, RefreshCw, Shuffle, Trash2, UserPlus } from "lucide-react";
 import clsx from "clsx";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Interruptor, KPI, Modal, Tarjeta, Vacio, useAvisos } from "@/components/admin/ui";
 import { COLOR_ROL } from "@/components/admin/BarraLateral";
@@ -45,6 +45,7 @@ export default function Usuarios() {
   const [guardando, setGuardando] = useState(false);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [reset, setReset] = useState<Usuario | null>(null);
+  const [borrar, setBorrar] = useState<Usuario | null>(null);
   const [filtro, setFiltro] = useState("");
 
   const lista = useMemo(() => (datos?.usuarios ?? []).filter((u) =>
@@ -104,6 +105,17 @@ export default function Usuarios() {
       recargar();
     } catch (err) { avisar("error", (err as Error).message); }
     finally { setOcupado(null); }
+  }
+
+  async function eliminar() {
+    if (!borrar) return;
+    setOcupado(borrar.id);
+    try {
+      await api(`/api/admin/users?id=${encodeURIComponent(borrar.id)}`, "DELETE");
+      avisar("ok", `${borrar.email} eliminado`);
+      recargar();
+    } catch (err) { avisar("error", (err as Error).message); }
+    finally { setOcupado(null); setBorrar(null); }
   }
 
   async function enviarReset() {
@@ -167,6 +179,10 @@ export default function Usuarios() {
                       )}
                       <button onClick={() => setReset(u)} disabled={ocupado === u.id} className="rounded p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-40"
                         aria-label="Enviar correo para restablecer contraseña" title="Enviar correo para restablecer contraseña"><KeyRound className="h-4 w-4" /></button>
+                      {u.id !== yo && (
+                        <button onClick={() => setBorrar(u)} disabled={ocupado === u.id} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                          aria-label="Eliminar usuario" title="Eliminar usuario"><Trash2 className="h-4 w-4" /></button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -281,6 +297,9 @@ export default function Usuarios() {
       <Confirmar abierto={!!reset} titulo="Restablecer contraseña" textoConfirmar="Enviar correo" cargando={ocupado === reset?.id}
         onCancelar={() => setReset(null)} onConfirmar={enviarReset}
         mensaje={<span className="inline-flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 shrink-0" />Se enviará a <b>{reset?.email}</b> un enlace para crear una nueva contraseña.</span>} />
+      <Confirmar abierto={!!borrar} titulo="Eliminar usuario" textoConfirmar="Eliminar" cargando={ocupado === borrar?.id}
+        onCancelar={() => setBorrar(null)} onConfirmar={eliminar}
+        mensaje={<>Se borrará <b>{borrar?.nombre_completo ?? borrar?.email}</b> ({borrar?.email}) y ya no podrá entrar al panel. <b>No se puede deshacer.</b> Sus ventas registradas se conservan. Si solo quieres quitarle el acceso por un tiempo, usa el interruptor <b>Suspendido</b>.</>} />
     </>
   );
 }
