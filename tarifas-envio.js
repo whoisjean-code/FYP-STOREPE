@@ -2,7 +2,7 @@
    En la web publicada este archivo lo arma el panel /admin/envios con los datos de
    Supabase; esta copia solo se usa si la base no responde (o en la web estática).
    Montos REFERENCIALES de la calculadora de Shalom (13-oct-2026, agencia a agencia,
-   origen Lima). FYP Store despacha desde Huancayo: el costo final lo confirma un asesor.
+   origen Lima). FYP Corp despacha desde Huancayo: el costo final lo confirma un asesor.
    media = hasta 12 latas (Caja M) · caja = 1 caja x24 latas, ~7 kg (Caja L). */
 window.FYP_TARIFAS_ENVIO = [
   { departamento: 'Lima', ciudad: 'Lima Metropolitana', agencia: 'Shalom', media: 14, caja: 18, cajaAdicional: null, tiempo: '1 día', nota: '', referencial: true },

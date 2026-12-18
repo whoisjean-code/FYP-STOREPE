@@ -7,15 +7,15 @@ const texto = DM_Sans({ subsets: ["latin"], variable: "--fuente-texto" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.fypstore.online"),
-  title: { default: "FYP STORE · POPPING JACKY en Huancayo", template: "%s · FYP STORE" },
+  title: { default: "FYP CORP · POPPING JACKY en Huancayo", template: "%s · FYP CORP" },
   description:
     "Bebidas importadas de Taiwán POPPING JACKY con perlas explosivas. Distribución en El Tambo, Huancayo y Junín. Pide por WhatsApp.",
   icons: { icon: "/media/img/logo-fyp-icono.png" },
   openGraph: {
-    title: "FYP STORE · POPPING JACKY",
+    title: "FYP CORP · POPPING JACKY",
     description: "Bebidas importadas de Taiwán con perlas explosivas. Pide por WhatsApp.",
     url: "https://www.fypstore.online",
-    siteName: "FYP STORE",
+    siteName: "FYP CORP",
     locale: "es_PE",
     type: "website",
   },

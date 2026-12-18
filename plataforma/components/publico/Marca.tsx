@@ -10,7 +10,7 @@ export function Marca() {
             Hoy está en Europa y Estados Unidos, y POPPING JACKY ya se vende en Lima y sigue llegando a más ciudades del Perú.
           </p>
           <p className="mt-4 text-sm text-white/60">
-            En Lima, el representante oficial de POSSMEI es Boba Market+. FYP STORE distribuye POPPING JACKY en Junín y provincias.
+            En Lima, el representante oficial de POSSMEI es Boba Market+. FYP CORP distribuye POPPING JACKY en Junín y provincias.
           </p>
         </div>
         <div className="flex items-center justify-center gap-8">

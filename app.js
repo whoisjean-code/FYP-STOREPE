@@ -1,5 +1,5 @@
 /* =====================================================================
-   FYP STORE · app.js
+   FYP CORP · app.js
    Todos los datos comerciales provienen de la carpeta PAGINA WEB
    (Plantilla_Pagina_Web, Puntos 1–7 y CATALOGO POPPING JACKY 2026.pdf).
    Para cambiar precios, teléfonos o puntos de venta edita sólo el bloque DATA.
@@ -10,7 +10,7 @@
   /* ---------------------------------------------------------------
      DATA (fuente única de verdad)
      --------------------------------------------------------------- */
-  // WhatsApp: FYP Store +1 (267) 440-1343 · POPPING JACKY +51 989 072 351
+  // WhatsApp: FYP Corp +1 (267) 440-1343 · POPPING JACKY +51 989 072 351
   const WA_NUMBER = document.body.classList.contains('site-pj') ? '51989072351' : '12674401343';
   const PRICE = { unit: 8, box: 144, pack: 480, boxUnits: 24, packBoxes: 4 };
 
@@ -67,7 +67,7 @@
   const HQ = {
     type: 'hq', label: 'Sede central y almacén',
     dep: 'Junín', prov: 'Huancayo', dist: 'El Tambo',
-    name: 'FYP Store', line1: 'C. Moquegua N° 1779, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.png',
+    name: 'FYP Corp', line1: 'C. Moquegua N° 1779, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.png',
     maps: 'https://maps.app.goo.gl/jieFYZu4Acr7XJaBA'
   };
   /* Aliados: se editan en aliados.js (window.FYP_ALIADOS). */
@@ -92,7 +92,7 @@
   // Preguntas frecuentes (Plantilla secc. 6 + Bloques 1D, 2D y 3D)
   const FAQ = [
     { id: 'general', group: 'Compras', items: [
-      ['¿Qué productos distribuye FYP Store?', 'En FYP Store (Fuerza Y Presencia) somos distribuidores autorizados de productos y bebidas internacionales en tendencia para toda la región Junín. Actualmente lideramos la distribución de POPPING JACKY, bebidas listas para tomar de 240 ml fabricadas en Taiwán por POSSMEI, elaboradas con auténtico té y perlas explosivas de jugo (popping boba) en 4 sabores: Mango Maracuyá con Té Verde, Fresa Pitahaya con Té Oolong, Durazno con Té Oolong y Lychee con Té Oolong. Todas nuestras bebidas son libres de alcohol (0.0%), cuentan con registro sanitario vigente, octógono "ALTO EN AZÚCAR" y no son aptas para menores de 3 años.',
+      ['¿Qué productos distribuye FYP Corp?', 'En FYP Corp (Fuerza Y Presencia) somos distribuidores autorizados de productos y bebidas internacionales en tendencia para toda la región Junín. Actualmente lideramos la distribución de POPPING JACKY, bebidas listas para tomar de 240 ml fabricadas en Taiwán por POSSMEI, elaboradas con auténtico té y perlas explosivas de jugo (popping boba) en 4 sabores: Mango Maracuyá con Té Verde, Fresa Pitahaya con Té Oolong, Durazno con Té Oolong y Lychee con Té Oolong. Todas nuestras bebidas son libres de alcohol (0.0%), cuentan con registro sanitario vigente, octógono "ALTO EN AZÚCAR" y no son aptas para menores de 3 años.',
         { texto: 'Explorar catálogo de sabores', href: '#marcas' }],
       ['¿Venden por mayor y por menor?', 'Sí, atendemos tanto compras personales como abastecimiento para negocios con estas tarifas vigentes: Unidad (1 lata de 240 ml): S/ 8.00 | Pack promocional (+4 unidades): S/ 7.50 c/u (S/ 30.00 el pack de 4 sabores) | Caja mayorista (24 unidades): S/ 144.00 (S/ 6.00 por lata) | Pack Distribuidor (4 cajas / 96 unidades): S/ 480.00 (S/ 5.00 por lata) con parante publicitario (Roll Screen) en préstamo.',
         { texto: 'Hacer pedido por WhatsApp', wa: 'b2c' }],
@@ -130,12 +130,12 @@
 
   // Mensajes de WhatsApp preconfigurados (Plantilla + Bloque 2C)
   const WA_MSG = {
-    general: 'Hola FYP Store, deseo información y catálogo de productos',
-    b2c: 'Hola FYP Store, quiero hacer un pedido de bebidas POPPING JACKY (S/ 8.00 c/u). Mis sabores son: [indicar sabores], mi dirección es: [dirección] y pagaré mediante: [Yape / Plin / Transferencia / Contra entrega].',
-    'b2b-caja': 'Hola FYP Store, deseo abastecer mi negocio con POPPING JACKY. Me interesa: [1 Caja x 24 a S/ 144 / Pack Distribuidor 4 Cajas a S/ 480 + Parante]. Nombre de mi local: [nombre], ubicación: [distrito] y medio de pago: [Transferencia BCP/Interbank / Yape / Plin].',
-    stock: 'Hola FYP Store, quiero consultar el stock por sabor de POPPING JACKY. Me interesan: [sabores] y la cantidad: [unidades o cajas].',
-    directorio: 'Hola FYP Store, quiero sumar mi negocio al directorio oficial de puntos de venta. Nombre de mi local: [nombre], rubro: [rubro], ubicación: [distrito].',
-    eventos: 'Hola FYP Store, organizo un evento y me gustaría que participen con un módulo de exhibición, degustación y venta. Evento: [nombre], fecha: [fecha], lugar: [lugar].'
+    general: 'Hola FYP Corp, deseo información y catálogo de productos',
+    b2c: 'Hola FYP Corp, quiero hacer un pedido de bebidas POPPING JACKY (S/ 8.00 c/u). Mis sabores son: [indicar sabores], mi dirección es: [dirección] y pagaré mediante: [Yape / Plin / Transferencia / Contra entrega].',
+    'b2b-caja': 'Hola FYP Corp, deseo abastecer mi negocio con POPPING JACKY. Me interesa: [1 Caja x 24 a S/ 144 / Pack Distribuidor 4 Cajas a S/ 480 + Parante]. Nombre de mi local: [nombre], ubicación: [distrito] y medio de pago: [Transferencia BCP/Interbank / Yape / Plin].',
+    stock: 'Hola FYP Corp, quiero consultar el stock por sabor de POPPING JACKY. Me interesan: [sabores] y la cantidad: [unidades o cajas].',
+    directorio: 'Hola FYP Corp, quiero sumar mi negocio al directorio oficial de puntos de venta. Nombre de mi local: [nombre], rubro: [rubro], ubicación: [distrito].',
+    eventos: 'Hola FYP Corp, organizo un evento y me gustaría que participen con un módulo de exhibición, degustación y venta. Evento: [nombre], fecha: [fecha], lugar: [lugar].'
   };
 
   /* ---------------------------------------------------------------
@@ -186,7 +186,7 @@
   /* ---------------------------------------------------------------
      Música de fondo (intro y página) con botón para activar / desactivar
      --------------------------------------------------------------- */
-  /* Música · suena solo durante la intro de FYP STORE y se apaga suave al terminar
+  /* Música · suena solo durante la intro de FYP CORP y se apaga suave al terminar
      (pedido de FARID 2026-12-15: sin música de fondo en el resto de la página) */
   function initMusic() {
     const music = $('#siteMusic'), intro = $('#intro');
@@ -278,7 +278,7 @@
     const tarjeta = (e) => {
       const pasado = e.fin < hoy;
       const lugar = [e.lugar, e.ciudad].filter(Boolean).map(esc).join(' · ');
-      const waTxt = `Hola FYP Store, vi en la web el evento "${e.nombre}" (${rango(e)}). Quisiera más información.`;
+      const waTxt = `Hola FYP Corp, vi en la web el evento "${e.nombre}" (${rango(e)}). Quisiera más información.`;
       return `<article class="cal-card${pasado ? ' is-past' : ''}">
         <div class="cal-card-top">${e.tipo ? `<span class="cal-tag">${esc(e.tipo)}</span>` : ''}${pasado ? '<span class="cal-tag cal-tag-muted">Ya pasó</span>' : ''}</div>
         <h5 class="cal-card-name">${esc(e.nombre)}</h5>
@@ -414,7 +414,7 @@
     const ORDER = FYP_MEANINGS.slice(1).concat(FYP_MEANINGS[0]);
     at(1200, () => intro.classList.add('is-rotating'));
     ORDER.forEach((m, i) => at(1200 + i * STEP, () => show(m)));
-    // Fase 3 · 9.6 s → 11.2 s : se queda en "Fuerza Y Presencia" (español) y entra STORE
+    // Fase 3 · 9.6 s → 11.2 s : se queda en "Fuerza Y Presencia" (español) y entra CORP
     const END = 1200 + ORDER.length * STEP;
     at(END, () => intro.classList.add('is-assembled'));
     // Fase 4 · 11.2 s → 11.9 s : cortina hacia arriba
@@ -878,7 +878,7 @@
       if (t.units) price.push(`${t.units} unidad(es) x S/ 8.00 = ${soles(t.units * PRICE.unit)}`);
 
       const msg = [
-        'Hola FYP Store, quiero hacer un pedido de bebidas POPPING JACKY (240 ml):',
+        'Hola FYP Corp, quiero hacer un pedido de bebidas POPPING JACKY (240 ml):',
         '',
         ...items,
         '',
@@ -913,7 +913,7 @@
     if (p.type === 'hq') return `
       <article class="pv pv-hq">
         <div class="pv-head">
-          <div class="pv-logo pv-logo-dark"><img src="${esc(p.logo)}" alt="Logo de FYP Store" loading="lazy"></div>
+          <div class="pv-logo pv-logo-dark"><img src="${esc(p.logo)}" alt="Logo de FYP Corp" loading="lazy"></div>
           <div class="pv-id">
             <span class="pv-badge pv-badge-dark">★ ${esc(p.label)}</span>
             <h3>${esc(p.name)}</h3>
@@ -1019,7 +1019,7 @@
     const pedidoTxt = () => qty.value === 'media' ? 'hasta 12 latas' : `${qty.value} ${qty.value === '1' ? 'caja' : 'cajas'} x24`;
     const destinoTxt = () => (city.value && city.value !== OTRA ? `${city.value}, ${dep.value}` : dep.value);
     const waBtn = (texto, label) => `<a class="btn btn-gold" href="${waLink(texto)}" target="_blank" rel="noopener"><span>${label}</span><span class="btn-ico" aria-hidden="true">${WA_SVG}</span></a>`;
-    const preguntar = () => waBtn(`Hola FYP Store, quiero cotizar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt() || '[mi ciudad]'}. ¿Cuánto costaría por Shalom o Marvisur?`, 'Cotizar con un asesor');
+    const preguntar = () => waBtn(`Hola FYP Corp, quiero cotizar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt() || '[mi ciudad]'}. ¿Cuánto costaría por Shalom o Marvisur?`, 'Cotizar con un asesor');
 
     function pintar() {
       out.classList.remove('is-ready');
@@ -1041,7 +1041,7 @@
       }
       out.classList.add('is-ready');
       const ref = t.referencial !== false;
-      const msg = `Hola FYP Store, quiero confirmar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt()} por ${t.agencia}. En la web sale ${soles(c.total)}${ref ? ' (referencial)' : ''}.`;
+      const msg = `Hola FYP Corp, quiero confirmar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt()} por ${t.agencia}. En la web sale ${soles(c.total)}${ref ? ' (referencial)' : ''}.`;
       out.innerHTML = `
         <span class="ship-kicker">Envío por ${esc(t.agencia)}</span>
         <p class="ship-price">${soles(c.total)}<small>${ref ? 'aprox.' : ''}</small></p>
@@ -1227,7 +1227,7 @@
       ok = setErr(el.whatsapp, !PHONE_RE.test(el.whatsapp.value) ? 'Ingresa un celular de 9 dígitos que empiece con 9.' : '') && ok;
       if (!ok) { f.querySelector('.is-invalid').focus(); return; }
       const msg = [
-        'Hola FYP Store, quiero registrar mi negocio (registro de negocios web):',
+        'Hola FYP Corp, quiero registrar mi negocio (registro de negocios web):',
         `• Negocio: ${el.negocio.value.trim()}`,
         `• Rubro: ${el.rubro.value}`,
         ruc ? `• RUC: ${ruc}` : '',
@@ -1237,7 +1237,7 @@
         `• Tipo de alianza: ${el.interes.value}`
       ].filter(Boolean).join('\n');
       const ok2 = $('#b2bOk');
-      ok2.innerHTML = '<strong>¡Gracias por registrar tu negocio en FYP Store!</strong> Hemos recibido tus datos correctamente. Un asesor comercial se comunicará a tu WhatsApp dentro de nuestro horario de atención (Lun–Vie 9:00 a. m. – 10:00 p. m. / Sáb 9:00 a. m. – 6:00 p. m.) para atender tu solicitud.' +
+      ok2.innerHTML = '<strong>¡Gracias por registrar tu negocio en FYP Corp!</strong> Hemos recibido tus datos correctamente. Un asesor comercial se comunicará a tu WhatsApp dentro de nuestro horario de atención (Lun–Vie 9:00 a. m. – 10:00 p. m. / Sáb 9:00 a. m. – 6:00 p. m.) para atender tu solicitud.' +
         `<br><a class="mt-2 inline-block font-bold underline" href="${waLink(msg)}" target="_blank" rel="noopener">Si WhatsApp no se abrió, toca aquí para enviar tu registro →</a>`;
       ok2.classList.remove('hidden');
       window.open(waLink(msg), '_blank', 'noopener');
@@ -1327,7 +1327,7 @@
 
       const rows = [
         ['Hoja N°', record.code], ['Fecha y hora', record.date],
-        ['Proveedor', 'Porras Cerron Farid Jeanpierre (FYP Store) · RUC 10776901666'],
+        ['Proveedor', 'Porras Cerron Farid Jeanpierre (FYP Corp) · RUC 10776901666'],
         ['Dirección', 'C. Moquegua N° 1779, Huancayo 12006, Junín'],
         ['Consumidor', record.nombre], ['Documento', record.doc], ['Teléfono', record.telefono], ['Correo', record.email], ['Domicilio', record.domicilio],
         ...(record.apoderado ? [['Apoderado', record.apoderado]] : []),
@@ -1338,11 +1338,11 @@
         <p class="text-xs font-bold uppercase tracking-widest text-durazno">✓ Registrado correctamente</p>
         <h2>Constancia · Hoja de Reclamación Virtual N° ${esc(code)}</h2>
         <dl>${rows.map(([k, val]) => `<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`).join('')}</dl>
-        <p class="mt-4 text-xs text-slate-500">FYP Store dará respuesta en un plazo máximo de quince (15) días hábiles improrrogables. La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante Indecopi.</p>`;
+        <p class="mt-4 text-xs text-slate-500">FYP Corp dará respuesta en un plazo máximo de quince (15) días hábiles improrrogables. La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante Indecopi.</p>`;
 
       const text = rows.map(([k, val]) => `${k}: ${val}`).join('\n');
-      $('#lrMail').href = `mailto:${encodeURIComponent(record.email)}?subject=${encodeURIComponent('Constancia Libro de Reclamaciones FYP Store N° ' + code)}&body=${encodeURIComponent(text)}`;
-      $('#lrWa').href = waLink('LIBRO DE RECLAMACIONES VIRTUAL — FYP STORE\n' + text);
+      $('#lrMail').href = `mailto:${encodeURIComponent(record.email)}?subject=${encodeURIComponent('Constancia Libro de Reclamaciones FYP Corp N° ' + code)}&body=${encodeURIComponent(text)}`;
+      $('#lrWa').href = waLink('LIBRO DE RECLAMACIONES VIRTUAL — FYP CORP\n' + text);
       $('#lrFormWrap').classList.add('hidden');
       $('#lrDone').classList.remove('hidden');
       dlg.scrollTop = 0;
@@ -1479,7 +1479,7 @@
      La web está en español; al elegir otro idioma se carga el traductor de
      Google (translate.googleapis.com) y la página se traduce al instante.
      La elección se guarda en la cookie "googtrans", así sigue al cambiar de
-     página (FYP Store ↔ Popping Jacky). Español vuelve al texto original.
+     página (FYP Corp ↔ Popping Jacky). Español vuelve al texto original.
      --------------------------------------------------------------- */
   const IDIOMAS = 'ab:Abjasio|ace:Acehnés|ach:Acholí|aa:Afar|af:Afrikáans|ay:Aimara|sq:Albanés|de:Alemán|alz:Alur|am:Amárico|ar:Árabe|hy:Armenio|as:Asamés|av:Avar|awa:Awadi|az:Azerí|ban:Balinés|bal:Baluchi|bm:Bambara|bci:Baoulé|ba:Baskir|bts:Batak Simalungun|bem:Bemba|bn:Bengalí|bew:Betawi|bho:Bhojpuri|bik:Bicolano|be:Bielorruso|bs:Bosnio|br:Bretón|bg:Búlgaro|bua:Buriato|km:Camboyano|kn:Canarés|yue:Cantonés|ca:Catalán|ceb:Cebuano|ch:Chamorro|ce:Checheno|cs:Checo|ny:Chichewa|zh-CN:Chino (simplificado)|zh-TW:Chino (tradicional)|chk:Chuukés|cv:Chuvasio|si:Cingalés|ko:Coreano|co:Corso|ht:Criollo haitiano|mfe:Criollo mauriciano|crs:Criollo Seychelense|hr:Croata|da:Danés|fa-AF:Dari|jam:Dialecto jamaiquino|din:Dinka|dyu:Diula|doi:Dogri|dz:Dzongkha|sk:Eslovaco|sl:Esloveno|eo:Esperanto|et:Estonio|ee:Ewe|fo:Feroés|fi:Finlandés|fj:Fiyiano|fon:Fon|fr:Francés|fr-CA:Francés (Canadá)|fy:Frisón|fur:Friulano|ff:Fula|gaa:Gaa|gd:Gaélico escocés|cy:Galés|gl:Gallego|ka:Georgiano|el:Griego|gn:Guaraní|gu:Gujarati|cnh:Hacka chin|ha:Hausa|haw:Hawaiano|iw:Hebreo|hil:Hiligainón|hi:Hindi|hmn:Hmong|nl:Holandés|hu:Húngaro|hrx:Hunsrik|iba:Iban|ig:Igbo|ilo:Ilocano|id:Indonesio|en:Inglés|iu-Latn:Inuktut (latino)|iu:Inuktut (silábico)|ga:Irlandés|is:Islandés|it:Italiano|ja:Japonés|jw:Javanés|kac:Jingpo|kl:Kalaallisut|kr:Kanuri|btx:Karo|kk:Kazajo|kha:Khasi|cgg:Kiga|kg:Kikongo|rw:Kiñaruanda|ky:Kirguís|rn:Kirundi|ktu:Kituba|trp:Kokborok|kv:Komi|gom:Konkani|kri:Krio|ku:Kurdo (kurmanyi)|ckb:Kurdo (sorani)|lo:Lao|ltg:Latgaliano|la:Latín|ber-Latn:Lenguas bereberes|ber:Lenguas bereberes (tifinagh)|lv:Letón|lij:Ligur|li:Limburgués|ln:Lingala|lt:Lituano|lmo:Lombardo|lg:Luganda|luo:Luo|lb:Luxemburgués|mk:Macedonio|mad:Madurés|mai:Maithili|mak:Makassar|ml:Malayalam|ms:Malayo|ms-Arab:Malayo (jawi)|dv:Maldivo|mg:Malgache|mt:Maltés|mam:Mam|gv:Manés|mi:Maorí|mr:Maratí|chm:Mari de las praderas|mh:Marshalés|mwr:Marwari|yua:Maya yucateco|mni-Mtei:Meiteilon (manipuri)|min:Minangkabau|lus:Mizo|mn:Mongol|my:Myanmar (birmano)|bm-Nkoo:N\'Ko|nhe:Náhuatl (Huasteca oriental)|ndc-ZW:Ndau|nr:Ndebele del sur|dov:Ndombe|new:Nepalbhasa (newarí)|ne:Nepalí|no:Noruego|nus:Nuer|oc:Occitano|or:Odia (oriya)|om:Oromo|os:Osetio|pam:Pampango|pag:Pangasinán|pa:Panyabí (gurmukhi)|pa-Arab:Panyabí (shahmukhi)|pap:Papiamento|ps:Pastún|fa:Persa|pl:Polaco|pt:Portugués (Brasil)|pt-PT:Portugués (Portugal)|kek:Q\'eqchi\'|qu:Quechua|rom:Romaní|ro:Rumano|ru:Ruso|se:Sami del norte|sm:Samoano|sg:Sango|sa:Sánscrito|sat-Latn:Santali (latino)|sat:Santali (Ol Chiki)|nso:Sepedi|sr:Serbio|st:Sesotho|tn:Setsuana|shn:Shan|sn:Shona|scn:Siciliano|szl:Silesio|sd:Sindhi|so:Somalí|sw:Suajili|ss:Suazi|sv:Sueco|su:Sundanés|sus:Susu|tl:Tagalo|ty:Tahitiano|th:Tailandés|ta:Tamil|tt:Tártaro|crh:Tártaro de Crimea (cirílico)|crh-Latn:Tártaro de Crimea (latino)|tg:Tayiko|te:Telugu|tet:Tetun|bo:Tibetano|ti:Tigriña|tiv:Tiv|bbc:Toba batak|tpi:Tok pisin|to:Tongano|lua:Tshiluba|ts:Tsonga|tcy:Tulu|tum:Tumbuka|tr:Turco|tk:Turcomano|tyv:Tuvano|ak:Twi|uk:Ucraniano|udm:Udmurt|ug:Uigur|ur:Urdu|uz:Uzbeco|eu:Vasco|ve:Venda|vec:Veneciano|vi:Vietnamita|war:Waray|wo:Wólof|xh:Xhosa|sah:Yakuto|yi:Yidis|yo:Yoruba|zap:Zapoteco|zu:Zulú'
     .split('|').map((s) => { const i = s.indexOf(':'); return [s.slice(0, i), s.slice(i + 1)]; });
@@ -1553,7 +1553,7 @@
     };
 
     // Las marcas no se traducen (Google convertía "Popping Jacky" en palabras sueltas).
-    const MARCAS = /(Popping\s+Jacky|FYP\s+Store|POSSMEI|Rojito)/gi;
+    const MARCAS = /(Popping\s+Jacky|FYP\s+(?:Corp|Store)|POSSMEI|Rojito)/gi;
     const protegerMarcas = () => {
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
         acceptNode: (t) => (MARCAS.test(t.nodeValue) && (MARCAS.lastIndex = 0, true) && t.parentElement &&

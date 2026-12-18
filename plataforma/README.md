@@ -1,4 +1,4 @@
-# FYP STORE · Web pública + ERP/CMS (`/admin`)
+# FYP CORP · Web pública + ERP/CMS (`/admin`)
 
 Aplicación Next.js + Supabase que reemplaza el libro de Excel **POPPING JACKY.xlsm** y administra la web
 **www.fypstore.online** en tiempo real.

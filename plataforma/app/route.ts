@@ -1,4 +1,4 @@
-// Portada pública: la web estática de FYP Store (index.html) con los videos de la
+// Portada pública: la web estática de FYP Corp (index.html) con los videos de la
 // sección Eventos tomados del panel (/admin/videos, ubicación "Ferias y eventos"),
 // seguidos de los videos de la galería Popping Jacky (pedido de FARID 2026-12-15).
 import { CABECERAS_HTML, figuraEvento, leerPlantilla, videosDe } from "@/lib/webPublica";

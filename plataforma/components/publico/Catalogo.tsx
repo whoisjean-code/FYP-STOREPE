@@ -69,7 +69,7 @@ export function Catalogo({ productos, whatsapp }: { productos: Producto[]; whats
               ))}
             </dl>
             <a
-              href={linkWhatsApp(whatsapp, `Hola FYP STORE, quiero pedir POPPING JACKY sabor ${p.nombre} 🧋`)}
+              href={linkWhatsApp(whatsapp, `Hola FYP CORP, quiero pedir POPPING JACKY sabor ${p.nombre} 🧋`)}
               target="_blank" rel="noopener"
               className="mt-8 inline-block rounded-full px-6 py-3 font-semibold text-white shadow-lg transition hover:brightness-95"
               style={{ background: p.color_hex }}

@@ -54,7 +54,7 @@ export default function RestablecerClave() {
         <div className="mb-6 flex items-center gap-3">
           <img src="/media/img/logo-fyp-icono.png" alt="" className="h-11 w-11 rounded-full object-cover" />
           <div>
-            <p className="font-display text-xl font-extrabold">FYP STORE</p>
+            <p className="font-display text-xl font-extrabold">FYP CORP</p>
             <p className="text-xs text-slate-500">Nueva contraseña</p>
           </div>
         </div>

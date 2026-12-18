@@ -1,4 +1,4 @@
-# Sitio web FYP Store (@fypstorepe) · POPPING JACKY
+# Sitio web FYP Corp (@fypstorepe) · POPPING JACKY
 
 > **Nuevo:** la web con base de datos y el panel administrativo (ERP + CMS) están en [`plataforma/`](plataforma/README.md). Este sitio estático sigue funcionando hasta que el dominio se mueva a Vercel.
 
@@ -8,7 +8,7 @@ Sitio estático (HTML + CSS + JavaScript puro). No necesita servidor ni base de 
 
 ```
 web/
-├── index.html            ← página principal FYP Store (blanco y dorado): intro, productos, cómo comprar,
+├── index.html            ← página principal FYP Corp (blanco y dorado): intro, productos, cómo comprar,
 │                           puntos de venta, negocios, nosotros, FAQ, contacto y modales legales
 ├── popping-jacky.html    ← página del producto POPPING JACKY (verde/azul): historia, sabores,
 │                           precios, calculadora de pedido, consumo, dónde comprar y FAQ
@@ -41,7 +41,7 @@ Luego abre `http://localhost:8080` en el navegador. (Si no tienes Python: `npx s
 2. **Productos** → la tarjeta verde de POPPING JACKY abre `popping-jacky.html`.
 3. **En popping-jacky.html** → «+ 1 lata» / «+ 1 caja» suman a la calculadora; «Ver ficha y nutrición» abre la ficha.
    En «Arma tu pedido» cada 4 cajas se aplica el Pack S/ 480.00 y «Enviar por WhatsApp» abre WhatsApp
-   con el mensaje armado al WhatsApp de FYP Store (+1 267 440 1343). En popping-jacky.html los botones usan el de POPPING JACKY (+51 989 072 351).
+   con el mensaje armado al WhatsApp de FYP Corp (+1 267 440 1343). En popping-jacky.html los botones usan el de POPPING JACKY (+51 989 072 351).
 4. **Registro B2B** → valida los 5 campos y abre WhatsApp con el registro.
 5. **Puntos de venta** → filtros Todos / El Tambo / Huancayo Centro / Provincias de Junín.
 6. **Footer** → Términos, Privacidad y **Libro de Reclamaciones** (código correlativo 0001-2026, 0002-2026…).

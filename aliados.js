@@ -1,5 +1,5 @@
 /* =====================================================================
-   ALIADOS · Puntos de venta oficiales de FYP Store
+   ALIADOS · Puntos de venta oficiales de FYP Corp
    ---------------------------------------------------------------------
    Este es el ÚNICO archivo que tienes que editar para agregar, cambiar o
    quitar tiendas aliadas. Ábrelo con el Bloc de notas (clic derecho →

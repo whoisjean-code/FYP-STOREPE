@@ -1,5 +1,5 @@
 /* =====================================================================
-   FYP STORE · estilos propios (complementan Tailwind CSS)
+   FYP CORP · estilos propios (complementan Tailwind CSS)
    1) Componentes compartidos
    2) .site-fyp  → página principal en BLANCO + DORADO (estilo Boba Market+)
    3) .site-pj   → página de producto POPPING JACKY (estilo poppingjacky.fun)
@@ -435,7 +435,7 @@ body.intro-lock { overflow: hidden; }
 .footer-link:hover { color: var(--gold-dark); text-decoration: underline; }
 
 /* =====================================================================
-   INTRO (6.5 s) · fondo claro, FYP en negro y STORE dorado
+   INTRO (6.5 s) · fondo claro, FYP en negro y CORP dorado
    ===================================================================== */
 .intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; color: #1A1A1A; background: #FFFFFF; transition: transform .7s cubic-bezier(.76, 0, .24, 1); will-change: transform; }
 html.no-intro .intro { display: none; }

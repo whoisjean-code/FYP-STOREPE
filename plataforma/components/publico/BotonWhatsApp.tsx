@@ -3,7 +3,7 @@ import { linkWhatsApp } from "@/lib/formato";
 export function BotonWhatsApp({ whatsapp }: { whatsapp: string }) {
   return (
     <a
-      href={linkWhatsApp(whatsapp, "Hola FYP STORE 👋 quiero información de POPPING JACKY")}
+      href={linkWhatsApp(whatsapp, "Hola FYP CORP 👋 quiero información de POPPING JACKY")}
       target="_blank" rel="noopener"
       aria-label="Escríbenos por WhatsApp"
       className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-xl shadow-green-600/30 transition hover:scale-105"

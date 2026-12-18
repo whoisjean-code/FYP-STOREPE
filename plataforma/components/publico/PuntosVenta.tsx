@@ -90,7 +90,7 @@ export function PuntosVenta({ puntos, productos, whatsapp }: { puntos: PuntoVent
             <Store className="mx-auto h-10 w-10 text-slate-400" />
             <h3 className="mt-3 font-display text-xl font-bold">¿Tienes un negocio?</h3>
             <p className="mt-2 text-sm text-slate-600">Vende POPPING JACKY en tu tienda, cafetería o minimarket y aparece aquí.</p>
-            <a href={linkWhatsApp(whatsapp, "Hola FYP STORE, tengo un negocio y quiero ser punto de venta de POPPING JACKY.")}
+            <a href={linkWhatsApp(whatsapp, "Hola FYP CORP, tengo un negocio y quiero ser punto de venta de POPPING JACKY.")}
               target="_blank" rel="noopener"
               className="mx-auto mt-5 rounded-full bg-marino px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">
               Quiero ser punto de venta
