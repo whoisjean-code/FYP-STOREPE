@@ -1,5 +1,5 @@
 /* =====================================================================
-   CALENDARIO DE EVENTOS · Próximas ferias y activaciones de FYP Corp
+   CALENDARIO DE EVENTOS · Próximas ferias y activaciones de FYP CORP
    ---------------------------------------------------------------------
    Este es el ÚNICO archivo que tienes que editar para anunciar tus
    próximos eventos. Ábrelo con el Bloc de notas (clic derecho →

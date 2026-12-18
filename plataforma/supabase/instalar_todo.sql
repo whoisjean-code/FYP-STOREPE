@@ -1932,7 +1932,7 @@ grant select on public.tarifas_envio to anon;
 grant select, insert, update, delete on public.tarifas_envio to authenticated;
 
 -- Datos iniciales: calculadora oficial de Shalom (13-oct-2026, agencia a agencia,
--- origen Lima). FYP Corp despacha desde Huancayo, así que son solo referencia.
+-- origen Lima). FYP CORP despacha desde Huancayo, así que son solo referencia.
 -- Lima/Callao usan la tarifa de la ruta Lima–Huancayo. Arequipa no tenía Caja L en
 -- la fuente: queda vacía (la web dice "te lo cotiza un asesor").
 -- Marvisur no publica tabla por caja: sus filas quedan ocultas y vacías para llenarlas.

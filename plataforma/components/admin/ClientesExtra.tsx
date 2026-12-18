@@ -90,7 +90,7 @@ export function CotizadorB2B() {
   const num = (tienda?.whatsapp ?? "").replace(/\D/g, "").replace(/^51(?=\d{9}$)/, "");
 
   const texto = [
-    `Hola${tienda?.contacto_nombre ? ` ${tienda.contacto_nombre}` : ""}, te saluda FYP Corp (@fypstorepe) 👋`,
+    `Hola${tienda?.contacto_nombre ? ` ${tienda.contacto_nombre}` : ""}, te saluda FYP CORP (@fypstorepe) 👋`,
     `Te compartimos la cotización de POPPING JACKY para ${tienda?.nombre_negocio ?? "tu negocio"}:`,
     "",
     `• Escala: ${escala.id === "pack" ? "Pack Distribuidor (4 cajas)" : escala.id === "volumen" ? "Volumen +3 cajas" : "Caja x24"}`,

@@ -1,4 +1,4 @@
-/** Configuración de Tailwind CSS v3 para FYP Corp.
+/** Configuración de Tailwind CSS v3 para FYP CORP.
  *  Recompilar tras cambiar clases en index.html o app.js:
  *  npx tailwindcss@3 -i ./tailwind.input.css -o ./tailwind.css --minify
  */

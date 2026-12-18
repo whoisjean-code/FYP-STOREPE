@@ -86,7 +86,7 @@ export default function Simulador() {
             { Concepto: "INGRESOS", Cajas: sim.cajas_asignadas, Latas: sim.latas_vendidas, Monto: sim.ingresos },
             { Concepto: "Inversión del lote", Monto: sim.inversion }, { Concepto: "Capital devuelto al inversor", Monto: sim.capital_devuelto },
             { Concepto: "Utilidad", Monto: sim.utilidad }, { Concepto: `Inversor ${config.porcentaje_inversor}%`, Monto: sim.utilidad_inversor },
-            { Concepto: `FYP Corp ${config.porcentaje_gestor}%`, Monto: sim.utilidad_gestor }, { Concepto: "Total para el inversor", Monto: sim.total_inversor }] },
+            { Concepto: `FYP CORP ${config.porcentaje_gestor}%`, Monto: sim.utilidad_gestor }, { Concepto: "Total para el inversor", Monto: sim.total_inversor }] },
         ])}><Download className="h-4 w-4" /> Exportar</Boton>} />
       <AvisoSoloLectura modulo="simulador" texto={`Solo lectura · ${lotesAsignados.map((l) => l.codigo_lote).join(", ") || "sin lotes asignados"} · puedes probar escenarios en el simulador de mezcla sin guardar`} />
       {!editable && lotes.length === 0 && (
@@ -186,7 +186,7 @@ export default function Simulador() {
             <KPI etiqueta="Capital devuelto al inversor" tono={sim.capital_pendiente > 0 ? "alerta" : "exito"} valor={soles(sim.capital_devuelto)}
               detalle={sim.capital_pendiente > 0 ? `Faltan ${soles(sim.capital_pendiente)}` : "Capital recuperado al 100%"} />
             <KPI etiqueta={`Utilidad inversor (${numero(config.porcentaje_inversor)}%)`} valor={soles(sim.utilidad_inversor)} detalle={`Total inversor: ${soles(sim.total_inversor)}`} />
-            <KPI etiqueta={`Libre FYP Corp (${numero(config.porcentaje_gestor)}%)`} tono="exito" valor={soles(sim.utilidad_gestor)} detalle={`Utilidad total ${soles(sim.utilidad)}`} />
+            <KPI etiqueta={`Libre FYP CORP (${numero(config.porcentaje_gestor)}%)`} tono="exito" valor={soles(sim.utilidad_gestor)} detalle={`Utilidad total ${soles(sim.utilidad)}`} />
           </div>
           <div className="mt-4">
             <GraficoSimulacion datos={[

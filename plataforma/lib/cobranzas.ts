@@ -14,7 +14,7 @@ export function telefonoPeru(n: string | null | undefined): string | null {
 export function mensajeCobranza(cliente: string, total: number, fechas: string[]): string {
   const lista = fechas.length <= 1 ? `del ${fechas[0] ?? ""}`.trim() : `de ${fechas.slice(0, -1).join(", ")} y ${fechas[fechas.length - 1]}`;
   return [
-    `Hola ${cliente} 👋, te saluda FYP Corp.`,
+    `Hola ${cliente} 👋, te saluda FYP CORP.`,
     `Te recordamos que tienes un saldo pendiente de ${soles(total)} por tu${fechas.length === 1 ? " pedido" : "s pedidos"} ${lista}.`,
     "Puedes pagar por Yape, Plin o transferencia. Si ya pagaste, envíanos tu constancia por aquí. ¡Gracias!",
   ].join("\n");
