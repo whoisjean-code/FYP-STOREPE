@@ -135,6 +135,7 @@
     'b2b-caja': 'Hola FYP CORP, deseo abastecer mi negocio con POPPING JACKY. Me interesa: [1 Caja x 24 a S/ 144 / Pack Distribuidor 4 Cajas a S/ 480 + Parante]. Nombre de mi local: [nombre], ubicación: [distrito] y medio de pago: [Transferencia BCP/Interbank / Yape / Plin].',
     stock: 'Hola FYP CORP, quiero consultar el stock por sabor de POPPING JACKY. Me interesan: [sabores] y la cantidad: [unidades o cajas].',
     directorio: 'Hola FYP CORP, quiero sumar mi negocio al directorio oficial de puntos de venta. Nombre de mi local: [nombre], rubro: [rubro], ubicación: [distrito].',
+    secreta: 'Hola FYP CORP, quiero que me avisen cuando revelen la nueva marca 2027',
     eventos: 'Hola FYP CORP, organizo un evento y me gustaría que participen con un módulo de exhibición, degustación y venta. Evento: [nombre], fecha: [fecha], lugar: [lugar].'
   };
 
@@ -305,7 +306,7 @@
         detail.innerHTML = `<div class="cal-empty">
           <div class="cal-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 13.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="currentColor"/></svg></div>
           <p class="cal-empty-title">Pronto anunciaremos nuevas fechas</p>
-          <p class="cal-empty-text">Estamos armando la agenda de ferias y activaciones. ¿Tienes un evento? Llevamos POPPING JACKY y Rojito.</p>
+          <p class="cal-empty-text">Estamos armando la agenda de ferias y activaciones. ¿Tienes un evento? Llevamos POPPING JACKY y en 2027 una marca sorpresa</p>
           <a class="cal-btn cal-btn-wa" href="${waLink(WA_MSG.eventos)}" target="_blank" rel="noopener">Invítanos a tu evento</a>
         </div>`;
       }
@@ -1370,6 +1371,26 @@
   /* ---------------------------------------------------------------
      Arranque
      --------------------------------------------------------------- */
+  /* Marca secreta 2027: el nombre "intenta" revelarse y vuelve a ocultarse */
+  function initMarcaSecreta() {
+    const el = document.querySelector('[data-sec-nombre]');
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const OCULTO = '??????';
+    const LETRAS = 'ABCDEFGHJKLMNOPRSTUVWXYZ#%&$?';
+    const azar = () => Array.from(OCULTO, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('');
+    const glitch = () => {
+      if (document.hidden) return;
+      let n = 0;
+      el.classList.add('is-glitch');
+      const t = setInterval(() => {
+        el.textContent = azar();
+        if (++n > 9) { clearInterval(t); el.textContent = OCULTO; el.classList.remove('is-glitch'); }
+      }, 70);
+    };
+    setInterval(glitch, 3800);
+    el.closest('.brand-card')?.addEventListener('mouseenter', glitch);
+  }
+
   /* ---------------------------------------------------------------
      Sin punto final: quita el "." con que termina cada texto visible
      (pedido de FARID). Respeta abreviaturas (a. m., p. m., etc.) y no
@@ -1556,7 +1577,7 @@
     };
 
     // Las marcas no se traducen (Google convertía "Popping Jacky" en palabras sueltas).
-    const MARCAS = /(Popping\s+Jacky|FYP\s+(?:Corp|Store)|POSSMEI|Rojito)/gi;
+    const MARCAS = /(Popping\s+Jacky|FYP\s+(?:Corp|Store)|POSSMEI)/gi;
     const protegerMarcas = () => {
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
         acceptNode: (t) => (MARCAS.test(t.nodeValue) && (MARCAS.lastIndex = 0, true) && t.parentElement &&
@@ -1667,6 +1688,7 @@
     };
     openFromHash();
     window.addEventListener('hashchange', openFromHash);
+    initMarcaSecreta();
     initSinPuntoFinal();
     initAnuncio();
     initIdioma();
