@@ -18,7 +18,7 @@ export default function Login() {
   }
   useEffect(() => {
     const motivo = new URLSearchParams(window.location.search).get("error");
-    if (motivo === "cuenta_suspendida") setError("Tu cuenta está suspendida. Habla con el administrador de FYP Store.");
+    if (motivo === "cuenta_suspendida") setError("Tu cuenta está suspendida. Habla con el administrador de FYP Corp.");
     if (motivo === "sin_permisos") setError("Tu correo no tiene un rol asignado en el panel. Pide acceso al administrador.");
   }, []);
   const configurado = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -72,7 +72,7 @@ export default function Login() {
         <div className="mb-6 flex items-center gap-3">
           <img src="/media/img/logo-fyp-icono.png" alt="" className="h-11 w-11 rounded-full object-cover" />
           <div>
-            <p className="font-display text-xl font-extrabold text-amber-300">FYP STORE</p>
+            <p className="font-display text-xl font-extrabold text-amber-300">FYP CORP</p>
             <p className="text-xs text-amber-300/80">Panel administrativo</p>
           </div>
         </div>

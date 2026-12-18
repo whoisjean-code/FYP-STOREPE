@@ -157,14 +157,14 @@ function Liquidacion({ lotes, config }: { lotes: LiquidacionLote[]; config: Conf
   const pi = config.porcentaje_inversor, pg = config.porcentaje_gestor;
 
   const texto = [
-    "*Liquidación POPPING JACKY · FYP Store (@fypstorepe)*",
+    "*Liquidación POPPING JACKY · FYP Corp (@fypstorepe)*",
     `Lotes: ${lotes.map((l) => l.codigo_lote).join(", ") || "—"}`,
     "",
     `Capital invertido: ${soles(invertido)}`,
     `Capital recuperado: ${soles(recuperado)} (${invertido ? pct((100 * recuperado) / invertido) : "0%"})`,
     `Utilidad acumulada: ${soles(utilidad)}`,
     `${pi}% Inversor: ${soles(inversor)}`,
-    `${pg}% FYP Store: ${soles(gestor)}`,
+    `${pg}% FYP Corp: ${soles(gestor)}`,
   ].join("\n");
 
   async function copiar() {
@@ -180,7 +180,7 @@ function Liquidacion({ lotes, config }: { lotes: LiquidacionLote[]; config: Conf
         <KPI etiqueta="Utilidad acumulada" valor={soles(utilidad)} tono={utilidad >= 0 ? "exito" : "peligro"} />
         <KPI etiqueta="Por recuperar" valor={soles(Math.max(invertido - recuperado, 0))} />
         <KPI etiqueta={`${pi}% Inversor`} valor={soles(inversor)} tono="exito" />
-        <KPI etiqueta={`${pg}% FYP Store`} valor={soles(gestor)} />
+        <KPI etiqueta={`${pg}% FYP Corp`} valor={soles(gestor)} />
       </div>
       <Tarjeta titulo="Mensaje de liquidación" accion={<Boton onClick={copiar} className="!bg-emerald-600 hover:!bg-emerald-700"><Copy className="h-4 w-4" /> Copiar Liquidación WhatsApp</Boton>}>
         <pre className="whitespace-pre-wrap rounded-lg bg-niebla p-4 text-sm">{texto}</pre>

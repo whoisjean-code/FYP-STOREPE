@@ -126,9 +126,9 @@ export type LogosPdf = { fyp?: Uint8Array | null; marca?: Uint8Array | null };
 export async function generarPdfPedido(p: Pedido, logos: LogosPdf = {}): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(`Resumen de pedido ${p.numero}`);
-  doc.setAuthor("FYP Store");
+  doc.setAuthor("FYP Corp");
   doc.setSubject("Resumen de pedido POPPING JACKY");
-  doc.setCreator("FYP Store");
+  doc.setCreator("FYP Corp");
   const normal = await doc.embedFont(StandardFonts.Helvetica);
   const negrita = await doc.embedFont(StandardFonts.HelveticaBold);
   const incrustar = async (b?: Uint8Array | null): Promise<PDFImage | null> => {
@@ -157,7 +157,7 @@ export async function generarPdfPedido(p: Pedido, logos: LogosPdf = {}): Promise
     page.drawImage(logoFyp, { x: M, y: y - s.height, width: s.width, height: s.height });
   }
   const xTit = logoFyp ? M + altoCab + 12 : M;
-  escribir("FYP STORE", xTit, y - 20, { tam: 18, fuente: negrita });
+  escribir("FYP CORP", xTit, y - 20, { tam: 18, fuente: negrita });
   escribir("Distribuidor autorizado de POPPING JACKY en Perú", xTit, y - 36, { tam: 9, color: GRIS });
   escribir("www.fypstore.online  ·  fypstorepe@gmail.com  ·  @fypstorepe", xTit, y - 49, { tam: 9, color: GRIS });
   if (logoMarca) {
@@ -259,7 +259,7 @@ export async function generarPdfPedido(p: Pedido, logos: LogosPdf = {}): Promise
 
   // Aviso y contacto
   const aviso = "Este documento es un resumen de tu pedido para tu control. No es un comprobante de pago válido ante SUNAT (boleta ni factura).";
-  const contacto = `Consultas: WhatsApp de FYP Store, fypstorepe@gmail.com o @fypstorepe en TikTok e Instagram.${p.atendidoPor ? ` Te atendió: ${p.atendidoPor}.` : ""}`;
+  const contacto = `Consultas: WhatsApp de FYP Corp, fypstorepe@gmail.com o @fypstorepe en TikTok e Instagram.${p.atendidoPor ? ` Te atendió: ${p.atendidoPor}.` : ""}`;
   const lAviso = partirLineas(aviso, negrita, 8.5, W - 2 * M - 24);
   const lCont = partirLineas(contacto, normal, 8.5, W - 2 * M - 24);
   const altoAviso = (lAviso.length + lCont.length) * 11 + 22;

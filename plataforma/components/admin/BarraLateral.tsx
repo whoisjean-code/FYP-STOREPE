@@ -115,7 +115,7 @@ export function BarraLateral() {
       <div className="flex items-center gap-3 px-5 py-5">
         <img src="/media/img/logo-fyp-icono.png" alt="" className="h-10 w-10 rounded-full object-cover" />
         <div>
-          <p className="font-display text-lg leading-none font-extrabold">FYP STORE</p>
+          <p className="font-display text-lg leading-none font-extrabold">FYP CORP</p>
           <p className="mt-1 text-xs text-slate-500">ERP · CMS</p>
         </div>
       </div>
@@ -217,7 +217,7 @@ export function BarraLateral() {
   return (
     <>
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
-        <span className="font-display font-extrabold">FYP STORE · Panel</span>
+        <span className="font-display font-extrabold">FYP CORP · Panel</span>
         <button onClick={() => setAbierto(true)} aria-label="Abrir menú"><Menu /></button>
       </div>
       {abierto && (

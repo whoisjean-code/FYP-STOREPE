@@ -7,7 +7,7 @@ export function Pie({ whatsapp }: { whatsapp: string }) {
         <div className="flex items-center gap-3">
           <img src="/media/img/logo-fyp-icono.png" alt="" className="h-10 w-10 rounded-full object-cover" />
           <div>
-            <p className="font-display font-extrabold text-marino">FYP STORE</p>
+            <p className="font-display font-extrabold text-marino">FYP CORP</p>
             <p>Fuerza Y Presencia · El Tambo, Huancayo – Junín, Perú</p>
           </div>
         </div>
@@ -16,7 +16,7 @@ export function Pie({ whatsapp }: { whatsapp: string }) {
           <a href="https://www.tiktok.com/@fypstorepe" target="_blank" rel="noopener" className="hover:text-marino">TikTok @fypstorepe</a>
           <a href="https://www.instagram.com/fypstorepe" target="_blank" rel="noopener" className="hover:text-marino">Instagram @fypstorepe</a>
         </div>
-        <p className="text-xs text-slate-400">© {new Date().getFullYear()} FYP STORE</p>
+        <p className="text-xs text-slate-400">© {new Date().getFullYear()} FYP CORP</p>
       </div>
     </footer>
   );

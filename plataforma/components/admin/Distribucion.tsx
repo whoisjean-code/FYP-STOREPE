@@ -277,7 +277,7 @@ export function NuevoPedido({ tiendas, catalogo, precioCaja, cajasPack: cajasPor
   }
 
   const texto = [
-    "Hola FYP Store 👋, acabo de enviar un pedido de distribuidor desde el panel:",
+    "Hola FYP Corp 👋, acabo de enviar un pedido de distribuidor desde el panel:",
     ...(n > 0 ? [`• Pack Distribuidor ×${n} (${n * cajasPorPack} cajas)`] : []),
     ...lineas.map((l) => `• ${l.c.marca} ${l.c.nombre}: ${l.cajas} caja(s)`),
     `• Total: ${soles(total)}`,
@@ -497,7 +497,7 @@ export function HiloMensajes({ distribuidorId, esAdmin, alta = "h-[60vh]" }: { d
                   <div className={clsx("max-w-[80%] rounded-2xl px-3 py-2 text-sm shadow-sm", mio ? "bg-marino text-white" : "bg-white text-slate-800")}>
                     <p className="whitespace-pre-wrap break-words">{m.texto}</p>
                     <p className={clsx("mt-1 text-[10px]", mio ? "text-slate-300" : "text-slate-400")}>
-                      {m.de_admin ? "FYP Store" : "Distribuidor"} · {hora(m.created_at)}{mio && m.leido ? " · leído" : ""}
+                      {m.de_admin ? "FYP Corp" : "Distribuidor"} · {hora(m.created_at)}{mio && m.leido ? " · leído" : ""}
                     </p>
                   </div>
                 </div>

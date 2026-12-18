@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
 
   // 2) Enviarlo como documento.
   const total = totalPedido(pedido).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const caption = `Resumen de tu pedido ${pedido.numero} · Total S/ ${total}. Guárdalo para tu control. ¡Gracias por comprar en FYP Store!`;
+  const caption = `Resumen de tu pedido ${pedido.numero} · Total S/ ${total}. Guárdalo para tu control. ¡Gracias por comprar en FYP Corp!`;
   const envio = await fetch(`${base}/messages`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-API-Key": apiKey },

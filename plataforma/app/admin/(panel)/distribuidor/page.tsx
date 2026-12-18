@@ -100,7 +100,7 @@ function PanelDistribuidor({ tab }: { tab: string }) {
   if (error || !datos || !perfil) return <p className="text-rose-600">No se pudo cargar tu información: {error}</p>;
   if (tab === "nuevo") return <NuevoPedido tiendas={datos.tiendas} catalogo={datos.catalogo} precioCaja={datos.precioCaja} cajasPack={datos.cajasPack} whatsapp={datos.whatsapp} onCreado={recargar} />;
   if (tab === "margen") return <MargenDistribuidor catalogo={datos.catalogo} precioCaja={datos.precioCaja} cajasPack={datos.cajasPack} escalasPj={datos.escalasPj} />;
-  if (tab === "mensajes") return (<><Encabezado titulo="Mensajes" descripcion="Escribe al administrador de FYP Store. Te responderá aquí mismo." /><HiloMensajes distribuidorId={perfil.id} esAdmin={false} /></>);
+  if (tab === "mensajes") return (<><Encabezado titulo="Mensajes" descripcion="Escribe al administrador de FYP Corp. Te responderá aquí mismo." /><HiloMensajes distribuidorId={perfil.id} esAdmin={false} /></>);
   if (tab === "documentos") return <DocumentosDistribuidor pedidos={datos.pedidos} tiendas={datos.tiendas} />;
   if (tab === "material") return <MaterialDistribuidor />;
   if (tab === "tiendas") return <MisTiendas tiendas={datos.tiendas} />;

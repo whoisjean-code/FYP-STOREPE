@@ -1,4 +1,4 @@
-// Web pública: la web estática de FYP Store (raíz del repo) servida por la app,
+// Web pública: la web estática de FYP Corp (raíz del repo) servida por la app,
 // con sus videos y puntos de venta tomados de Supabase (editables en /admin).
 import { createClient } from "@supabase/supabase-js";
 import type { AnuncioWeb, EventoWeb, PuntoVenta, Video } from "@/lib/tipos";

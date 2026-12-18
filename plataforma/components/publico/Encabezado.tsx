@@ -25,7 +25,7 @@ export function Encabezado({ whatsapp }: { whatsapp: string }) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <a href="#" className="flex items-center gap-2">
           <img src="/media/img/logo-fyp-icono.png" alt="" className="h-9 w-9 rounded-full object-cover" />
-          <span className="font-display text-lg font-extrabold tracking-tight">FYP STORE</span>
+          <span className="font-display text-lg font-extrabold tracking-tight">FYP CORP</span>
         </a>
         <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
           {enlaces.map(([href, txt]) => (
@@ -33,7 +33,7 @@ export function Encabezado({ whatsapp }: { whatsapp: string }) {
           ))}
         </nav>
         <a
-          href={linkWhatsApp(whatsapp, "Hola FYP STORE, quiero hacer un pedido de POPPING JACKY 🧋")}
+          href={linkWhatsApp(whatsapp, "Hola FYP CORP, quiero hacer un pedido de POPPING JACKY 🧋")}
           target="_blank" rel="noopener"
           className="hidden rounded-full bg-marino px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 md:inline-block"
         >

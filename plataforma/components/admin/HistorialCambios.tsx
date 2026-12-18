@@ -44,7 +44,7 @@ export function HistorialCambios() {
 
   return (
     <Tarjeta titulo={`Historial de cambios (${lista.length})`} sinPadding accion={
-      <Boton variante="secundario" onClick={() => exportarExcel("Historial_cambios_FYP_Store", [{
+      <Boton variante="secundario" onClick={() => exportarExcel("Historial_cambios_FYP_Corp", [{
         nombre: "Historial", filas: lista.map((c) => ({
           Fecha: fechaHora(c.created_at), Usuario: c.usuario_nombre, Rol: c.usuario_rol, Módulo: c.modulo,
           Acción: c.accion, Mensaje: c.mensaje, Cambios: c.detalle_cambios,

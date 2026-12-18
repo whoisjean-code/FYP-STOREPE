@@ -34,7 +34,7 @@ export function Hero({ video, productos, whatsapp }: { video: Video | null; prod
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
-              href={linkWhatsApp(whatsapp, "Hola FYP STORE, quiero pedir POPPING JACKY 🧋")}
+              href={linkWhatsApp(whatsapp, "Hola FYP CORP, quiero pedir POPPING JACKY 🧋")}
               target="_blank" rel="noopener"
               className="rounded-full bg-whatsapp px-6 py-3 font-semibold text-white shadow-lg shadow-green-500/25 transition hover:brightness-95"
             >

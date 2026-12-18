@@ -27,7 +27,7 @@ function Tarjeta({ e, whatsapp, destacado }: { e: Escala; whatsapp: string; dest
         ))}
       </ul>
       <a
-        href={linkWhatsApp(whatsapp, `Hola FYP STORE, me interesa: ${e.nombre} (${soles(e.precio_lata)} por lata).`)}
+        href={linkWhatsApp(whatsapp, `Hola FYP CORP, me interesa: ${e.nombre} (${soles(e.precio_lata)} por lata).`)}
         target="_blank" rel="noopener"
         className={`mt-6 rounded-full py-2.5 text-center text-sm font-semibold transition ${
           destacado ? "bg-white text-marino hover:bg-slate-100" : "bg-marino text-white hover:bg-slate-700"}`}
