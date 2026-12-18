@@ -9,6 +9,8 @@ import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, soles } from "@/lib/formato";
 import { mensajeCobranza, telefonoPeru } from "@/lib/cobranzas";
+import { reporteCobranzas } from "@/lib/pdf/reportes";
+import { BotonPdf } from "./BotonPdf";
 
 type Pendiente = {
   venta_id: string; fecha: string; cliente: string; crm_cliente_id: string | null; whatsapp: string | null;
@@ -92,7 +94,8 @@ export function Cobranzas() {
 
   return (
     <>
-      <Encabezado titulo="Cobranzas" descripcion="Ventas pendientes de pago por cliente. Envía un recordatorio por WhatsApp con un clic." />
+      <Encabezado titulo="Cobranzas" descripcion="Ventas pendientes de pago por cliente. Envía un recordatorio por WhatsApp con un clic."
+        acciones={<BotonPdf nombre="Cobranzas" generar={() => reporteCobranzas(grupos)} />} />
       <div className="grid gap-4 sm:grid-cols-3">
         <KPI etiqueta="Por cobrar" valor={soles(total)} tono={total > 0 ? "alerta" : "exito"} detalle={`${numero(datos.pendientes.length)} venta(s) pendientes`} />
         <KPI etiqueta="Clientes con saldo" valor={grupos.length} />

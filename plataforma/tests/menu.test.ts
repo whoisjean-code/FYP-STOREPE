@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { enlaceActivo, menuDeRol } from "../lib/menu.ts";
+import { moduloDeRuta, puede, puedeVerRuta, ROLES, RUTA_INICIAL, RUTA_INICIO_ROL, type Rol } from "../lib/permisos.ts";
+
+const hrefs = (r: Rol) => menuDeRol(r).flatMap((g) => g.items.map((i) => i.href));
+const base = (h: string) => h.split("?")[0];
+
+test("cada rol tiene su propio menú y solo enlaces que puede abrir", () => {
+  for (const r of ROLES) {
+    const grupos = menuDeRol(r);
+    assert.ok(grupos.length >= 2, r);
+    assert.ok(grupos[0].directo, `${r}: el primer grupo es su inicio`);
+    assert.equal(grupos[0].items[0].href, RUTA_INICIAL[r], `${r}: el inicio del menú es su ruta inicial`);
+    for (const h of hrefs(r)) assert.ok(puedeVerRuta(r, base(h)), `${r} → ${h}`);
+  }
+});
+
+test("menús con nombres del día a día de cada rol", () => {
+  const titulos = (r: Rol) => menuDeRol(r).map((g) => g.titulo);
+  assert.deepEqual(titulos("VENDEDOR"), ["Mi día", "Vender", "Mis clientes", "Consultas"]);
+  assert.deepEqual(titulos("INVERSOR"), ["Mi inversión", "Reportes"]);
+  assert.deepEqual(titulos("MARKETING"), ["Mi tablero", "Contenido", "Web y eventos", "Ventas y marca"]);
+  assert.deepEqual(titulos("DISTRIBUIDOR"), ["Mi negocio", "Pedidos", "Vender más", "Mensajes"]);
+});
+
+test("el INVERSOR no ve Flujo de Caja; el ADMIN sí", () => {
+  assert.ok(!hrefs("INVERSOR").includes("/admin/finanzas?tab=caja"));
+  assert.ok(hrefs("ADMIN").includes("/admin/finanzas?tab=caja"));
+  assert.ok(!puede("INVERSOR", "simulador", "editar"));
+});
+
+test("el DISTRIBUIDOR solo navega dentro de su módulo", () => {
+  for (const h of hrefs("DISTRIBUIDOR")) assert.ok(base(h) === RUTA_INICIO_ROL || moduloDeRuta(base(h)) === "distribuidor", h);
+});
+
+test("Mi inicio lo abre cualquier rol con sesión", () => {
+  for (const r of ROLES) assert.ok(puedeVerRuta(r, RUTA_INICIO_ROL), r);
+  assert.ok(!puedeVerRuta(null, RUTA_INICIO_ROL));
+});
+
+test("enlace activo: el más específico, con la pestaña por defecto", () => {
+  const admin = menuDeRol("ADMIN");
+  assert.equal(enlaceActivo(admin, "/admin", null, "ADMIN"), "/admin");
+  assert.equal(enlaceActivo(admin, "/admin/videos/tiktok", null, "ADMIN"), "/admin/videos/tiktok");
+  assert.equal(enlaceActivo(admin, "/admin/videos", null, "ADMIN"), "/admin/videos");
+  assert.equal(enlaceActivo(admin, "/admin/crm", null, "ADMIN"), "/admin/crm?tab=tiendas");
+  assert.equal(enlaceActivo(admin, "/admin/crm", "cobranzas", "ADMIN"), "/admin/crm?tab=cobranzas");
+  assert.equal(enlaceActivo(admin, "/admin/finanzas", null, "ADMIN"), "/admin/finanzas?tab=caja");
+  assert.equal(enlaceActivo(admin, "/admin/simulador", null, "ADMIN"), "/admin/finanzas?tab=simulador");
+  const inv = menuDeRol("INVERSOR");
+  assert.equal(enlaceActivo(inv, "/admin/finanzas", null, "INVERSOR"), "/admin/finanzas?tab=rentabilidad");
+  const dist = menuDeRol("DISTRIBUIDOR");
+  assert.equal(enlaceActivo(dist, "/admin/inicio", null, "DISTRIBUIDOR"), "/admin/inicio");
+  assert.equal(enlaceActivo(dist, "/admin/distribuidor", null, "DISTRIBUIDOR"), "/admin/distribuidor?tab=pedidos");
+  assert.equal(enlaceActivo(dist, "/admin/distribuidor", "mensajes", "DISTRIBUIDOR"), "/admin/distribuidor?tab=mensajes");
+});

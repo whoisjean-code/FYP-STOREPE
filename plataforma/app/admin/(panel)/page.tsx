@@ -11,6 +11,8 @@ import type { Configuracion, Dashboard } from "@/lib/tipos";
 import { usePermissions } from "@/components/admin/Permisos";
 import { ResumenInversor } from "@/components/admin/ResumenInversor";
 import { CentroAlertas } from "@/components/admin/CentroAlertas";
+import { BotonPdf } from "@/components/admin/BotonPdf";
+import { reporteResumen } from "@/lib/pdf/reportes";
 
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Set", "Oct", "Nov", "Dic"];
 
@@ -118,7 +120,8 @@ function ResumenCompleto() {
       <Encabezado
         titulo="Resumen Ejecutivo"
         descripcion="Todo se calcula en vivo con tus ventas, compras, gastos y ajustes de stock."
-        acciones={<><Boton variante="secundario" onClick={exportarTodo}><Download className="h-4 w-4" /> Exportar todo a Excel</Boton></>}
+        acciones={<><Boton variante="secundario" onClick={exportarTodo}><Download className="h-4 w-4" /> Exportar todo a Excel</Boton>
+          <BotonPdf nombre="Resumen_ejecutivo" etiqueta="Reporte PDF" variante="primario" generar={() => reporteResumen(dash, stock, mensualGraf)} /></>}
       />
 
       <CentroAlertas />

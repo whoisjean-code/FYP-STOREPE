@@ -8,6 +8,8 @@ import { cargarProductos, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { borrarArchivos, subirArchivo } from "@/lib/storage";
 import { RUBROS, type PuntoVenta } from "@/lib/tipos";
+import { BotonPdf } from "@/components/admin/BotonPdf";
+import { reportePuntosVenta } from "@/lib/pdf/reportes";
 
 type Ubigeo = Record<string, Record<string, string[]>>;
 
@@ -145,7 +147,11 @@ export default function PuntosVentaAdmin() {
   return (
     <>
       <Encabezado titulo="Puntos de Venta Web" descripcion={`Conectado a la sección "¿Dónde encontrarnos?" de la web. Desde el CRM puedes publicar un cliente con un clic.`}
-        acciones={puedeCrear && <Boton onClick={() => setModal({ abierto: true, p: null })}><Plus className="h-4 w-4" /> Nuevo punto de venta</Boton>} />
+        acciones={<>
+          <BotonPdf nombre="Puntos_de_venta" generar={() => reportePuntosVenta(vistos.map((p) => ({
+            nombre: p.nombre_publico, departamento: p.departamento, provincia: p.provincia, distrito: p.distrito, direccion: p.direccion, horario: p.horario, activo: p.activo })))} />
+          {puedeCrear && <Boton onClick={() => setModal({ abierto: true, p: null })}><Plus className="h-4 w-4" /> Nuevo punto de venta</Boton>}
+        </>} />
       <AvisoSoloLectura modulo="puntos_venta" texto="Solo lectura · direcciones y horarios de los puntos de venta" />
       <AvisoAprobacion filas={lista} tabla="puntos_venta_web" onCambio={recargar} />
 

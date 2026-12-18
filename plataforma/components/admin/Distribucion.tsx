@@ -1,4 +1,5 @@
 "use client";
+import type { PedidoDistPdf } from "@/lib/pdf/reportes";
 // Funciones del rol DISTRIBUIDOR (y su lado ADMIN): pedidos con estado, mensajes
 // internos, documentos, material de venta y avisos. Tablas de la migración 10.
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -75,6 +76,16 @@ function descargar(bytes: Uint8Array, nombre: string) {
 }
 
 /** Descarga el resumen del pedido en PDF (mismo formato que el de WhatsApp). */
+/** Filas del PDF "Historial de pedidos" (sin cancelados). */
+export function pedidosParaPdf(pedidos: PedidoDist[], tiendas: TiendaBasica[]): PedidoDistPdf[] {
+  const nombre = new Map(tiendas.map((t) => [t.id, t.nombre_negocio]));
+  return pedidos.filter((p) => p.estado !== "CANCELADO").map((p) => ({
+    numero: p.numero, fecha: p.created_at.slice(0, 10), tienda: (p.crm_cliente_id && nombre.get(p.crm_cliente_id)) || "Distribuidor",
+    detalle: detallePedido(p), total: Number(p.total) + Number(p.costo_envio ?? 0), estado: ESTADOS[p.estado].txt,
+    envio: [p.agencia || p.entrega, p.codigo_seguimiento].filter(Boolean).join(" ") || "—",
+  }));
+}
+
 export function BotonResumenPdf({ p, cliente }: { p: PedidoDist; cliente: string }) {
   const avisar = useAvisos();
   const [ocupado, setOcupado] = useState(false);
@@ -126,7 +137,7 @@ function BotonComprobante({ path }: { path: string }) {
   );
 }
 
-function Seguimiento({ estado }: { estado: EstadoPedido }) {
+export function Seguimiento({ estado }: { estado: EstadoPedido }) {
   if (estado === "CANCELADO") return <Insignia color="gris">Cancelado</Insignia>;
   const i = PASOS.indexOf(estado);
   return (

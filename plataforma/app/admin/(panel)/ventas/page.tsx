@@ -10,6 +10,8 @@ import { req, useDatos } from "@/lib/useDatos";
 import { fecha, hoyPeru, numero, pct, soles } from "@/lib/formato";
 import { calcularVenta, precioSugerido } from "@/lib/calculos";
 import { exportarExcel } from "@/lib/exportar";
+import { BotonPdf } from "@/components/admin/BotonPdf";
+import { reporteVentas } from "@/lib/pdf/reportes";
 import { CANALES, MEDIOS_PAGO, type LoteCosto, type VentaDetalle } from "@/lib/tipos";
 
 const PACK = "PACK4";
@@ -191,7 +193,7 @@ export default function Ventas() {
 
   return (
     <>
-      <Encabezado titulo="Ventas & Caja" descripcion={verCostos ? "Registra cada venta en segundos. El costo, la ganancia y el reparto se calculan solos." : "Registra tus ventas en segundos. Aquí ves tus ventas y tu arqueo de caja del día."} acciones={
+      <Encabezado titulo="Ventas & Caja" descripcion={verCostos ? "Registra cada venta en segundos. El costo, la ganancia y el reparto se calculan solos." : "Registra tus ventas en segundos. Aquí ves tus ventas y tu arqueo de caja del día."} acciones={<>
         <Boton variante="secundario" onClick={() => exportarExcel("Ventas_FYP", [{ nombre: "Ventas", filas: lista.map((v) => ({
           Fecha: v.fecha, Cliente: v.cliente_nombre, Canal: v.canal, Producto: v.producto, Packs: v.cantidad_packs, Latas: v.cantidad_unidades,
           "Precio unit.": v.precio_unitario, "Total cobrado": v.total_cobrado, "Medio de pago": v.medio_pago, Estado: v.estado_pago,
@@ -200,8 +202,13 @@ export default function Ventas() {
             [`${config.porcentaje_inversor}% Inversor`]: v.parte_inversor, [`${config.porcentaje_gestor}% Gestor FYP`]: v.parte_gestor,
             Lote: v.codigo_lote } : {}),
           Vendedor: v.vendedor, ...(auditoria ? { "Registrado por": v.registrado_por_nombre } : {}), Notas: v.notas })) }])}>
-          <Download className="h-4 w-4" /> Exportar
-        </Boton>} />
+          <Download className="h-4 w-4" /> Excel
+        </Boton>
+        <BotonPdf nombre={verCostos ? "Reporte_ventas" : "Mis_ventas"} generar={() => reporteVentas(lista, {
+          verCostos, titulo: verCostos ? "Reporte de ventas" : "Mis ventas", arqueo: dash ? undefined : arqueo })} />
+        {!dash && <BotonPdf nombre="Arqueo_del_dia" etiqueta="Arqueo del día" generar={() => reporteVentas(lista.filter((v) => v.fecha === hoyPeru()), {
+          verCostos: false, titulo: "Arqueo de caja del día", subtitulo: `Día ${fecha(hoyPeru())}`, arqueo })} />}
+        </>} />
       {!can("resumen", "ver") && <CentroAlertas />}
 
       <div className="flex flex-col gap-6">

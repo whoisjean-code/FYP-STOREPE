@@ -8,6 +8,8 @@ import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/Aprobac
 import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { TIPOS_EVENTO, type EventoWeb } from "@/lib/tipos";
+import { BotonPdf } from "@/components/admin/BotonPdf";
+import { reporteEventos } from "@/lib/pdf/reportes";
 
 type Form = Omit<EventoWeb, "id" | "fecha_fin" | "hora" | "tipo" | "lugar" | "ciudad" | "mapa" | "nota"> &
   { fecha_fin: string; hora: string; tipo: string; lugar: string; ciudad: string; mapa: string; nota: string };
@@ -107,7 +109,10 @@ export default function EventosAdmin() {
   return (
     <>
       <Encabezado titulo="Eventos Web" descripcion="Las fechas que agregues aquí salen en el calendario “¿Dónde encontrarnos?” de la sección Eventos de tu web. Los eventos que ya pasaron se quedan en el calendario, pero ya no salen en “Próximos eventos”."
-        acciones={<Boton onClick={() => setModal({ abierto: true, e: null })}><Plus className="h-4 w-4" /> Nuevo evento</Boton>} />
+        acciones={<>
+          <BotonPdf nombre="Calendario_eventos" generar={() => reporteEventos(datos ?? [], hoy)} />
+          <Boton onClick={() => setModal({ abierto: true, e: null })}><Plus className="h-4 w-4" /> Nuevo evento</Boton>
+        </>} />
       <AvisoAprobacion filas={datos ?? []} tabla="eventos_web" onCambio={recargar} />
 
       <div className="space-y-6">

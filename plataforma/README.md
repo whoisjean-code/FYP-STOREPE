@@ -101,11 +101,18 @@ Los 4 gastos de ejemplo (publicidad, boleta electrónica, roll screen, volantes)
 | Rol | Entra a | Puede |
 |---|---|---|
 | `ADMIN` | `/admin` | Todo: 10 módulos, precios, liquidación de lotes y **Usuarios & Permisos** |
-| `VENDEDOR` | `/admin/ventas` | Registrar y ver **sus** ventas y su arqueo del día (sin costos, ganancia ni reparto); ver stock y registrar degustaciones; CRM sin borrar; puntos de venta en lectura |
-| `INVERSOR` | `/admin/simulador` | Solo lectura de **sus lotes** (`inversor_lotes`) en Simulador y Resumen; puede probar la mezcla de cajas sin guardar |
-| `MARKETING` (antes `EDITOR_WEB`) | `/admin/videos` | CRUD de Videos, Puntos de Venta, Eventos web y Material para distribuidores (con aprobación del ADMIN); CRM en lectura |
-| `DISTRIBUIDOR` | `/admin/distribuidor` | Pedidos con estado y envío, mensajes con el ADMIN, boletas/facturas, material de venta, avisos, pedidos multimarca, calculadora de margen y sus tiendas asignadas; sin costos (migraciones 10 y 11) |
+| `VENDEDOR` | `/admin/inicio` (Mi día) | Registrar y ver **sus** ventas y su arqueo del día (sin costos, ganancia ni reparto); ver stock y registrar degustaciones; CRM sin borrar; puntos de venta en lectura |
+| `INVERSOR` | `/admin` (Mi inversión) | Solo lectura de **sus lotes** (`inversor_lotes`) en Simulador y Resumen; puede probar la mezcla de cajas sin guardar |
+| `MARKETING` (antes `EDITOR_WEB`) | `/admin/inicio` (Mi tablero) | CRUD de Videos, Puntos de Venta, Eventos web y Material para distribuidores (con aprobación del ADMIN); CRM en lectura |
+| `DISTRIBUIDOR` | `/admin/inicio` (Mi negocio) | Pedidos con estado y envío, mensajes con el ADMIN, boletas/facturas, material de venta, avisos, pedidos multimarca, calculadora de margen y sus tiendas asignadas; sin costos (migraciones 10 y 11) |
 
+- **Menú por rol** (`lib/menu.ts`): cada rol tiene su propio menú principal con nombres de su día a día
+  (VENDEDOR: Mi día, Vender, Mis clientes, Consultas; INVERSOR: Mi inversión, Reportes; MARKETING: Mi tablero,
+  Contenido, Web y eventos, Ventas y marca; DISTRIBUIDOR: Mi negocio, Pedidos, Vender más, Mensajes). Los enlaces
+  se filtran con la matriz de permisos. `/admin/inicio` es la portada de VENDEDOR, MARKETING y DISTRIBUIDOR.
+- **PDF** (`lib/pdf/reporte.ts` + `lib/pdf/reportes.ts`, botón `BotonPdf`): se arma en el navegador con pdf-lib,
+  sin servidor. Hay PDF en Resumen Ejecutivo, Ventas (y Arqueo del día), Cobranzas, Liquidación, Estado de mi
+  inversión, Mis pedidos del distribuidor, Eventos y Puntos de venta. El vendedor nunca recibe costos en su PDF.
 - Tablas: `perfiles_usuarios` (rol y estado de cada correo de `auth.users`) e `inversor_lotes`.
   Migración: `supabase/migrations/20261213000006_roles_permisos.sql`.
 - La matriz vive en `lib/permisos.ts`; en el cliente se usa con `usePermissions()` (`can`, `isReadOnly`,
