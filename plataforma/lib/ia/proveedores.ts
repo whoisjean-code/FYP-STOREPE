@@ -31,7 +31,8 @@ export const PROVEEDORES: Proveedor[] = [
     nombre: "Groq (Llama)",
     url: "https://api.groq.com/openai/v1/chat/completions",
     llave: () => process.env.GROQ_API_KEY?.trim() || undefined,
-    modelo: () => process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile",
+    // llama-3.3-70b-versatile se retiró de Groq (ago 2026); gpt-oss-120b es el reemplazo recomendado
+    modelo: () => process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b",
   },
 ];
 
@@ -67,7 +68,7 @@ export async function generarTexto(mensajes: MensajeIA[], opciones: Opciones = {
     const control = new AbortController();
     const reloj = setTimeout(() => control.abort(), opciones.timeoutMs ?? 25_000);
     try {
-      const r = await f(p.url, {
+      const pedir = () => f(p.url, {
         method: "POST",
         signal: control.signal,
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${p.llave()}` },
@@ -78,6 +79,12 @@ export async function generarTexto(mensajes: MensajeIA[], opciones: Opciones = {
           max_tokens: opciones.maxTokens ?? 900,
         }),
       });
+      let r = await pedir();
+      // 503 / 500 suelen ser saturación momentánea: un reintento corto antes de cambiar de proveedor
+      if (r.status === 503 || r.status === 500) {
+        await new Promise((res) => setTimeout(res, 1200));
+        r = await pedir();
+      }
       if (!r.ok) {
         fallos.push(`${p.nombre}: ${r.status === 429 ? "límite gratuito alcanzado" : `error ${r.status}`}`);
         continue;

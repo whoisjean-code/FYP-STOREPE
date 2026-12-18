@@ -131,7 +131,7 @@ y **Analizar con IA** en el Centro de alertas del Resumen.
 | --- | --- | --- |
 | `GEMINI_API_KEY` | IA principal (Google Gemini) | https://aistudio.google.com/apikey |
 | `GROQ_API_KEY` | Respaldo si Gemini llega a su límite (Llama en Groq) | https://console.groq.com/keys |
-| `GEMINI_MODEL` / `GROQ_MODEL` | Opcional: otro modelo (por defecto `gemini-flash-latest` y `llama-3.3-70b-versatile`) | — |
+| `GEMINI_MODEL` / `GROQ_MODEL` | Opcional: otro modelo (por defecto `gemini-flash-latest` y `openai/gpt-oss-120b`) | — |
 | `CRON_SECRET` | Protege el resumen automático de cada mañana | Cualquier texto largo al azar |
 
 - Basta una de las dos llaves de IA. Sin ninguna, el panel funciona igual y los botones de IA no aparecen.
