@@ -174,6 +174,11 @@ body.intro-lock { overflow: hidden; }
 .section-sub { margin-top: .8rem; color: #71717a; font-size: 1.05rem; }
 
 .hero-fyp { background: radial-gradient(700px 420px at 85% 20%, rgba(241,210,122,.28), transparent 65%), linear-gradient(#fff, #FFFDF7); }
+/* Laptop: el inicio ocupa toda la pantalla y Nosotros queda debajo (pedido de FARID 2026-12-18) */
+@media (min-width: 1024px) {
+  #inicio.hero-fyp { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding-top: 6rem; padding-bottom: 3rem; }
+  #inicio.hero-fyp > div { width: 100%; }
+}
 .hero-title { margin-top: 1rem; font-weight: 300; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -.03em; color: #1A1A1A; }
 .hero-title strong { font-weight: 800; }
 .hero-title strong:last-child { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
