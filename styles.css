@@ -1918,3 +1918,25 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
   #mobileMenu { position: absolute; top: calc(100% + .5rem); right: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem)); width: 20rem; border: 1px solid rgba(212,175,55,.35); border-radius: 1rem; box-shadow: 0 24px 48px -20px rgba(26,26,26,.35); overflow: hidden; }
   #mobileMenu > ul { padding: .75rem; }
 }
+
+/* Botón LOGIN junto al idioma: lleva al panel /admin */
+.login-btn { display: inline-flex; align-items: center; gap: .4rem; height: 2.5rem; padding: 0 .9rem; border-radius: 999px; background: var(--gold-grad); background-size: 200% 100%; color: var(--ink); font-weight: 800; font-size: .8rem; letter-spacing: .08em; white-space: nowrap; box-shadow: 0 10px 22px -14px rgba(156,122,35,.9); transition: background-position .4s var(--ease-out), transform .15s var(--ease-out); }
+.login-btn:hover { background-position: 100% 0; }
+.login-btn:active { transform: scale(.96); }
+@media (max-width: 640px) {
+  .login-btn { padding: 0 .65rem; }
+}
+@media (max-width: 440px) {
+  #navbar nav { gap: .5rem; padding-left: .75rem; padding-right: .75rem; }
+  #navbar nav > a { gap: .5rem; }
+  #navbar nav > a .font-display { font-size: 1.25rem; }
+  #navbar nav > div { gap: .3rem; }
+  #navbar .lang-caret { display: none; }
+  #navbar .lang-btn { padding: 0 .55rem; gap: .3rem; }
+  .login-btn { padding: 0 .6rem; gap: .3rem; font-size: .75rem; }
+  #menuBtn { padding: .35rem; }
+}
+@media (max-width: 370px) {
+  .login-btn span { display: none; }
+  .login-btn { width: 2.5rem; justify-content: center; padding: 0; }
+}
