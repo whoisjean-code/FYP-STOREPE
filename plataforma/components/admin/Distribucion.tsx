@@ -59,7 +59,7 @@ const SELECT_PEDIDO = `${SELECT_PEDIDO_DIST}, perfiles_usuarios(nombre_completo,
 /** Cajas del Pack Distribuidor (las que no vienen de productos sueltos). */
 const cajasPack = (p: PedidoDist) => p.cajas - (p.dist_pedido_items ?? []).reduce((a, i) => a + i.cajas, 0);
 
-/** "Pack Distribuidor ×1 · Rojito 3 cajas" */
+/** "Pack Distribuidor ×1 · Producto 3 cajas" */
 export function detallePedido(p: PedidoDist): string {
   const partes = p.packs > 0 ? [`Pack Distribuidor ×${p.packs} (${cajasPack(p)} cajas)`] : [];
   for (const i of p.dist_pedido_items ?? []) partes.push(`${i.productos?.nombre ?? "Producto"} · ${i.cajas} caja${i.cajas === 1 ? "" : "s"}`);

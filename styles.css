@@ -224,7 +224,6 @@ body.intro-lock { overflow: hidden; }
 .brand-card:hover { transform: translateY(-6px); box-shadow: 0 50px 80px -45px color-mix(in srgb, var(--bg1) 95%, #000); }
 @media (min-width: 640px) { .brand-card { padding: 2.25rem; } }
 .brand-pj { --bg1: #17683B; --bg2: #5DB57E; }
-.brand-rojito { --bg1: #B0001B; --bg2: #F2213F; }
 .brand-num { position: absolute; right: 1.5rem; bottom: .5rem; font-family: "Plus Jakarta Sans"; font-weight: 800; font-size: 7rem; line-height: 1; color: rgba(255,255,255,.08); z-index: -1; }
 .brand-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
 .brand-tag { font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; padding: .35rem .75rem; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); }
@@ -240,8 +239,6 @@ body.intro-lock { overflow: hidden; }
 .brand-card:hover .brand-visual img:nth-of-type(4) { transform: rotate(16deg) translate(8px, 4px); }
 .brand-card:hover .brand-visual img:nth-of-type(2), .brand-card:hover .brand-visual img:nth-of-type(3) { translate: 0 -10px; }
 .brand-visual-logo { align-items: center; }
-.brand-visual .rojito-big { height: auto; width: min(340px, 80%); margin: 0; transform: rotate(-4deg); border-radius: 999px; box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 30px 40px -20px rgba(0,0,0,.45); filter: none; }
-.brand-card:hover .brand-visual .rojito-big { transform: rotate(0deg) scale(1.04); }
 .brand-body { display: flex; flex-direction: column; flex: 1; }
 .brand-logo { height: 58px; width: auto; align-self: flex-start; }
 .brand-name { font-family: "Plus Jakarta Sans"; font-weight: 800; font-size: 2.3rem; line-height: 1; }
@@ -1007,14 +1004,10 @@ html.no-intro .intro { display: none; }
 .ff-sheen { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,.28) 30%, transparent 45%, rgba(0,0,0,.14) 65%, transparent 85%); background-size: 250% 100%; animation: flagSheen 4s ease-in-out infinite; mix-blend-mode: soft-light; pointer-events: none; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .ff-sheen { animation: none; } .flag-full .ff-img { transition: none; } }
 
-/* Tarjetas de marca: banderas en etiquetas y lata Rojito */
+/* Tarjetas de marca: banderas en etiquetas */
 .brand-tag-flag { display: inline-flex; align-items: center; gap: .45rem; padding-left: .4rem; }
 .tag-flag { width: 1.35rem; height: 1rem; border-radius: .2rem; object-fit: cover; box-shadow: 0 0 0 1px rgba(255,255,255,.5); flex: none; }
-.brand-visual .rojito-can { height: 275px; width: auto; margin: 0; transform: rotate(6deg); filter: drop-shadow(0 24px 22px rgba(0,0,0,.4)); }
-.brand-card:hover .brand-visual .rojito-can { transform: rotate(0deg) translateY(-8px); }
-.rojito-logo { height: 54px; }
 .alcohol-warn { margin-top: .6rem; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
-@media (max-width: 479px) { .brand-visual .rojito-can { height: 190px; } .rojito-logo { height: 44px; } }
 
 /* Etiqueta solo con bandera */
 .tag-flag-only { display: inline-flex; padding: 3px; border-radius: .55rem; background: rgba(255,255,255,.9); box-shadow: 0 8px 18px -10px rgba(0,0,0,.5); }
@@ -1979,3 +1972,45 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
   #nosotros .about-why-list { order: 3; }
   #nosotros .about-why-btn { order: 4; margin-top: 0; justify-self: start; }
 }
+
+/* Marca secreta 2027: tarjeta con suspenso */
+.brand-secreta { --bg1: #0a0a0a; --bg2: #1c1a14; background: radial-gradient(380px 260px at 50% 38%, rgba(212,175,55,.22), transparent 70%), linear-gradient(160deg, #050505, #17150f 60%, #0a0a0a); box-shadow: 0 40px 70px -45px rgba(0,0,0,.95), inset 0 0 0 1px rgba(212,175,55,.35); }
+.brand-secreta:hover { box-shadow: 0 50px 80px -45px rgba(0,0,0,1), inset 0 0 0 1px rgba(241,210,122,.7); }
+.sec-niebla { position: absolute; inset: -20%; z-index: -1; background: radial-gradient(40% 30% at 20% 70%, rgba(255,255,255,.07), transparent 70%), radial-gradient(35% 28% at 80% 30%, rgba(212,175,55,.10), transparent 70%); animation: secNiebla 14s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes secNiebla { to { transform: translate(6%, -5%) scale(1.1); } }
+.sec-signos { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.sec-signos i { position: absolute; bottom: -2rem; font-style: normal; font-family: "Plus Jakarta Sans"; font-weight: 800; color: rgba(212,175,55,.18); animation: secSube 9s linear infinite; }
+.sec-signos i:nth-child(1) { left: 8%; font-size: 1.6rem; animation-delay: 0s; }
+.sec-signos i:nth-child(2) { left: 26%; font-size: 2.4rem; animation-delay: -3s; animation-duration: 11s; }
+.sec-signos i:nth-child(3) { left: 46%; font-size: 1.2rem; animation-delay: -6s; }
+.sec-signos i:nth-child(4) { left: 64%; font-size: 2rem; animation-delay: -1.5s; animation-duration: 12s; }
+.sec-signos i:nth-child(5) { left: 80%; font-size: 1.4rem; animation-delay: -7.5s; }
+.sec-signos i:nth-child(6) { left: 92%; font-size: 2.6rem; animation-delay: -4.5s; animation-duration: 10s; }
+@keyframes secSube { 0% { transform: translateY(0) rotate(-10deg); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-560px) rotate(14deg); opacity: 0; } }
+.sec-flag { width: 2.1rem; height: 1.7rem; align-items: center; justify-content: center; background: #111; box-shadow: inset 0 0 0 1px rgba(212,175,55,.6); color: var(--gold-light); font-weight: 800; font-family: "Plus Jakarta Sans"; }
+.sec-tag { display: inline-flex; align-items: center; gap: .45rem; color: #1A1A1A; background: var(--gold-grad); border: 0; }
+.sec-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #1A1A1A; animation: secLatido 1.4s ease-in-out infinite; }
+@keyframes secLatido { 50% { opacity: .25; transform: scale(.7); } }
+.sec-visual { align-items: center; }
+.sec-glow { top: 50%; width: 250px; height: 250px; background: radial-gradient(circle, rgba(212,175,55,.42), rgba(212,175,55,0) 66%); animation: secLatido 3.2s ease-in-out infinite; }
+.brand-visual .sec-lata { position: relative; height: 240px; width: auto; filter: drop-shadow(0 0 18px rgba(212,175,55,.35)) drop-shadow(0 24px 22px rgba(0,0,0,.6)); animation: secFlota 4.5s ease-in-out infinite; }
+.sec-q { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 96px; fill: url(#secOro); }
+@keyframes secFlota { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+.brand-secreta:hover .sec-lata { animation: secTiembla .45s ease-in-out 2; }
+@keyframes secTiembla { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg) translateX(-4px); } 75% { transform: rotate(6deg) translateX(4px); } }
+.sec-scan { position: absolute; left: 0; right: 0; top: 0; height: 40%; background: linear-gradient(180deg, transparent, rgba(241,210,122,.18) 85%, rgba(241,210,122,.6) 100%); border-bottom: 1px solid rgba(241,210,122,.8); animation: secScan 3.6s ease-in-out infinite; pointer-events: none; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+@keyframes secScan { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 55% { opacity: 1; } 65%, 100% { transform: translateY(150%); opacity: 0; } }
+.sec-eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; color: var(--gold-light); }
+.sec-nombre { margin-top: .3rem; font-family: "Plus Jakarta Sans"; font-weight: 800; font-size: 2.3rem; line-height: 1.05; letter-spacing: .18em; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: blur(.6px); min-height: 2.4rem; }
+.sec-nombre.is-glitch { filter: blur(0); text-shadow: 2px 0 rgba(255,0,80,.35), -2px 0 rgba(0,200,255,.35); }
+.sec-fecha { color: var(--gold-light); }
+.sec-cta { background: var(--gold-grad); }
+@media (max-width: 479px) { .brand-visual .sec-lata { height: 180px; } .sec-glow { width: 196px; height: 196px; } .sec-nombre { font-size: 1.9rem; } }
+
+/* Cinta de logos: chip de la marca secreta */
+.mq-secreta { gap: .7rem; min-width: 224px; padding: 0 1.3rem; background: #0d0d0d; border: 1px solid rgba(212,175,55,.55); color: var(--gold-light); font-family: "Plus Jakarta Sans"; font-weight: 800; font-size: .82rem; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; position: relative; overflow: hidden; }
+.mq-secreta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(241,210,122,.35) 50%, transparent 70%); background-size: 250% 100%; animation: flagSheen 3.5s ease-in-out infinite; pointer-events: none; }
+.mq-q { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--gold-grad); color: #111; font-size: 1.5rem; letter-spacing: 0; animation: secLatido 2s ease-in-out infinite; }
+.mq-sec-txt b { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { .sec-niebla, .sec-signos i, .sec-dot, .sec-glow, .brand-visual .sec-lata, .sec-scan, .mq-secreta::after, .mq-q { animation: none; } .sec-signos { display: none; } }
