@@ -165,3 +165,37 @@ export async function PATCH(req: NextRequest) {
   }
   return json({ ok: true });
 }
+
+// DELETE ?id=...: borra el correo de Supabase Auth y su perfil (no se puede deshacer).
+// No deja borrarte a ti mismo ni al último administrador activo, ni a un distribuidor
+// con pedidos (se borrarían en cascada): a ese se le suspende para guardar el historial.
+export async function DELETE(req: NextRequest) {
+  const p = await previo();
+  if (p.res) return p.res;
+  const id = req.nextUrl.searchParams.get("id") ?? "";
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Usuario no válido." }, 400);
+  if (id === p.perfil!.id) return json({ error: "No puedes eliminar tu propia cuenta." }, 400);
+
+  const sb = supabaseAdmin();
+  const { data: u, error: eu } = await sb.auth.admin.getUserById(id);
+  if (eu || !u.user) return json({ error: "Ese usuario ya no existe." }, 404);
+  const { data: actual } = await sb.from("perfiles_usuarios").select("rol,activo").eq("id", id).maybeSingle();
+
+  if (actual?.rol === "ADMIN" && actual.activo) {
+    const { count } = await sb.from("perfiles_usuarios").select("id", { count: "exact", head: true }).eq("rol", "ADMIN").eq("activo", true);
+    if ((count ?? 0) <= 1) return json({ error: "Debe quedar al menos un administrador activo." }, 400);
+  }
+
+  const pedidos = await sb.from("dist_pedidos").select("id", { count: "exact", head: true }).eq("usuario_id", id);
+  if ((pedidos.count ?? 0) > 0) {
+    return json({ error: `Tiene ${pedidos.count} pedido(s) de distribuidor; al eliminarlo se borrarían. Suspéndelo en su lugar para guardar el historial.` }, 409);
+  }
+
+  const { error } = await sb.auth.admin.deleteUser(id);
+  if (error) {
+    return json({ error: /database error/i.test(error.message)
+      ? "No se pudo eliminar porque tiene registros vinculados en el sistema. Suspéndelo en su lugar."
+      : error.message }, 500);
+  }
+  return json({ ok: true });
+}
