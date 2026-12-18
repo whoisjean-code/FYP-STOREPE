@@ -3,7 +3,7 @@
 
 -- >>> migrations/20261213000001_esquema.sql
 -- =====================================================================
--- FYP CORP · ERP + CMS
+-- FYP STORE · ERP + CMS
 -- Migración 1: tablas base
 -- Réplica de "POPPING JACKY.xlsm" (hojas Ventas, Compras, Gastos, Stock,
 -- Clientes, Precios, Config) + CMS de videos y puntos de venta.
@@ -1932,7 +1932,7 @@ grant select on public.tarifas_envio to anon;
 grant select, insert, update, delete on public.tarifas_envio to authenticated;
 
 -- Datos iniciales: calculadora oficial de Shalom (13-oct-2026, agencia a agencia,
--- origen Lima). FYP CORP despacha desde Huancayo, así que son solo referencia.
+-- origen Lima). FYP Store despacha desde Huancayo, así que son solo referencia.
 -- Lima/Callao usan la tarifa de la ruta Lima–Huancayo. Arequipa no tenía Caja L en
 -- la fuente: queda vacía (la web dice "te lo cotiza un asesor").
 -- Marvisur no publica tabla por caja: sus filas quedan ocultas y vacías para llenarlas.
@@ -2246,6 +2246,141 @@ end $$;
 alter function public.tocar_updated_at() set search_path = public;
 
 
+-- >>> migrations/20261215000016_anuncio_web.sql
+-- =====================================================================
+-- Migración 16: anuncio emergente de la web (pedido de FARID 2026-12-15)
+--   Una imagen promocional que sale una vez cuando el visitante baja por la
+--   web. Se edita en /admin/anuncios. La web muestra el anuncio visible más
+--   reciente cuya fecha esté dentro de "desde" / "hasta".
+-- =====================================================================
+create table if not exists public.anuncios_web (
+  id           uuid primary key default gen_random_uuid(),
+  titulo       text not null,                 -- nombre interno y texto alternativo de la imagen
+  imagen_url   text not null,
+  imagen_path  text,                          -- ruta en el bucket media (para borrarla)
+  enlace       text,                          -- al tocar la imagen (WhatsApp, sección de la web...)
+  desde        date,
+  hasta        date,
+  frecuencia   text not null default 'VISITA', -- VISITA: una vez por visita · UNA_VEZ: una sola vez por persona
+  activo       boolean not null default true,
+  aprobado     boolean not null default true,
+  created_at   timestamptz not null default now(),
+  constraint anuncios_web_rango check (hasta is null or desde is null or hasta >= desde),
+  constraint anuncios_web_frecuencia check (frecuencia in ('VISITA','UNA_VEZ'))
+);
+create index if not exists anuncios_web_created_idx on public.anuncios_web (created_at desc);
+
+alter table public.anuncios_web enable row level security;
+
+drop policy if exists "admin_total" on public.anuncios_web;
+create policy "admin_total" on public.anuncios_web for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "editor_total" on public.anuncios_web;
+create policy "editor_total" on public.anuncios_web for all to authenticated
+  using (public.tiene_rol('MARKETING')) with check (public.tiene_rol('MARKETING'));
+drop policy if exists "publico_lee_activos" on public.anuncios_web;
+create policy "publico_lee_activos" on public.anuncios_web for select to anon, authenticated
+  using (activo and aprobado);
+
+-- Lo que crea o edita MARKETING queda pendiente hasta que un ADMIN lo apruebe.
+drop trigger if exists web_requiere_aprobacion on public.anuncios_web;
+create trigger web_requiere_aprobacion before insert or update on public.anuncios_web
+  for each row execute function public.web_requiere_aprobacion();
+
+grant select on public.anuncios_web to anon;
+grant select, insert, update, delete on public.anuncios_web to authenticated;
+
+
+-- >>> migrations/20261218000017_notificaciones_legibles.sql
+-- Notificaciones más claras en la campana del ADMIN
+-- * El nombre del registro también sale para puntos de venta (nombre_publico) y pedidos (N.º)
+-- * No se anotan columnas técnicas (ids, rutas de archivos, updated_at)
+-- * El detalle guarda hasta 1000 letras (antes 240) y termina en "…" si se corta
+create or replace function public.fn_notificar_cualquier_cambio()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_nombre text;
+  v_rol text;
+  v_modulo text;
+  v_accion text;
+  v_ref text;
+  v_cambios text := '';
+  v_old jsonb;
+  v_new jsonb;
+  v_fila jsonb;
+  k text;
+begin
+  if v_uid is not null then
+    select coalesce(nombre_completo, email, 'Usuario'), coalesce(rol, 'USUARIO')
+      into v_nombre, v_rol
+      from public.perfiles_usuarios where id = v_uid;
+  end if;
+  v_nombre := coalesce(v_nombre, 'Web / Automatización');
+  v_rol := coalesce(v_rol, 'SISTEMA');
+
+  v_modulo := case tg_table_name
+    when 'ventas' then 'Ventas & Caja'
+    when 'productos' then 'Inventario & Stock'
+    when 'ajustes_stock' then 'Inventario & Stock'
+    when 'lotes_compras' then 'Compras & Costos'
+    when 'lote_detalles' then 'Compras & Costos'
+    when 'gastos_operativos' then 'Compras & Costos'
+    when 'crm_clientes' then 'CRM Tiendas'
+    when 'pedidos_web' then 'Pedidos Web'
+    when 'videos_web' then 'Web / CMS (Videos)'
+    when 'puntos_venta_web' then 'Web / CMS (Puntos)'
+    when 'eventos_web' then 'Web / CMS (Eventos)'
+    when 'perfiles_usuarios' then 'Usuarios & Permisos'
+    when 'inversor_lotes' then 'Usuarios & Permisos'
+    when 'configuracion_sistema' then 'Configuración'
+    else initcap(replace(tg_table_name, '_', ' '))
+  end;
+
+  if tg_op = 'INSERT' then v_accion := 'CREÓ'; v_new := to_jsonb(new); v_fila := v_new;
+  elsif tg_op = 'UPDATE' then v_accion := 'EDITÓ'; v_old := to_jsonb(old); v_new := to_jsonb(new); v_fila := v_new;
+  else v_accion := 'ELIMINÓ'; v_old := to_jsonb(old); v_fila := v_old;
+  end if;
+
+  v_ref := coalesce(
+    v_fila->>'nombre_negocio', v_fila->>'nombre_publico', v_fila->>'cliente_nombre', v_fila->>'titulo',
+    v_fila->>'nombre', v_fila->>'nombre_completo', v_fila->>'sabor', v_fila->>'codigo_lote',
+    'Pedido N.º ' || (v_fila->>'numero'), v_fila->>'concepto', v_fila->>'email', ''
+  );
+
+  if tg_op = 'UPDATE' then
+    for k in select jsonb_object_keys(v_new) loop
+      if k not in ('updated_at', 'created_at', 'id', 'resuelto_at')
+         and k !~ '(_id|_path)$'
+         and (v_old->>k is distinct from v_new->>k) then
+        v_cambios := v_cambios || k || ': ' || coalesce(v_old->>k, 'vacío') || ' → ' || coalesce(v_new->>k, 'vacío') || ' | ';
+      end if;
+    end loop;
+    if v_cambios = '' then
+      return new; -- solo cambiaron columnas técnicas
+    end if;
+    v_cambios := rtrim(v_cambios, ' | ');
+    if length(v_cambios) > 1000 then
+      v_cambios := left(v_cambios, 999) || '…';
+    end if;
+  end if;
+
+  insert into public.notificaciones_admin (usuario_id, usuario_nombre, usuario_rol, modulo, accion, mensaje, detalle_cambios)
+  values (
+    v_uid, v_nombre, v_rol, v_modulo, v_accion,
+    v_nombre || ' ' || lower(v_accion) || ' un registro en ' || v_modulo ||
+      case when v_ref <> '' then ' (' || v_ref || ')' else '' end,
+    nullif(v_cambios, '')
+  );
+  return coalesce(new, old);
+end;
+$$;
+
+
 -- >>> seed.sql
 -- =====================================================================
 -- DATOS INICIALES · tomados de "POPPING JACKY.xlsm" (dic-2026)
@@ -2386,47 +2521,3 @@ where not exists (select 1 from public.videos_web);
 --   insert into public.admin_usuarios (email, nombre) values ('tu-correo@ejemplo.com', 'FARID');
 -- o usa:  npm run crear-admin -- tu-correo@ejemplo.com TuClaveSegura
 -- ---------------------------------------------------------------------
-
-
--- =====================================================================
--- Migración 16: anuncio emergente de la web (pedido de FARID 2026-12-15)
---   Una imagen promocional que sale una vez cuando el visitante baja por la
---   web. Se edita en /admin/anuncios. La web muestra el anuncio visible más
---   reciente cuya fecha esté dentro de "desde" / "hasta".
--- =====================================================================
-create table if not exists public.anuncios_web (
-  id           uuid primary key default gen_random_uuid(),
-  titulo       text not null,                 -- nombre interno y texto alternativo de la imagen
-  imagen_url   text not null,
-  imagen_path  text,                          -- ruta en el bucket media (para borrarla)
-  enlace       text,                          -- al tocar la imagen (WhatsApp, sección de la web...)
-  desde        date,
-  hasta        date,
-  frecuencia   text not null default 'VISITA', -- VISITA: una vez por visita · UNA_VEZ: una sola vez por persona
-  activo       boolean not null default true,
-  aprobado     boolean not null default true,
-  created_at   timestamptz not null default now(),
-  constraint anuncios_web_rango check (hasta is null or desde is null or hasta >= desde),
-  constraint anuncios_web_frecuencia check (frecuencia in ('VISITA','UNA_VEZ'))
-);
-create index if not exists anuncios_web_created_idx on public.anuncios_web (created_at desc);
-
-alter table public.anuncios_web enable row level security;
-
-drop policy if exists "admin_total" on public.anuncios_web;
-create policy "admin_total" on public.anuncios_web for all to authenticated
-  using (public.is_admin()) with check (public.is_admin());
-drop policy if exists "editor_total" on public.anuncios_web;
-create policy "editor_total" on public.anuncios_web for all to authenticated
-  using (public.tiene_rol('MARKETING')) with check (public.tiene_rol('MARKETING'));
-drop policy if exists "publico_lee_activos" on public.anuncios_web;
-create policy "publico_lee_activos" on public.anuncios_web for select to anon, authenticated
-  using (activo and aprobado);
-
--- Lo que crea o edita MARKETING queda pendiente hasta que un ADMIN lo apruebe.
-drop trigger if exists web_requiere_aprobacion on public.anuncios_web;
-create trigger web_requiere_aprobacion before insert or update on public.anuncios_web
-  for each row execute function public.web_requiere_aprobacion();
-
-grant select on public.anuncios_web to anon;
-grant select, insert, update, delete on public.anuncios_web to authenticated;
