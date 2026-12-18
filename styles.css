@@ -1862,39 +1862,49 @@ main > section + section { border-top: 1px solid var(--line); }
 .mm-row > a { flex: 1 1 auto; }
 .mm-sub-link img { width: 2rem; height: 2rem; padding: .2rem; background: #0E5A32; box-shadow: 0 0 0 2px rgba(212,175,55,.5); }
 
-/* ===== Nosotros: identidad corporativa (quiénes somos, misión, visión, valores) ===== */
-.corp-id { margin-top: 4.5rem; }
-.corp-id-head { display: flex; align-items: center; gap: 1rem; justify-content: center; }
-.corp-id-rule { flex: 1; max-width: 10rem; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
-.corp-id-rule:last-child { background: linear-gradient(90deg, var(--gold), transparent); }
-.corp-id-title { font-size: .8rem; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-dark); white-space: nowrap; }
-.corp-label { display: flex; align-items: center; gap: .6rem; font-size: .7rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-dark); }
-.corp-label span { padding-right: .6rem; border-right: 1px solid currentColor; letter-spacing: .08em; }
-/* Quiénes somos */
-.corp-about { margin-top: 1.75rem; display: grid; gap: 1.75rem; border-radius: .9rem; padding: 2rem 1.6rem; background: linear-gradient(135deg, #111 0%, #1c1a14 100%); border: 1px solid rgba(212,175,55,.35); border-top: 3px solid var(--gold); box-shadow: 0 24px 50px -36px rgba(0,0,0,.75); }
-@media (min-width: 900px) { .corp-about { grid-template-columns: 1.35fr 1fr; gap: 3rem; padding: 2.5rem 2.75rem; align-items: center; } }
+/* ===== Nosotros: estructura corporativa (perfil, FYP, misión, visión, valores, por qué elegirnos) ===== */
+.about-head { max-width: 46rem; }
+.corp-label { font-size: .7rem; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: var(--gold-dark); display: flex; align-items: center; gap: .6rem; }
+.corp-label::before { content: ""; width: 1.6rem; height: 2px; background: var(--gold-grad); }
+.about-grid { margin-top: 2.5rem; display: grid; gap: 1.25rem; }
+@media (min-width: 1024px) { .about-grid { grid-template-columns: 1.25fr 1fr; align-items: stretch; } .about-grid > aside, .about-grid .fyp-card { height: 100%; } }
+/* Perfil de la empresa */
+.corp-about { border-radius: .9rem; padding: 2rem 1.6rem; background: linear-gradient(135deg, #111 0%, #1c1a14 100%); border: 1px solid rgba(212,175,55,.35); border-top: 3px solid var(--gold); box-shadow: 0 24px 50px -36px rgba(0,0,0,.75); display: flex; flex-direction: column; }
+@media (min-width: 640px) { .corp-about { padding: 2.4rem 2.5rem; } }
 .corp-about .corp-label { color: var(--gold-light); }
 .corp-about-h { margin-top: .9rem; font-size: 1.65rem; font-weight: 800; letter-spacing: -.01em; color: #fff; }
 .corp-about-p { margin-top: .8rem; font-size: 1rem; line-height: 1.75; color: #d4d4d8; }
 .corp-about-p strong { color: var(--gold-light); }
-.corp-facts { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(212,175,55,.3); }
-.corp-facts div { padding: .95rem .2rem; border-bottom: 1px solid rgba(212,175,55,.3); }
+.corp-facts { margin-top: auto; padding-top: 1.6rem; display: grid; grid-template-columns: 1fr 1fr; }
+.corp-facts div { padding: .95rem .2rem; border-top: 1px solid rgba(212,175,55,.3); }
 .corp-facts div:nth-child(odd) { padding-right: 1rem; border-right: 1px solid rgba(212,175,55,.3); }
 .corp-facts div:nth-child(even) { padding-left: 1rem; }
 .corp-facts dt { font-size: .66rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
 .corp-facts dd { margin-top: .3rem; font-size: .92rem; font-weight: 600; color: #f4f4f5; }
 /* Misión y visión */
-.corp-mv { margin-top: 1.1rem; display: grid; gap: 1.1rem; }
+.corp-mv { margin-top: 1.25rem; display: grid; gap: 1.25rem; }
 @media (min-width: 768px) { .corp-mv { grid-template-columns: 1fr 1fr; } }
 .corp-card { position: relative; border-radius: .9rem; background: #fff; border: 1px solid var(--line); padding: 1.9rem 1.7rem 1.9rem 2rem; box-shadow: 0 18px 40px -34px rgba(120,90,10,.6); }
 .corp-card::before { content: ""; position: absolute; left: 0; top: 1.9rem; bottom: 1.9rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold-grad); }
 .corp-h { margin-top: .85rem; font-size: 1.3rem; font-weight: 800; color: #1A1A1A; letter-spacing: -.01em; }
 .corp-p { margin-top: .6rem; font-size: .96rem; line-height: 1.75; color: #52525b; }
+@media (min-width: 768px) { .corp-about-p, .corp-p { text-align: justify; hyphens: auto; } }
 /* Valores */
-.corp-values { margin-top: 1.1rem; border-radius: .9rem; background: var(--cream); border: 1px solid var(--line); padding: 1.6rem 1.7rem; }
+.corp-values { margin-top: 1.25rem; border-radius: .9rem; background: var(--cream); border: 1px solid var(--line); padding: 1.6rem 1.7rem; }
 .corp-values-list { margin-top: 1.1rem; display: grid; gap: 1rem; }
 @media (min-width: 640px) { .corp-values-list { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1024px) { .corp-values-list { grid-template-columns: repeat(4, 1fr); gap: 0; } .corp-values-list li { padding: 0 1.25rem; border-left: 1px solid rgba(201,162,39,.35); } .corp-values-list li:first-child { padding-left: 0; border-left: 0; } }
 .corp-values-list strong { display: block; font-size: 1rem; font-weight: 800; color: #1A1A1A; }
 .corp-values-list span { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.55; color: #52525b; }
-@media (min-width: 768px) { .corp-about-p, .corp-p { text-align: justify; hyphens: auto; } }
+/* Por qué elegirnos */
+.about-why { margin-top: 1.25rem; display: grid; gap: 1.4rem; border-radius: .9rem; background: #fff; border: 1px solid var(--line); padding: 1.8rem 1.7rem; box-shadow: 0 18px 40px -34px rgba(120,90,10,.6); }
+@media (min-width: 1024px) { .about-why { grid-template-columns: 15rem 1fr auto; align-items: center; gap: 2rem; padding: 1.8rem 2rem; } }
+.about-why .corp-h { margin-top: .6rem; font-size: 1.15rem; }
+.about-why-list { display: grid; gap: 1rem; }
+@media (min-width: 640px) { .about-why-list { grid-template-columns: repeat(3, 1fr); } }
+.about-why-list li { display: flex; gap: .8rem; align-items: flex-start; }
+.about-why-list h4 { font-weight: 800; font-size: .96rem; color: #1A1A1A; }
+.about-why-list p { margin-top: .2rem; font-size: .85rem; line-height: 1.5; color: #52525b; }
+.about-why-list .pillar-n { flex-shrink: 0; }
+.about-why-cta .btn { white-space: nowrap; }
+.about-grid .fyp-card { border-radius: .9rem; }
