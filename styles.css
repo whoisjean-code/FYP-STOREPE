@@ -2004,7 +2004,7 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 .sec-nombre { margin-top: .3rem; font-family: "Plus Jakarta Sans"; font-weight: 800; font-size: 2.3rem; line-height: 1.05; letter-spacing: .18em; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: blur(.6px); min-height: 2.4rem; }
 .sec-nombre.is-glitch { filter: blur(0); text-shadow: 2px 0 rgba(255,0,80,.35), -2px 0 rgba(0,200,255,.35); }
 .sec-fecha { color: var(--gold-light); }
-.sec-cta { background: var(--gold-grad); }
+.brand-cta.sec-aviso { background: var(--gold-grad); }
 @media (max-width: 479px) { .brand-visual .sec-lata { height: 180px; } .sec-glow { width: 196px; height: 196px; } .sec-nombre { font-size: 1.9rem; } }
 
 /* Cinta de logos: chip de la marca secreta */
