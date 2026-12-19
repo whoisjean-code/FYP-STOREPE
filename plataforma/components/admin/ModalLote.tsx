@@ -7,7 +7,7 @@ import { prorratearFlete } from "@/lib/calculos";
 import { hoyPeru, numero, soles, usd } from "@/lib/formato";
 import type { Lote, Producto } from "@/lib/tipos";
 
-type Det = { producto_id: string; cajas: string; costo_caja_usd: string };
+type Det = { producto_id: string; cajas: string; costo_caja_usd: string; fecha_vencimiento: string };
 
 export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar, onGuardado }: {
   abierto: boolean; lote: Lote | null; productos: Producto[]; tipoCambio: number; igv: number; onCerrar: () => void; onGuardado: () => void;
@@ -17,19 +17,28 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
     tipo_cambio: String(tipoCambio), flete_total_pen: "0", transportista: "Expreso Marvisur", guia_ref: "", notas: "" });
   const [det, setDet] = useState<Det[]>([]);
   const [guardando, setGuardando] = useState(false);
+  // La columna "Vence" solo aparece si la base ya tiene la migración 18 (fecha_vencimiento).
+  const [conVence, setConVence] = useState(false);
 
   useEffect(() => {
     if (!abierto) return;
+    sb().from("lote_detalles").select("fecha_vencimiento").limit(1).then(({ error }) => setConVence(!error));
     if (lote) {
       setF({ codigo_lote: lote.codigo_lote, fecha: lote.fecha, proveedor: lote.proveedor, factura_ref: lote.factura_ref ?? "",
         tipo_cambio: String(lote.tipo_cambio), flete_total_pen: String(lote.flete_total_pen), transportista: lote.transportista ?? "",
         guia_ref: lote.guia_ref ?? "", notas: lote.notas ?? "" });
-      sb().from("lote_detalles").select("producto_id,cajas,costo_caja_usd").eq("lote_id", lote.id).then(({ data }) =>
-        setDet((data ?? []).map((d) => ({ producto_id: d.producto_id, cajas: String(d.cajas), costo_caja_usd: String(d.costo_caja_usd) }))));
+      // Si la migración 18 (vencimientos) aún no está aplicada, se lee sin la fecha.
+      const leer = async () => {
+        const con = await sb().from("lote_detalles").select("producto_id,cajas,costo_caja_usd,fecha_vencimiento").eq("lote_id", lote.id);
+        const r = con.error ? await sb().from("lote_detalles").select("producto_id,cajas,costo_caja_usd").eq("lote_id", lote.id) : con;
+        setDet(((r.data ?? []) as { producto_id: string; cajas: number; costo_caja_usd: number; fecha_vencimiento?: string | null }[]).map((d) => ({
+          producto_id: d.producto_id, cajas: String(d.cajas), costo_caja_usd: String(d.costo_caja_usd), fecha_vencimiento: d.fecha_vencimiento ?? "" })));
+      };
+      void leer();
     } else {
       sb().from("lotes_compras").select("id", { count: "exact", head: true }).then(({ count }) =>
         setF((x) => ({ ...x, codigo_lote: `LOTE-${(count ?? 0) + 2}`, tipo_cambio: String(tipoCambio) })));
-      setDet(productos.filter((p) => p.activo && p.incluido_en_pack4).map((p) => ({ producto_id: p.id, cajas: "", costo_caja_usd: "26" })));
+      setDet(productos.filter((p) => p.activo && p.incluido_en_pack4).map((p) => ({ producto_id: p.id, cajas: "", costo_caja_usd: "26", fecha_vencimiento: "" })));
     }
   }, [abierto, lote, productos, tipoCambio]);
 
@@ -62,7 +71,9 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
         if (r.error) throw r.error;
         id = r.data.id;
       }
-      const ins = await sb().from("lote_detalles").insert(validos.map((x) => ({ lote_id: id, producto_id: x.producto_id, cajas: x.cajasN, costo_caja_usd: x.costoN })));
+      // La fecha de vencimiento solo se envía si la base ya tiene la columna (migración 18).
+      const ins = await sb().from("lote_detalles").insert(validos.map((x) => ({ lote_id: id, producto_id: x.producto_id, cajas: x.cajasN, costo_caja_usd: x.costoN,
+        ...(conVence ? { fecha_vencimiento: x.fecha_vencimiento || null } : {}) })));
       if (ins.error) throw ins.error;
       avisar("ok", lote ? "Lote actualizado" : "Lote registrado: el stock ya subió");
       onGuardado();
@@ -92,7 +103,7 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
 
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="tabla">
-            <thead><tr><th>Producto</th><th>Cajas</th><th>US$ por caja (con IGV)</th><th className="num">Base sin IGV</th><th className="num">Total US$</th>
+            <thead><tr><th>Producto</th><th>Cajas</th><th>US$ por caja (con IGV)</th>{conVence && <th>Vence</th>}<th className="num">Base sin IGV</th><th className="num">Total US$</th>
               <th className="num">Mercadería S/</th><th className="num">Flete prorr.</th><th className="num">Costo caja puesto</th><th className="num">Costo lata puesto</th><th /></tr></thead>
             <tbody>
               {filas.map((x, i) => (
@@ -105,6 +116,7 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
                   </td>
                   <td><input type="number" min={0} className="campo !w-20 !py-1.5" value={x.cajas} onChange={(e) => setDet(det.map((d, j) => j === i ? { ...d, cajas: e.target.value } : d))} /></td>
                   <td><input type="number" step="0.01" min={0} className="campo !w-28 !py-1.5" value={x.costo_caja_usd} onChange={(e) => setDet(det.map((d, j) => j === i ? { ...d, costo_caja_usd: e.target.value } : d))} /></td>
+                  {conVence && <td><input type="date" className="campo !w-36 !py-1.5" aria-label="Fecha de vencimiento" value={x.fecha_vencimiento} onChange={(e) => setDet(det.map((d, j) => j === i ? { ...d, fecha_vencimiento: e.target.value } : d))} /></td>}
                   <td className="num text-slate-500">{usd(x.costoN / (1 + igv))}</td>
                   <td className="num">{usd(calc[i].total_usd)}</td>
                   <td className="num">{soles(calc[i].mercaderia_pen)}</td>
@@ -116,8 +128,8 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
               ))}
             </tbody>
             <tfoot><tr className="bg-slate-50 font-semibold">
-              <td className="px-3 py-2"><Boton type="button" variante="fantasma" onClick={() => setDet([...det, { producto_id: "", cajas: "", costo_caja_usd: "26" }])}><Plus className="h-4 w-4" /> Producto</Boton></td>
-              <td className="px-3">{numero(filas.reduce((a, x) => a + x.cajasN, 0))} cj · {numero(tot.latas)} latas</td><td /><td />
+              <td className="px-3 py-2"><Boton type="button" variante="fantasma" onClick={() => setDet([...det, { producto_id: "", cajas: "", costo_caja_usd: "26", fecha_vencimiento: "" }])}><Plus className="h-4 w-4" /> Producto</Boton></td>
+              <td className="px-3">{numero(filas.reduce((a, x) => a + x.cajasN, 0))} cj · {numero(tot.latas)} latas</td><td /><td />{conVence && <td />}
               <td className="num px-3">{usd(tot.usd)}</td><td colSpan={3} className="num px-3">Costo físico total: {soles(tot.pen)}</td>
               <td className="num px-3">{soles(tot.latas ? tot.pen / tot.latas : 0, 4)}</td><td />
             </tr></tfoot>

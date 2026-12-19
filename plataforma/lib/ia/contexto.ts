@@ -56,6 +56,17 @@ export async function contextoNegocio(sb: SupabaseClient, rol: Rol, opciones: { 
     })());
   }
 
+  if (puede(rol, "inventario")) {
+    tareas.push((async () => {
+      // Si la migración 18 aún no está aplicada, la función no existe y se omite sin error.
+      const v = await seguro<Fila[]>(sb.rpc("lotes_por_vencer", { p_dias: 30 }));
+      if (!v) return;
+      datos.vencimientos = v.map((x) => ({ codigo_lote: String(x.codigo_lote), producto: String(x.producto), dias: Number(x.dias), stock_actual: Number(x.stock_actual) }));
+      const conStock = datos.vencimientos.filter((x) => x.stock_actual > 0);
+      if (conStock.length) partes.push("Lotes por vencer o vencidos: " + conStock.map((x) => `${x.producto} (${x.codigo_lote}) ${x.dias < 0 ? "vencido" : `vence en ${x.dias} días`}`).join(" · "));
+    })());
+  }
+
   if (puede(rol, "ventas")) {
     tareas.push((async () => {
       const v = await seguro<Fila[]>(sb.from("ventas").select("fecha,cantidad_unidades,total_cobrado,estado_pago,canal").gte("fecha", isoDia(hace30)));

@@ -13,6 +13,7 @@ import { fecha, pct, soles } from "@/lib/formato";
 import { usePermissions } from "@/components/admin/Permisos";
 import { TIPOS_COSTO, type Configuracion, type Gasto, type LiquidacionLote, type VentaDetalle } from "@/lib/tipos";
 import Simulador from "../simulador/page";
+import { rentabilidadPorMarca, type FilaRentabilidad, type ProductoMarca } from "@/lib/rentabilidad";
 
 type Tab = "caja" | "rentabilidad" | "simulador" | "liquidacion";
 const TABS: { id: Tab; txt: string; soloAdmin?: boolean }[] = [
@@ -57,11 +58,13 @@ function Datos({ tab, admin }: { tab: Tab; admin: boolean }) {
     const [lotes, config] = await Promise.all([
       sb().from("v_liquidacion_lotes").select("*").order("fecha", { ascending: false }), cargarConfig(),
     ]);
-    if (!admin) return { lotes: req(lotes) as LiquidacionLote[], config, ventas: [] as VentaDetalle[], gastos: [] as Gasto[] };
-    const [ventas, gastos] = await Promise.all([
+    if (!admin) return { lotes: req(lotes) as LiquidacionLote[], config, ventas: [] as VentaDetalle[], gastos: [] as Gasto[], productos: [] as ProductoMarca[] };
+    const [ventas, gastos, productos] = await Promise.all([
       sb().from("v_ventas_detalle").select("*"), sb().from("gastos_operativos").select("*"),
+      sb().from("productos").select("id,marca,nombre,nombre_corto"),
     ]);
-    return { lotes: req(lotes) as LiquidacionLote[], config, ventas: req(ventas) as VentaDetalle[], gastos: req(gastos) as Gasto[] };
+    return { lotes: req(lotes) as LiquidacionLote[], config, ventas: req(ventas) as VentaDetalle[], gastos: req(gastos) as Gasto[],
+      productos: (productos.data ?? []) as ProductoMarca[] };
   });
   if (cargando && !datos) return <Cargando />;
   if (!datos) return null;
@@ -113,7 +116,8 @@ function Filas({ filas, total }: { filas: [string, number][]; total: number }) {
   );
 }
 
-function Rentabilidad({ ventas, lotes, admin }: { ventas: VentaDetalle[]; lotes: LiquidacionLote[]; admin: boolean }) {
+function Rentabilidad({ ventas, lotes, productos, admin }: { ventas: VentaDetalle[]; lotes: LiquidacionLote[]; productos: ProductoMarca[]; admin: boolean }) {
+  const porMarca = rentabilidadPorMarca(ventas, productos);
   const canales = [...new Set(ventas.map((v) => v.canal))].map((c) => {
     const vs = ventas.filter((v) => v.canal === c);
     return { c, n: vs.length, ingresos: suma(vs, (v) => v.total_cobrado), costo: suma(vs, (v) => v.costo_aplicado), utilidad: suma(vs, (v) => v.ganancia) };
@@ -134,6 +138,12 @@ function Rentabilidad({ ventas, lotes, admin }: { ventas: VentaDetalle[]; lotes:
           )}
         </Tarjeta>
       )}
+      {admin && (
+        <div className="grid gap-6 xl:grid-cols-2">
+          <TablaRentabilidad titulo="Por marca" filas={porMarca.marcas} />
+          <TablaRentabilidad titulo="Por sabor o producto" filas={porMarca.productos} conMarca />
+        </div>
+      )}
       <Tarjeta titulo="Por lote" sinPadding>
         {lotes.length === 0 ? <Vacio>No hay lotes {admin ? "registrados" : "asignados"}.</Vacio> : (
           <div className="overflow-x-auto"><table className="tabla">
@@ -146,6 +156,26 @@ function Rentabilidad({ ventas, lotes, admin }: { ventas: VentaDetalle[]; lotes:
         )}
       </Tarjeta>
     </div>
+  );
+}
+
+// Ordenada por utilidad: lo de arriba es lo que más conviene volver a comprar.
+function TablaRentabilidad({ titulo, filas, conMarca }: { titulo: string; filas: FilaRentabilidad[]; conMarca?: boolean }) {
+  return (
+    <Tarjeta titulo={titulo} sinPadding>
+      {filas.length === 0 ? <Vacio>Aún no hay ventas.</Vacio> : (
+        <div className="overflow-x-auto"><table className="tabla">
+          <thead><tr><th>{conMarca ? "Producto" : "Marca"}</th><th className="num">Latas</th><th className="num">Ingresos</th><th className="num">Costo</th><th className="num">Utilidad</th><th className="num">Margen</th></tr></thead>
+          <tbody>{filas.map((r) => (
+            <tr key={r.clave}>
+              <td className="font-semibold">{r.nombre}{conMarca && <span className="block text-xs font-normal text-slate-500">{r.marca}</span>}</td>
+              <td className="num">{r.latas}</td><td className="num">{soles(r.ingresos)}</td><td className="num">{soles(r.costo)}</td>
+              <td className="num font-semibold">{soles(r.utilidad)}</td><td className="num">{r.margen == null ? "—" : pct(r.margen)}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </Tarjeta>
   );
 }
 

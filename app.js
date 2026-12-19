@@ -1749,6 +1749,35 @@
     vids.forEach((v) => io.observe(v));
   }
 
+  /* Medición: cada clic en un botón de WhatsApp se cuenta en el panel (página y sección).
+     Solo se envía página, sección y tipo de mensaje, nada personal. Cubre los enlaces
+     y también los pedidos que abren WhatsApp con window.open (armar pedido) */
+  function initMedicionWa() {
+    if (!navigator.sendBeacon || location.protocol === 'file:') return;
+    const pagina = /popping-jacky/.test(location.pathname) ? 'popping-jacky' : 'inicio';
+    const ES_WA = /wa\.me\/|api\.whatsapp\.com/;
+    const seccionDe = (el) => !el || !el.closest ? 'otra'
+      : el.closest('.wa-float') ? 'flotante'
+      : el.closest('header, nav, #mobileMenu') ? 'menu'
+      : el.closest('footer') ? 'pie'
+      : (el.closest('section[id]') || {}).id || 'otra';
+    const enviar = (seccion, tipo) => {
+      const datos = JSON.stringify({ pagina, seccion, tipo: tipo || 'general' });
+      try { navigator.sendBeacon('/api/clic-wa', new Blob([datos], { type: 'application/json' })); } catch (_) { /* sin medición */ }
+    };
+    let ultimo = 'otra';
+    document.addEventListener('click', (e) => {
+      ultimo = seccionDe(e.target);
+      const a = e.target.closest && e.target.closest('[data-wa], a[href*="wa.me/"], a[href*="api.whatsapp.com"]');
+      if (a) enviar(seccionDe(a), a.dataset.wa);
+    }, { capture: true, passive: true });
+    const abrir = window.open;
+    window.open = function (url, ...resto) {
+      if (ES_WA.test(String(url || ''))) enviar(ultimo, 'pedido');
+      return abrir.call(window, url, ...resto);
+    };
+  }
+
   function init() {
     runIntro();
     renderMeanings();
@@ -1781,6 +1810,7 @@
     initIdioma();
     initBotonesFlotantes();
     initPortadasVideo();
+    initMedicionWa();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

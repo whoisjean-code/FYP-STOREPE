@@ -22,6 +22,7 @@ import { fecha, hoyPeru, numero, soles } from "@/lib/formato";
 import { reporteEventos, reportePedidosDist, reportePuntosVenta, reporteVentas } from "@/lib/pdf/reportes";
 import { SITUACIONES, situacion, type DatosTikTok } from "@/lib/tiktok";
 import type { EventoWeb, PuntoVenta, VentaDetalle } from "@/lib/tipos";
+import { ClicsWhatsapp } from "@/components/admin/ClicsWhatsapp";
 
 const GRUPOS_PAGO = ["Yape / Plin", "Efectivo", "Transferencia BCP"];
 
@@ -249,6 +250,8 @@ function MiTablero() {
         <KPI etiqueta="Próximos eventos" icono={<CalendarDays className="h-5 w-5" />} valor={numero(proximos.length)} detalle={proximos[0] ? `El próximo: ${fecha(proximos[0].fecha)}` : "Sin fechas próximas"} />
         <KPI etiqueta="Puntos de venta en la web" icono={<MapPin className="h-5 w-5" />} valor={numero(datos.puntos.filter((p) => p.activo).length)} detalle={`${datos.puntos.length} registrados`} />
       </div>
+
+      <ClicsWhatsapp className="mb-6" />
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Tarjeta titulo="Videos de TikTok" sinPadding accion={<VerTodo href="/admin/videos/tiktok" />}>

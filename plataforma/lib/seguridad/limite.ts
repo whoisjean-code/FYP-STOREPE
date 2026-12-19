@@ -79,6 +79,8 @@ export const REGLAS = {
   bot: { max: 60, ventanaMs: 60_000 },
   // Formulario público "Para negocios" de la web (guarda prospectos en el CRM).
   registroNegocio: { max: 5, ventanaMs: 10 * 60_000 },
+  // Clics a WhatsApp de la web pública (medición): de sobra para una persona real.
+  clicWa: { max: 30, ventanaMs: 60_000 },
   // Correos de restablecimiento que manda un administrador.
   recuperarClave: { max: 5, ventanaMs: 10 * 60_000 },
   // Pedidos a la IA del panel (por usuario): cuida la cuota gratuita de Gemini/Groq.

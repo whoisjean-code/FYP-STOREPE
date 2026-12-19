@@ -52,3 +52,22 @@ test("eventos de los próximos 7 días", () => {
   assert.match(e.detalle, /Feria UTP/);
   assert.doesNotMatch(e.detalle, /Lejano/);
 });
+
+test("lotes por vencer y vencidos, solo si aún hay stock", () => {
+  const a = calcularAlertas({ ahora, vencimientos: [
+    { codigo_lote: "LOTE-3", producto: "Mango", dias: -2, stock_actual: 10 },
+    { codigo_lote: "LOTE-4", producto: "Fresa", dias: 12, stock_actual: 40 },
+    { codigo_lote: "LOTE-4", producto: "Lychee", dias: 25, stock_actual: 0 },
+  ] });
+  const vencidos = a.find((x) => x.id === "vencidos");
+  const pronto = a.find((x) => x.id === "por-vencer");
+  assert.ok(vencidos && vencidos.nivel === "alta" && vencidos.detalle.includes("Mango (LOTE-3)"));
+  assert.ok(pronto && pronto.nivel === "alta" && pronto.detalle.includes("Fresa (LOTE-4) en 12 días"));
+  assert.ok(!pronto.detalle.includes("Lychee"));
+  assert.ok(!/\.$/.test(pronto.detalle) && !/\.$/.test(vencidos.detalle));
+});
+
+test("un lote que vence en más de 15 días es alerta media", () => {
+  const a = calcularAlertas({ ahora, vencimientos: [{ codigo_lote: "L1", producto: "Durazno", dias: 20, stock_actual: 5 }] });
+  assert.equal(a.find((x) => x.id === "por-vencer")?.nivel, "media");
+});
