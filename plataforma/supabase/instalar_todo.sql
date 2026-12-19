@@ -2444,6 +2444,19 @@ revoke insert, update, delete on public.web_clics_wa from authenticated;
 grant select on public.web_clics_wa to authenticated;
 
 
+-- >>> migrations/20261219000019_meta_ventas.sql
+-- =====================================================================
+-- Migración 19: meta de ventas del mes
+--   configuracion_sistema.meta_ventas_mes: monto en soles que FYP CORP quiere
+--   vender cada mes. El Resumen muestra el avance y el Centro de alertas avisa
+--   si el ritmo del mes va por debajo. Vacío = sin meta.
+-- Idempotente: se puede correr más de una vez.
+-- =====================================================================
+alter table public.configuracion_sistema
+  add column if not exists meta_ventas_mes numeric(12,2)
+  check (meta_ventas_mes is null or meta_ventas_mes > 0);
+
+
 -- >>> seed.sql
 -- =====================================================================
 -- DATOS INICIALES · tomados de "POPPING JACKY.xlsm" (dic-2026)

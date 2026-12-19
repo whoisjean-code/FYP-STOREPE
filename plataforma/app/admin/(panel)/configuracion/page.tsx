@@ -52,6 +52,7 @@ function Empresa() {
   const [guardando, setGuardando] = useState(false);
   useEffect(() => { if (datos) setF(datos); }, [datos]);
   if ((cargando && !datos) || !f) return <Cargando />;
+  const conMeta = Boolean(datos && "meta_ventas_mes" in datos);
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
@@ -61,6 +62,8 @@ function Empresa() {
       tipo_cambio_actual: Number(f.tipo_cambio_actual), unidades_por_caja: Number(f.unidades_por_caja),
       porcentaje_inversor: Number(f.porcentaje_inversor), porcentaje_gestor: 100 - Number(f.porcentaje_inversor),
       whatsapp_oficial: String(f.whatsapp_oficial).replace(/\D/g, ""), updated_at: new Date().toISOString(),
+      // La meta solo se guarda si la base ya tiene la columna (migración 19).
+      ...(conMeta ? { meta_ventas_mes: Number(f.meta_ventas_mes) > 0 ? Number(f.meta_ventas_mes) : null } : {}),
     }).eq("id", 1);
     setGuardando(false);
     if (error) return avisar("error", mensajeError(error));
@@ -77,6 +80,11 @@ function Empresa() {
           <Campo etiqueta="% Inversor"><input className="campo" type="number" step="0.01" min="0" max="100" required value={f.porcentaje_inversor} onChange={(e) => setF({ ...f, porcentaje_inversor: Number(e.target.value), porcentaje_gestor: 100 - Number(e.target.value) })} /></Campo>
           <Campo etiqueta="% Gestor (FYP CORP)" ayuda="Se calcula solo: 100 − % inversor"><input className="campo" value={f.porcentaje_gestor} disabled /></Campo>
           <Campo etiqueta="WhatsApp de la web" ayuda="Número de los botones de WhatsApp de la web pública" className="sm:col-span-2"><input className="campo" inputMode="tel" required value={f.whatsapp_oficial} onChange={(e) => setF({ ...f, whatsapp_oficial: e.target.value })} /></Campo>
+          {conMeta && (
+            <Campo etiqueta="Meta de ventas del mes (S/)" ayuda="El Resumen muestra el avance y te avisa si el mes va atrasado. Vacío = sin meta" className="sm:col-span-2">
+              <input className="campo" type="number" step="0.01" min="0" value={f.meta_ventas_mes ?? ""} onChange={(e) => setF({ ...f, meta_ventas_mes: e.target.value === "" ? null : Number(e.target.value) })} />
+            </Campo>
+          )}
           <div className="sm:col-span-2"><Boton cargando={guardando}><Save className="h-4 w-4" /> Guardar parámetros</Boton></div>
         </form>
       </Tarjeta>
