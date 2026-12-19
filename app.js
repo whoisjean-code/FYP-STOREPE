@@ -1721,6 +1721,34 @@
     }
   }
 
+  /* Botones flotantes: el WhatsApp verde se oculta mientras se ve el botón de cotizar
+     de la portada (así no hay dos botones iguales a la vez). En POPPING JACKY el botón
+     "Volver a FYP CORP" aparece al bajar, para no tapar las mascotas de la portada */
+  function initBotonesFlotantes() {
+    const cta = $('#inicio .btn-gold[data-wa="general"]');
+    if (cta && 'IntersectionObserver' in window) {
+      new IntersectionObserver((es) => document.body.classList.toggle('cta-en-pantalla', es[0].isIntersecting)).observe(cta);
+    }
+    const back = $('.pj-back');
+    if (back) {
+      const pintar = () => back.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.7);
+      pintar();
+      window.addEventListener('scroll', pintar, { passive: true });
+    }
+  }
+
+  /* Portadas de los videos: se piden recién cuando el video está cerca de la pantalla */
+  function initPortadasVideo() {
+    const vids = $$('video[data-poster]');
+    if (!vids.length) return;
+    const poner = (v) => { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); };
+    if (!('IntersectionObserver' in window)) { vids.forEach(poner); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { poner(e.target); io.unobserve(e.target); }
+    }), { rootMargin: '400px 0px' });
+    vids.forEach((v) => io.observe(v));
+  }
+
   function init() {
     runIntro();
     renderMeanings();
@@ -1751,6 +1779,8 @@
     initSinPuntoFinal();
     initAnuncio();
     initIdioma();
+    initBotonesFlotantes();
+    initPortadasVideo();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
