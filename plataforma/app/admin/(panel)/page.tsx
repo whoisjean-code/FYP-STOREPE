@@ -5,7 +5,8 @@ import { Boton, Campo, Cargando, Encabezado, KPI, Tarjeta, mensajeError, useAvis
 import { GraficoEscalas, GraficoMensual, GraficoRecuperacion } from "@/components/admin/graficos";
 import { cargarConfig, cargarEscalas, cargarStock, costoPromedioStock, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
-import { fecha, numero, pct, soles } from "@/lib/formato";
+import { fecha, hoyPeru, numero, pct, soles } from "@/lib/formato";
+import { avanceMeta } from "@/lib/meta";
 import { exportarExcel } from "@/lib/exportar";
 import type { Configuracion, Dashboard } from "@/lib/tipos";
 import { usePermissions } from "@/components/admin/Permisos";
@@ -128,6 +129,8 @@ function ResumenCompleto() {
 
       <CentroAlertas />
 
+      <MetaDelMes meta={Number(config.meta_ventas_mes ?? 0)} mensual={mensual} />
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KPI etiqueta="Stock disponible" icono={<Boxes className="h-5 w-5" />}
           valor={`${numero(dash.stock_total_latas)} latas`} detalle={`${numero(dash.stock_total_cajas, 2)} cajas equivalentes · ${soles(dash.valor_stock_costo)} al costo`} />
@@ -234,5 +237,30 @@ function ResumenCompleto() {
         {mensualGraf.length ? <GraficoMensual datos={mensualGraf} /> : <p className="text-sm text-slate-500">Aún no hay movimientos.</p>}
       </Tarjeta>
     </>
+  );
+}
+
+// Avance de la meta de ventas del mes (Configuración → Meta de ventas del mes, migración 19).
+function MetaDelMes({ meta, mensual }: { meta: number; mensual: { mes: string; ventas: number }[] }) {
+  const hoy = hoyPeru();
+  const vendido = Number(mensual.find((m) => m.mes.slice(0, 7) === hoy.slice(0, 7))?.ventas ?? 0);
+  const [a, m, d] = hoy.split("-").map(Number);
+  const av = avanceMeta(meta, vendido, new Date(a, m - 1, d));
+  if (!av) return null;
+  const color = av.cumplida ? "bg-emerald-500" : av.atrasada ? "bg-amber-500" : "bg-oro";
+  return (
+    <Tarjeta titulo="Meta de ventas del mes" className="mb-6">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <p className="text-2xl font-bold">{soles(av.vendido)} <span className="text-base font-normal text-slate-500">de {soles(av.meta)}</span></p>
+        <p className="text-sm font-semibold text-slate-600">{pct(av.pct)} · pasó el {pct(av.pctMes)} del mes</p>
+      </div>
+      <div className="relative mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+        <div className={`h-full rounded-full ${color} transition-all`} style={{ width: `${Math.min(100, av.pct)}%` }} />
+        <div className="absolute inset-y-0 w-0.5 bg-slate-500" style={{ left: `${Math.min(100, av.pctMes)}%` }} title="Donde deberías ir hoy" />
+      </div>
+      <p className="mt-2 text-sm text-slate-600">
+        {av.cumplida ? "Meta cumplida 🎉" : `Faltan ${soles(av.falta)}: unos ${soles(av.porDia)} por día en los ${av.diasRestantes} días que quedan · a este ritmo cierras en ${soles(av.proyeccion)}`}
+      </p>
+    </Tarjeta>
   );
 }

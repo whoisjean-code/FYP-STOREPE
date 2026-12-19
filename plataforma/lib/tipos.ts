@@ -25,6 +25,8 @@ export type Configuracion = {
   id: number; tipo_cambio_actual: number; porcentaje_inversor: number; porcentaje_gestor: number;
   whatsapp_oficial: string; unidades_por_caja: number; precio_simulado: number; igv: number;
   stock_minimo_default: number;
+  /** Migración 19. Solo existe la clave si la columna ya está en la base. */
+  meta_ventas_mes?: number | null;
 };
 
 export type Dashboard = {

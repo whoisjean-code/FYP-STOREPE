@@ -67,6 +67,21 @@ export async function contextoNegocio(sb: SupabaseClient, rol: Rol, opciones: { 
     })());
   }
 
+  if (puede(rol, "resumen")) {
+    tareas.push((async () => {
+      // Meta de ventas del mes (migración 19). Sin la columna o sin meta, se omite.
+      const cfg = await seguro<Fila>(sb.from("configuracion_sistema").select("meta_ventas_mes").eq("id", 1).single());
+      const meta = Number(cfg?.meta_ventas_mes ?? 0);
+      if (!(meta > 0)) return;
+      const inicio = isoDia(new Date(hoy.getFullYear(), hoy.getMonth(), 1));
+      const v = await seguro<Fila[]>(sb.from("ventas").select("total_cobrado").gte("fecha", inicio));
+      if (!v) return;
+      const vendido = v.reduce((a, x) => a + Number(x.total_cobrado ?? 0), 0);
+      datos.meta = { meta, vendido };
+      partes.push(`Meta de ventas del mes: ${s(meta)}, vendido ${s(vendido)} (${((100 * vendido) / meta).toFixed(0)}%)`);
+    })());
+  }
+
   if (puede(rol, "ventas")) {
     tareas.push((async () => {
       const v = await seguro<Fila[]>(sb.from("ventas").select("fecha,cantidad_unidades,total_cobrado,estado_pago,canal").gte("fecha", isoDia(hace30)));

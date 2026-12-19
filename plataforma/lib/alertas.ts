@@ -1,6 +1,8 @@
 // Alertas automáticas del panel: revisan los datos y dicen qué atender primero.
 // Funciones puras: las usa el Centro de alertas (navegador) y el resumen diario (cron).
 
+import { avanceMeta } from "./meta.ts";
+
 export type NivelAlerta = "alta" | "media" | "info";
 
 export type Alerta = {
@@ -16,6 +18,7 @@ export type DatosAlertas = {
   stock?: { nombre: string; stock_actual: number; stock_minimo: number; activo: boolean; unidades_por_caja?: number }[];
   packsArmables?: number;
   cuelloBotella?: string | null;
+  meta?: { meta: number; vendido: number };
   vencimientos?: { codigo_lote: string; producto: string; dias: number; stock_actual: number }[];
   cobranzas?: { cliente: string; total: number; dias: number }[];
   pedidosDist?: { numero: number | string; estado: string; created_at: string }[];
@@ -68,6 +71,17 @@ export function calcularAlertas(d: DatosAlertas): Alerta[] {
       titulo: `${plural(porVencer.length, "lote vence", "lotes vencen")} en los próximos 30 días`,
       detalle: `${porVencer.slice(0, 3).map((v) => `${etiqueta(v)} en ${plural(v.dias, "día", "días")}`).join(" · ")}. Dales salida primero con promociones o degustaciones`,
       href: "/admin/compras", accion: "Ver lotes" });
+  }
+
+  // Meta de ventas del mes
+  const av = d.meta ? avanceMeta(d.meta.meta, d.meta.vendido, ahora) : null;
+  if (av?.cumplida) {
+    out.push({ id: "meta-cumplida", nivel: "info", titulo: "Meta del mes cumplida 🎉",
+      detalle: `Vendiste ${soles(av.vendido)} de ${soles(av.meta)}`, href: "/admin/ventas", accion: "Ver ventas" });
+  } else if (av?.atrasada) {
+    out.push({ id: "meta-atrasada", nivel: "media", titulo: `Vas al ${Math.round(av.pct)}% de la meta del mes`,
+      detalle: `Llevas ${soles(av.vendido)} de ${soles(av.meta)} y ya pasó el ${Math.round(av.pctMes)}% del mes. Para llegar faltan ${soles(av.falta)}, unos ${soles(av.porDia)} por día`,
+      href: "/admin/ventas", accion: "Ver ventas" });
   }
 
   // Cobranzas
