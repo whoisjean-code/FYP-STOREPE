@@ -1488,7 +1488,7 @@
     const enlace = String(A.enlace || '').trim();
     const seguro = /^(https?:\/\/|#|\/|mailto:|tel:)/i.test(enlace) ? enlace : '';
     const externo = /^https?:\/\//i.test(seguro);
-    const img = `<img loading="lazy" decoding="async" src="${esc(A.imagen)}" alt="${esc(A.titulo || 'Anuncio')}">`;
+    const img = `<img decoding="async" fetchpriority="low" src="${esc(A.imagen)}" alt="${esc(A.titulo || 'Anuncio')}">`;
     const d = document.createElement('dialog');
     d.className = 'ad-pop';
     d.setAttribute('aria-label', A.titulo || 'Anuncio');
