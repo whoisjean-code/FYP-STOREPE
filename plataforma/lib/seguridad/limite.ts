@@ -77,6 +77,8 @@ export const REGLAS = {
   // Tráfico normal de Kapso hacia el webhook y la herramienta del bot.
   webhook: { max: 300, ventanaMs: 60_000 },
   bot: { max: 60, ventanaMs: 60_000 },
+  // Formulario público "Para negocios" de la web (guarda prospectos en el CRM).
+  registroNegocio: { max: 5, ventanaMs: 10 * 60_000 },
   // Correos de restablecimiento que manda un administrador.
   recuperarClave: { max: 5, ventanaMs: 10 * 60_000 },
   // Pedidos a la IA del panel (por usuario): cuida la cuota gratuita de Gemini/Groq.
