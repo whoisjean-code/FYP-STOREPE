@@ -3,12 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>FYP CORP | Distribuidores de Productos Internacionales en Junín</title>
-  <meta name="description" content="Distribuidora de productos y bebidas internacionales originales en El Tambo, Huancayo y toda la región Junín. Ventas al por mayor y menor." />
+  <title>FYP CORP | Distribuidora de productos internacionales en Huancayo y todo el Perú</title>
+  <script>document.documentElement.classList.add('js')</script>
+  <meta name="description" content="Distribuidora de productos y bebidas internacionales originales desde Huancayo a todo el Perú. Ventas al por mayor y menor con boleta o factura y envío a provincias." />
   <meta name="theme-color" content="#FFFFFF" />
-  <meta property="og:title" content="FYP CORP | Distribuidores de Productos Internacionales en Junín" />
-  <meta property="og:description" content="Productos internacionales en tendencia para tiendas y consumidores de la región Junín." />
-  <meta property="og:image" content="assets/img/logo-fyp.png" />
+  <meta property="og:title" content="FYP CORP | Productos internacionales en tendencia" />
+  <meta property="og:description" content="Distribuidora de marcas internacionales originales para tiendas y consumidores de todo el Perú" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_PE" />
+  <meta property="og:site_name" content="FYP CORP" />
+  <meta property="og:url" content="https://www.fypstore.online/" />
+  <meta property="og:image" content="https://www.fypstore.online/assets/img/og-fyp.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://www.fypstore.online/" />
+  <!-- Ficha de negocio para Google (dirección, horario y redes) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Organization", "LocalBusiness"], "@id": "https://www.fypstore.online/#empresa", "name": "FYP CORP", "alternateName": "Fuerza y Presencia", "url": "https://www.fypstore.online/", "logo": "https://www.fypstore.online/assets/img/logo-fyp.png", "image": "https://www.fypstore.online/assets/img/og-fyp.jpg", "description": "Distribuidora de productos y bebidas internacionales originales en el Perú", "address": {"@type": "PostalAddress", "streetAddress": "Calle Moquegua 1779", "addressLocality": "Huancayo", "addressRegion": "Junín", "postalCode": "12006", "addressCountry": "PE"}, "hasMap": "https://maps.app.goo.gl/jieFYZu4Acr7XJaBA", "areaServed": {"@type": "Country", "name": "Perú"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "22:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/fypstorepe", "https://www.instagram.com/fypstorepe", "https://www.tiktok.com/@fypstorepe"]}</script>
   <link rel="icon" href="assets/img/logo-fyp-icono.png" />
   <link rel="apple-touch-icon" href="assets/img/logo-fyp-icono.png" />
 
@@ -26,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261218b" />
+  <link rel="stylesheet" href="styles.css?v=20261219a" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -34,7 +45,7 @@
 <!-- ============ INTRO 12 s (Saltar intro → / sessionStorage) ============ -->
 <div id="intro" class="intro" role="dialog" aria-label="Animación de bienvenida FYP CORP">
   <div class="intro-stage">
-    <img src="assets/img/logo-fyp-icono.png" alt="" class="intro-icon" aria-hidden="true" />
+    <img src="assets/img/logo-fyp-icono.webp" alt="" class="intro-icon" aria-hidden="true" />
     <div class="intro-logo" aria-hidden="true"><span class="intro-fyp">FYP</span><span class="intro-store">CORP</span></div>
     <div class="intro-rotor" aria-live="off">
       <div class="intro-slot">
@@ -52,7 +63,7 @@
 <header id="navbar" class="fixed inset-x-0 top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur transition-shadow">
   <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-6 sm:px-6" aria-label="Principal">
     <a href="#inicio" class="flex items-center gap-3" aria-label="FYP CORP, inicio">
-      <img src="assets/img/logo-fyp-icono.png" alt="Logo FYP CORP" class="h-10 w-10" />
+      <img src="assets/img/logo-fyp-icono.webp" alt="Logo FYP CORP" class="h-10 w-10" />
       <span class="leading-none">
         <span class="block whitespace-nowrap font-display text-2xl font-extrabold tracking-tight notranslate" translate="no"><span class="gold-text">FYP CORP</span></span>
       </span>
@@ -110,6 +121,10 @@
       <h1 class="hero-title">
         <strong>Productos</strong> internacionales<br /><strong>en tendencia</strong>
       </h1>
+      <p class="hero-sub">Al por mayor y menor, con envío a todo el Perú</p>
+      <ul class="hero-chips" aria-label="Garantías">
+        <li>100% originales</li><li>Registro sanitario</li><li>Boleta o factura</li>
+      </ul>
       <div class="mt-8 flex flex-wrap items-center gap-4">
         <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold">
           <span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span>
@@ -221,21 +236,21 @@
   <div class="marcas-cinta mt-10 border-y border-gold/20 bg-cream py-7" aria-label="Logos de nuestras marcas">
     <div class="marquee">
       <div class="marquee-track">
-        <span class="mq mq-dark"><img src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" /></span>
+        <span class="mq mq-dark"><img loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" /></span>
         <span class="mq mq-secreta"><span class="mq-q">?</span><span class="mq-sec-txt">Marca secreta <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+        <span class="mq mq-dark" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
         <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q">?</span><span class="mq-sec-txt">Marca secreta <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+        <span class="mq mq-dark" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
         <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q">?</span><span class="mq-sec-txt">Marca secreta <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+        <span class="mq mq-dark" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
         <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q">?</span><span class="mq-sec-txt">Marca secreta <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+        <span class="mq mq-dark" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
         <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q">?</span><span class="mq-sec-txt">Marca secreta <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+        <span class="mq mq-dark" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
         <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q">?</span><span class="mq-sec-txt">Marca secreta <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+        <span class="mq mq-dark" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
         <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q">?</span><span class="mq-sec-txt">Marca secreta <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img src="assets/img/logo-popping-jacky.png" alt="" /></span>
+        <span class="mq mq-dark" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
         <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q">?</span><span class="mq-sec-txt">Marca secreta <b>2027</b></span></span>
       </div>
     </div>
@@ -247,15 +262,15 @@
       <!-- POPPING JACKY -->
       <a href="popping-jacky.html" class="brand-card brand-pj reveal" aria-label="Ver producto POPPING JACKY">
         <div class="brand-top">
-          <span class="tag-flag-only" title="Hecho en Taiwán"><img src="assets/img/banderas/tw.svg" alt="Hecho en Taiwán" /></span>
+          <span class="tag-flag-only" title="Hecho en Taiwán"><img loading="lazy" decoding="async" src="assets/img/banderas/tw.svg" alt="Hecho en Taiwán" /></span>
           <span class="brand-tag brand-tag-solid">Disponible</span>
         </div>
         <div class="brand-visual" aria-hidden="true">
           <span class="brand-glow"></span>
-          <img src="assets/img/lata-mango.png" alt="" /><img src="assets/img/lata-fresa.png" alt="" /><img src="assets/img/lata-durazno.png" alt="" /><img src="assets/img/lata-lychee.png" alt="" />
+          <img loading="lazy" decoding="async" src="assets/img/lata-mango.png" alt="" /><img loading="lazy" decoding="async" src="assets/img/lata-fresa.png" alt="" /><img loading="lazy" decoding="async" src="assets/img/lata-durazno.png" alt="" /><img loading="lazy" decoding="async" src="assets/img/lata-lychee.png" alt="" />
         </div>
         <div class="brand-body">
-          <img src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" class="brand-logo" />
+          <img loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" class="brand-logo" />
           <p class="brand-text">Té con perlas de jugo que explotan en tu boca.</p>
           <ul class="brand-dots" aria-label="4 sabores">
             <li style="--c:#F97316">Mango</li><li style="--c:#E11D48">Fresa</li><li style="--c:#16A34A">Durazno</li><li style="--c:#0284C7">Lychee</li>
@@ -325,19 +340,19 @@
         <div class="phone-screen" id="phoneScreen" data-scene="1">
           <!-- Escena 1 · elegir -->
           <div class="scene scene-1">
-            <div class="ph-head"><img src="assets/img/logo-fyp-icono.png" alt="" /><span>FYP CORP</span><span class="ph-cart">🛒<b id="phCart">0</b></span></div>
+            <div class="ph-head"><img loading="lazy" decoding="async" src="assets/img/logo-fyp-icono.webp" alt="" /><span>FYP CORP</span><span class="ph-cart">🛒<b id="phCart">0</b></span></div>
             <div class="ph-grid">
-              <div class="ph-item" style="--c:#F97316"><img src="assets/img/lata-mango.png" alt="" /><span>S/ 8.00</span></div>
-              <div class="ph-item ph-pick" style="--c:#E11D48"><img src="assets/img/lata-fresa.png" alt="" /><span>S/ 8.00</span><i class="ph-plus">+1</i></div>
-              <div class="ph-item ph-pick2" style="--c:#16A34A"><img src="assets/img/lata-durazno.png" alt="" /><span>S/ 8.00</span><i class="ph-plus">+1</i></div>
-              <div class="ph-item" style="--c:#0284C7"><img src="assets/img/lata-lychee.png" alt="" /><span>S/ 8.00</span></div>
+              <div class="ph-item" style="--c:#F97316"><img loading="lazy" decoding="async" src="assets/img/lata-mango.png" alt="" /><span>S/ 8.00</span></div>
+              <div class="ph-item ph-pick" style="--c:#E11D48"><img loading="lazy" decoding="async" src="assets/img/lata-fresa.png" alt="" /><span>S/ 8.00</span><i class="ph-plus">+1</i></div>
+              <div class="ph-item ph-pick2" style="--c:#16A34A"><img loading="lazy" decoding="async" src="assets/img/lata-durazno.png" alt="" /><span>S/ 8.00</span><i class="ph-plus">+1</i></div>
+              <div class="ph-item" style="--c:#0284C7"><img loading="lazy" decoding="async" src="assets/img/lata-lychee.png" alt="" /><span>S/ 8.00</span></div>
             </div>
             <div class="ph-bar"><span><b id="phCount">0</b> latas</span><strong>Pedir por WhatsApp</strong></div>
             <div class="ph-finger"></div>
           </div>
           <!-- Escena 2 · WhatsApp -->
           <div class="scene scene-2">
-            <div class="ph-wa-head"><img src="assets/img/logo-fyp-icono.png" alt="" /><div><strong>FYP CORP</strong><small>en línea</small></div></div>
+            <div class="ph-wa-head"><img loading="lazy" decoding="async" src="assets/img/logo-fyp-icono.webp" alt="" /><div><strong>FYP CORP</strong><small>en línea</small></div></div>
             <div class="ph-chat">
               <p class="bub bub-me b1">Hola FYP CORP, quiero 1 caja de Popping Jacky 🧋</p>
               <p class="bub bub-me b2">📍 Te paso mi dirección<br>💳 Pago con Yape</p>
@@ -373,8 +388,8 @@
           <span class="pay-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg><span>100% formal</span></span>
         </div>
         <ul class="pay-list mt-5">
-          <li class="pay-chip" style="--i:0;--c:116,34,132"><span class="pay-ico pay-ico-img"><img src="assets/img/logo-yape.png" alt="Yape" width="48" height="48" loading="lazy"></span><div class="pay-txt"><strong>Yape</strong><span>Al instante</span></div><i class="pay-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></li>
-          <li class="pay-chip" style="--i:1;--c:0,160,214"><span class="pay-ico pay-ico-img pay-ico-plin"><img src="assets/img/logo-plin.png" alt="Plin" width="48" height="48" loading="lazy"></span><div class="pay-txt"><strong>Plin</strong><span>Al instante</span></div><i class="pay-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></li>
+          <li class="pay-chip" style="--i:0;--c:116,34,132"><span class="pay-ico pay-ico-img"><img src="assets/img/logo-yape.webp" alt="Yape" width="48" height="48" loading="lazy"></span><div class="pay-txt"><strong>Yape</strong><span>Al instante</span></div><i class="pay-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></li>
+          <li class="pay-chip" style="--i:1;--c:0,160,214"><span class="pay-ico pay-ico-img pay-ico-plin"><img src="assets/img/logo-plin.webp" alt="Plin" width="48" height="48" loading="lazy"></span><div class="pay-txt"><strong>Plin</strong><span>Al instante</span></div><i class="pay-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></li>
           <li class="pay-chip" style="--i:2;--c:176,138,24"><span class="pay-ico pay-ico-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18L12 4 3 10z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><div class="pay-txt"><strong>Transferencias</strong><span>BCP · Interbank</span></div><i class="pay-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></li>
           <li class="pay-chip" style="--i:3;--c:34,150,90"><span class="pay-ico pay-ico-svg pay-ico-cash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></span><div class="pay-txt"><strong>Contra entrega</strong><span>En reparto local</span></div><i class="pay-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></li>
         </ul>
@@ -487,13 +502,15 @@
           <span class="rd-halo"></span><span class="rd-halo rd-halo2"></span>
           <svg class="rd-lines" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="rd-ring" points="50,13 84,32 84,68 50,87 16,68 16,32"/><line class="rd-base" x1="50" y1="50" x2="50" y2="13"/><line class="rd-flow" x1="50" y1="50" x2="50" y2="13" style="--d:0.0s"/><line class="rd-base" x1="50" y1="50" x2="84" y2="32"/><line class="rd-flow" x1="50" y1="50" x2="84" y2="32" style="--d:0.5s"/><line class="rd-base" x1="50" y1="50" x2="84" y2="68"/><line class="rd-flow" x1="50" y1="50" x2="84" y2="68" style="--d:1.0s"/><line class="rd-base" x1="50" y1="50" x2="50" y2="87"/><line class="rd-flow" x1="50" y1="50" x2="50" y2="87" style="--d:1.5s"/><line class="rd-base" x1="50" y1="50" x2="16" y2="68"/><line class="rd-flow" x1="50" y1="50" x2="16" y2="68" style="--d:2.0s"/><line class="rd-base" x1="50" y1="50" x2="16" y2="32"/><line class="rd-flow" x1="50" y1="50" x2="16" y2="32" style="--d:2.5s"/></svg>
           <div class="rd-trucks"><span class="rd-truck" style="--x:50%;--y:13%;--d:0.0s;--f:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:84%;--y:32%;--d:0.5s;--f:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:84%;--y:68%;--d:1.0s;--f:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:50%;--y:87%;--d:1.5s;--f:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:16%;--y:68%;--d:2.0s;--f:-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:16%;--y:32%;--d:2.5s;--f:-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span></div>
-          <div class="rd-core" style="--cx:50%;--cy:50%"><span class="rd-orbit"></span><span class="rd-wave"></span><span class="rd-wave rd-wave2"></span><img src="assets/img/logo-fyp-tienda.png" alt=""></div>
+          <div class="rd-core" style="--cx:50%;--cy:50%"><span class="rd-orbit"></span><span class="rd-wave"></span><span class="rd-wave rd-wave2"></span><img loading="lazy" decoding="async" src="assets/img/logo-fyp-tienda.webp" alt=""></div>
           <span class="rd-node" style="--x:50%;--y:13%;--d:0.0s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-6h4v6"/></svg></i><b>Bodega</b></span><span class="rd-node" style="--x:84%;--y:32%;--d:0.5s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/></svg></i><b>Minimarket</b></span><span class="rd-node" style="--x:84%;--y:68%;--d:1.0s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1 7a4 4 0 0 1-8 0L7 3z"/><path d="M12 14v7M8.5 21h7"/></svg></i><b>Restobar</b></span><span class="rd-node rd-node-you" style="--x:50%;--y:87%;--d:1.5s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></i><b>Tu negocio</b></span><span class="rd-node" style="--x:16%;--y:68%;--d:2.0s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 14H5L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></i><b>Tienda</b></span><span class="rd-node" style="--x:16%;--y:32%;--d:2.5s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></svg></i><b>Cafetería</b></span>
         </div>
         <div class="rd-foot"><span><b>6</b> rubros atendidos</span><span><b>Huancayo</b> centro de despacho</span><span><b>Perú</b> cobertura nacional</span></div>
       </div>
     </div>
     <form id="b2bForm" class="form-card b2b-form rf reveal" novalidate>
+      <!-- Campo trampa para bots: las personas no lo ven -->
+      <input type="text" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-trampa" />
       <div class="rf-head">
         <div>
           <p class="rf-kicker">Alianza comercial</p>
@@ -686,7 +703,7 @@
     <div class="ft-grid">
       <div class="ft-brand">
         <div class="flex items-center gap-3">
-          <img src="assets/img/logo-fyp-icono.png" alt="Logo FYP CORP" class="h-12 w-12" loading="lazy" />
+          <img src="assets/img/logo-fyp-icono.webp" alt="Logo FYP CORP" class="h-12 w-12" loading="lazy" />
           <p class="font-display text-xl font-extrabold notranslate" translate="no"><span class="gold-text">FYP CORP</span></p>
         </div>
         <div class="mt-5 flex gap-3" data-social></div>
@@ -732,7 +749,7 @@
   </div>
 </footer>
 
-<audio id="siteMusic" src="assets/audio/musica.mp3" preload="auto"></audio>
+<audio id="siteMusic" data-src="assets/audio/musica.mp3" preload="none"></audio>
 <a data-wa="general" href="#" target="_blank" rel="noopener" class="wa-float" aria-label="Cotizar por WhatsApp"><span data-wa-icon></span><span class="wa-float-txt">Cotizar</span></a>
 
 <!-- ============ MODALES ============ -->
@@ -791,6 +808,6 @@
 <script src="eventos-calendario.js?v=20261210a" defer></script>
 <script src="tarifas-envio.js?v=20261215a" defer></script>
 <script src="anuncio.js" defer></script>
-<script src="app.js?v=20261218a" defer></script>
+<script src="app.js?v=20261219a" defer></script>
 </body>
 </html>

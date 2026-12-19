@@ -46,7 +46,7 @@ window.FYP_ALIADOS = [
     referencia: '',
     horario: '',
     mapa: 'https://maps.app.goo.gl/pxX38SA63piDsNcr6',
-    logo: 'assets/img/logo-fureba.png',
+    logo: 'assets/img/logo-fureba.webp',
     nota: ''
   },
 

@@ -150,8 +150,10 @@ body.intro-lock { overflow: hidden; }
 .octagon { width: 120px; height: 120px; background: #000; color: #fff; display: grid; place-items: center; text-align: center; font-weight: 900; font-size: 1rem; line-height: 1.1; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
 
 /* ---------- Revelado al hacer scroll ---------- */
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
-.reveal.is-in { opacity: 1; transform: none; }
+.reveal { transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+/* Solo se esconde si el JavaScript cargó (clase .js en <html>): sin JS el contenido se ve igual */
+.js .reveal { opacity: 0; transform: translateY(24px); }
+.js .reveal.is-in { opacity: 1; transform: none; }
 .bump { animation: bump .35s var(--ease-out); }
 @keyframes bump { 40% { transform: scale(1.12); } }
 
@@ -198,7 +200,7 @@ body.intro-lock { overflow: hidden; }
 
 .country-pill { display: inline-flex; align-items: center; gap: .65rem; padding: .45rem 1.1rem .45rem .5rem; border-radius: 999px; background: #fff; border: 1.5px solid #E6D6A6; box-shadow: 0 10px 25px -18px rgba(156,122,35,.8); font-weight: 800; font-size: .95rem; color: #1A1A1A; transition: opacity .45s var(--ease-out), transform .45s var(--ease-out); }
 .country-pill.is-out { opacity: 0; transform: translateY(6px); }
-.country-flag { width: 2rem; height: 1.5rem; border-radius: .3rem; background-image: url("assets/img/banderas.png"); background-repeat: no-repeat; box-shadow: 0 0 0 1px rgba(0,0,0,.08); flex-shrink: 0; }
+.country-flag { width: 2rem; height: 1.5rem; border-radius: .3rem; background-image: url("assets/img/banderas.webp"); background-repeat: no-repeat; box-shadow: 0 0 0 1px rgba(0,0,0,.08); flex-shrink: 0; }
 
 /* Productos */
 .product-hero { position: relative; display: grid; grid-template-columns: 1fr; gap: 1rem; min-height: 340px; overflow: hidden; border-radius: 2rem; padding: 2rem; background: radial-gradient(500px 300px at 85% 30%, rgba(255,255,255,.25), transparent 60%), linear-gradient(135deg, #1E7A46, #3FA066 55%, #6CBF8C); box-shadow: 0 40px 70px -45px rgba(30,122,70,.9); transition: transform .35s var(--ease-out); }
@@ -629,7 +631,7 @@ html.no-intro .intro { display: none; }
 /* ---------- Accesibilidad: movimiento reducido ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-  .reveal { opacity: 1; transform: none; }
+  .js .reveal { opacity: 1; transform: none; }
 }
 
 /* ---------- Impresión: sólo la constancia del Libro de Reclamaciones ---------- */
@@ -2014,3 +2016,43 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 .mq-sec-txt b { color: #fff; }
 
 @media (prefers-reduced-motion: reduce) { .sec-niebla, .sec-signos i, .sec-dot, .sec-glow, .brand-visual .sec-lata, .sec-scan, .mq-secreta::after, .mq-q { animation: none; } .sec-signos { display: none; } }
+.hp-trampa { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* Celular: el botón de WhatsApp se esconde con un formulario en pantalla (initBarrasFlotantes) */
+@media (max-width: 1023px) {
+  .wa-float { transition: transform .25s, opacity .25s; }
+  body.form-en-pantalla .wa-float { opacity: 0; transform: translateY(1.5rem) scale(.9); pointer-events: none; }
+}
+/* POPPING JACKY · barra fija con latas y total mientras armas el pedido (solo celular y tablet) */
+.calc-barra { display: none; }
+@media (max-width: 1023px) {
+  .calc-barra { position: fixed; left: .75rem; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); z-index: 46; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem .6rem .6rem 1.1rem; border-radius: 999px; background: #fff; color: #12351F; box-shadow: 0 18px 40px -12px rgba(14,90,50,.55); transform: translateY(140%); opacity: 0; transition: transform .3s var(--ease-out), opacity .3s; pointer-events: none; }
+  .calc-barra.is-on { transform: none; opacity: 1; pointer-events: auto; }
+  .calc-barra-txt { display: flex; flex-direction: column; line-height: 1.15; font-size: .8rem; font-weight: 700; color: #4B6B57; }
+  .calc-barra-txt b { font-family: "Fredoka", sans-serif; font-size: 1.05rem; color: #0E5A32; }
+  .calc-barra:not(.tiene-items) .calc-barra-txt b::after { content: " · elige tus sabores"; font-family: "Nunito", sans-serif; font-size: .8rem; color: #4B6B57; }
+  .calc-barra-btn { min-height: 2.75rem; padding: 0 1.2rem; border-radius: 999px; background: var(--pj-orange, #EF8F3A); color: #fff; font-family: "Fredoka", sans-serif; font-weight: 600; white-space: nowrap; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) { .calc-barra { transition: none; } }
+
+/* Inicio · frase de apoyo y garantías bajo el título */
+.hero-sub { margin-top: 1.1rem; max-width: 34rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 500; line-height: 1.45; color: #4A4A4A; }
+.hero-chips { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.hero-chips li { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .8rem; border-radius: 999px; border: 1px solid rgba(201,162,39,.45); background: rgba(255,255,255,.75); font-size: .8rem; font-weight: 700; color: #6B5310; }
+.hero-chips li::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: var(--gold-grad); }
+
+/* Accesibilidad · zonas de toque de al menos 44 px en pantallas táctiles (sin mover el diseño) */
+@media (pointer: coarse) {
+  .footer-link, .faq-cta, .link-arrow, .cal-today, .pj-flavor-link, #calcReset, .pjf a, #fypMeanings button, #b2bForm .underline {
+    position: relative;
+  }
+  .footer-link::after, .faq-cta::after, .link-arrow::after, .cal-today::after, .pj-flavor-link::after, #calcReset::after, .pjf a::after, #fypMeanings button::after, #b2bForm .underline::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; min-width: 44px; transform: translateY(-50%);
+  }
+}
+/* Accesibilidad · textos pequeños sobre el azul de POPPING JACKY con más contraste */
+.stepper-label { color: #fff; font-size: .72rem; }
+.calc-flavor small { color: rgba(255,255,255,.92); }
+/* Las secciones con dibujos que sobresalen no deben desplazarse de lado al tocar un botón
+   (con overflow: hidden el navegador podía mover la sección "Arma tu pedido" 120 px) */
+@supports (overflow: clip) { .pj-blue, section.overflow-hidden { overflow: clip; } }

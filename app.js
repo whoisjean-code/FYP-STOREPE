@@ -67,7 +67,7 @@
   const HQ = {
     type: 'hq', label: 'Sede central y almacén',
     dep: 'Junín', prov: 'Huancayo', dist: 'El Tambo',
-    name: 'FYP CORP', line1: 'C. Moquegua N° 1779, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.png',
+    name: 'FYP CORP', line1: 'C. Moquegua N° 1779, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.webp',
     maps: 'https://maps.app.goo.gl/jieFYZu4Acr7XJaBA'
   };
   /* Aliados: se editan en aliados.js (window.FYP_ALIADOS). */
@@ -193,6 +193,9 @@
     const music = $('#siteMusic'), intro = $('#intro');
     if (!music) return;
     if (!intro || intro.classList.contains('is-out')) { music.remove(); return; }
+    // El audio se descarga solo cuando la intro de verdad se muestra (antes bajaba siempre)
+    if (!music.getAttribute('src') && music.dataset.src) music.src = music.dataset.src;
+    music.preload = 'auto';
     music.loop = false;
     music.volume = 0.5;
     let terminado = false;
@@ -235,9 +238,19 @@
       vids.forEach((v) => { v.controls = true; v.preload = 'metadata'; });
       return;
     }
+    // Los videos de redes (pj-video-N.mp4) tienen un recorte liviano pj-video-N-vista.mp4:
+    // como aquí van sin sonido, se usa ese; si no existe, queda el video completo
+    const previa = (v) => {
+      if (v.dataset.previa) return;
+      v.dataset.previa = '1';
+      const completo = v.getAttribute('src') || '';
+      if (!/\/redes\/[^/]+\.mp4(\?.*)?$/i.test(completo)) return;
+      v.addEventListener('error', () => { if (v.currentSrc.includes('-vista.mp4')) { v.src = completo; v.play().catch(() => {}); } });
+      v.src = completo.replace(/\.mp4(\?.*)?$/i, '-vista.mp4$1');
+    };
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       const v = e.target;
-      if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => { v.controls = true; }); }
+      if (e.isIntersecting) { previa(v); const p = v.play(); if (p && p.catch) p.catch(() => { v.controls = true; }); }
       else v.pause();
     }), { threshold: 0.35 });
     vids.forEach((v) => io.observe(v));
@@ -547,7 +560,7 @@
   /* ---------------------------------------------------------------
      Portada · bandera grande que cambia cada 4 s
      (195 países: 193 miembros de la ONU + Santa Sede y Palestina;
-      banderas en assets/img/banderas.png, 15 por fila, en este mismo orden)
+      banderas en assets/img/banderas.webp, 15 por fila, en este mismo orden)
      --------------------------------------------------------------- */
   const COUNTRIES = 'af:Afganistán|al:Albania|de:Alemania|ad:Andorra|ao:Angola|ag:Antigua y Barbuda|sa:Arabia Saudí|dz:Argelia|ar:Argentina|am:Armenia|au:Australia|at:Austria|az:Azerbaiyán|bs:Bahamas|bd:Bangladés|bb:Barbados|bh:Baréin|be:Bélgica|bz:Belice|bj:Benín|by:Bielorrusia|bo:Bolivia|ba:Bosnia y Herzegovina|bw:Botsuana|br:Brasil|bn:Brunéi|bg:Bulgaria|bf:Burkina Faso|bi:Burundi|bt:Bután|cv:Cabo Verde|kh:Camboya|cm:Camerún|ca:Canadá|qa:Catar|td:Chad|cz:Chequia|cl:Chile|cn:China|cy:Chipre|va:Ciudad del Vaticano|co:Colombia|km:Comoras|kp:Corea del Norte|kr:Corea del Sur|cr:Costa Rica|ci:Côte d’Ivoire|hr:Croacia|cu:Cuba|dk:Dinamarca|dm:Dominica|ec:Ecuador|eg:Egipto|sv:El Salvador|ae:Emiratos Árabes Unidos|er:Eritrea|sk:Eslovaquia|si:Eslovenia|es:España|us:Estados Unidos|ee:Estonia|sz:Esuatini|et:Etiopía|ph:Filipinas|fi:Finlandia|fj:Fiyi|fr:Francia|ga:Gabón|gm:Gambia|ge:Georgia|gh:Ghana|gd:Granada|gr:Grecia|gt:Guatemala|gn:Guinea|gq:Guinea Ecuatorial|gw:Guinea-Bisáu|gy:Guyana|ht:Haití|hn:Honduras|hu:Hungría|in:India|id:Indonesia|iq:Irak|ir:Irán|ie:Irlanda|is:Islandia|mh:Islas Marshall|sb:Islas Salomón|il:Israel|it:Italia|jm:Jamaica|jp:Japón|jo:Jordania|kz:Kazajistán|ke:Kenia|kg:Kirguistán|ki:Kiribati|kw:Kuwait|la:Laos|ls:Lesoto|lv:Letonia|lb:Líbano|lr:Liberia|ly:Libia|li:Liechtenstein|lt:Lituania|lu:Luxemburgo|mk:Macedonia del Norte|mg:Madagascar|my:Malasia|mw:Malaui|mv:Maldivas|ml:Mali|mt:Malta|ma:Marruecos|mu:Mauricio|mr:Mauritania|mx:México|fm:Micronesia|md:Moldavia|mc:Mónaco|mn:Mongolia|me:Montenegro|mz:Mozambique|mm:Myanmar (Birmania)|na:Namibia|nr:Nauru|np:Nepal|ni:Nicaragua|ne:Níger|ng:Nigeria|no:Noruega|nz:Nueva Zelanda|om:Omán|nl:Países Bajos|pk:Pakistán|pw:Palaos|ps:Palestina|pa:Panamá|pg:Papúa Nueva Guinea|py:Paraguay|pe:Perú|pl:Polonia|pt:Portugal|cd:R. D. del Congo|gb:Reino Unido|cf:República Centroafricana|cg:República del Congo|do:República Dominicana|rw:Ruanda|ro:Rumanía|ru:Rusia|ws:Samoa|kn:San Cristóbal y Nieves|sm:San Marino|vc:San Vicente y las Granadinas|lc:Santa Lucía|st:Santo Tomé y Príncipe|sn:Senegal|rs:Serbia|sc:Seychelles|sl:Sierra Leona|sg:Singapur|sy:Siria|so:Somalia|lk:Sri Lanka|za:Sudáfrica|sd:Sudán|ss:Sudán del Sur|se:Suecia|ch:Suiza|sr:Surinam|th:Tailandia|tz:Tanzania|tj:Tayikistán|tl:Timor-Leste|tg:Togo|to:Tonga|tt:Trinidad y Tobago|tn:Túnez|tm:Turkmenistán|tr:Turquía|tv:Tuvalu|ua:Ucrania|ug:Uganda|uy:Uruguay|uz:Uzbekistán|vu:Vanuatu|ve:Venezuela|vn:Vietnam|ye:Yemen|dj:Yibuti|zm:Zambia|zw:Zimbabue'.split('|').map((x) => x.split(':'));
   function initCountries() {
@@ -705,7 +718,7 @@
     const pend = '<span class="pending">Por completar según etiqueta posterior de la lata</span>';
     $('#nutriBody').innerHTML = `
       <div class="flex flex-wrap items-center gap-5 pr-10">
-        <img src="${f.img}" alt="" class="h-28 w-auto" onerror="this.remove()" />
+        <img loading="lazy" decoding="async" src="${f.img}" alt="" class="h-28 w-auto" onerror="this.remove()" />
         <div>
           <p class="text-xs font-bold uppercase tracking-widest" style="color:${f.color}">Información nutricional · Cód. ${esc(f.sku)}</p>
           <h2 id="nutriTitle" class="font-display text-2xl font-extrabold text-navy">${esc(f.full)}</h2>
@@ -838,6 +851,13 @@
       }
       $('#calcSummary').innerHTML = lines.length ? lines.join('') : '<li class="text-neutral-400">Agrega latas o cajas para ver tu total.</li>';
       $('#calcCans').textContent = t.cans;
+      // Barra fija del celular: resumen corto mientras eliges sabores
+      const barra = $('#calcBarra');
+      if (barra) {
+        $('#calcBarraLatas', barra).textContent = `${t.cans} ${t.cans === 1 ? 'lata' : 'latas'}`;
+        $('#calcBarraTotal', barra).textContent = soles(t.total);
+        barra.classList.toggle('tiene-items', t.cans > 0);
+      }
       const totalEl = $('#calcTotal');
       const newTotal = soles(t.total);
       if (totalEl.textContent !== newTotal) { totalEl.textContent = newTotal; totalEl.classList.remove('bump'); void totalEl.offsetWidth; totalEl.classList.add('bump'); }
@@ -1240,6 +1260,18 @@
         `• WhatsApp: +51 ${el.whatsapp.value}`,
         `• Tipo de alianza: ${el.interes.value}`
       ].filter(Boolean).join('\n');
+      // También queda guardado en el CRM del panel (Prospecto), aunque no se envíe el WhatsApp
+      try {
+        fetch('/api/registro-negocio', {
+          method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            negocio: el.negocio.value.trim(), rubro: el.rubro.value, ruc,
+            departamento: el.departamento.value, provincia: el.provincia.value, distrito: el.distrito.value,
+            contacto: el.contacto ? el.contacto.value.trim() : '', whatsapp: el.whatsapp.value,
+            interes: el.interes.value, sitio: el.sitio ? el.sitio.value : ''
+          })
+        }).catch(() => {});
+      } catch (err) { /* sin conexión: queda el WhatsApp */ }
       const ok2 = $('#b2bOk');
       ok2.innerHTML = '<strong>¡Gracias por registrar tu negocio en FYP CORP!</strong> Hemos recibido tus datos correctamente. Un asesor comercial se comunicará a tu WhatsApp dentro de nuestro horario de atención (Lun–Vie 9:00 a. m. – 10:00 p. m. / Sáb 9:00 a. m. – 6:00 p. m.) para atender tu solicitud.' +
         `<br><a class="mt-2 inline-block font-bold underline" href="${waLink(msg)}" target="_blank" rel="noopener">Si WhatsApp no se abrió, toca aquí para enviar tu registro →</a>`;
@@ -1456,7 +1488,7 @@
     const enlace = String(A.enlace || '').trim();
     const seguro = /^(https?:\/\/|#|\/|mailto:|tel:)/i.test(enlace) ? enlace : '';
     const externo = /^https?:\/\//i.test(seguro);
-    const img = `<img src="${esc(A.imagen)}" alt="${esc(A.titulo || 'Anuncio')}" decoding="async">`;
+    const img = `<img loading="lazy" decoding="async" src="${esc(A.imagen)}" alt="${esc(A.titulo || 'Anuncio')}">`;
     const d = document.createElement('dialog');
     d.className = 'ad-pop';
     d.setAttribute('aria-label', A.titulo || 'Anuncio');
@@ -1663,6 +1695,32 @@
     if (actual !== 'es') cargarGoogle();
   }
 
+  /* Celular: el botón verde de WhatsApp se esconde mientras hay un formulario en pantalla
+     (antes tapaba campos como Departamento). En POPPING JACKY, mientras armas el pedido
+     aparece una barra fija con latas y total que lleva al resumen */
+  function initBarrasFlotantes() {
+    if (!('IntersectionObserver' in window)) return;
+    const forms = $$('#b2bForm, #calc');
+    if (!forms.length) return;
+    const visibles = new Set();
+    let resumenVisible = false;
+    const resumen = $('#calc aside');
+    const barra = $('#calcBarra');
+    const pintar = () => {
+      document.body.classList.toggle('form-en-pantalla', visibles.size > 0);
+      if (barra) barra.classList.toggle('is-on', visibles.has($('#calc')) && !resumenVisible);
+    };
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) visibles.add(e.target); else visibles.delete(e.target); });
+      pintar();
+    }, { rootMargin: '-15% 0px -15% 0px' });
+    forms.forEach((f) => io.observe(f));
+    if (resumen && barra) {
+      new IntersectionObserver((es) => { resumenVisible = es[0].isIntersecting; pintar(); }, { threshold: 0.25 }).observe(resumen);
+      $('button', barra).addEventListener('click', () => resumen.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    }
+  }
+
   function init() {
     runIntro();
     renderMeanings();
@@ -1689,6 +1747,7 @@
     openFromHash();
     window.addEventListener('hashchange', openFromHash);
     initMarcaSecreta();
+    initBarrasFlotantes();
     initSinPuntoFinal();
     initAnuncio();
     initIdioma();
