@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261219a" />
+  <link rel="stylesheet" href="styles.css?v=20261219b" />
 </head>
 
 <body class="site-pj antialiased">
@@ -62,7 +62,7 @@
 </script>
 
 <!-- Botón flotante: volver a FYP CORP -->
-<a href="index.html" class="pj-back" aria-label="Volver a FYP CORP"><span class="arr" aria-hidden="true">←</span><img src="assets/img/logo-fyp-icono.webp" alt="" /><span class="txt">Volver a FYP CORP</span></a>
+<a href="index.html" class="pj-back" aria-label="Volver a FYP CORP"><span class="arr" aria-hidden="true">←</span><img src="assets/img/logo-fyp-icono.webp" alt="" aria-hidden="true" /><span class="txt">Volver a FYP CORP</span></a>
 
 <!-- ============ HEADER ============ -->
 <header id="navbar" class="sticky top-0 z-40">
@@ -133,10 +133,10 @@
       <a href="#pedido" class="pj-btn pj-btn-white">Armar pedido</a>
     </div>
     <div class="pj-hero-cans" aria-hidden="true">
-      <img src="assets/img/lata-mango.png" alt="" data-fallback="mango" />
-      <img src="assets/img/lata-fresa.png" alt="" data-fallback="fresa" />
-      <img src="assets/img/lata-durazno.png" alt="" data-fallback="durazno" />
-      <img src="assets/img/lata-lychee.png" alt="" data-fallback="lychee" />
+      <img src="assets/img/lata-mango.png" alt="Lata Popping Boba sabor Mango Maracuyá" data-fallback="mango" />
+      <img src="assets/img/lata-fresa.png" alt="Lata Popping Boba sabor Fresa Pitahaya" data-fallback="fresa" />
+      <img src="assets/img/lata-durazno.png" alt="Lata Popping Boba sabor Durazno" data-fallback="durazno" />
+      <img src="assets/img/lata-lychee.png" alt="Lata Popping Boba sabor Lychee" data-fallback="lychee" />
     </div>
   </div>
   <svg class="pj-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#2F95C9" d="M0 40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v30H0z"/></svg>
@@ -535,37 +535,37 @@
       </div>
       <div class="pjr-track" id="pjrTrack">
         <button type="button" class="pjr-reel" style="--i:0" data-src="assets/redes/pj-video-1.mp4" aria-label="Ver video: Próxima parada: Japón">
-          <video src="assets/redes/pj-video-1.mp4" poster="assets/redes/pj-video-1.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <video src="assets/redes/pj-video-1.mp4" data-poster="assets/redes/pj-video-1.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
           <span class="pjr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
           <span class="pjr-reel-cap">Próxima parada: Japón</span>
         </button>
         <button type="button" class="pjr-reel" style="--i:1" data-src="assets/redes/pj-video-2.mp4" aria-label="Ver video: Lo que nadie te dice">
-          <video src="assets/redes/pj-video-2.mp4" poster="assets/redes/pj-video-2.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <video src="assets/redes/pj-video-2.mp4" data-poster="assets/redes/pj-video-2.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
           <span class="pjr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
           <span class="pjr-reel-cap">Lo que nadie te dice</span>
         </button>
         <button type="button" class="pjr-reel" style="--i:2" data-src="assets/redes/pj-video-3.mp4" aria-label="Ver video: Shhh… ¿lo escuchas?">
-          <video src="assets/redes/pj-video-3.mp4" poster="assets/redes/pj-video-3.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <video src="assets/redes/pj-video-3.mp4" data-poster="assets/redes/pj-video-3.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
           <span class="pjr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
           <span class="pjr-reel-cap">Shhh… ¿lo escuchas?</span>
         </button>
         <button type="button" class="pjr-reel" style="--i:3" data-src="assets/redes/pj-video-4.mp4" aria-label="Ver video: ¿Bebida taiwanesa con música electrónica?">
-          <video src="assets/redes/pj-video-4.mp4" poster="assets/redes/pj-video-4.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <video src="assets/redes/pj-video-4.mp4" data-poster="assets/redes/pj-video-4.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
           <span class="pjr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
           <span class="pjr-reel-cap">¿Bebida taiwanesa con música electrónica?</span>
         </button>
         <button type="button" class="pjr-reel" style="--i:4" data-src="assets/redes/pj-video-5.mp4" aria-label="Ver video: POPPING JACKY × UTP">
-          <video src="assets/redes/pj-video-5.mp4" poster="assets/redes/pj-video-5.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <video src="assets/redes/pj-video-5.mp4" data-poster="assets/redes/pj-video-5.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
           <span class="pjr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
           <span class="pjr-reel-cap">POPPING JACKY × UTP</span>
         </button>
         <button type="button" class="pjr-reel" style="--i:5" data-src="assets/redes/pj-video-6.mp4" aria-label="Ver video: POPPING JACKY">
-          <video src="assets/redes/pj-video-6.mp4" poster="assets/redes/pj-video-6.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <video src="assets/redes/pj-video-6.mp4" data-poster="assets/redes/pj-video-6.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
           <span class="pjr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
           <span class="pjr-reel-cap">POPPING JACKY</span>
         </button>
         <button type="button" class="pjr-reel" style="--i:6" data-src="assets/redes/pj-video-7.mp4" aria-label="Ver video: POPPING JACKY">
-          <video src="assets/redes/pj-video-7.mp4" poster="assets/redes/pj-video-7.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <video src="assets/redes/pj-video-7.mp4" data-poster="assets/redes/pj-video-7.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
           <span class="pjr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
           <span class="pjr-reel-cap">POPPING JACKY</span>
         </button>
@@ -650,7 +650,7 @@
 
 <script src="ubigeo-peru.js?v=20261210a" defer></script>
 <script src="anuncio.js" defer></script>
-<script src="app.js?v=20261219a" defer></script>
+<script src="app.js?v=20261219b" defer></script>
 <script>
 (function(){
   var box=document.getElementById('profit'); if(!box) return;
