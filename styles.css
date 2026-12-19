@@ -2067,3 +2067,6 @@ body.cta-en-pantalla .wa-float { opacity: 0; pointer-events: none; transform: tr
   #nosotros .corp-mv .corp-card { border: 0; border-radius: 0; box-shadow: none; }
   #nosotros .corp-mv .corp-card + .corp-card { border-top: 1px solid var(--line); }
 }
+
+/* Enlaces de texto con área de toque de al menos 24 px (recomendación WCAG 2.5.8) */
+.pj-flavor-link, .footer-link, .link-arrow, .cal-today, #calcReset, #fypMeanings button, .pjf a, #b2bForm .underline { min-height: 24px; display: inline-flex; align-items: center; }
