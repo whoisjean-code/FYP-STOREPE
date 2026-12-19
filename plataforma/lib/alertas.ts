@@ -16,6 +16,7 @@ export type DatosAlertas = {
   stock?: { nombre: string; stock_actual: number; stock_minimo: number; activo: boolean; unidades_por_caja?: number }[];
   packsArmables?: number;
   cuelloBotella?: string | null;
+  vencimientos?: { codigo_lote: string; producto: string; dias: number; stock_actual: number }[];
   cobranzas?: { cliente: string; total: number; dias: number }[];
   pedidosDist?: { numero: number | string; estado: string; created_at: string }[];
   chats?: { nombre: string; no_leidos: number; ultimo_mensaje_at: string | null }[];
@@ -50,6 +51,23 @@ export function calcularAlertas(d: DatosAlertas): Alerta[] {
   if (d.packsArmables != null && d.packsArmables < 12 && activos.length) {
     out.push({ id: "packs", nivel: d.packsArmables === 0 ? "alta" : "media", titulo: `Solo alcanzan ${plural(d.packsArmables, "pack", "packs")} de 4 sabores`,
       detalle: d.cuelloBotella ? `El sabor que limita es ${d.cuelloBotella}` : "Revisa el sabor con menos stock", href: "/admin/inventario", accion: "Ver stock" });
+  }
+
+  // Vencimientos por lote (solo productos que aún tienen stock)
+  const venc = (d.vencimientos ?? []).filter((v) => v.stock_actual > 0);
+  const vencidos = venc.filter((v) => v.dias < 0);
+  const porVencer = venc.filter((v) => v.dias >= 0 && v.dias <= 30);
+  const etiqueta = (v: { producto: string; codigo_lote: string }) => `${v.producto} (${v.codigo_lote})`;
+  if (vencidos.length) {
+    out.push({ id: "vencidos", nivel: "alta", titulo: `${plural(vencidos.length, "lote vencido", "lotes vencidos")} con stock`,
+      detalle: `${lista(vencidos.map(etiqueta))}. Retíralos de la venta y regístralos como merma`, href: "/admin/inventario", accion: "Registrar merma" });
+  }
+  if (porVencer.length) {
+    const pronto = Math.min(...porVencer.map((v) => v.dias));
+    out.push({ id: "por-vencer", nivel: pronto <= 15 ? "alta" : "media",
+      titulo: `${plural(porVencer.length, "lote vence", "lotes vencen")} en los próximos 30 días`,
+      detalle: `${porVencer.slice(0, 3).map((v) => `${etiqueta(v)} en ${plural(v.dias, "día", "días")}`).join(" · ")}. Dales salida primero con promociones o degustaciones`,
+      href: "/admin/compras", accion: "Ver lotes" });
   }
 
   // Cobranzas

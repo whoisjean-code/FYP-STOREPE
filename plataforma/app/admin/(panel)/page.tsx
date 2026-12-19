@@ -11,6 +11,7 @@ import type { Configuracion, Dashboard } from "@/lib/tipos";
 import { usePermissions } from "@/components/admin/Permisos";
 import { ResumenInversor } from "@/components/admin/ResumenInversor";
 import { CentroAlertas } from "@/components/admin/CentroAlertas";
+import { ClicsWhatsapp } from "@/components/admin/ClicsWhatsapp";
 import { BotonPdf } from "@/components/admin/BotonPdf";
 import { reporteResumen } from "@/lib/pdf/reportes";
 
@@ -23,6 +24,7 @@ export default function Resumen() {
 
 function ResumenCompleto() {
   const avisar = useAvisos();
+  const { rol } = usePermissions();
   const { datos, cargando, error, recargar } = useDatos(async () => {
     const [dash, stock, config, escalas, mensual, cobros] = await Promise.all([
       sb().from("v_dashboard").select("*").single(),
@@ -225,6 +227,8 @@ function ResumenCompleto() {
           <GraficoRecuperacion datos={recuperacion} meta={Number(dash.inversion_total)} />
         </Tarjeta>
       </div>
+
+      {rol === "ADMIN" && <ClicsWhatsapp className="mt-6" />}
 
       <Tarjeta titulo="Reporte mensual" className="mt-6">
         {mensualGraf.length ? <GraficoMensual datos={mensualGraf} /> : <p className="text-sm text-slate-500">Aún no hay movimientos.</p>}
