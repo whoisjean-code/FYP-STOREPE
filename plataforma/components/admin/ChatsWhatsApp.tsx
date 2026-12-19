@@ -43,6 +43,11 @@ function hora(iso: string | null) {
 }
 const nombreDe = (c: Conversacion) => c.crm_clientes?.nombre_negocio ?? c.nombre_contacto ?? `+${c.telefono}`;
 
+// Cada uso del contador abre su propio canal: si dos componentes pedían "kapso_badge" a la vez
+// (menú lateral + Mi día del VENDEDOR), Supabase devolvía el canal ya suscrito y .on() lanzaba
+// un error que tumbaba toda la página ("This page couldn't load").
+let canalesBadge = 0;
+
 /** Total de mensajes no leídos (para el badge del menú), en vivo. */
 export function useChatsNoLeidos(activo: boolean) {
   const [total, setTotal] = useState(0);
@@ -53,7 +58,7 @@ export function useChatsNoLeidos(activo: boolean) {
       setTotal((data ?? []).reduce((a, c) => a + (c.no_leidos ?? 0), 0));
     };
     cargar();
-    const canal = sb().channel("kapso_badge")
+    const canal = sb().channel(`kapso_badge_${++canalesBadge}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "kapso_conversaciones" }, cargar)
       .subscribe();
     return () => { sb().removeChannel(canal); };
