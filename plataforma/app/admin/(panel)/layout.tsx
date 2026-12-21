@@ -4,6 +4,7 @@ import { supabaseConfigurado } from "@/lib/supabase/server";
 import { obtenerSesion } from "@/lib/supabase/sesion";
 import { BarraLateral } from "@/components/admin/BarraLateral";
 import { ProveedorAvisos } from "@/components/admin/ui";
+import { InstalarApp } from "@/components/admin/InstalarApp";
 import { BotonSalir } from "@/components/admin/BotonSalir";
 import { PermissionsProvider } from "@/components/admin/Permisos";
 import { BarraSuperior } from "@/components/admin/BarraSuperior";
@@ -40,6 +41,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <div className="fondo-panel min-h-screen lg:flex">
           <Suspense fallback={null}><BarraLateral /></Suspense>
           <div className="min-w-0 flex-1">
+            <InstalarApp />
             <BarraSuperior />
             <main className="px-4 py-6 md:px-8 md:py-8">{children}</main>
           </div>

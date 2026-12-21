@@ -1,0 +1,19 @@
+{
+  "id": "/admin",
+  "name": "FYP CORP · Panel",
+  "short_name": "FYP CORP",
+  "description": "Panel de gestión de FYP CORP: ventas, stock, clientes, pedidos y web.",
+  "lang": "es-PE",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0b0b10",
+  "categories": ["business"],
+  "icons": [
+    { "src": "/panel/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/panel/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/panel/icono-adaptable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/panel/icono-adaptable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
