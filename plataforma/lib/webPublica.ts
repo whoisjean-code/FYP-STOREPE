@@ -71,7 +71,9 @@ export async function anuncioWeb(): Promise<AnuncioWeb | null | undefined> {
 
 /** Anuncio del panel -> formato que entiende app.js (window.FYP_ANUNCIO). */
 export function anuncioPublico(a: AnuncioWeb) {
-  return { id: a.id, titulo: a.titulo, imagen: ruta(a.imagen_url), enlace: a.enlace ?? "", frecuencia: a.frecuencia };
+  const video = a.tipo === "VIDEO" && a.video_url ? ruta(a.video_url) : "";
+  return { id: a.id, titulo: a.titulo, imagen: ruta(a.imagen_url), video, formato: a.formato ?? "AUTO",
+    enlace: a.enlace ?? "", frecuencia: a.frecuencia };
 }
 
 /** Evento del panel -> formato de eventos-calendario.js que entiende app.js. */

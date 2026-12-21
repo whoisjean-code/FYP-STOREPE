@@ -123,7 +123,10 @@ export type EventoWeb = {
 export type AnuncioWeb = {
   id: string; titulo: string; imagen_url: string; imagen_path: string | null; enlace: string | null;
   desde: string | null; hasta: string | null; frecuencia: "VISITA" | "UNA_VEZ"; activo: boolean; aprobado?: boolean; created_at: string;
+  tipo?: "IMAGEN" | "VIDEO"; video_url?: string | null; video_path?: string | null; formato?: FormatoAnuncio;
 };
+export const FORMATOS_ANUNCIO = ["AUTO", "9:16", "4:3", "1:1"] as const;
+export type FormatoAnuncio = (typeof FORMATOS_ANUNCIO)[number];
 export const TIPOS_EVENTO = ["Feria", "Activación", "Degustación", "Fiesta", "Evento universitario", "Evento corporativo"] as const;
 
 export const CANALES = ["Público Directo El Tambo", "Pack 4 Sabores", "Tienda Aliada / Mayorista", "Feria / Evento"] as const;
