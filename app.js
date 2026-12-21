@@ -1488,12 +1488,19 @@
     const enlace = String(A.enlace || '').trim();
     const seguro = /^(https?:\/\/|#|\/|mailto:|tel:)/i.test(enlace) ? enlace : '';
     const externo = /^https?:\/\//i.test(seguro);
-    const img = `<img decoding="async" fetchpriority="low" src="${esc(A.imagen)}" alt="${esc(A.titulo || 'Anuncio')}">`;
+    const esVideo = !!A.video;
+    // Imagen, o video en silencio y en bucle (con la imagen como portada mientras carga)
+    const img = esVideo
+      ? `<video class="ad-pop-media" src="${esc(A.video)}" poster="${esc(A.imagen)}" muted loop playsinline preload="auto" aria-label="${esc(A.titulo || 'Anuncio')}"></video>`
+      : `<img class="ad-pop-media" decoding="async" fetchpriority="low" src="${esc(A.imagen)}" alt="${esc(A.titulo || 'Anuncio')}">`;
     const d = document.createElement('dialog');
     d.className = 'ad-pop';
+    // Formato elegido en el panel: AUTO (tamaño original), 9:16, 4:3 o 1:1
+    d.dataset.formato = ['9:16', '4:3', '1:1'].includes(A.formato) ? A.formato : 'AUTO';
     d.setAttribute('aria-label', A.titulo || 'Anuncio');
     d.innerHTML = `<div class="ad-pop-card">
         ${seguro ? `<a class="ad-pop-link" href="${esc(seguro)}"${externo ? ' target="_blank" rel="noopener"' : ''}>${img}</a>` : img}
+        ${esVideo ? `<button type="button" class="ad-pop-sonido" aria-pressed="false" aria-label="Activar sonido del video"><svg class="s-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="s-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>` : ''}
         <button type="button" class="ad-pop-x" aria-label="Cerrar anuncio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>
       </div>`;
     document.body.appendChild(d);
@@ -1501,7 +1508,7 @@
     const cerrar = () => {
       if (!d.open || d.classList.contains('is-closing')) return;
       d.classList.add('is-closing');
-      const fin = () => { d.classList.remove('is-closing'); d.close(); };
+      const fin = () => { d.classList.remove('is-closing'); d.close(); if (vid) vid.pause(); };
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) fin(); else setTimeout(fin, 220);
     };
     d.querySelector('.ad-pop-x').addEventListener('click', cerrar);
@@ -1511,9 +1518,26 @@
     if (link && !externo) link.addEventListener('click', () => { d.close(); });
 
     let listo = false, mostrado = false;
-    const pic = d.querySelector('img');
-    const alCargar = () => { listo = true; revisar(); };
-    if (pic.complete && pic.naturalWidth) listo = true; else pic.addEventListener('load', alCargar, { once: true });
+    const vid = d.querySelector('video');
+    const alCargar = () => { if (listo) return; listo = true; revisar(); };
+    if (vid) {
+      // Listo cuando carga la portada o el primer cuadro del video (lo que llegue antes)
+      const portada = new Image();
+      portada.onload = alCargar;
+      portada.src = A.imagen;
+      vid.addEventListener('loadeddata', alCargar, { once: true });
+      const btnSonido = d.querySelector('.ad-pop-sonido');
+      btnSonido.addEventListener('click', () => {
+        vid.muted = !vid.muted;
+        if (!vid.muted) { const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
+        btnSonido.setAttribute('aria-pressed', String(!vid.muted));
+        btnSonido.setAttribute('aria-label', vid.muted ? 'Activar sonido del video' : 'Silenciar video');
+      });
+      d.addEventListener('close', () => { vid.pause(); vid.muted = true; btnSonido.setAttribute('aria-pressed', 'false'); });
+    } else {
+      const pic = d.querySelector('img');
+      if (pic.complete && pic.naturalWidth) listo = true; else pic.addEventListener('load', alCargar, { once: true });
+    }
 
     function revisar() {
       if (mostrado || !listo) return;
@@ -1523,6 +1547,7 @@
       window.removeEventListener('scroll', alBajar);
       try { if (almacen) almacen.setItem(clave, '1'); } catch (_) { /* modo privado */ }
       d.showModal();
+      if (vid) { vid.currentTime = 0; const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
       d.querySelector('.ad-pop-x').focus({ preventScroll: true });
     }
     let espera = 0;
