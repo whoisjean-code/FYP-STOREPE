@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import { BotonSalir } from "./BotonSalir";
+import { BotonInstalar } from "./InstalarApp";
 import { useChatsNoLeidos } from "./ChatsWhatsApp";
 import { useMensajesDistNoLeidos } from "./Distribucion";
 import { usePermissions } from "./Permisos";
@@ -121,6 +122,7 @@ export function BarraLateral() {
         })}
       </nav>
       <div className="border-t border-white/10 p-3">
+        <BotonInstalar onClick={() => setAbierto(false)} />
         <a href="/" target="_blank" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white">
           <ExternalLink className="h-4 w-4" /> Ver web pública
         </a>

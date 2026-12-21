@@ -148,6 +148,17 @@ y **Analizar con IA** en el Centro de alertas del Resumen.
 - **Resumen diario** (`vercel.json`): a las 8:00 a. m. de Lima, `/api/cron/resumen-diario` deja en la campana el resumen
   del día (con IA si está activa). Necesita `CRON_SECRET` y `SUPABASE_SERVICE_ROLE_KEY`.
 
+## App instalable (PWA)
+
+El panel (`/admin`) se instala como app en Android, iPhone, Windows y Mac, sin tiendas. La web pública no cambia.
+
+- **Android / Chrome / Edge:** botón **Instalar app** del menú lateral, o el aviso de arriba en celular.
+- **iPhone / iPad:** en Safari, Compartir → **Agregar a inicio** (el botón muestra los pasos).
+- Archivos: `public/panel.webmanifest` (nombre, colores, iconos), `public/panel-sw.js` (service worker con alcance
+  `/admin`), `public/panel/sin-conexion.html` y `components/admin/InstalarApp.tsx`.
+- El service worker solo guarda la pantalla "Sin conexión". Los datos siempre se leen de internet, así que nada del
+  negocio queda guardado en el celular y cada cambio publicado aparece sin reinstalar.
+
 ## Seguridad
 
 - RLS activado en todas las tablas. Visitantes (anon) solo leen productos, escalas de precio, videos y puntos de

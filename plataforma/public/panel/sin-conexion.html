@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b10">
+<meta name="robots" content="noindex">
+<title>Sin conexión · FYP CORP</title>
+<style>
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #0b0b10; color: #fff; font-family: system-ui, sans-serif; text-align: center; }
+  main { max-width: 20rem; padding: 1.5rem; }
+  img { width: 88px; height: 88px; }
+  h1 { margin: 1.25rem 0 .5rem; font-size: 1.5rem; }
+  p { margin: 0 0 1.5rem; color: #cbd5e1; line-height: 1.5; }
+  button { width: 100%; padding: .9rem; border: 0; border-radius: .75rem; background: #e8b931; color: #0b0b10; font: 700 1rem system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+  button:active { background: #d1a322; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/panel/icono-192.png" alt="">
+  <h1>Sin conexión</h1>
+  <p>El panel necesita internet para mostrar tus datos al día. Se abrirá solo cuando vuelva la señal</p>
+  <button type="button" onclick="location.reload()">Reintentar</button>
+</main>
+<script>
+  // "online" puede llegar antes de que internet responda de verdad: se comprueba y se vuelve a intentar.
+  async function probar() {
+    if (document.hidden) return;
+    try {
+      const r = await fetch("/panel.webmanifest", { method: "HEAD", cache: "no-store" });
+      if (r.ok) location.reload();
+    } catch { /* sigue sin conexión */ }
+  }
+  addEventListener("online", probar);
+  document.addEventListener("visibilitychange", probar);
+  setInterval(probar, 4000);
+</script>
+</body>
+</html>
