@@ -35,7 +35,7 @@ python -m http.server 8080
 Luego abre `http://localhost:8080` en el navegador. (Si no tienes Python: `npx serve .` con Node.js.)
 
 ### Qué probar
-1. **Intro de 12 s** — se ve al abrir. El botón «Saltar intro →» (abajo a la derecha) o la tecla Esc la cierran.
+1. **Intro 3D de 11 s** — se ve al abrir (video de Blender en `assets/intro/`, fuente en `herramientas/intro-3d/`). El botón «Saltar intro →» (abajo a la derecha) o la tecla Esc la cierran.
    Si recargas, ya no aparece (sessionStorage). Para volver a verla: cierra la pestaña y abre una nueva,
    o en la consola del navegador (F12) ejecuta `sessionStorage.clear()` y recarga.
 2. **Productos** → la tarjeta verde de POPPING JACKY abre `popping-jacky.html`.
