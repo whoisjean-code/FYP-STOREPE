@@ -2141,9 +2141,10 @@ body.cta-en-pantalla .wa-float { opacity: 0; pointer-events: none; transform: tr
 .ck-op strong { display: block; font-size: .85rem; }
 .ck-op small { display: block; font-size: .76rem; line-height: 1.4; color: #52525b; }
 .ck-btns { display: grid; grid-template-columns: 1fr; gap: .4rem; margin-top: .65rem; }
-.ck-btn { min-height: 36px; border-radius: 999px; background: #0B1F33; color: #fff; font-weight: 600; font-size: .78rem; transition: background .2s; }
-.ck-btn:hover { background: #1d3550; }
-.ck-btn-line { background: #fff; color: #0B1F33; border: 1px solid #94A3B8; }
+.ck-btn { min-height: 36px; border-radius: 999px; background: #000; color: #fff; font-weight: 600; font-size: .78rem; transition: background .2s; }
+.ck-btn:hover { background: #262626; }
+.ck-btn-link { justify-self: center; margin-top: .15rem; padding: .2rem .4rem; background: none; border: 0; color: #0B1F33; font-size: .76rem; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.ck-btn-line { background: #fff; color: #000; border: 1px solid #94A3B8; }
 .ck-btn-line:hover { background: #F8FAFC; }
 .ck-btn-wide { grid-column: 1 / -1; }
 body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cookies-abierto .calc-barra { opacity: 0; pointer-events: none; }
