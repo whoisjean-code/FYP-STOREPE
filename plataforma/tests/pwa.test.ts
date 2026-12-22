@@ -25,6 +25,17 @@ test("manifiesto: se limita al panel y sus iconos existen con la medida declarad
   }
 });
 
+test("iPhone: el logo existe a 180x180 y también responde en las rutas que busca por su cuenta", () => {
+  const raiz = join(publico, "..");
+  const icono = readFileSync(join(raiz, "app/admin/layout.tsx"), "utf8").match(/apple: \{ url: "([^"?]+)/)?.[1];
+  assert.ok(icono, "falta el icono de Apple en app/admin/layout.tsx");
+  assert.equal(medidas(icono), "180x180");
+  const config = readFileSync(join(raiz, "next.config.ts"), "utf8");
+  for (const ruta of ["/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"]) {
+    assert.ok(config.includes(`source: "${ruta}", destination: "${icono}"`), ruta);
+  }
+});
+
 test("service worker: lo que guarda existe y no incluye páginas del panel", () => {
   const sw = readFileSync(join(publico, "panel-sw.js"), "utf8");
   const rutas = [...sw.matchAll(/= "(\/[^"]+)"/g)].map((m) => m[1]);
