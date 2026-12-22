@@ -2080,9 +2080,6 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 
 /* Inicio · frase de apoyo y garantías bajo el título */
 .hero-sub { margin-top: 1.1rem; max-width: 34rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 500; line-height: 1.45; color: #4A4A4A; }
-.hero-chips { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; }
-.hero-chips li { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .8rem; border-radius: 999px; border: 1px solid rgba(201,162,39,.45); background: rgba(255,255,255,.75); font-size: .8rem; font-weight: 700; color: #6B5310; }
-.hero-chips li::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: var(--gold-grad); }
 
 /* Accesibilidad · zonas de toque de al menos 44 px en pantallas táctiles (sin mover el diseño) */
 @media (pointer: coarse) {
@@ -2192,6 +2189,14 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 /* ---------------------------------------------------------------
    Cine del inicio · animación 3D de 14 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
    --------------------------------------------------------------- */
+/* Celular: título, animación y botón de WhatsApp. Laptop: texto y botón a la izquierda, animación a la derecha */
+.hero-orden { display: grid; gap: 1.5rem; }
+@media (min-width: 1024px) {
+  .hero-orden { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 3rem; row-gap: 2rem; }
+  .hero-texto { grid-area: 2 / 1; }
+  .hero-cta { grid-area: 3 / 1; }
+  .hero-cine { grid-area: 1 / 2 / 5 / 3; align-self: center; }
+}
 .cine { position: relative; }
 .cine-pantalla { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.5rem; background: #0A0A0A url("assets/cine/portada-16x9.webp") center / cover no-repeat; box-shadow: 0 40px 80px -40px rgba(156,122,35,.65), 0 0 0 1px rgba(212,175,55,.4); container-type: size; }
 .cine-lienzo { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; animation: cineEntra .6s ease-out; }
@@ -2221,7 +2226,7 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 @media (hover: hover) { .cine-btn:hover { background: #D4AF37; color: #0A0A0A; } }
 .cine-btn[hidden] { display: none; }
 .cine-cerrar { display: none; }
-@media (max-width: 639px) { .cine-pantalla { aspect-ratio: 4 / 5; border-radius: 1.25rem; background-image: url("assets/cine/portada-4x5.webp"); } }
+@media (max-width: 639px) { .cine-pantalla { border-radius: 1.1rem; } }
 
 .cine-cta { display: none; }
 /* Con audio ocupa toda la pantalla */

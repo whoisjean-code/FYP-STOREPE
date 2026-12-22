@@ -42,10 +42,9 @@
   <!-- Fuentes propias (assets/fonts): no se pide nada a Google -->
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin />
-  <link rel="preload" as="image" href="assets/cine/portada-16x9.webp" media="(min-width: 640px)" />
-  <link rel="preload" as="image" href="assets/cine/portada-4x5.webp" media="(max-width: 639px)" />
+  <link rel="preload" as="image" href="assets/cine/portada-16x9.webp" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261222e" />
+  <link rel="stylesheet" href="styles.css?v=20261222f" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -140,23 +139,14 @@
 
 <!-- ============ HERO ============ -->
 <section id="inicio" class="hero-fyp relative overflow-hidden pt-28 pb-16 sm:pt-32 lg:pb-24">
-  <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
-    <div class="hero-in">
+  <div class="hero-orden mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="hero-in hero-texto">
       <h1 class="hero-title">
         <strong>Productos</strong> internacionales<br /><strong>en tendencia</strong>
       </h1>
       <p class="hero-sub">Al por mayor y menor, con envío a todo el Perú</p>
-      <ul class="hero-chips" aria-label="Garantías">
-        <li>100% originales</li><li>Registro sanitario</li><li>Boleta o factura</li>
-      </ul>
-      <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold">
-          <span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span>
-        </a>
-        <a href="#marcas" class="link-arrow">Ver marcas ↗</a>
-      </div>
     </div>
-    <div class="hero-in relative">
+    <div class="hero-in hero-cine">
       <!-- Cine 3D de 14 s: assets/cine/cine.js lo dibuja (fuente en herramientas/hero-cine) e initCine en app.js lo controla -->
       <div class="cine" id="cine">
         <div class="cine-pantalla" id="cinePantalla" role="img" aria-label="Animación de FYP CORP: productos internacionales en tendencia, 100% originales, con registro sanitario y boleta o factura, enviados a todo el Perú"></div>
@@ -167,6 +157,12 @@
           <button type="button" class="cine-btn cine-btn-ico cine-cerrar" id="cineCerrar" aria-label="Cerrar animación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg></button>
         </div>
       </div>
+    </div>
+    <div class="hero-in hero-cta flex flex-wrap items-center gap-4">
+      <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold">
+        <span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span>
+      </a>
+      <a href="#marcas" class="link-arrow">Ver marcas ↗</a>
     </div>
   </div>
 </section>
