@@ -12,7 +12,7 @@
      --------------------------------------------------------------- */
   // WhatsApp: FYP CORP +1 (267) 440-1343 · POPPING JACKY +51 989 072 351
   const WA_NUMBER = document.body.classList.contains('site-pj') ? '51989072351' : '12674401343';
-  const PRICE = { unit: 8, box: 144, pack: 480, boxUnits: 24, packBoxes: 4 };
+  const PRICE = { unit: 8, unit4: 7.5, unit4Min: 4, box: 144, pack: 480, boxUnits: 24, packBoxes: 4 };
 
   const FLAVORS = [
     {
@@ -67,7 +67,7 @@
   const HQ = {
     type: 'hq', label: 'Sede central y almacén',
     dep: 'Junín', prov: 'Huancayo', dist: 'El Tambo',
-    name: 'FYP CORP', line1: 'C. Moquegua 1779, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.webp',
+    name: 'FYP CORP', line1: 'C. Moquegua 1779, El Tambo, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.webp',
     maps: 'https://maps.app.goo.gl/jieFYZu4Acr7XJaBA'
   };
   /* Aliados: se editan en aliados.js (window.FYP_ALIADOS). */
@@ -98,7 +98,7 @@
         { texto: 'Hacer pedido por WhatsApp', wa: 'b2c' }],
       ['¿Cómo me convierto en punto de venta?', 'Si tienes una bodega, minimarket, cafetería, restobar o tienda temática en Junín, puedes sumarte como punto de venta oficial desde 1 caja cerrada (24 unidades a S/ 144.00) o con nuestro Pack Distribuidor (4 cajas a S/ 480.00). Te brindamos excelente margen de rentabilidad (precio sugerido al público desde S/ 8.00), facturación electrónica, difusión gratuita en nuestras redes sociales (@fypstorepe) y directorio web, además del préstamo de exhibidor Roll Screen y volantes promocionales.',
         { texto: 'Solicitar afiliación B2B', href: '#registro' }],
-      ['¿Dónde puedo comprar una lata helada al paso?', 'Puedes adquirir tus bebidas POPPING JACKY listas para tomar en nuestra sede de C. Moquegua 1779, Huancayo, o en cualquiera de los minimarkets, cafeterías y locales aliados registrados en nuestro directorio oficial de puntos de venta en Huancayo y provincias de Junín.',
+      ['¿Dónde puedo comprar una lata helada al paso?', 'Puedes adquirir tus bebidas POPPING JACKY listas para tomar en nuestra sede de C. Moquegua 1779, El Tambo, Huancayo, o en cualquiera de los minimarkets, cafeterías y locales aliados registrados en nuestro directorio oficial de puntos de venta en Huancayo y provincias de Junín.',
         { texto: 'Ver puntos de venta oficiales', href: '#puntos-venta' }],
       ['¿Puedo pedir cajas surtidas con los 4 sabores?', 'Sí. En compras desde 4 unidades (Pack Degustación) puedes combinar los sabores a tu elección. Si adquieres cajas mayoristas (24 unidades), también podemos armar cajas mixtas con los 4 sabores sujetos a disponibilidad de stock para que pruebes cuál tiene mayor rotación en tu local.',
         { texto: 'Consultar stock por sabor', wa: 'stock' }]
@@ -822,12 +822,14 @@
     function totals() {
       const units = ROWS.reduce((s, r) => s + state[r.id].units, 0);
       const boxes = ROWS.reduce((s, r) => s + state[r.id].boxes, 0);
+      // Desde 4 latas sueltas (se pueden mezclar sabores) cada una sale a S/ 7.50
+      const unitPrice = units >= PRICE.unit4Min ? PRICE.unit4 : PRICE.unit;
       const packs = Math.floor(boxes / PRICE.packBoxes);
       const looseBoxes = boxes % PRICE.packBoxes;
-      const total = packs * PRICE.pack + looseBoxes * PRICE.box + units * PRICE.unit;
+      const total = packs * PRICE.pack + looseBoxes * PRICE.box + units * unitPrice;
       const cans = units + boxes * PRICE.boxUnits;
       const saving = cans * PRICE.unit - total;
-      return { units, boxes, packs, looseBoxes, total, cans, saving };
+      return { units, unitPrice, boxes, packs, looseBoxes, total, cans, saving };
     }
 
     function shippingText() {
@@ -842,7 +844,7 @@
       const lines = [];
       ROWS.forEach((r) => {
         const s = state[r.id];
-        if (s.units) lines.push(`<li class="sum-line"><span>${esc(r.name)} × ${s.units} u.</span><span>${soles(s.units * PRICE.unit)}</span></li>`);
+        if (s.units) lines.push(`<li class="sum-line"><span>${esc(r.name)} × ${s.units} u.</span><span>${soles(s.units * t.unitPrice)}</span></li>`);
         if (s.boxes) lines.push(`<li class="sum-line"><span>${esc(r.name)} × ${s.boxes} caja(s)</span><span>${s.boxes * PRICE.boxUnits} latas</span></li>`);
       });
       if (t.boxes) {
@@ -900,7 +902,7 @@
       const price = [];
       if (t.packs) price.push(`${t.packs} Pack Distribuidor (4 cajas) = ${soles(t.packs * PRICE.pack)}`);
       if (t.looseBoxes) price.push(`${t.looseBoxes} caja(s) cerrada(s) x S/ 144.00 = ${soles(t.looseBoxes * PRICE.box)}`);
-      if (t.units) price.push(`${t.units} unidad(es) x S/ 8.00 = ${soles(t.units * PRICE.unit)}`);
+      if (t.units) price.push(`${t.units} unidad(es) x ${soles(t.unitPrice)} = ${soles(t.units * t.unitPrice)}`);
 
       const msg = [
         'Hola FYP CORP, quiero hacer un pedido de bebidas POPPING JACKY (240 ml):',
@@ -1391,7 +1393,7 @@
       const rows = [
         ['Hoja N°', record.code], ['Fecha y hora', record.date],
         ['Proveedor', 'Porras Cerron Farid Jeanpierre (FYP CORP) · RUC 10776901666'],
-        ['Dirección', 'C. Moquegua N° 1779, Huancayo 12006, Junín'],
+        ['Dirección', 'C. Moquegua N° 1779, El Tambo, Huancayo 12006, Junín'],
         ['Consumidor', record.nombre], ['Documento', record.doc], ['Teléfono', record.telefono], ['Correo', record.email], ['Domicilio', record.domicilio],
         ...(record.apoderado ? [['Apoderado', record.apoderado]] : []),
         ['Bien contratado', `${record.tipoBien} · ${record.descripcion}`], ['Monto reclamado', record.monto],
