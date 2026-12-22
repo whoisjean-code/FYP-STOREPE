@@ -44,13 +44,17 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin />
   <link rel="preload" as="image" href="assets/img/banderas/pe.svg" fetchpriority="high" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261221a" />
+  <link rel="stylesheet" href="styles.css?v=20261222a" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
 
-<!-- ============ INTRO 12 s (Saltar intro → / sessionStorage) ============ -->
-<div id="intro" class="intro" role="dialog" aria-label="Animación de bienvenida FYP CORP">
+<!-- ============ INTRO 3D 11 s (Saltar intro → / sessionStorage) ============
+     Video hecho en Blender: el mundo, las rutas hacia el Perú, la tienda del logo y la puerta que abre la web.
+     Los textos van en HTML, sincronizados con el video en app.js (runIntro).
+     Si el video no puede reproducirse, queda la intro simple con el logo -->
+<div id="intro" class="intro is-video" role="dialog" aria-label="Animación de bienvenida FYP CORP">
+  <div class="intro-marco" aria-hidden="true"><video id="introVideo" class="intro-video" muted playsinline preload="auto" disablepictureinpicture></video></div>
   <div class="intro-stage">
     <img width="256" height="256" src="assets/img/logo-fyp-icono.webp" alt="" class="intro-icon" aria-hidden="true" />
     <div class="intro-logo" aria-hidden="true"><span class="intro-fyp">FYP</span><span class="intro-store">CORP</span></div>
@@ -65,6 +69,18 @@
   <button type="button" class="intro-sound" id="introSound" aria-label="Activar sonido de la intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Activar sonido</button>
   <button type="button" class="intro-skip" id="introSkip">Saltar intro →</button>
 </div>
+<script>
+  /* Empieza a bajar el video cuanto antes, en la versión que corresponde a la pantalla */
+  (function () {
+    var i = document.getElementById('intro'), v = document.getElementById('introVideo'), c = navigator.connection || {};
+    if (document.documentElement.classList.contains('no-intro')) return;
+    var vertical = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+    i.classList.add(vertical ? 'is-vertical' : 'is-horizontal');
+    if (c.saveData || /2g/.test(c.effectiveType || '')) { i.classList.remove('is-video'); return; }
+    v.muted = true;
+    v.src = vertical ? 'assets/intro/intro-vertical.mp4' : 'assets/intro/intro-horizontal.mp4';
+  })();
+</script>
 
 <!-- ============ HEADER ============ -->
 <header id="navbar" class="fixed inset-x-0 top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur transition-shadow">
@@ -789,6 +805,6 @@
 <script src="eventos-calendario.js?v=20261210a" defer></script>
 <script src="tarifas-envio.js?v=20261215a" defer></script>
 <script src="anuncio.js" defer></script>
-<script src="app.js?v=20261221a" defer></script>
+<script src="app.js?v=20261222a" defer></script>
 </body>
 </html>

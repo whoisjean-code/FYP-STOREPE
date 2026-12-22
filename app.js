@@ -182,7 +182,7 @@
   }
 
   /* ---------------------------------------------------------------
-     PASO 2 · INTRO DE 6.5 s
+     PASO 2 · INTRO 3D DE 11 s
      --------------------------------------------------------------- */
   /* ---------------------------------------------------------------
      Música de fondo (intro y página) con botón para activar / desactivar
@@ -201,6 +201,12 @@
     let terminado = false;
     const EVENTOS = ['pointerdown', 'keydown', 'touchstart'];
     const quitar = () => EVENTOS.forEach((t) => document.removeEventListener(t, unlock, true));
+    // Si el sonido empieza tarde (primer toque), entra en el mismo segundo que el video
+    const alDia = () => {
+      const v = $('#introVideo');
+      if (v && intro.classList.contains('is-video') && Math.abs(music.currentTime - v.currentTime) > 0.12) music.currentTime = v.currentTime;
+    };
+    music.addEventListener('playing', alDia, { once: true });
     const play = () => { const p = music.play(); if (p && p.catch) p.catch(() => {}); };
     // El navegador puede bloquear el sonido automático: entonces empieza con el primer toque de la intro
     function unlock(e) {
@@ -413,37 +419,84 @@
     const intro = $('#intro');
     if (!intro || document.documentElement.classList.contains('no-intro')) { intro && intro.remove(); return; }
     document.body.classList.add('intro-lock');
-    const main = $('#introMain'), sub = $('#introSub'), slot = $('.intro-slot', intro);
+    const main = $('#introMain'), sub = $('#introSub'), slot = $('.intro-slot', intro), video = $('#introVideo');
     const timers = [];
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-    let finished = false;
+    let finished = false, cuadro = 0;
 
+    // Las iniciales F, Y y P de cada frase van en dorado
     const show = (m) => {
-      main.textContent = m.main; sub.textContent = m.sub;
+      main.textContent = '';
+      m.main.split(' ').forEach((palabra, i) => {
+        if (i) main.append(' ');
+        if (!/^[FYP]/.test(palabra)) { main.append(palabra); return; }
+        const b = document.createElement('b'); b.textContent = palabra[0];
+        main.append(b, palabra.slice(1));
+      });
+      sub.textContent = m.sub;
       slot.classList.remove('is-swap'); void slot.offsetWidth; slot.classList.add('is-swap');
     };
+    const frase = (tag) => FYP_MEANINGS.find((m) => m.tag === tag);
 
-    // Fase 2 · 1.2 s → 9.6 s : rotación vertical (7 significados, 1.2 s c/u); el español va al final
-    const STEP = 1200;
-    const ORDER = FYP_MEANINGS.slice(1).concat(FYP_MEANINGS[0]);
-    at(1200, () => intro.classList.add('is-rotating'));
-    ORDER.forEach((m, i) => at(1200 + i * STEP, () => show(m)));
-    // Fase 3 · 9.6 s → 11.2 s : se queda en "Fuerza Y Presencia" (español) y entra CORP
-    const END = 1200 + ORDER.length * STEP;
-    at(END, () => intro.classList.add('is-assembled'));
-    // Fase 4 · 11.2 s → 11.9 s : cortina hacia arriba
-    at(END + 1600, () => finish(false));
+    /* Intro 3D · los textos siguen el reloj del video. Los tiempos caen en los pulsos de musica.mp3
+       y en el orden en que el globo pasa por cada país (ver herramientas/intro-3d/escena.py) */
+    const GUION = [
+      [1.45, () => { intro.classList.add('is-rotating'); show(frase('中文')); }],
+      [2.28, () => show(frase('한국어'))],
+      [3.11, () => show(frase('日本語'))],
+      [3.94, () => show(frase('ENGLISH'))],
+      [4.77, () => show(frase('FRANÇAIS'))],
+      [5.60, () => show(frase('PORTUGUÊS'))],
+      [6.44, () => show(FYP_MEANINGS[0])],
+      [8.30, () => intro.classList.add('is-assembled')],
+      [10.2, () => intro.classList.add('is-entrando')],
+      [11.0, () => finish(false)]
+    ];
+    function introVideo() {
+      let paso = 0, ultimo = -1, quieto = performance.now();
+      const seguir = (ahora) => {
+        if (finished) return;
+        const t = video.currentTime;
+        while (paso < GUION.length && t >= GUION[paso][0]) GUION[paso++][1]();
+        if (t !== ultimo || document.hidden) { ultimo = t; quieto = ahora; }
+        // Conexión lenta: si no arranca, queda la intro simple; si se corta a la mitad, se abre la web
+        else if (ahora - quieto > 3500) { if (t < 0.1) introSimple(); else finish(false); return; }
+        cuadro = requestAnimationFrame(seguir);
+      };
+      video.addEventListener('ended', () => finish(false));
+      video.addEventListener('error', introSimple);
+      // El modo de bajo consumo del iPhone bloquea los videos automáticos
+      const p = video.play();
+      if (p && p.catch) p.catch((e) => { if (e.name !== 'AbortError') introSimple(); });
+      cuadro = requestAnimationFrame(seguir);
+    }
+
+    // Intro simple (respaldo sin video): logo, dos frases y CORP
+    function introSimple() {
+      if (finished || !intro.classList.contains('is-video')) return;
+      intro.classList.remove('is-video');
+      cancelAnimationFrame(cuadro);
+      video.pause(); video.removeAttribute('src'); video.load();
+      logoAnimado();
+    }
+    function logoAnimado() {
+      at(700, () => { intro.classList.add('is-rotating'); show(frase('ENGLISH')); });
+      at(2200, () => { show(FYP_MEANINGS[0]); intro.classList.add('is-assembled'); });
+      at(4600, () => finish(false));
+    }
+    if (intro.classList.contains('is-video')) introVideo(); else logoAnimado();
 
     function finish(skipped) {
       if (finished) return;
       finished = true;
       timers.forEach(clearTimeout);
+      cancelAnimationFrame(cuadro);
       try { sessionStorage.setItem('fyp_intro_vista', '1'); } catch (e) { /* modo privado */ }
-      if (skipped) { show(FYP_MEANINGS[0]); intro.classList.add('is-assembled'); }
-      intro.classList.add('is-out');
+      // La puerta llena la pantalla de luz y esa luz se abre hacia la web
+      intro.classList.add(skipped ? 'is-saltada' : 'is-luz', 'is-out');
       document.body.classList.remove('intro-lock');
       document.dispatchEvent(new Event('fyp:intro-fin'));
-      setTimeout(() => intro.remove(), skipped ? 720 : 700);
+      setTimeout(() => { video.pause(); intro.remove(); }, skipped ? 420 : 820);
     }
     $('#introSkip').addEventListener('click', () => finish(true));
     document.addEventListener('keydown', function onEsc(e) {
