@@ -97,6 +97,7 @@
       <div class="ck-btns">
         <button type="button" class="ck-btn" data-ck="aceptar">Aceptar todo</button>
         <button type="button" class="ck-btn ck-btn-line" data-ck="rechazar">Rechazar todo</button>
+        <button type="button" class="ck-btn-link" data-ck="personalizar">Personalizar</button>
       </div>`;
     const f = caja.querySelector('form');
     f.elements.analitica.checked = !!(eleccion && eleccion.analitica);
@@ -106,7 +107,7 @@
       const b = e.target.closest('[data-ck]');
       if (!b) return;
       const accion = b.dataset.ck;
-      if (accion === 'configurar') { mostrarOpciones(); return; }
+      if (accion === 'personalizar') { mostrarOpciones(); return; }
       if (accion === 'aceptar') guardar({ analitica: true, preferencias: true });
       if (accion === 'rechazar') guardar({ analitica: false, preferencias: false });
       if (accion === 'guardar') guardar({ analitica: f.elements.analitica.checked, preferencias: f.elements.preferencias.checked });
