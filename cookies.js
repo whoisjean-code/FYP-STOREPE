@@ -86,8 +86,8 @@
     caja.setAttribute('aria-label', 'Aviso de cookies');
     caja.innerHTML = `
       <div class="ck-txt">
-        <p class="ck-t">Tú decides sobre las cookies</p>
-        <p class="ck-p">Usamos las necesarias para que la web funcione. Con tu permiso, también algunas para medir visitas y traducir la página <a href="politica-cookies.html">Más información</a></p>
+        <p class="ck-t">Cookies</p>
+        <p class="ck-p">Usamos cookies necesarias. Con tu permiso, también de analítica e idioma. <a href="politica-cookies.html">Más información</a></p>
       </div>
       <form class="ck-ops" hidden>
         <label class="ck-op"><input type="checkbox" checked disabled /><span><strong>Necesarias</strong><small>Siempre activas. Recuerdan tu elección y que ya viste la intro</small></span></label>
@@ -95,9 +95,8 @@
         <label class="ck-op"><input type="checkbox" name="preferencias" /><span><strong>Idioma</strong><small>Traductor de Google, solo si eliges otro idioma</small></span></label>
       </form>
       <div class="ck-btns">
-        <button type="button" class="ck-btn" data-ck="rechazar">Rechazar</button>
+        <button type="button" class="ck-btn ck-btn-line" data-ck="rechazar">Rechazar</button>
         <button type="button" class="ck-btn" data-ck="aceptar">Aceptar</button>
-        <button type="button" class="ck-link" data-ck="configurar" aria-expanded="false">Configurar</button>
       </div>`;
     const f = caja.querySelector('form');
     f.elements.analitica.checked = !!(eleccion && eleccion.analitica);
@@ -121,10 +120,15 @@
   function mostrarOpciones() {
     const f = caja.querySelector('form');
     f.hidden = false;
-    const b = caja.querySelector('[data-ck="configurar"], [data-ck="guardar"]');
-    b.dataset.ck = 'guardar';
+    let b = caja.querySelector('[data-ck="guardar"]');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ck-btn ck-btn-wide';
+      b.dataset.ck = 'guardar';
+      caja.querySelector('.ck-btns').appendChild(b);
+    }
     b.textContent = 'Guardar mi elección';
-    b.removeAttribute('aria-expanded');
     f.elements.analitica.focus({ preventScroll: true });
   }
 
