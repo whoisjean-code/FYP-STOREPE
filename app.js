@@ -743,43 +743,86 @@
   }
 
   /* ---------------------------------------------------------------
-     Portada · bandera grande que cambia cada 4 s
-     (195 países: 193 miembros de la ONU + Santa Sede y Palestina;
-      banderas en assets/img/banderas.webp, 15 por fila, en este mismo orden)
+     Cine del inicio · animación 3D de 14 s (assets/cine/cine.js)
+     Se ve sola y sin sonido en el recuadro; "Reproducir con audio" la abre a pantalla completa con la voz
      --------------------------------------------------------------- */
-  const COUNTRIES = 'af:Afganistán|al:Albania|de:Alemania|ad:Andorra|ao:Angola|ag:Antigua y Barbuda|sa:Arabia Saudí|dz:Argelia|ar:Argentina|am:Armenia|au:Australia|at:Austria|az:Azerbaiyán|bs:Bahamas|bd:Bangladés|bb:Barbados|bh:Baréin|be:Bélgica|bz:Belice|bj:Benín|by:Bielorrusia|bo:Bolivia|ba:Bosnia y Herzegovina|bw:Botsuana|br:Brasil|bn:Brunéi|bg:Bulgaria|bf:Burkina Faso|bi:Burundi|bt:Bután|cv:Cabo Verde|kh:Camboya|cm:Camerún|ca:Canadá|qa:Catar|td:Chad|cz:Chequia|cl:Chile|cn:China|cy:Chipre|va:Ciudad del Vaticano|co:Colombia|km:Comoras|kp:Corea del Norte|kr:Corea del Sur|cr:Costa Rica|ci:Côte d’Ivoire|hr:Croacia|cu:Cuba|dk:Dinamarca|dm:Dominica|ec:Ecuador|eg:Egipto|sv:El Salvador|ae:Emiratos Árabes Unidos|er:Eritrea|sk:Eslovaquia|si:Eslovenia|es:España|us:Estados Unidos|ee:Estonia|sz:Esuatini|et:Etiopía|ph:Filipinas|fi:Finlandia|fj:Fiyi|fr:Francia|ga:Gabón|gm:Gambia|ge:Georgia|gh:Ghana|gd:Granada|gr:Grecia|gt:Guatemala|gn:Guinea|gq:Guinea Ecuatorial|gw:Guinea-Bisáu|gy:Guyana|ht:Haití|hn:Honduras|hu:Hungría|in:India|id:Indonesia|iq:Irak|ir:Irán|ie:Irlanda|is:Islandia|mh:Islas Marshall|sb:Islas Salomón|il:Israel|it:Italia|jm:Jamaica|jp:Japón|jo:Jordania|kz:Kazajistán|ke:Kenia|kg:Kirguistán|ki:Kiribati|kw:Kuwait|la:Laos|ls:Lesoto|lv:Letonia|lb:Líbano|lr:Liberia|ly:Libia|li:Liechtenstein|lt:Lituania|lu:Luxemburgo|mk:Macedonia del Norte|mg:Madagascar|my:Malasia|mw:Malaui|mv:Maldivas|ml:Mali|mt:Malta|ma:Marruecos|mu:Mauricio|mr:Mauritania|mx:México|fm:Micronesia|md:Moldavia|mc:Mónaco|mn:Mongolia|me:Montenegro|mz:Mozambique|mm:Myanmar (Birmania)|na:Namibia|nr:Nauru|np:Nepal|ni:Nicaragua|ne:Níger|ng:Nigeria|no:Noruega|nz:Nueva Zelanda|om:Omán|nl:Países Bajos|pk:Pakistán|pw:Palaos|ps:Palestina|pa:Panamá|pg:Papúa Nueva Guinea|py:Paraguay|pe:Perú|pl:Polonia|pt:Portugal|cd:R. D. del Congo|gb:Reino Unido|cf:República Centroafricana|cg:República del Congo|do:República Dominicana|rw:Ruanda|ro:Rumanía|ru:Rusia|ws:Samoa|kn:San Cristóbal y Nieves|sm:San Marino|vc:San Vicente y las Granadinas|lc:Santa Lucía|st:Santo Tomé y Príncipe|sn:Senegal|rs:Serbia|sc:Seychelles|sl:Sierra Leona|sg:Singapur|sy:Siria|so:Somalia|lk:Sri Lanka|za:Sudáfrica|sd:Sudán|ss:Sudán del Sur|se:Suecia|ch:Suiza|sr:Surinam|th:Tailandia|tz:Tanzania|tj:Tayikistán|tl:Timor-Leste|tg:Togo|to:Tonga|tt:Trinidad y Tobago|tn:Túnez|tm:Turkmenistán|tr:Turquía|tv:Tuvalu|ua:Ucrania|ug:Uganda|uy:Uruguay|uz:Uzbekistán|vu:Vanuatu|ve:Venezuela|vn:Vietnam|ye:Yemen|dj:Yibuti|zm:Zambia|zw:Zimbabue'.split('|').map((x) => x.split(':'));
-  function initCountries() {
-    const stage = document.getElementById('flagStage');
-    const card = document.getElementById('flagCard');
-    if (!stage || !card) return;
-    const STEP = 4000;
-    const src = (k) => `assets/img/banderas/${COUNTRIES[k][0]}.svg`;
-    const idx = COUNTRIES.map((_, i) => i);
-    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-    const pe = COUNTRIES.findIndex((c) => c[0] === 'pe');
-    idx.splice(idx.indexOf(pe), 1); idx.unshift(pe);
-    // Bandera 3D: una sola imagen con grosor, pliegues de tela y brillo
-    if (!card.querySelector('.f3-img')) card.innerHTML = '<img class="f3-img" alt="" /><span class="f3-folds"></span><span class="f3-gloss"></span><span class="f3-edge"></span>';
-    const img = card.querySelector('.f3-img');
-    const setFlag = (k) => { if (img.getAttribute('src') !== src(k)) img.src = src(k); stage.setAttribute('aria-label', `Bandera de ${COUNTRIES[k][1]}`); };
-    let i = 0;
-    setFlag(idx[0]);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const flip = stage.querySelector('.f3-flip');
-    const pre = new Image();
-    const preload = () => { pre.src = src(idx[(i + 1) % idx.length]); };
-    preload();
-    const turn = () => {
-      i++;
-      const k = idx[i % idx.length];
-      const half1 = flip.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(90deg)' }], { duration: 420, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
-      half1.onfinish = () => {
-        setFlag(k);
-        const half2 = flip.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0deg)' }], { duration: 620, easing: 'cubic-bezier(.2,1.35,.45,1)', fill: 'forwards' });
-        half2.onfinish = () => { half1.cancel(); preload(); };
-      };
+  const CINE_V = '20261222a'; // cambiarla cada vez que se reconstruya cine.js o voz.mp3
+  function initCine() {
+    const caja = $('#cine'), pantalla = $('#cinePantalla'), mandos = $('#cineMandos');
+    const datos = navigator.connection || {};
+    if (!caja || !window.ResizeObserver || datos.saveData || /2g/.test(datos.effectiveType || '')) return; // queda la portada
+    const btnAudio = $('#cineAudio'), btnPausa = $('#cinePausa'), cta = $('#cineCta');
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PAUSA = btnPausa.innerHTML, PLAY = btnAudio.querySelector('svg').outerHTML;
+    let cine = null, visible = false, detenido = false, espera = 0;
+    const abierta = () => caja.classList.contains('is-full');
+    const boton = () => {
+      const on = cine.activo || espera;
+      btnPausa.innerHTML = on ? PAUSA : PLAY;
+      btnPausa.setAttribute('aria-label', on ? 'Pausar animación' : 'Reproducir animación');
     };
-    setInterval(() => { if (!document.hidden) turn(); }, STEP);
+    const mudo = (desde) => { clearTimeout(espera); espera = 0; cine.reproducir({ desde }).then(boton); };
+    const parar = () => { clearTimeout(espera); espera = 0; cine.pausar(); boton(); };
+    // Fuera de la vista no gasta batería
+    const segunVista = () => {
+      if (!cine || abierta() || detenido) return;
+      if (visible && !document.hidden) { if (!cine.activo && !espera) mudo(); } else parar();
+    };
+    async function cargar() {
+      try {
+        await new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'assets/cine/cine.js?v=' + CINE_V; s.onload = ok; s.onerror = mal; document.head.append(s); });
+        cine = await window.FypCine.montar(pantalla, { base: 'assets/', voz: 'assets/cine/voz.mp3?v=' + CINE_V });
+      } catch (e) { return; } // sin WebGL queda la portada
+      cine.alTerminar = (conVoz) => {
+        if (conVoz) { btnAudio.hidden = false; btnAudio.querySelector('span').textContent = 'Repetir'; btnPausa.hidden = true; cta.hidden = false; }
+        else if (quieto) detenido = true;
+        else espera = setTimeout(() => { espera = 0; if (visible && !document.hidden) mudo(0); }, 3000);
+        boton();
+      };
+      mandos.hidden = false;
+      segunVista();
+    }
+    function abrir() {
+      caja.classList.add('is-full'); document.documentElement.classList.add('cine-abierto');
+      caja.setAttribute('role', 'dialog'); caja.setAttribute('aria-modal', 'true'); caja.setAttribute('aria-label', 'Animación de FYP CORP');
+      // En la computadora también oculta la barra del navegador; el iPhone no lo permite y basta con llenar la ventana
+      if (caja.requestFullscreen && window.matchMedia('(hover: hover)').matches) caja.requestFullscreen().catch(() => {});
+      cine.medir();
+    }
+    function cerrar() {
+      if (!abierta()) return;
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      caja.classList.remove('is-full'); document.documentElement.classList.remove('cine-abierto');
+      ['role', 'aria-modal', 'aria-label'].forEach((x) => caja.removeAttribute(x));
+      cta.hidden = true; btnPausa.hidden = false; btnAudio.hidden = false; btnAudio.querySelector('span').textContent = 'Reproducir con audio';
+      detenido = true; cine.irA(14); parar(); cine.medir(); btnAudio.focus({ preventScroll: true });
+    }
+    btnAudio.addEventListener('click', () => {
+      clearTimeout(espera); espera = 0; cta.hidden = true;
+      if (!abierta()) abrir();
+      btnAudio.hidden = true; btnPausa.hidden = false; cine.reproducir({ voz: true, desde: 0 }).then(boton); $('#cineCerrar').focus({ preventScroll: true });
+    });
+    btnPausa.addEventListener('click', () => {
+      if (cine.activo || espera) { detenido = true; parar(); return; }
+      detenido = false; cta.hidden = true;
+      if (abierta()) { cine.reproducir({ voz: true }).then(boton); } else mudo();
+    });
+    $('#cineCerrar').addEventListener('click', cerrar);
+    document.addEventListener('keydown', (e) => {
+      if (!abierta()) return;
+      if (e.key === 'Escape') cerrar();
+      else if (e.key === 'Tab') { // el foco no sale de la animación
+        const f = $$('button, a', caja).filter((x) => x.getClientRects().length), i = f.indexOf(document.activeElement);
+        e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) cerrar(); });
+    document.addEventListener('visibilitychange', () => { if (abierta()) { if (document.hidden && cine.activo) parar(); } else segunVista(); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; segunVista(); }, { threshold: .35 }).observe(pantalla);
+    // Espera a que termine la intro para no competir con su video
+    const listo = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(cargar, { timeout: 1500 });
+    const intro = $('#intro');
+    if (intro && !intro.classList.contains('is-out') && !document.documentElement.classList.contains('no-intro')) document.addEventListener('fyp:intro-fin', listo, { once: true }); else listo();
   }
 
   /* ---------------------------------------------------------------
@@ -2027,7 +2070,7 @@
     initMusic();
     initEventos();
     initCalendario();
-    initCountries();
+    initCine();
     initHowto();
     renderFlavors();
     Calc.render();
