@@ -16,6 +16,7 @@ web/
 ├── tailwind.css          ← Tailwind CSS ya compilado (funciona sin internet)
 ├── aliados.js            ← ★ tiendas aliadas (puntos de venta): edita SOLO este archivo
 ├── app.js                ← datos (precios, sabores, FAQ) y toda la lógica
+├── callout-deck.js       ← baraja de tarjetas de Eventos; reutilizable (uso al inicio del archivo)
 ├── tailwind.config.js    ← sólo para recompilar Tailwind
 ├── tailwind.input.css    ← sólo para recompilar Tailwind
 ├── AUDITORIA.md          ← qué datos se tomaron de PAGINA WEB y qué falta

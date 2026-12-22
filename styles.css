@@ -1285,6 +1285,24 @@ html.no-intro .intro { display: none; }
 .ev-item figcaption { position: absolute; left: .8rem; bottom: .8rem; padding: .35rem .8rem; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: .04em; color: #1A1A1A; background: rgba(255,255,255,.92); }
 .ev-badge { position: absolute; top: .8rem; left: .8rem; display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .7rem .3rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); }
 .ev-badge svg { width: 14px; height: 14px; }
+
+/* Callout Deck · baraja de tarjetas superpuestas (callout-deck.js) */
+.callout-deck { display: grid; position: relative; isolation: isolate; overflow: visible; padding-block: 1.25rem; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.callout-card { grid-area: 1 / 1; position: relative; width: var(--cd-w, 210px); margin: 0; border-radius: 16px; will-change: transform; user-select: none; -webkit-user-select: none;
+  box-shadow: -10px 14px 28px -14px rgba(20,16,4,.5), 0 2px 6px rgba(20,16,4,.12); transition: box-shadow .25s ease; }
+.callout-card.is-activa { box-shadow: 0 34px 48px -22px rgba(20,16,4,.55), 0 4px 12px rgba(20,16,4,.16); }
+.callout-card:focus { outline: none; }
+.callout-card:focus-visible { outline: 3px solid #1A1A1A; outline-offset: 3px; }
+.callout-info { display: flex; flex-direction: column; min-height: calc(var(--cd-w, 210px) * 1.4); padding: calc(var(--cd-w, 210px) * .085); background: var(--cd-fondo); color: var(--cd-texto); text-decoration: none; font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; }
+.callout-num { padding-bottom: .35em; border-bottom: 1px solid currentColor; font-size: calc(var(--cd-w, 210px) * .24); font-weight: 800; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.callout-img { flex: 1 1 0; min-height: 90px; width: 100%; margin-top: .9rem; object-fit: contain; }
+.callout-txt { margin-top: auto; padding-top: 1rem; }
+.callout-txt h3 { margin: 0; font-size: clamp(1.05rem, calc(var(--cd-w, 210px) * .088), 1.4rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+.callout-txt p { margin: .45rem 0 0; font-size: .9rem; line-height: 1.4; }
+/* Galería de Eventos en baraja (si el JS no carga, queda el carrusel de arriba) */
+.ev-grid.callout-deck { grid-auto-flow: row; grid-auto-columns: auto; gap: 0; margin-inline: 0; padding: 1.25rem 0; }
+.ev-grid .callout-card { border-radius: 16px; transition: box-shadow .25s ease; }
+.ev-grid .ev-badge { backdrop-filter: none; background: rgba(0,0,0,.6); }
 .contact-mail { margin-top: 1rem; display: flex; width: fit-content; align-items: center; gap: .6rem; font-weight: 700; color: inherit; opacity: .9; text-decoration: underline; text-decoration-color: rgba(212,175,55,.6); text-underline-offset: 4px; }
 .contact-mail:hover { opacity: 1; }
 .contact-mail svg { width: 22px; height: 22px; color: #D4AF37; }

@@ -236,9 +236,22 @@
     }, { once: true });
   }
 
-  /* Eventos · los videos se reproducen (sin sonido) sólo cuando están a la vista */
+  /* Eventos · galería en baraja (callout-deck.js); el video de la tarjeta abierta se reproduce sin sonido */
   function initEventos() {
     const vids = $$('.ev-video video');
+    const grid = $('.ev-grid');
+    const baraja = grid && window.CalloutDeck;
+    if (baraja) {
+      // La entrada al hacer scroll pasa al conjunto: cada tarjeta ya usa su propio transform
+      $$('.ev-item', grid).forEach((f) => {
+        f.classList.remove('reveal');
+        const m = $('img, video', f);
+        f.setAttribute('aria-label', m ? m.alt || m.getAttribute('aria-label') || '' : '');
+      });
+      grid.classList.add('reveal');
+      grid.removeAttribute('tabindex');
+      window.CalloutDeck.montar(grid);
+    }
     if (!vids.length) return;
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       vids.forEach((v) => { v.controls = true; v.preload = 'metadata'; });
@@ -254,10 +267,24 @@
       v.addEventListener('error', () => { if (v.currentSrc.includes('-vista.mp4')) { v.src = completo; v.play().catch(() => {}); } });
       v.src = completo.replace(/\.mp4(\?.*)?$/i, '-vista.mp4$1');
     };
+    const ver = (v) => { previa(v); const p = v.play(); if (p && p.catch) p.catch((err) => { if (err.name === 'NotAllowedError') v.controls = true; }); };
+    if (baraja) {
+      let actual = null;
+      grid.addEventListener('callout:cambio', (e) => {
+        if (actual) actual.pause();
+        const carta = grid.children[e.detail.indice];
+        actual = carta ? $('video', carta) : null;
+        if (actual) ver(actual);
+      });
+      const fuera = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!actual) return;
+        if (e.isIntersecting) ver(actual); else actual.pause();
+      }));
+      fuera.observe(grid);
+      return;
+    }
     const io = new IntersectionObserver((es) => es.forEach((e) => {
-      const v = e.target;
-      if (e.isIntersecting) { previa(v); const p = v.play(); if (p && p.catch) p.catch(() => { v.controls = true; }); }
-      else v.pause();
+      if (e.isIntersecting) ver(e.target); else e.target.pause();
     }), { threshold: 0.35 });
     vids.forEach((v) => io.observe(v));
   }
