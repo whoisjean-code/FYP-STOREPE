@@ -6,7 +6,8 @@ import { SCRIPT_CAPTURA } from "@/lib/pwa";
 export const metadata: Metadata = {
   manifest: "/panel.webmanifest",
   appleWebApp: { capable: true, title: "FYP CORP", statusBarStyle: "black" },
-  icons: { icon: "/media/img/logo-fyp-icono.png", apple: "/panel/icono-apple-180.png" },
+  // El iPhone guarda el icono por dirección: si cambias la imagen, sube el número de ?v=.
+  icons: { icon: "/media/img/logo-fyp-icono.png", apple: { url: "/panel/icono-apple-180.png?v=2", sizes: "180x180" } },
 };
 
 export const viewport: Viewport = { themeColor: "#0b0b10" };

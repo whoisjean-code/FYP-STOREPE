@@ -35,7 +35,12 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     // Los videos y logos guardados con rutas /media/... viven en public/assets.
-    return [{ source: "/media/:ruta*", destination: "/assets/:ruta*" }];
+    return [
+      { source: "/media/:ruta*", destination: "/assets/:ruta*" },
+      // Rutas donde el iPhone busca el icono por su cuenta; sin ellas respondían 404.
+      { source: "/apple-touch-icon.png", destination: "/panel/icono-apple-180.png" },
+      { source: "/apple-touch-icon-precomposed.png", destination: "/panel/icono-apple-180.png" },
+    ];
   },
 };
 
