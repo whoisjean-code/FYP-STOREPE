@@ -2187,7 +2187,7 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .site-pj #calcSaving { color: #9A4A08; }
 
 /* ---------------------------------------------------------------
-   Cine del inicio · animación 3D de 14 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
+   Cine del inicio · animación 3D de 36 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
    --------------------------------------------------------------- */
 /* Celular: título, animación y botón de WhatsApp. Laptop: texto y botón a la izquierda, animación a la derecha */
 .hero-orden { display: grid; gap: 1.5rem; }
@@ -2202,22 +2202,42 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine-lienzo { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; animation: cineEntra .6s ease-out; }
 @keyframes cineEntra { from { opacity: 0; } }
 .cine-capa { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: #FAF6EC; font-family: "Plus Jakarta Sans", Arial, sans-serif; }
-.cine-tipo { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1; letter-spacing: -.03em; word-spacing: .06em; }
-.cine-tipo-a { padding-left: 13cqw; padding-bottom: 5cqh; font-size: 10.4cqw; }
-.cine-tipo-b { align-items: center; padding-bottom: 6cqh; font-size: 8cqw; }
-/* El margen negativo deja aire a las letras con cola sin abrir el interlineado */
+.cine-rot { position: absolute; display: flex; flex-direction: column; line-height: 1.06; letter-spacing: -.025em; font-size: 5.6cqw; font-weight: 800; }
 .cine-m { display: block; overflow: hidden; padding: .06em .08em .2em; margin: -.06em -.08em -.14em; }
-.cine-m b, .cine-m i { display: block; font-style: normal; font-weight: 800; will-change: transform; }
-.cine-m i { font-weight: 300; }
-.cine-m .cine-oro { background: linear-gradient(100deg, #B48A28 0%, #D4AF37 30%, #FBE7A6 52%, #D4AF37 72%, #B48A28 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .2em; margin-bottom: -.2em; }
-.cine-grande { font-size: 2.35em; }
-.cine-chico { font-size: .8em; }
+.cine-l { display: block; width: max-content; will-change: transform; }
+.cine-fina { font-weight: 500; font-size: .72em; letter-spacing: -.01em; }
+.cine-fina img { display: inline-block; height: .8em; width: auto; margin-right: .45em; vertical-align: -.06em; border-radius: .1em; }
+.cine-oro { background: linear-gradient(100deg, #B48A28 0%, #D4AF37 30%, #FBE7A6 52%, #D4AF37 72%, #B48A28 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .2em; margin-bottom: -.2em; }
+.cine-rot-a { left: 0; right: 0; top: 46cqh; align-items: center; }
+.cine-rot-a .cine-m { margin-bottom: .04em; }
+.cine-rot-b { left: 6cqw; top: 30cqh; font-size: 5cqw; }
+.cine-rot-c { left: 50cqw; top: 30cqh; }
+.cine-rot-c .cine-m:first-child { font-size: 1.2em; }
+.cine-rot-d { left: 50cqw; top: 13cqh; font-size: 4.3cqw; }
+.cine-rot-e { left: 43cqw; top: 14cqh; }
+.cine-rot-f { left: 6cqw; top: 10cqh; font-size: 4.4cqw; }
+.cine-pasos { display: grid; gap: 3cqh; margin-top: 5cqh; font-size: .6em; white-space: nowrap; font-weight: 700; letter-spacing: -.01em; }
+.cine-paso { display: flex; align-items: center; gap: .6em; }
+.cine-paso b { display: grid; place-items: center; flex: none; width: 1.75em; height: 1.75em; border-radius: 50%; background: linear-gradient(135deg, #B48A28, #F1D27A 55%, #C9A13B); color: #1A1A1A; }
+.cine-duo { position: absolute; inset: 7cqh 4cqw 17cqh; display: grid; grid-template-columns: 1fr 1fr; }
+.cine-duo > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; line-height: 1.1; letter-spacing: -.02em; }
+.cine-duo img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; margin-bottom: 2.5cqh; }
+.cine-duo b { font-size: 5cqw; font-weight: 800; }
+.cine-duo i { font-size: 3.4cqw; font-style: normal; font-weight: 500; }
 .cine-destello { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 50%, #FFF6DA 0%, #F1D27A 28%, #D4AF37 58%, #8A6A1C 100%); }
 .cine-sub { position: absolute; left: 50%; bottom: 5cqh; transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0; text-align: center; font-size: clamp(11px, 2.35cqw, 26px); font-weight: 500; line-height: 1.35; opacity: 0; transition: opacity .16s; text-wrap: balance; }
 .cine-sub.is-on { opacity: 1; }
 .cine-sub span { padding: .28em .8em; border-radius: 999px; background: rgba(10,10,10,.62); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.cine-capa.is-vertical .cine-tipo-a { padding-left: 8cqw; font-size: 12.6cqw; }
-.cine-capa.is-vertical .cine-tipo-b { font-size: 12cqw; }
+.cine-capa.is-vertical .cine-rot { left: 0; right: 0; align-items: center; text-align: center; font-size: 8.4cqw; }
+.cine-capa.is-vertical .cine-rot-a { top: 47cqh; font-size: 7.4cqw; }
+.cine-capa.is-vertical .cine-rot-b, .cine-capa.is-vertical .cine-rot-f { top: 13cqh; }
+.cine-capa.is-vertical .cine-rot-c { top: 56cqh; }
+.cine-capa.is-vertical .cine-rot-d, .cine-capa.is-vertical .cine-rot-e { top: 11cqh; }
+.cine-capa.is-vertical .cine-rot-d { top: 9.5cqh; }
+.cine-capa.is-vertical .cine-pasos { position: absolute; top: 53cqh; justify-items: start; gap: 1.6cqh; margin: 0; width: max-content; font-size: .62em; }
+.cine-capa.is-vertical .cine-duo { grid-template: 1fr 1fr / 1fr; gap: 3cqh; inset: 11cqh 6cqw 14cqh; }
+.cine-capa.is-vertical .cine-duo b { font-size: 9cqw; }
+.cine-capa.is-vertical .cine-duo i { font-size: 6cqw; }
 .cine-capa.is-vertical .cine-sub { font-size: clamp(13px, 3.9cqw, 24px); }
 .cine-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
 .cine-btn { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.75rem; padding: .6rem 1.15rem; border-radius: 999px; border: 1.5px solid #D4AF37; background: #0A0A0A; color: #FAF6EC; font-size: .88rem; font-weight: 700; transition: background .2s, color .2s; }

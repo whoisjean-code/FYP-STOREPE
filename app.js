@@ -743,10 +743,10 @@
   }
 
   /* ---------------------------------------------------------------
-     Cine del inicio · animación 3D de 14 s (assets/cine/cine.js)
+     Cine del inicio · animación 3D de 36 s (assets/cine/cine.js)
      Se ve sola y sin sonido en el recuadro; "Reproducir con audio" la abre a pantalla completa con la voz
      --------------------------------------------------------------- */
-  const CINE_V = '20261222a'; // cambiarla cada vez que se reconstruya cine.js o voz.mp3
+  const CINE_V = '20261222b'; // cambiarla cada vez que se reconstruya cine.js o voz.mp3
   function initCine() {
     const caja = $('#cine'), pantalla = $('#cinePantalla'), mandos = $('#cineMandos');
     const datos = navigator.connection || {};
@@ -795,7 +795,7 @@
       caja.classList.remove('is-full'); document.documentElement.classList.remove('cine-abierto');
       ['role', 'aria-modal', 'aria-label'].forEach((x) => caja.removeAttribute(x));
       cta.hidden = true; btnPausa.hidden = false; btnAudio.hidden = false; btnAudio.querySelector('span').textContent = 'Reproducir con audio';
-      detenido = true; cine.irA(14); parar(); cine.medir(); btnAudio.focus({ preventScroll: true });
+      detenido = true; cine.irA(cine.duracion); parar(); cine.medir(); btnAudio.focus({ preventScroll: true });
     }
     btnAudio.addEventListener('click', () => {
       clearTimeout(espera); espera = 0; cta.hidden = true;
