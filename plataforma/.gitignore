@@ -14,6 +14,7 @@ lib/plantillas.generado.ts
 public/styles.css
 public/tailwind.css
 public/app.js
+public/callout-deck.js
 public/cookies.js
 public/favicon.ico
 public/site.webmanifest

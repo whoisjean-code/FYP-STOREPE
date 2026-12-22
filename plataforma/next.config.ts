@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
       { source: "/media/:ruta*", headers: cache("public, max-age=604800, stale-while-revalidate=2592000") },
       { source: "/assets/fonts/:ruta*", headers: cache("public, max-age=31536000, immutable") },
       {
-        source: "/:archivo(styles.css|tailwind.css|app.js|cookies.js|ubigeo-peru.js)",
+        source: "/:archivo(styles.css|tailwind.css|app.js|callout-deck.js|cookies.js|ubigeo-peru.js)",
         has: [{ type: "query", key: "v" }],
         headers: cache("public, max-age=31536000, immutable"),
       },
