@@ -17,28 +17,28 @@
   const FLAVORS = [
     {
       id: 'mango', teaShort: 'Té verde', short: 'Tropical y cítrico.', name: 'Mango Maracuyá', full: 'Mango, Maracuyá y Té Verde', en: 'Mango Passion Fruit Green Tea',
-      sku: 'C-A14004', color: '#F97316', can: 'Lata naranja', img: 'assets/img/lata-mango.png', box: 'assets/img/caja-mango.png',
+      sku: 'C-A14004', color: '#F97316', can: 'Lata naranja', img: 'assets/img/lata-mango.webp', box: 'assets/img/caja-mango.png',
       tea: 'Auténtico Té Verde (notas suaves)',
       desc: 'Combina la frescura suave del té verde con el dulzor tropical del mango y el toque cítrico del maracuyá, acompañado de perlas explosivas de jugo.',
       fruit: 'Mango dulce tropical + toque cítrico de maracuyá con perlas explosivas de jugo (popping boba). Saborizado artificialmente.'
     },
     {
       id: 'fresa', teaShort: 'Té Oolong', short: 'Dulce y exótica.', name: 'Fresa Pitahaya', full: 'Fresa, Fruta del Dragón y Té Oolong', en: 'Strawberry Dragon Fruit Oolong Tea',
-      sku: 'C-A14001', color: '#E11D48', can: 'Lata roja', img: 'assets/img/lata-fresa.png', box: 'assets/img/caja-fresa.png',
+      sku: 'C-A14001', color: '#E11D48', can: 'Lata roja', img: 'assets/img/lata-fresa.webp', box: 'assets/img/caja-fresa.png',
       tea: 'Té Oolong Premium (aromático)',
       desc: 'Fusiona la elegancia del té Oolong con la dulzura fresca de la fresa y el toque exótico de la pitahaya (fruta del dragón) con perlas explosivas.',
       fruit: 'Fresa fresca (rica en vitamina C y antioxidantes) + fruta del dragón / pitahaya (fuente de fibra y antioxidantes) con perlas de jugo.'
     },
     {
       id: 'durazno', teaShort: 'Té Oolong', short: 'Dulce, jugoso y floral.', name: 'Durazno', full: 'Durazno y Té Oolong', en: 'Peach Oolong Tea',
-      sku: 'C-A14003', color: '#16A34A', can: 'Lata verde', img: 'assets/img/lata-durazno.png', box: 'assets/img/caja-durazno.png',
+      sku: 'C-A14003', color: '#16A34A', can: 'Lata verde', img: 'assets/img/lata-durazno.webp', box: 'assets/img/caja-durazno.png',
       tea: 'Té Oolong Premium (floral y suave)',
       desc: 'Equilibra la elegancia floral del té Oolong con el sabor dulce, jugoso y delicado del durazno y sus perlas explosivas de jugo frutal.',
       fruit: 'Durazno dulce, jugoso y delicadamente aromático equilibrado con té Oolong y esferas rellenas de jugo frutal.'
     },
     {
       id: 'lychee', teaShort: 'Té Oolong', short: 'Floral y refrescante.', name: 'Lychee', full: 'Lychee (Lichi) y Té Oolong', en: 'Lychee Oolong Tea',
-      sku: 'C-A14002', color: '#0284C7', can: 'Lata azul', img: 'assets/img/lata-lychee.png', box: 'assets/img/caja-lychee.png',
+      sku: 'C-A14002', color: '#0284C7', can: 'Lata azul', img: 'assets/img/lata-lychee.webp', box: 'assets/img/caja-lychee.png',
       tea: 'Té Oolong Premium (suave y ligero)',
       desc: 'Une la suavidad aromática del té Oolong con el dulce sabor tropical y floral del lichi, creando una experiencia refrescante en cada sorbo.',
       fruit: 'Lichi dulce, floral y refrescante complementado con la elegancia del té Oolong y perlas explosivas de jugo.'
@@ -67,7 +67,7 @@
   const HQ = {
     type: 'hq', label: 'Sede central y almacén',
     dep: 'Junín', prov: 'Huancayo', dist: 'El Tambo',
-    name: 'FYP CORP', line1: 'C. Moquegua N° 1779, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.webp',
+    name: 'FYP CORP', line1: 'C. Moquegua 1779, Huancayo 12006', logo: 'assets/img/logo-fyp-tienda.webp',
     maps: 'https://maps.app.goo.gl/jieFYZu4Acr7XJaBA'
   };
   /* Aliados: se editan en aliados.js (window.FYP_ALIADOS). */
@@ -98,7 +98,7 @@
         { texto: 'Hacer pedido por WhatsApp', wa: 'b2c' }],
       ['¿Cómo me convierto en punto de venta?', 'Si tienes una bodega, minimarket, cafetería, restobar o tienda temática en Junín, puedes sumarte como punto de venta oficial desde 1 caja cerrada (24 unidades a S/ 144.00) o con nuestro Pack Distribuidor (4 cajas a S/ 480.00). Te brindamos excelente margen de rentabilidad (precio sugerido al público desde S/ 8.00), facturación electrónica, difusión gratuita en nuestras redes sociales (@fypstorepe) y directorio web, además del préstamo de exhibidor Roll Screen y volantes promocionales.',
         { texto: 'Solicitar afiliación B2B', href: '#registro' }],
-      ['¿Dónde puedo comprar una lata helada al paso?', 'Puedes adquirir tus bebidas POPPING JACKY listas para tomar en nuestra sede operativa en El Tambo – Huancayo o en cualquiera de los minimarkets, cafeterías y locales aliados registrados en nuestro directorio oficial de puntos de venta en Huancayo y provincias de Junín.',
+      ['¿Dónde puedo comprar una lata helada al paso?', 'Puedes adquirir tus bebidas POPPING JACKY listas para tomar en nuestra sede de C. Moquegua 1779, Huancayo, o en cualquiera de los minimarkets, cafeterías y locales aliados registrados en nuestro directorio oficial de puntos de venta en Huancayo y provincias de Junín.',
         { texto: 'Ver puntos de venta oficiales', href: '#puntos-venta' }],
       ['¿Puedo pedir cajas surtidas con los 4 sabores?', 'Sí. En compras desde 4 unidades (Pack Degustación) puedes combinar los sabores a tu elección. Si adquieres cajas mayoristas (24 unidades), también podemos armar cajas mixtas con los 4 sabores sujetos a disponibilidad de stock para que pruebes cuál tiene mayor rotación en tu local.',
         { texto: 'Consultar stock por sabor', wa: 'stock' }]
@@ -574,9 +574,9 @@
     const pe = COUNTRIES.findIndex((c) => c[0] === 'pe');
     idx.splice(idx.indexOf(pe), 1); idx.unshift(pe);
     // Bandera 3D: una sola imagen con grosor, pliegues de tela y brillo
-    card.innerHTML = '<img class="f3-img" alt="" /><span class="f3-folds"></span><span class="f3-gloss"></span><span class="f3-edge"></span>';
+    if (!card.querySelector('.f3-img')) card.innerHTML = '<img class="f3-img" alt="" /><span class="f3-folds"></span><span class="f3-gloss"></span><span class="f3-edge"></span>';
     const img = card.querySelector('.f3-img');
-    const setFlag = (k) => { img.src = src(k); stage.setAttribute('aria-label', `Bandera de ${COUNTRIES[k][1]}`); };
+    const setFlag = (k) => { if (img.getAttribute('src') !== src(k)) img.src = src(k); stage.setAttribute('aria-label', `Bandera de ${COUNTRIES[k][1]}`); };
     let i = 0;
     setFlag(idx[0]);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -686,7 +686,7 @@
         <div class="pj-flavor-top">
           ${SPLASH}
           <span class="pj-flavor-new">¡NUEVO!</span>
-          <img src="${f.img}" alt="Lata POPPING JACKY ${esc(f.full)} 240 ml" loading="lazy" data-flavor="${f.id}" />
+          <img src="${f.img}" alt="Lata POPPING JACKY ${esc(f.full)} 240 ml" width="214" height="560" loading="lazy" decoding="async" data-flavor="${f.id}" />
         </div>
         <div class="pj-flavor-body">
           <span class="pj-flavor-tea">${esc(f.teaShort)}</span>
@@ -771,7 +771,7 @@
       $('#calcRows').innerHTML = ROWS.map((r) => `
         <div class="calc-row" style="--c:${r.color}">
           <div class="calc-flavor">
-            ${r.img ? `<img src="${r.img}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;dot&quot;></span>'" />` : '<span class="dot">🎨</span>'}
+            ${r.img ? `<img src="${r.img}" alt="" width="214" height="560" loading="lazy" onerror="this.outerHTML='<span class=&quot;dot&quot;></span>'" />` : '<span class="dot">🎨</span>'}
             <div><strong>${esc(r.name)}</strong><small>${r.canBuyUnits ? 'Lata 240 ml' : 'Mix de los 4 sabores · 24 latas'}</small></div>
           </div>
           <div class="calc-steppers">
@@ -849,7 +849,7 @@
         if (t.packs) lines.push(`<li class="sum-line text-mango"><span>Pack Distribuidor (4 cajas) × ${t.packs}</span><span>${soles(t.packs * PRICE.pack)}</span></li>`);
         if (t.looseBoxes) lines.push(`<li class="sum-line text-electric"><span>Caja cerrada x 24 × ${t.looseBoxes}</span><span>${soles(t.looseBoxes * PRICE.box)}</span></li>`);
       }
-      $('#calcSummary').innerHTML = lines.length ? lines.join('') : '<li class="text-neutral-400">Agrega latas o cajas para ver tu total.</li>';
+      $('#calcSummary').innerHTML = lines.length ? lines.join('') : '<li class="text-neutral-500">Agrega latas o cajas para ver tu total.</li>';
       $('#calcCans').textContent = t.cans;
       // Barra fija del celular: resumen corto mientras eliges sabores
       const barra = $('#calcBarra');
@@ -886,6 +886,7 @@
       if (!fe.distrito.value) return fail('Selecciona el distrito de entrega.', fe.distrito);
       if (!fe.direccion.value.trim()) return fail('Indica la dirección exacta de entrega (o la agencia de destino).', fe.direccion);
       if (fe.comprobante.value === 'Factura' && !/^(10|15|17|20)\d{9}$/.test(fe.ruc.value)) return fail('Ingresa un RUC válido de 11 dígitos para la factura.', fe.ruc);
+      if (fe.acepta && !fe.acepta.checked) return fail('Acepta la Política de Privacidad para enviar tu pedido.', fe.acepta);
 
       const zonaTxt = [fe.distrito.value, fe.provincia.value, fe.departamento.value].join(', ');
       const items = [];
@@ -937,7 +938,7 @@
     if (p.type === 'hq') return `
       <article class="pv pv-hq">
         <div class="pv-head">
-          <div class="pv-logo pv-logo-dark"><img src="${esc(p.logo)}" alt="Logo de FYP CORP" loading="lazy"></div>
+          <div class="pv-logo pv-logo-dark"><img src="${esc(p.logo)}" alt="Logo de FYP CORP" width="520" height="448" loading="lazy"></div>
           <div class="pv-id">
             <span class="pv-badge pv-badge-dark">★ ${esc(p.label)}</span>
             <h3>${esc(p.name)}</h3>
@@ -1219,6 +1220,26 @@
   /* ---------------------------------------------------------------
      Formulario B2B
      --------------------------------------------------------------- */
+  /* Cloudflare Turnstile (opcional): se activa al poner TURNSTILE_SITE_KEY y
+     TURNSTILE_SECRET_KEY en Vercel. El script se pide recién al acercarse al formulario */
+  function initTurnstile(f) {
+    const clave = (window.FYP_CONFIG || {}).turnstile;
+    const caja = $('[data-turnstile]', f);
+    if (!clave || !caja) return;
+    const cargar = () => {
+      caja.className = 'cf-turnstile';
+      caja.dataset.sitekey = clave;
+      caja.dataset.language = 'es';
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      s.async = true;
+      document.head.appendChild(s);
+    };
+    if (!('IntersectionObserver' in window)) { cargar(); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); cargar(); } }, { rootMargin: '600px 0px' });
+    io.observe(f);
+  }
+
   function initB2B() {
     const f = $('#b2bForm');
     if (!f) return;
@@ -1236,6 +1257,7 @@
     resetUbi();
     sD.addEventListener('change', () => { fillSel(sP, 'Selecciona', sD.value ? sortEs(Object.keys(U[sD.value] || {})) : []); fillSel(sT, 'Selecciona', []); });
     sP.addEventListener('change', () => { fillSel(sT, 'Selecciona', sD.value && sP.value ? sortEs((U[sD.value] || {})[sP.value] || []) : []); });
+    initTurnstile(f);
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       const el = f.elements;
@@ -1249,6 +1271,7 @@
       if (el.ruc) ok = setErr(el.ruc, ruc && !/^(10|20)\d{9}$/.test(ruc) ? 'El RUC tiene 11 dígitos y empieza con 10 o 20.' : '') && ok;
       if (el.contacto) ok = setErr(el.contacto, el.contacto.value.trim().length < 2 ? 'Escribe el nombre de la persona de contacto.' : '') && ok;
       ok = setErr(el.whatsapp, !PHONE_RE.test(el.whatsapp.value) ? 'Ingresa un celular de 9 dígitos que empiece con 9.' : '') && ok;
+      ok = setErr(el.acepta, !el.acepta.checked ? 'Acepta la Política de Privacidad para enviar tu solicitud.' : '') && ok;
       if (!ok) { f.querySelector('.is-invalid').focus(); return; }
       const msg = [
         'Hola FYP CORP, quiero registrar mi negocio (registro de negocios web):',
@@ -1268,10 +1291,13 @@
             negocio: el.negocio.value.trim(), rubro: el.rubro.value, ruc,
             departamento: el.departamento.value, provincia: el.provincia.value, distrito: el.distrito.value,
             contacto: el.contacto ? el.contacto.value.trim() : '', whatsapp: el.whatsapp.value,
-            interes: el.interes.value, sitio: el.sitio ? el.sitio.value : ''
+            interes: el.interes.value, sitio: el.sitio ? el.sitio.value : '',
+            acepta: el.acepta.checked, ms: Math.round(performance.now()),
+            turnstile: el['cf-turnstile-response'] ? el['cf-turnstile-response'].value : ''
           })
         }).catch(() => {});
       } catch (err) { /* sin conexión: queda el WhatsApp */ }
+      if (window.FYPCookies) window.FYPCookies.evento('registro_negocio', { tipo: el.interes.value });
       const ok2 = $('#b2bOk');
       ok2.innerHTML = '<strong>¡Gracias por registrar tu negocio en FYP CORP!</strong> Hemos recibido tus datos correctamente. Un asesor comercial se comunicará a tu WhatsApp dentro de nuestro horario de atención (Lun–Vie 9:00 a. m. – 10:00 p. m. / Sáb 9:00 a. m. – 6:00 p. m.) para atender tu solicitud.' +
         `<br><a class="mt-2 inline-block font-bold underline" href="${waLink(msg)}" target="_blank" rel="noopener">Si WhatsApp no se abrió, toca aquí para enviar tu registro →</a>`;
@@ -1279,6 +1305,7 @@
       window.open(waLink(msg), '_blank', 'noopener');
       f.reset();
       resetUbi();
+      if (window.turnstile) window.turnstile.reset();
     });
   }
 
@@ -1431,7 +1458,7 @@
      --------------------------------------------------------------- */
   function initSinPuntoFinal() {
     const INLINE = /^(SPAN|B|STRONG|EM|I|A|SMALL|MARK|SUP|SUB|U|ABBR|TIME|Q|CITE)$/;
-    const SALTAR = 'script,style,textarea,noscript,code,pre,[data-con-punto],#modalReclamos,#modalTerminos,#modalPrivacidad';
+    const SALTAR = 'script,style,textarea,noscript,code,pre,[data-con-punto],#modalReclamos';
     const ABREV = /(?:\b[ap]\.\s?m|\betc|\baprox|\bej|\bSr|\bSra|\bDr|\bAv|\bJr|\bInc|\bLtd|\bCo|\bS\.A\.C|\bE\.I\.R\.L|\.\.)\.$/i;
     // Un hermano que sigue cuenta como "más texto" solo si va en la misma línea (inline);
     // un botón o enlace en bloque (CTA) ya no es parte de la frase.
@@ -1609,7 +1636,8 @@
     });
     const porCodigo = Object.fromEntries(todos.map((l) => [l.code, l]));
 
-    let actual = leerCookie();
+    // Sin permiso para el traductor (aviso de cookies) la página se queda en español
+    let actual = !window.FYPCookies || window.FYPCookies.permite('preferencias') ? leerCookie() : 'es';
     const etiqueta = btn.querySelector('.lang-code');
     const pintarBoton = () => {
       if (etiqueta) etiqueta.textContent = actual.split('-')[0].toUpperCase().slice(0, 3);
@@ -1692,6 +1720,8 @@
       actual = lang;
       pintarBoton();
       if (lang === 'es') { ponerCookie(''); if (antes !== 'es') location.reload(); return; }
+      // Elegir un idioma es pedir el traductor de Google: se guarda ese permiso
+      if (window.FYPCookies) window.FYPCookies.conceder('preferencias');
       ponerCookie(lang);
       document.documentElement.classList.add('lang-cargando');
       cargarGoogle().then((combo) => {
@@ -1788,6 +1818,7 @@
       : (el.closest('section[id]') || {}).id || 'otra';
     const enviar = (seccion, tipo) => {
       const datos = JSON.stringify({ pagina, seccion, tipo: tipo || 'general' });
+      if (window.FYPCookies) window.FYPCookies.evento('clic_whatsapp', { pagina, seccion, tipo: tipo || 'general' });
       try { navigator.sendBeacon('/api/clic-wa', new Blob([datos], { type: 'application/json' })); } catch (_) { /* sin medición */ }
     };
     let ultimo = 'otra';
@@ -1821,8 +1852,11 @@
     initB2B();
     initLibro();
     // Abrir el Libro directamente con #libro-de-reclamaciones (enlace exigido en el footer)
-    const HASH_MODALS = { '#libro-de-reclamaciones': 'modalReclamos', '#terminos': 'modalTerminos', '#privacidad': 'modalPrivacidad' };
+    const HASH_MODALS = { '#libro-de-reclamaciones': 'modalReclamos' };
+    // Enlaces antiguos a las ventanas de términos y privacidad: ahora son páginas
+    const HASH_PAGINAS = { '#terminos': 'terminos.html', '#privacidad': 'politica-privacidad.html' };
     const openFromHash = () => {
+      if (HASH_PAGINAS[location.hash]) { location.replace(HASH_PAGINAS[location.hash]); return; }
       const d = document.getElementById(HASH_MODALS[location.hash] || '');
       if (d && !d.open) d.showModal();
     };

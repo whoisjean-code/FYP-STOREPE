@@ -128,6 +128,22 @@ Los 4 gastos de ejemplo (publicidad, boleta electrónica, roll screen, volantes)
 - El correo de "restablecer contraseña" lleva a `/restablecer-clave`. Agrega esa URL en Supabase →
   Authentication → URL Configuration → **Redirect URLs** (p. ej. `https://www.fypstore.online/restablecer-clave`).
 
+## Web pública: cookies, analítica y antispam
+
+La web (HTML/CSS/JS de la raíz) se copia en cada build con `scripts/copiar-assets.mjs`, que además pone la versión
+(`?v=`) de los CSS y JS según su contenido. Variables opcionales en Vercel; tras cambiarlas hay que **volver a desplegar**:
+
+| Variable | Para qué | Si falta |
+| --- | --- | --- |
+| `GA_MEASUREMENT_ID` | ID de Google Analytics 4 (`G-…`). Solo carga si el visitante acepta las cookies de analítica | No se mide nada |
+| `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile en el formulario de negocios. Van las dos | Quedan el honeypot, el tiempo mínimo y el límite de envíos |
+
+- `cookies.js` guarda la elección 12 meses. Google Analytics depende de *analítica* y el traductor de Google de *preferencias*.
+  Un servicio externo nuevo va detrás de `cookies.js`, en la CSP (`lib/seguridad/cabeceras.ts`) y en `politica-cookies.html`.
+- Textos legales: `aviso-legal.html`, `politica-privacidad.html`, `politica-cookies.html` y `terminos.html`.
+- Si agregas clases de Tailwind, recompila en la raíz:
+  `npx tailwindcss@3 -i ./tailwind.input.css -o ./tailwind.css --minify`.
+
 ## IA gratuita y automatización
 
 El panel trae un **Asistente FYP** (botón dorado abajo a la derecha o `Ctrl + J`), un buscador rápido

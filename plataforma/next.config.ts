@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import { cabecerasPanel, cabecerasSeguridad } from "./lib/seguridad/cabeceras";
 
+const cache = (valor: string) => [{ key: "Cache-Control", value: valor }];
+
 const nextConfig: NextConfig = {
   images: { unoptimized: true },
   poweredByHeader: false,
@@ -13,6 +15,16 @@ const nextConfig: NextConfig = {
     });
     return [
       { source: "/:ruta*", headers: seguridad },
+      // Caché: fuentes 1 año; imágenes y videos 7 días (se pueden reemplazar con el mismo nombre);
+      // CSS y JS 1 año solo cuando llevan ?v= (la huella que pone copiar-assets.mjs).
+      { source: "/assets/:ruta*", headers: cache("public, max-age=604800, stale-while-revalidate=2592000") },
+      { source: "/media/:ruta*", headers: cache("public, max-age=604800, stale-while-revalidate=2592000") },
+      { source: "/assets/fonts/:ruta*", headers: cache("public, max-age=31536000, immutable") },
+      {
+        source: "/:archivo(styles.css|tailwind.css|app.js|cookies.js|ubigeo-peru.js)",
+        has: [{ type: "query", key: "v" }],
+        headers: cache("public, max-age=31536000, immutable"),
+      },
       { source: "/admin/:ruta*", headers: cabecerasPanel },
       { source: "/api/:ruta*", headers: cabecerasPanel },
     ];

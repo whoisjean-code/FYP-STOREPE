@@ -7,8 +7,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: '#1A1A1A', navy: '#141414', electric: '#9C7A23', cream: '#FAF6EC',
-        gold: { DEFAULT: '#D4AF37', light: '#F1D27A', dark: '#9C7A23' },
+        ink: '#1A1A1A', navy: '#141414', electric: '#856719', cream: '#FAF6EC',
+        gold: { DEFAULT: '#D4AF37', light: '#F1D27A', dark: '#856719' },
         mango: '#F97316', fresa: '#E11D48', durazno: '#16A34A', lychee: '#0284C7'
       },
       fontFamily: {

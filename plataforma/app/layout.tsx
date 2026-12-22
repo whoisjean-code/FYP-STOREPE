@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: { default: "FYP CORP · POPPING JACKY en Huancayo", template: "%s · FYP CORP" },
   description:
     "Bebidas importadas de Taiwán POPPING JACKY con perlas explosivas. Distribución en El Tambo, Huancayo y Junín. Pide por WhatsApp.",
-  icons: { icon: "/media/img/logo-fyp-icono.png" },
+  icons: { icon: ["/favicon.ico", "/media/img/favicon/favicon-32.png"], apple: "/media/img/favicon/apple-touch-icon.png" },
   openGraph: {
     title: "FYP CORP · POPPING JACKY",
     description: "Bebidas importadas de Taiwán con perlas explosivas. Pide por WhatsApp.",
