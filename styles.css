@@ -2187,7 +2187,7 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .site-pj #calcSaving { color: #9A4A08; }
 
 /* ---------------------------------------------------------------
-   Cine del inicio · animación 3D de 36 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
+   Cine del inicio · animación 3D de 44 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
    --------------------------------------------------------------- */
 /* Celular: título, animación y botón de WhatsApp. Laptop: texto y botón a la izquierda, animación a la derecha */
 .hero-orden { display: grid; gap: 1.5rem; }
@@ -2202,7 +2202,7 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine-lienzo { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; animation: cineEntra .6s ease-out; }
 @keyframes cineEntra { from { opacity: 0; } }
 .cine-capa { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: #FAF6EC; font-family: "Plus Jakarta Sans", Arial, sans-serif; }
-.cine-rot { position: absolute; display: flex; flex-direction: column; line-height: 1.06; letter-spacing: -.025em; font-size: 5.6cqw; font-weight: 800; }
+.cine-rot { position: absolute; display: flex; flex-direction: column; line-height: 1.06; letter-spacing: -.025em; font-size: min(5.6cqw, 9.6cqh); font-weight: 800; }
 .cine-m { display: block; overflow: hidden; padding: .06em .08em .2em; margin: -.06em -.08em -.14em; }
 .cine-l { display: block; width: max-content; will-change: transform; }
 .cine-fina { font-weight: 500; font-size: .72em; letter-spacing: -.01em; }
@@ -2210,12 +2210,13 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine-oro { background: linear-gradient(100deg, #B48A28 0%, #D4AF37 30%, #FBE7A6 52%, #D4AF37 72%, #B48A28 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .2em; margin-bottom: -.2em; }
 .cine-rot-a { left: 0; right: 0; top: 46cqh; align-items: center; }
 .cine-rot-a .cine-m { margin-bottom: .04em; }
-.cine-rot-b { left: 6cqw; top: 30cqh; font-size: 5cqw; }
-.cine-rot-c { left: 50cqw; top: 30cqh; }
+.cine-rot-b { left: 6cqw; top: 30cqh; font-size: min(4.6cqw, 8.2cqh); }
+.cine-rot-c { left: 53cqw; top: 26cqh; font-size: min(4.7cqw, 8.4cqh); }
+.cine-rot-c .cine-m:last-child { margin-top: .35em; }
 .cine-rot-c .cine-m:first-child { font-size: 1.2em; }
-.cine-rot-d { left: 50cqw; top: 13cqh; font-size: 4.3cqw; }
+.cine-rot-d { left: 50cqw; top: 12cqh; font-size: min(4.3cqw, 7.7cqh); }
 .cine-rot-e { left: 43cqw; top: 14cqh; }
-.cine-rot-f { left: 6cqw; top: 10cqh; font-size: 4.4cqw; }
+.cine-rot-f { left: 6cqw; top: 10cqh; font-size: min(4.4cqw, 7.9cqh); }
 .cine-pasos { display: grid; gap: 3cqh; margin-top: 5cqh; font-size: .6em; white-space: nowrap; font-weight: 700; letter-spacing: -.01em; }
 .cine-paso { display: flex; align-items: center; gap: .6em; }
 .cine-paso b { display: grid; place-items: center; flex: none; width: 1.75em; height: 1.75em; border-radius: 50%; background: linear-gradient(135deg, #B48A28, #F1D27A 55%, #C9A13B); color: #1A1A1A; }
@@ -2228,16 +2229,15 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine-sub { position: absolute; left: 50%; bottom: 5cqh; transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0; text-align: center; font-size: clamp(11px, 2.35cqw, 26px); font-weight: 500; line-height: 1.35; opacity: 0; transition: opacity .16s; text-wrap: balance; }
 .cine-sub.is-on { opacity: 1; }
 .cine-sub span { padding: .28em .8em; border-radius: 999px; background: rgba(10,10,10,.62); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.cine-capa.is-vertical .cine-rot { left: 0; right: 0; align-items: center; text-align: center; font-size: 8.4cqw; }
-.cine-capa.is-vertical .cine-rot-a { top: 47cqh; font-size: 7.4cqw; }
-.cine-capa.is-vertical .cine-rot-b, .cine-capa.is-vertical .cine-rot-f { top: 13cqh; }
-.cine-capa.is-vertical .cine-rot-c { top: 56cqh; }
-.cine-capa.is-vertical .cine-rot-d, .cine-capa.is-vertical .cine-rot-e { top: 11cqh; }
-.cine-capa.is-vertical .cine-rot-d { top: 9.5cqh; }
-.cine-capa.is-vertical .cine-pasos { position: absolute; top: 53cqh; justify-items: start; gap: 1.6cqh; margin: 0; width: max-content; font-size: .62em; }
-.cine-capa.is-vertical .cine-duo { grid-template: 1fr 1fr / 1fr; gap: 3cqh; inset: 11cqh 6cqw 14cqh; }
-.cine-capa.is-vertical .cine-duo b { font-size: 9cqw; }
-.cine-capa.is-vertical .cine-duo i { font-size: 6cqw; }
+/* En vertical cada texto tiene su franja (las mismas de cine.js): título arriba, imagen al medio, detalle debajo y subtítulo al pie */
+.cine-capa.is-vertical { --alto: max(11cqh, calc(env(safe-area-inset-top) + 4.4rem)); --t: min(8cqw, 5.2cqh); }
+.cine-capa.is-vertical .cine-rot { left: 0; right: 0; top: var(--alto); align-items: center; text-align: center; font-size: var(--t); }
+.cine-capa.is-vertical .cine-rot-a { top: 49cqh; font-size: min(7.4cqw, 5cqh); }
+.cine-capa.is-vertical .cine-rot-c { top: 60cqh; font-size: min(7.4cqw, 4.4cqh); }
+.cine-capa.is-vertical .cine-pasos { position: absolute; top: calc(65cqh - var(--alto)); justify-items: start; gap: 1.3cqh; margin: 0; width: max-content; font-size: min(5.2cqw, 3cqh); }
+.cine-capa.is-vertical .cine-duo { grid-template: 1fr 1fr / 1fr; gap: 3cqh; inset: var(--alto) 6cqw 14cqh; }
+.cine-capa.is-vertical .cine-duo b { font-size: var(--t); }
+.cine-capa.is-vertical .cine-duo i { font-size: min(5.6cqw, 3.6cqh); }
 .cine-capa.is-vertical .cine-sub { font-size: clamp(13px, 3.9cqw, 24px); }
 .cine-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
 .cine-btn { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.75rem; padding: .6rem 1.15rem; border-radius: 999px; border: 1.5px solid #D4AF37; background: #0A0A0A; color: #FAF6EC; font-size: .88rem; font-weight: 700; transition: background .2s, color .2s; }

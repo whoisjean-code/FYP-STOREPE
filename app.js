@@ -743,10 +743,10 @@
   }
 
   /* ---------------------------------------------------------------
-     Cine del inicio · animación 3D de 36 s (assets/cine/cine.js)
+     Cine del inicio · animación 3D de 44 s (assets/cine/cine.js)
      Se ve sola y sin sonido en el recuadro; "Reproducir con audio" la abre a pantalla completa con la voz
      --------------------------------------------------------------- */
-  const CINE_V = '20261222b'; // cambiarla cada vez que se reconstruya cine.js o voz.mp3
+  const CINE_V = '20261222c'; // cambiarla cada vez que se reconstruya cine.js o voz.mp3
   function initCine() {
     const caja = $('#cine'), pantalla = $('#cinePantalla'), mandos = $('#cineMandos');
     const datos = navigator.connection || {};
