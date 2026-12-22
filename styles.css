@@ -2163,6 +2163,8 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .legal-volver { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
 .legal-tabla { overflow-x: auto; margin-top: .75rem; }
 .legal table { width: 100%; min-width: 34rem; border-collapse: collapse; }
+.legal-btn { width: auto; padding: .7rem 1.4rem; font-size: .85rem; letter-spacing: .04em; }
+@media (max-width: 640px) { .legal table { min-width: 0; } .legal th, .legal td { padding: .5rem .4rem; font-size: .78rem; overflow-wrap: anywhere; } }
 .legal th, .legal td { padding: .6rem .7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: .9rem; }
 .legal code { font-size: .85em; }
 .site-pj .pj-price-top::before, .site-pj .pj-warn li::before, .site-pj .pp-x4 { color: #3B1A00; }
