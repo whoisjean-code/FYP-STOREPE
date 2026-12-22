@@ -23,6 +23,12 @@ const TRADUCTOR = [
   "https://www.google.com",
 ];
 
+// Google Analytics 4 (solo se carga si el visitante acepta la analítica: ver cookies.js).
+const ANALITICA_SCRIPT = ["https://www.googletagmanager.com"];
+const ANALITICA_DATOS = ["https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com"];
+// Cloudflare Turnstile (antispam opcional del formulario "Para negocios").
+const TURNSTILE = ["https://challenges.cloudflare.com"];
+
 export function politicaContenido(opciones: { supabaseUrl?: string; desarrollo?: boolean } = {}): string {
   const supabase = origenDe(opciones.supabaseUrl);
   const supabaseWs = supabase ? supabase.replace(/^http/, "ws") : null;
@@ -36,6 +42,8 @@ export function politicaContenido(opciones: { supabaseUrl?: string; desarrollo?:
       "'self'",
       "'unsafe-inline'",
       ...TRADUCTOR,
+      ...ANALITICA_SCRIPT,
+      ...TURNSTILE,
       ...(opciones.desarrollo ? ["'unsafe-eval'"] : []),
     ],
     "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", ...TRADUCTOR],
@@ -43,7 +51,7 @@ export function politicaContenido(opciones: { supabaseUrl?: string; desarrollo?:
     // Fotos y videos: los del bucket de Supabase y enlaces https que se pegan en el panel.
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "media-src": ["'self'", "blob:", "https:"],
-    "connect-src": ["'self'", ...(supabase ? [supabase] : []), ...(supabaseWs ? [supabaseWs] : []), ...TRADUCTOR],
+    "connect-src": ["'self'", ...(supabase ? [supabase] : []), ...(supabaseWs ? [supabaseWs] : []), ...TRADUCTOR, ...ANALITICA_DATOS],
     // Reproductores incrustados y el Libro de Reclamaciones (Google Forms).
     "frame-src": [
       "'self'",
@@ -54,6 +62,7 @@ export function politicaContenido(opciones: { supabaseUrl?: string; desarrollo?:
       "https://docs.google.com",
       "https://translate.google.com",
       "https://translate.googleapis.com",
+      ...TURNSTILE,
     ],
     "worker-src": ["'self'", "blob:"],
     // 'self' y blob: para poder abrir el PDF del resumen de pedido en otra pestaña.

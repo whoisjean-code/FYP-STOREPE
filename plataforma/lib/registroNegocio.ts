@@ -25,5 +25,23 @@ export function validarRegistro(b: Record<string, unknown>): RegistroNegocio | s
   if (!r.departamento || !r.provincia || !r.distrito) return "Falta la ubicación";
   if (r.ruc && !/^(10|20)\d{9}$/.test(r.ruc)) return "RUC no válido";
   if (!/^9\d{8}$/.test(r.whatsapp)) return "WhatsApp no válido";
+  // Ley 29733: sin la casilla de la Política de Privacidad no se guarda nada.
+  if (b.acepta !== true) return "Falta aceptar la Política de Privacidad";
   return r;
+}
+
+/** Una persona tarda más que esto en llenar el formulario; un bot lo manda al instante. */
+export const MS_MINIMO = 3000;
+export const pareceBot = (b: Record<string, unknown>) =>
+  !!texto(b.sitio, 200) || (typeof b.ms === "number" && b.ms < MS_MINIMO);
+
+/** El navegador manda Origin en los POST: si viene de otra web se rechaza. */
+export function mismoOrigen(headers: Headers): boolean {
+  const origen = headers.get("origin");
+  if (!origen) return true;
+  try {
+    return new URL(origen).host === (headers.get("x-forwarded-host") ?? headers.get("host"));
+  } catch {
+    return false;
+  }
 }

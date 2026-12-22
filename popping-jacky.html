@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>POPPING JACKY | Bebida con popping boba · FYP CORP Perú</title>
+  <title>POPPING JACKY en Perú | Té con popping boba · FYP CORP</title>
   <script>document.documentElement.classList.add('js')</script>
-  <meta name="description" content="POPPING JACKY: té con perlas de jugo que explotan en tu boca. 4 sabores en lata de 240 ml, hecho en Taiwán. Distribuidor oficial en Perú: FYP CORP." />
+  <meta name="description" content="Té con perlas de jugo que explotan en tu boca. 4 sabores en lata de 240 ml hechos en Taiwán, desde S/ 8. Arma tu pedido y recíbelo en todo el Perú" />
   <meta name="theme-color" content="#1E7A46" />
   <meta property="og:title" content="POPPING JACKY | Encuentra tu sabor explosivo" />
   <meta property="og:type" content="website" />
@@ -14,14 +14,23 @@
   <meta property="og:url" content="https://www.fypstore.online/popping-jacky.html" />
   <meta property="og:description" content="Té con perlas de jugo que explotan en tu boca. 4 sabores en lata, hecho en Taiwán" />
   <meta property="og:image" content="https://www.fypstore.online/assets/img/hero-latas.jpg" />
+  <meta property="og:image:width" content="700" />
+  <meta property="og:image:height" content="1244" />
+  <meta property="og:image:alt" content="Latas de POPPING JACKY en sus 4 sabores" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href="https://www.fypstore.online/popping-jacky.html" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "POPPING JACKY", "description": "Bebida de té con perlas de jugo (popping boba) en lata de 240 ml, hecha en Taiwán. Sabores mango maracuyá, fresa pitahaya, durazno y lychee", "image": ["https://www.fypstore.online/assets/img/hero-latas.jpg"], "brand": {"@type": "Brand", "name": "POPPING JACKY"}, "countryOfOrigin": "TW", "offers": {"@type": "AggregateOffer", "priceCurrency": "PEN", "lowPrice": "5.00", "highPrice": "8.00", "offerCount": 3, "availability": "https://schema.org/InStock", "seller": {"@id": "https://www.fypstore.online/#empresa", "@type": "Organization", "name": "FYP CORP"}}}</script>
-  <link rel="icon" href="assets/img/logo-fyp-icono.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon/favicon-192.png" />
+  <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <!-- Los IDs salen de Vercel (GA_MEASUREMENT_ID y TURNSTILE_SITE_KEY); los pone scripts/copiar-assets.mjs -->
+  <script>window.FYP_CONFIG = { ga: "", turnstile: "" };</script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- Fuentes propias (assets/fonts): no se pide nada a Google -->
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fredoka.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/nunito.woff2" crossorigin />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
   <link rel="stylesheet" href="styles.css?v=20261221a" />
 </head>
@@ -62,7 +71,7 @@
 </script>
 
 <!-- Botón flotante: volver a FYP CORP -->
-<a href="index.html" class="pj-back" aria-label="Volver a FYP CORP"><span class="arr" aria-hidden="true">←</span><img width="256" height="256" src="assets/img/logo-fyp-icono.webp" alt="" aria-hidden="true" /><span class="txt">Volver a FYP CORP</span></a>
+<a href="/" class="pj-back" aria-label="Volver a FYP CORP"><span class="arr" aria-hidden="true">←</span><img width="256" height="256" src="assets/img/logo-fyp-icono.webp" alt="" aria-hidden="true" /><span class="txt">Volver a FYP CORP</span></a>
 
 <!-- ============ HEADER ============ -->
 <header id="navbar" class="sticky top-0 z-40">
@@ -108,7 +117,7 @@
       <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#donde-comprar">Dónde comprar</a></li>
       <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#redes">Redes</a></li>
       <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="#faq">FAQ</a></li>
-      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="index.html">← FYP CORP</a></li>
+      <li><a class="block rounded-full px-4 py-2 hover:bg-white/10" href="/">← FYP CORP</a></li>
     </ul>
   </div>
 </header>
@@ -118,10 +127,10 @@
 <!-- ============ HERO ============ -->
 <section id="inicio" class="pj-hero">
   <svg class="pj-splash pj-splash-hero" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18c9 0 11 22 20 24s22-14 29-8-6 22 0 29 27 2 29 11-20 15-20 24 18 18 13 26-25 1-31 8 2 28-6 32-18-13-26-13-19 17-27 13 0-25-6-31-27 1-31-7 15-19 13-28-20-13-16-21 25-4 28-12-11-25-4-30 21 6 28 0 1-23 10-26 9 18 17 17 5-27 14-27z"/></svg>
-  <span class="pj-mascot" style="--ring:#2F95C9;--r:-6deg;left:6%;top:14%"><img width="408" height="420" src="assets/img/mascota-lychee.webp" alt="Mascota Lychee" /></span>
-  <span class="pj-mascot m-low" style="--ring:#8DC63F;--r:5deg;left:11%;top:50%;animation-delay:-1.2s"><img width="405" height="420" src="assets/img/mascota-durazno.webp" alt="Mascota Durazno" /></span>
-  <span class="pj-mascot" style="--ring:#E11D48;--r:6deg;right:6%;top:14%;animation-delay:-2.4s"><img width="420" height="400" src="assets/img/mascota-fresa.webp" alt="Mascota Fresa" /></span>
-  <span class="pj-mascot m-low" style="--ring:#F97316;--r:-5deg;right:11%;top:50%;animation-delay:-3.4s"><img width="404" height="420" src="assets/img/mascota-mango.webp" alt="Mascota Mango" /></span>
+  <span class="pj-mascot" style="--ring:#2F95C9;--r:-6deg;left:6%;top:14%"><img fetchpriority="low" width="408" height="420" src="assets/img/mascota-lychee.webp" alt="Mascota Lychee" /></span>
+  <span class="pj-mascot m-low" style="--ring:#8DC63F;--r:5deg;left:11%;top:50%;animation-delay:-1.2s"><img fetchpriority="low" width="405" height="420" src="assets/img/mascota-durazno.webp" alt="Mascota Durazno" /></span>
+  <span class="pj-mascot" style="--ring:#E11D48;--r:6deg;right:6%;top:14%;animation-delay:-2.4s"><img fetchpriority="low" width="420" height="400" src="assets/img/mascota-fresa.webp" alt="Mascota Fresa" /></span>
+  <span class="pj-mascot m-low" style="--ring:#F97316;--r:-5deg;right:11%;top:50%;animation-delay:-3.4s"><img fetchpriority="low" width="404" height="420" src="assets/img/mascota-mango.webp" alt="Mascota Mango" /></span>
 
   <div class="relative mx-auto max-w-7xl px-4 pt-12 text-center sm:px-6 sm:pt-16">
     <p class="pj-kicker">Bebida con popping boba</p>
@@ -129,14 +138,14 @@
     <p class="pj-tagline mt-5">Encuentra tu sabor explosivo</p>
     <p class="mx-auto mt-3 max-w-md text-lg font-semibold text-white/90">Té auténtico con perlas de jugo que explotan en tu boca.</p>
     <div class="mt-7 flex flex-wrap justify-center gap-4">
-      <a href="#sabores" class="pj-btn">Ver sabores</a>
-      <a href="#pedido" class="pj-btn pj-btn-white">Armar pedido</a>
+      <a href="#pedido" class="pj-btn">Armar pedido</a>
+      <a href="#sabores" class="pj-btn pj-btn-white">Ver sabores</a>
     </div>
     <div class="pj-hero-cans" aria-hidden="true">
-      <img width="212" height="560" src="assets/img/lata-mango.png" alt="Lata Popping Boba sabor Mango Maracuyá" data-fallback="mango" />
-      <img width="216" height="560" src="assets/img/lata-fresa.png" alt="Lata Popping Boba sabor Fresa Pitahaya" data-fallback="fresa" />
-      <img width="213" height="560" src="assets/img/lata-durazno.png" alt="Lata Popping Boba sabor Durazno" data-fallback="durazno" />
-      <img width="216" height="560" src="assets/img/lata-lychee.png" alt="Lata Popping Boba sabor Lychee" data-fallback="lychee" />
+      <img width="212" height="560" fetchpriority="high" src="assets/img/lata-mango.webp" alt="Lata Popping Boba sabor Mango Maracuyá" data-fallback="mango" />
+      <img width="216" height="560" fetchpriority="high" src="assets/img/lata-fresa.webp" alt="Lata Popping Boba sabor Fresa Pitahaya" data-fallback="fresa" />
+      <img width="213" height="560" fetchpriority="high" src="assets/img/lata-durazno.webp" alt="Lata Popping Boba sabor Durazno" data-fallback="durazno" />
+      <img width="216" height="560" fetchpriority="high" src="assets/img/lata-lychee.webp" alt="Lata Popping Boba sabor Lychee" data-fallback="lychee" />
     </div>
   </div>
   <svg class="pj-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#2F95C9" d="M0 40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v30H0z"/></svg>
@@ -247,7 +256,7 @@
         <h3>4 cajas · 96 latas</h3>
         <p class="pj-price-amount">S/ <span class="pp-num" data-to="480.00">480.00</span><small>sale a S/ 5.00 por lata</small></p>
         <ul><li>Entrega local o por agencia</li><li>Parante publicitario incluido</li><li>Difusión de tu local en redes</li></ul>
-        <a href="index.html#registro" class="pj-btn mt-auto w-full">Quiero ser distribuidor</a>
+        <a href="/#registro" class="pj-btn pj-btn-line mt-auto w-full">Quiero ser distribuidor</a>
       </article>
     </div>
 
@@ -362,14 +371,15 @@
               <span class="text-sm font-bold text-neutral-500">Total estimado</span>
               <span id="calcTotal" class="font-display text-3xl font-bold text-[#1E7A46]">S/ 0.00</span>
             </div>
-            <p id="calcSaving" class="mt-1 text-right text-xs font-bold text-[#EF8F3A]"></p>
+            <p id="calcSaving" class="mt-1 text-right text-xs font-bold"></p>
           </div>
           <p id="calcShipping" class="mt-4 rounded-2xl bg-[#F2FAF1] p-3 text-xs text-[#2E5A3D]"></p>
           <p id="calcHint" class="mt-2 hidden rounded-2xl bg-amber-50 p-3 text-xs text-amber-800"></p>
           <p id="calcError" class="mt-2 hidden text-sm font-bold text-fresa" role="alert"></p>
+          <label class="calc-acepta"><input type="checkbox" name="acepta" value="si" required /><span>Acepto la <a href="politica-privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a> y el uso de mis datos para atender este pedido</span></label>
           <button type="submit" class="pj-btn mt-5 w-full">Enviar por WhatsApp</button>
-          <button type="button" id="calcReset" class="mt-3 w-full text-center text-xs font-bold text-neutral-400 hover:text-neutral-600">Vaciar pedido</button>
-          <p class="mt-3 text-[11px] leading-snug text-neutral-400">Se abre WhatsApp (+51 989 072 351) con tu pedido. Ahí confirmamos stock, pago y entrega.</p>
+          <button type="button" id="calcReset" class="mt-3 w-full text-center text-xs font-bold text-neutral-600 hover:text-neutral-600">Vaciar pedido</button>
+          <p class="mt-3 text-[11px] leading-snug text-neutral-600">Se abre WhatsApp (+51 989 072 351) con tu pedido. Ahí confirmamos stock, pago y entrega.</p>
         </div>
       </aside>
     </form>
@@ -441,7 +451,7 @@
       <div class="pj-card flex flex-col items-center justify-center text-center reveal">
         <div class="octagon" role="img" aria-label="Octógono: Alto en azúcar. Evitar su consumo excesivo"><span>ALTO EN<br />AZÚCAR</span></div>
         <p class="mt-3 text-xs font-extrabold uppercase tracking-wider text-neutral-500">Evitar su consumo excesivo</p>
-        <p class="text-xs text-neutral-400">Octógono oficial (MINSA – Perú)</p>
+        <p class="text-xs text-neutral-600">Octógono oficial (MINSA – Perú)</p>
       </div>
       <div class="pj-card reveal lg:col-span-2">
         <h3 class="font-display text-xl font-bold uppercase text-[#0E5A32]">Importante</h3>
@@ -469,7 +479,7 @@
         <h2 class="pj-h2">¿Dónde comprar?</h2>
         <p class="wb-lead">Encuéntrala en nuestros puntos de venta o pídela directo a <b>FYP CORP</b> y te la llevamos a donde estés.</p>
         <div class="wb-btns">
-          <a href="index.html#puntos-venta" class="pj-btn pj-btn-white">Ver puntos de venta</a>
+          <a href="/#puntos-venta" class="pj-btn pj-btn-white">Ver puntos de venta</a>
           <a data-wa="b2c" href="#" target="_blank" rel="noopener" class="pj-btn">Pedir por WhatsApp</a>
         </div>
       </div>
@@ -602,7 +612,7 @@
     <div class="pjf-grid">
       <div class="pjf-brand">
         <img width="466" height="160" src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" class="pjf-logo" loading="lazy" />
-        <p class="pjf-tag">Distribuido en Perú por <a href="index.html">FYP CORP</a>.</p>
+        <p class="pjf-tag">Distribuido en Perú por <a href="/">FYP CORP</a>.</p>
       </div>
       <div>
         <p class="pjf-h">Producto</p>
@@ -619,16 +629,20 @@
         <ul class="pjf-list">
           <li>Lun – Vie · 9:00 a. m. – 10:00 p. m.</li>
           <li>Sábado · 9:00 a. m. – 6:00 p. m.</li>
+          <li><a href="https://maps.app.goo.gl/jieFYZu4Acr7XJaBA" target="_blank" rel="noopener">C. Moquegua 1779, Huancayo 12006</a></li>
           <li><a data-wa="general" href="#" target="_blank" rel="noopener" class="pjf-wa">WhatsApp →</a></li>
         </ul>
       </div>
       <div>
         <p class="pjf-h">Legal</p>
         <ul class="pjf-list">
-          <li><a href="index.html#terminos">Términos y condiciones</a></li>
-          <li><a href="index.html#privacidad">Política de privacidad</a></li>
+          <li><a href="terminos.html">Términos y condiciones</a></li>
+          <li><a href="politica-privacidad.html">Política de privacidad</a></li>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="politica-cookies.html">Política de cookies</a></li>
+          <li><button type="button" data-cookies>Configurar cookies</button></li>
         </ul>
-        <a href="index.html#libro-de-reclamaciones" class="pjf-libro">
+        <a href="/#libro-de-reclamaciones" class="pjf-libro">
           <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="4" fill="#fff"/><path d="M14 14h20v22H14z" fill="none" stroke="#E11D48" stroke-width="3"/><path d="M18 20h12M18 25h12M18 30h8" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/></svg>
           <span><strong>Libro de Reclamaciones</strong><small>Registrar reclamo o queja →</small></span>
         </a>
@@ -648,6 +662,7 @@
   </div>
 </dialog>
 
+<script src="cookies.js" defer></script>
 <script src="ubigeo-peru.js?v=20261210a" defer></script>
 <script src="anuncio.js" defer></script>
 <script src="app.js?v=20261221a" defer></script>
