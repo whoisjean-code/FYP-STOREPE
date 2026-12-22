@@ -189,6 +189,7 @@
      --------------------------------------------------------------- */
   /* Música · suena solo durante la intro de FYP CORP y se apaga suave al terminar
      (pedido de FARID 2026-12-15: sin música de fondo en el resto de la página) */
+  let introReloj = 0; // segundo actual de la intro 3D (video o lienzo)
   function initMusic() {
     const music = $('#siteMusic'), intro = $('#intro');
     if (!music) return;
@@ -203,8 +204,7 @@
     const quitar = () => EVENTOS.forEach((t) => document.removeEventListener(t, unlock, true));
     // Si el sonido empieza tarde (primer toque), entra en el mismo segundo que el video
     const alDia = () => {
-      const v = $('#introVideo');
-      if (v && intro.classList.contains('is-video') && Math.abs(music.currentTime - v.currentTime) > 0.12) music.currentTime = v.currentTime;
+      if (intro.classList.contains('is-video') && Math.abs(music.currentTime - introReloj) > 0.12) music.currentTime = introReloj;
     };
     music.addEventListener('playing', alDia, { once: true });
     const play = () => { const p = music.play(); if (p && p.catch) p.catch(() => {}); };
@@ -442,6 +442,51 @@
     } else root.classList.add('is-live');
   }
 
+  /* Lee un MP4 (H.264, sin fragmentar) y devuelve sus cuadros listos para WebCodecs.
+     Se usa solo cuando el teléfono bloquea los videos automáticos */
+  function cuadrosDeMp4(buf) {
+    const dv = new DataView(buf), u32 = (p) => dv.getUint32(p);
+    const tipo = (p) => String.fromCharCode(dv.getUint8(p), dv.getUint8(p + 1), dv.getUint8(p + 2), dv.getUint8(p + 3));
+    const caja = (ini, fin, nombre) => {
+      for (let p = ini; p + 8 <= fin;) {
+        const n = u32(p);
+        if (tipo(p + 4) === nombre) return { d: p + 8, fin: p + n };
+        if (n < 8) break;
+        p += n;
+      }
+      return null;
+    };
+    const dentro = (c, ...ruta) => ruta.reduce((x, n) => x && caja(x.d, x.fin, n), c);
+    const mdia = dentro({ d: 0, fin: buf.byteLength }, 'moov', 'trak', 'mdia');
+    const stbl = dentro(mdia, 'minf', 'stbl'), mdhd = dentro(mdia, 'mdhd');
+    const avc1 = caja(dentro(stbl, 'stsd').d + 8, dentro(stbl, 'stsd').fin, 'avc1');
+    const avcC = caja(avc1.d + 78, avc1.fin, 'avcC');
+    const escala = u32(mdhd.d + (dv.getUint8(mdhd.d) ? 20 : 12));
+    const tabla = (n) => { const c = dentro(stbl, n); return c && { n: u32(c.d + 4), d: c.d + 8 }; };
+    const stsz = dentro(stbl, 'stsz').d, total = u32(stsz + 8), fijo = u32(stsz + 4);
+    const stts = tabla('stts'), ctts = tabla('ctts'), stss = tabla('stss'), stsc = tabla('stsc'), stco = tabla('stco');
+    const claves = new Set();
+    for (let i = 0; stss && i < stss.n; i++) claves.add(u32(stss.d + i * 4) - 1);
+    const pts = [];
+    for (let i = 0, t = 0; i < stts.n; i++) for (let k = u32(stts.d + i * 8); k > 0; k--) { pts.push(t); t += u32(stts.d + i * 8 + 4); }
+    if (ctts) for (let i = 0, s = 0; i < ctts.n; i++) for (let k = u32(ctts.d + i * 8); k > 0; k--) pts[s++] += dv.getInt32(ctts.d + i * 8 + 4);
+    const cero = Math.min(...pts), cuadros = [];
+    for (let trozo = 0, regla = 0, s = 0; trozo < stco.n && s < total; trozo++) {
+      while (regla + 1 < stsc.n && u32(stsc.d + (regla + 1) * 12) <= trozo + 1) regla++;
+      let p = u32(stco.d + trozo * 4);
+      for (let k = u32(stsc.d + regla * 12 + 4); k > 0 && s < total; k--, s++) {
+        const n = fijo || u32(stsz + 12 + s * 4);
+        cuadros.push({ type: !stss || claves.has(s) ? 'key' : 'delta', timestamp: Math.round((pts[s] - cero) / escala * 1e6), data: new Uint8Array(buf, p, n) });
+        p += n;
+      }
+    }
+    const hex = (p) => dv.getUint8(p).toString(16).padStart(2, '0');
+    return {
+      cuadros,
+      config: { codec: 'avc1.' + hex(avcC.d + 1) + hex(avcC.d + 2) + hex(avcC.d + 3), description: new Uint8Array(buf, avcC.d, avcC.fin - avcC.d), codedWidth: dv.getUint16(avc1.d + 24), codedHeight: dv.getUint16(avc1.d + 26) }
+    };
+  }
+
   function runIntro() {
     const intro = $('#intro');
     if (!intro || document.documentElement.classList.contains('no-intro')) { intro && intro.remove(); return; }
@@ -479,12 +524,16 @@
       [10.2, () => intro.classList.add('is-entrando')],
       [11.0, () => finish(false)]
     ];
+    let paso = 0;
+    const avanzarGuion = (t) => { while (!finished && paso < GUION.length && t >= GUION[paso][0]) GUION[paso++][1](); };
+
     function introVideo() {
-      let paso = 0, ultimo = -1, quieto = performance.now();
+      let ultimo = -1, quieto = performance.now();
       const seguir = (ahora) => {
         if (finished) return;
         const t = video.currentTime;
-        while (paso < GUION.length && t >= GUION[paso][0]) GUION[paso++][1]();
+        introReloj = t;
+        avanzarGuion(t);
         if (t !== ultimo || document.hidden) { ultimo = t; quieto = ahora; }
         // Conexión lenta: si no arranca, queda la intro simple; si se corta a la mitad, se abre la web
         else if (ahora - quieto > 3500) { if (t < 0.1) introSimple(); else finish(false); return; }
@@ -492,10 +541,66 @@
       };
       video.addEventListener('ended', () => finish(false));
       video.addEventListener('error', introSimple);
-      // El modo de bajo consumo del iPhone bloquea los videos automáticos
-      const p = video.play();
-      if (p && p.catch) p.catch((e) => { if (e.name !== 'AbortError') introSimple(); });
       cuadro = requestAnimationFrame(seguir);
+      // El modo de bajo consumo del iPhone bloquea los videos automáticos: ahí se dibuja cuadro a cuadro
+      const p = video.play();
+      if (p && p.catch) p.catch((e) => { if (e.name === 'NotAllowedError') introLienzo(); else if (e.name !== 'AbortError') introSimple(); });
+    }
+
+    // La misma intro 3D dibujada en un lienzo con WebCodecs, sin depender de la reproducción automática
+    async function introLienzo() {
+      if (finished || !intro.classList.contains('is-video')) return;
+      cancelAnimationFrame(cuadro);
+      const url = video.currentSrc || video.src;
+      video.removeEventListener('error', introSimple);
+      video.removeAttribute('src'); video.load();
+      const listos = [];
+      let deco = null, raf = 0;
+      const cerrar = () => {
+        cancelAnimationFrame(raf);
+        listos.splice(0).forEach((f) => f.close());
+        if (deco && deco.state !== 'closed') deco.close();
+      };
+      const fallar = () => { cerrar(); introSimple(); };
+      document.addEventListener('fyp:intro-fin', () => setTimeout(cerrar, 820), { once: true });
+      const espera = setTimeout(fallar, 8000);
+      timers.push(espera);
+      try {
+        if (!('VideoDecoder' in window)) throw new Error('sin WebCodecs');
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('sin video');
+        const { cuadros, config } = cuadrosDeMp4(await resp.arrayBuffer());
+        if (!(await VideoDecoder.isConfigSupported(config)).supported) throw new Error('sin H.264');
+        if (finished || !intro.classList.contains('is-video')) return;
+        const lienzo = document.createElement('canvas');
+        lienzo.className = 'intro-video'; lienzo.width = config.codedWidth; lienzo.height = config.codedHeight;
+        const ctx = lienzo.getContext('2d', { alpha: false });
+        video.replaceWith(lienzo);
+        deco = new VideoDecoder({ output: (f) => { if (finished) f.close(); else listos.push(f); }, error: fallar });
+        deco.configure(config);
+        let sig = 0, inicio = 0, antes = 0;
+        const dibujar = (ahora) => {
+          if (finished || deco.state === 'closed') return;
+          // Pocos cuadros a la vez: el iPhone limita cuántos puede tener abiertos
+          while (sig < cuadros.length && deco.decodeQueueSize + listos.length < 6) deco.decode(new EncodedVideoChunk(cuadros[sig++]));
+          if (sig === cuadros.length) { sig++; deco.flush().catch(() => {}); }
+          // Si la pestaña estuvo oculta o el teléfono se atrasa, el reloj espera y no salta
+          if (inicio && ahora - antes > 250) inicio += ahora - antes - 33;
+          antes = ahora;
+          if (!inicio && listos.length) { inicio = ahora; clearTimeout(espera); }
+          if (inicio) {
+            let t = (ahora - inicio) / 1000;
+            if (!listos.length && sig <= cuadros.length) { inicio += (t - introReloj) * 1000; t = introReloj; }
+            introReloj = t;
+            let f = null;
+            while (listos.length && listos[0].timestamp <= t * 1e6 + 4000) { if (f) f.close(); f = listos.shift(); }
+            if (f) { ctx.drawImage(f, 0, 0, lienzo.width, lienzo.height); f.close(); }
+            avanzarGuion(t);
+          }
+          raf = requestAnimationFrame(dibujar);
+        };
+        raf = requestAnimationFrame(dibujar);
+      } catch (e) { clearTimeout(espera); fallar(); }
     }
 
     // Intro simple (respaldo sin video): logo, dos frases y CORP
