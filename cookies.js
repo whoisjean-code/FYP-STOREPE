@@ -86,8 +86,8 @@
     caja.setAttribute('aria-label', 'Aviso de cookies');
     caja.innerHTML = `
       <div class="ck-txt">
-        <p class="ck-t">Cookies</p>
-        <p class="ck-p">Usamos cookies necesarias. Con tu permiso, también de analítica e idioma. <a href="politica-cookies.html">Más información</a></p>
+        <p class="ck-t">Valoramos su privacidad</p>
+        <p class="ck-p">Usamos cookies necesarias. Con su permiso, también de analítica e idioma. <a href="politica-cookies.html">Política de cookies</a></p>
       </div>
       <form class="ck-ops" hidden>
         <label class="ck-op"><input type="checkbox" checked disabled /><span><strong>Necesarias</strong><small>Siempre activas. Recuerdan tu elección y que ya viste la intro</small></span></label>
@@ -95,8 +95,8 @@
         <label class="ck-op"><input type="checkbox" name="preferencias" /><span><strong>Idioma</strong><small>Traductor de Google, solo si eliges otro idioma</small></span></label>
       </form>
       <div class="ck-btns">
-        <button type="button" class="ck-btn ck-btn-line" data-ck="rechazar">Rechazar</button>
-        <button type="button" class="ck-btn" data-ck="aceptar">Aceptar</button>
+        <button type="button" class="ck-btn" data-ck="aceptar">Aceptar todo</button>
+        <button type="button" class="ck-btn ck-btn-line" data-ck="rechazar">Rechazar todo</button>
       </div>`;
     const f = caja.querySelector('form');
     f.elements.analitica.checked = !!(eleccion && eleccion.analitica);
