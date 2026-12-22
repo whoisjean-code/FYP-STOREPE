@@ -1,6 +1,6 @@
 # Cine del inicio (hero-cine)
 
-Animación 3D de 36 s que se ve en el inicio de la web. Se dibuja en el navegador (Three.js + GSAP), no es un video.
+Animación 3D de 44 s que se ve en el inicio de la web. Se dibuja en el navegador (Three.js + GSAP), no es un video.
 
 - `src/cine.js`: escenas, línea de tiempo, subtítulos (`SUBTITULOS`) y frases de respaldo (`VOZ`)
 - `mapa.mjs` crea `src/mapa.json` (Perú en hexágonos, contorno de Natural Earth)
@@ -10,4 +10,4 @@ Animación 3D de 36 s que se ve en el inicio de la web. Se dibuja en el navegado
 
 Reconstruir: `npm install && npm run build` y subir `CINE_V` en `app.js`.
 
-Cambiar la voz: reemplazar `assets/cine/voz.mp3` por otro MP3 con las 8 frases en los segundos de `VOZ` (`src/cine.js`), y subir `CINE_V`. Si el MP3 no carga, habla la voz del navegador (Web Speech).
+Cambiar la voz: reemplazar `assets/cine/voz.mp3` por otro MP3 con las 9 frases en los segundos de `VOZ` (`src/cine.js`), y subir `CINE_V`. Si el MP3 no carga, habla la voz del navegador (Web Speech).

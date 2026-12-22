@@ -1,4 +1,4 @@
-/* Animación cinemática del hero de FYP CORP · 36 s, Three.js + GSAP.
+/* Animación cinemática del hero de FYP CORP · 44 s, Three.js + GSAP.
    Todo depende de un solo reloj (segundos), así imagen, voz y subtítulos no se separan.
    Uso: FypCine.montar(contenedor, { base: 'assets/' })  ->  { reproducir, pausar, irA, medir, destruir } */
 import * as THREE from 'three';
@@ -8,7 +8,7 @@ import LETRAS from './letras.json';
 import MAPA from './mapa.json';
 import MUNDO from './mundo.json';
 
-export const DURACION = 36;
+export const DURACION = 44;
 const ORO = '#D4AF37', CLARO = '#F1D27A', CREMA = '#FAF6EC', NEGRO = '#0A0A0A';
 const FUENTE = '"Plus Jakarta Sans", Arial, sans-serif';
 const { lerp, clamp, smoothstep } = THREE.MathUtils;
@@ -17,35 +17,38 @@ const { lerp, clamp, smoothstep } = THREE.MathUtils;
    si el MP3 no carga, las dice el navegador con Web Speech */
 const VOZ = [
   [.8, 'Somos Efe ye pe Corp, una empresa peruana que importa y distribuye marcas internacionales.'],
-  [6.4, 'Buscamos lo que es tendencia en el mundo y lo traemos hasta ti.'],
-  [10.3, 'Como Popping Jacky: té de Taiwán con perlas de jugo que explotan en tu boca.'],
-  [15.3, 'Todo es cien por ciento original, con registro sanitario y boleta o factura.'],
-  [20.3, 'Comprar es fácil: elige tus productos, escríbenos por WhatsApp y recibe tu pedido.'],
-  [25.85, 'Desde Huancayo enviamos a todo el Perú.'],
-  [28.85, 'Al por mayor para tu negocio, o por unidad para ti.'],
-  [32.2, 'Efe ye pe Corp. Cotiza hoy por WhatsApp.']
+  [6.4, 'Buscamos lo que es tendencia en cualquier parte del mundo y lo traemos hasta ti.'],
+  [11, 'Hoy disfrutas Popping Jacky, con perlas de jugo que explotan en tu boca, y pronto llegarán más marcas.'],
+  [17.5, 'Todo es cien por ciento original, con registro sanitario y boleta o factura.'],
+  [22.5, 'Comprar es fácil: elige tus productos, escríbenos por WhatsApp y recibe tu pedido.'],
+  [28.05, 'Nuestra sede central está en Huancayo, Junín, y estamos en constante expansión con más sedes.'],
+  [33.6, 'Enviamos a todo el Perú.'],
+  [36.6, 'Al por mayor para tu negocio, o por unidad para ti.'],
+  [39.95, 'Efe ye pe Corp. Cotiza hoy por WhatsApp.']
 ];
 const SUBTITULOS = [
   [.8, 3.4, 'Somos FYP CORP, una empresa peruana'], [3.45, 6.2, 'que importa y distribuye marcas internacionales'],
-  [6.4, 8.35, 'Buscamos lo que es tendencia en el mundo'], [8.4, 9.95, 'y lo traemos hasta ti'],
-  [10.3, 11.6, 'Como Popping Jacky'], [11.75, 15.1, 'té de Taiwán con perlas de jugo que explotan en tu boca'],
-  [15.3, 16.95, 'Todo es 100% original'], [17, 20.05, 'con registro sanitario y boleta o factura'],
-  [20.3, 21.55, 'Comprar es fácil'], [21.7, 23, 'elige tus productos'], [23.05, 24.3, 'escríbenos por WhatsApp'], [24.35, 25.6, 'y recibe tu pedido'],
-  [25.85, 28.55, 'Desde Huancayo enviamos a todo el Perú'],
-  [28.85, 30.5, 'Al por mayor para tu negocio'], [30.55, 32, 'o por unidad para ti'],
-  [32.2, 33.85, 'FYP CORP'], [34, 36.7, 'Cotiza hoy por WhatsApp']
+  [6.4, 7.75, 'Buscamos lo que es tendencia'], [7.8, 9.25, 'en cualquier parte del mundo'], [9.3, 10.75, 'y lo traemos hasta ti'],
+  [11, 12.7, 'Hoy disfrutas Popping Jacky'], [12.8, 15.2, 'con perlas de jugo que explotan en tu boca'], [15.35, 17.25, 'y pronto llegarán más marcas'],
+  [17.5, 19.15, 'Todo es 100% original'], [19.2, 22.25, 'con registro sanitario y boleta o factura'],
+  [22.5, 23.75, 'Comprar es fácil'], [23.9, 25.2, 'elige tus productos'], [25.25, 26.5, 'escríbenos por WhatsApp'], [26.55, 27.8, 'y recibe tu pedido'],
+  [28.05, 30.75, 'Nuestra sede central está en Huancayo, Junín'], [30.8, 33.5, 'y estamos en constante expansión con más sedes'],
+  [33.6, 36.3, 'Enviamos a todo el Perú'],
+  [36.6, 38.25, 'Al por mayor para tu negocio'], [38.3, 39.75, 'o por unidad para ti'],
+  [39.95, 41.6, 'FYP CORP'], [41.75, 44.45, 'Cotiza hoy por WhatsApp']
 ];
 const PRODUCTOS = [
-  { n: 'Mango Maracuyá', s: 'Popping Jacky', img: 'img/lata-mango.webp', c: '#F6B24A', b: 'tw' },
-  { n: 'Lychee', s: 'Popping Jacky', img: 'img/lata-lychee.webp', c: '#6FC4EE', b: 'tw' },
-  { n: 'Fresa Pitahaya', s: 'Popping Jacky', img: 'img/lata-fresa.webp', c: '#F08A92', b: 'tw' },
-  { n: 'Durazno', s: 'Popping Jacky', img: 'img/lata-durazno.webp', c: '#B5DC63', b: 'tw' },
+  { n: 'Mango Maracuyá', s: 'Popping Jacky', img: 'img/lata-mango.webp', c: '#F6B24A' },
+  { n: 'Lychee', s: 'Popping Jacky', img: 'img/lata-lychee.webp', c: '#6FC4EE' },
+  { n: 'Fresa Pitahaya', s: 'Popping Jacky', img: 'img/lata-fresa.webp', c: '#F08A92' },
+  { n: 'Durazno', s: 'Popping Jacky', img: 'img/lata-durazno.webp', c: '#B5DC63' },
   { n: 'Marca secreta', s: 'Llega en 2027', secreta: true },
-  { n: 'Caja x 24', s: 'Popping Jacky', img: 'img/caja-mango.png', c: '#F3C98A', b: 'tw', caja: true }
+  { n: 'Caja x 24', s: 'Popping Jacky', img: 'img/caja-mango.png', c: '#F3C98A', caja: true }
 ];
-const ESTRELLA = 2; // la tarjeta que se acerca en la escena 3
-// De dónde salen las rutas del globo; todas llegan al Perú
-const ORIGENES = [[121, 23.7], [139.7, 35.7], [127, 37.5], [-118, 34], [-3.7, 40.4]];
+const SECRETA = 4, ESTRELLA = 2; // la tarjeta que se acerca en la escena 3
+// Rutas del globo: salen de todos los continentes y llegan al Perú
+const ORIGENES = [[139.7, 35.7], [100.5, 13.7], [77.2, 28.6], [28.9, 41], [12.5, 41.9], [-3.7, 40.4], [18.4, -33.9], [-46.6, -23.5], [-74, 40.7], [-99.1, 19.4], [-118, 34]];
+const CONTINENTES = [['Asia', 100, 34], ['Europa', 12, 50], ['África', 20, 5], ['América', -98, 42], ['Perú', -75.5, -10]];
 const CIUDADES = [['Huancayo', -75.2, -12.07], ['Lima', -76.9, -12.0], ['Trujillo', -78.9, -8.1], ['Tarapoto', -76.4, -6.5], ['Cusco', -72, -13.5], ['Arequipa', -71.5, -16.3]];
 
 /* ---------- Dibujo 2D para texturas ---------- */
@@ -155,8 +158,8 @@ const cargar = (url) => new Promise((ok) => { const i = new Image(); i.onload = 
 
 export async function montar(raiz, op = {}) {
   const base = op.base || 'assets/';
-  const [imgs, bandera] = await Promise.all([
-    Promise.all(PRODUCTOS.map((p) => (p.img ? cargar(base + p.img) : null))), cargar(base + 'img/banderas/tw.svg'),
+  const [imgs] = await Promise.all([
+    Promise.all(PRODUCTOS.map((p) => (p.img ? cargar(base + p.img) : null))),
     Promise.all(['300', '500', '700', '800'].map((w) => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`))).catch(() => {})
   ]);
 
@@ -166,11 +169,13 @@ export async function montar(raiz, op = {}) {
   const capa = document.createElement('div'); capa.className = 'cine-capa notranslate'; capa.setAttribute('aria-hidden', 'true');
   const linea = (n, html, c = '') => `<span class="cine-m"><span class="cine-l ${c}" data-l="${n}">${html}</span></span>`;
   capa.innerHTML = `<div class="cine-rot cine-rot-a">${linea('a1', `<img src="${base}img/banderas/pe.svg" alt="">Empresa peruana`, 'cine-fina')}${linea('a2', 'Importamos y distribuimos')}${linea('a3', 'marcas internacionales', 'cine-oro')}</div>
-    <div class="cine-rot cine-rot-b">${linea('b1', 'Lo que es tendencia')}${linea('b2', 'en el mundo')}${linea('b3', 'llega hasta ti', 'cine-oro')}</div>
-    <div class="cine-rot cine-rot-c">${linea('c1', 'Popping Jacky', 'cine-oro')}${linea('c2', 'Té de Taiwán', 'cine-fina')}${linea('c3', 'con perlas de jugo', 'cine-fina')}</div>
+    <div class="cine-rot cine-rot-b">${linea('b1', 'Lo que es tendencia')}${linea('b2', 'en todo el mundo')}${linea('b3', 'llega hasta ti', 'cine-oro')}</div>
+    <div class="cine-rot cine-rot-c">${linea('c1', 'Popping Jacky', 'cine-oro')}${linea('c2', 'Perlas de jugo', 'cine-fina')}${linea('c3', 'que explotan en tu boca', 'cine-fina')}${linea('c4', 'Pronto, más marcas')}</div>
     <div class="cine-rot cine-rot-d">${linea('d1', 'Compra con confianza')}</div>
     <div class="cine-rot cine-rot-e">${linea('e1', 'Comprar es fácil', 'cine-oro')}<div class="cine-pasos">${['Elige tus productos', 'Escríbenos por WhatsApp', 'Recibe tu pedido'].map((x, i) => `<span class="cine-paso" data-paso="${i}"><b>${i + 1}</b>${x}</span>`).join('')}</div></div>
-    <div class="cine-rot cine-rot-f">${linea('f1', 'Desde Huancayo')}${linea('f2', 'a todo el Perú', 'cine-oro')}</div>
+    <div class="cine-rot cine-rot-f">${linea('f1', 'Sede central')}${linea('f2', 'Huancayo, Junín', 'cine-oro')}</div>
+    <div class="cine-rot cine-rot-f">${linea('g1', 'En constante')}${linea('g2', 'expansión')}${linea('g3', 'con más sedes', 'cine-oro')}</div>
+    <div class="cine-rot cine-rot-f">${linea('h1', 'Enviamos')}${linea('h2', 'a todo el Perú', 'cine-oro')}</div>
     <div class="cine-duo"><div data-duo="0"><img src="${base}${PRODUCTOS[5].img}" alt=""><b class="cine-oro">Al por mayor</b><i>para tu negocio</i></div><div data-duo="1"><img src="${base}${PRODUCTOS[0].img}" alt=""><b class="cine-oro">Por unidad</b><i>para ti</i></div></div>
     <div class="cine-destello"></div><p class="cine-sub"><span></span></p>`;
   raiz.append(canvas, capa);
@@ -261,7 +266,7 @@ export async function montar(raiz, op = {}) {
     } else {
       const globo = (txt, y, mio, k) => { if (k <= 0) return; px.globalAlpha = k; letra(px, 700, 33, '#1A1A1A'); const w = Math.max(...txt.map((q) => px.measureText(q).width)) + 60, h = 42 + txt.length * 44, x = mio ? 600 - w : 40; px.fillStyle = mio ? '#E9CF7D' : CREMA; caja(px, x, y + (1 - k) * 40, w, h, 32); px.fill(); px.fillStyle = '#1A1A1A'; txt.forEach((q, i) => px.fillText(q, x + 30, y + (1 - k) * 40 + 44 + i * 44)); px.globalAlpha = 1; };
       px.fillStyle = 'rgba(212,175,55,.5)'; px.fillRect(0, 214, 640, 3);
-      globo(['Hola, quiero cotizar', '1 caja de Popping Jacky'], 262, true, clamp(chat * 2, 0, 1)); globo(['¡Claro! Te ayudamos', 'con tu pedido'], 424, false, clamp(chat * 2 - 1, 0, 1));
+      globo(['Hola, quiero cotizar', 'estos productos'], 262, true, clamp(chat * 2, 0, 1)); globo(['¡Claro! Te ayudamos', 'con tu pedido'], 424, false, clamp(chat * 2 - 1, 0, 1));
       if (llega > 0) {
         px.globalAlpha = clamp(llega * 1.5, 0, 1); const y = 610 + (1 - llega) * 120;
         px.fillStyle = CREMA; caja(px, 40, y, 560, 640, 44); px.fill(); px.fillStyle = PRODUCTOS[5].c; caja(px, 62, y + 22, 516, 400, 30); px.fill(); if (imgs[5]) cabe(px, imgs[5], 100, y + 40, 440, 364);
@@ -283,9 +288,8 @@ export async function montar(raiz, op = {}) {
       } else {
         const r = x.createRadialGradient(W / 2, 330, 20, W / 2, 380, 560); r.addColorStop(0, '#fff'); r.addColorStop(.25, p.c); r.addColorStop(1, p.c); x.fillStyle = r; caja(x, 30, 30, W - 60, 740, 52); x.fill();
         if (imgs[i] && i !== ESTRELLA) { x.save(); x.shadowColor = 'rgba(60,30,0,.45)'; x.shadowBlur = 40; x.shadowOffsetY = 24; cabe(x, imgs[i], p.caja ? 60 : 120, 70, p.caja ? W - 120 : W - 240, 660); x.restore(); }
-        if (bandera) { x.save(); caja(x, W - 150, 826, 100, 74, 12); x.clip(); x.drawImage(bandera, W - 150, 826, 100, 75); x.restore(); }
       }
-      letra(x, 800, 62, p.secreta ? CLARO : '#1A1A1A'); x.fillText(p.n, 46, 842, W - 210); letra(x, 500, 44, p.secreta ? CREMA : '#6B5310'); x.fillText(p.s, 46, 912);
+      letra(x, 800, 62, p.secreta ? CLARO : '#1A1A1A'); x.fillText(p.n, 46, 842, W - 92); letra(x, 500, 44, p.secreta ? CREMA : '#6B5310'); x.fillText(p.s, 46, 912);
     });
     const frente = new THREE.Mesh(frenteG, plano(tex)); frente.position.z = .025; g.add(new THREE.Mesh(marcoG, oro), frente);
     if (i === ESTRELLA && imgs[i]) { // la lata de la tarjeta estrella es otra capa: sale del marco al acercarse
@@ -333,9 +337,9 @@ export async function montar(raiz, op = {}) {
     const u = { value: 0 }, punta = brillo(halo, .5, .5); punta.material.depthTest = true; esfera.add(punta); return { c, u, punta, i };
   });
   const marca = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, blending: THREE.AdditiveBlending, transparent: true, toneMapped: false, depthTest: false })); marca.position.copy(enGlobo(...PERU, RG * 1.01)); esfera.add(marca);
-  const rotGlobo = [['Taiwán', ORIGENES[0]], ['Perú', PERU]].map(([n, [lon, lat]]) => {
+  const rotGlobo = CONTINENTES.map(([n, lon, lat]) => {
     const t = lienzo(420, 130, (x, w) => { letra(x, 800, 78, CREMA, 'center'); x.shadowColor = '#000'; x.shadowBlur = 16; x.fillText(n, w / 2, 66); x.fillText(n, w / 2, 66); });
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, toneMapped: false })); m.renderOrder = 24; m.position.copy(enGlobo(lon, lat, RG * 1.06)); m.position.y += .3; m.scale.set(1.5, .464, 1); esfera.add(m); return m;
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, toneMapped: false })); m.renderOrder = 24; m.position.copy(enGlobo(lon, lat, RG * 1.03)); if (n === 'Perú') m.position.y += .32; m.scale.set(1.5, .464, 1); esfera.add(m); return m;
   });
 
   /* ---- Mapa del Perú ---- */
@@ -346,26 +350,28 @@ export async function montar(raiz, op = {}) {
   pies.slice(1).forEach((b, i) => { const a = pies[i], d = a.distanceTo(b), m = a.clone().lerp(b, .5); m.y += .35 + d * .5; ruta.add(new THREE.QuadraticBezierCurve3(a, m, b)); });
   const largos = ruta.getCurveLengths(), total = largos[largos.length - 1], llegadas = [0, ...largos.map((l) => l / total)];
   const muestras = Array.from({ length: 221 }, (_, i) => ruta.getPointAt(i / 220));
-  const uCabeza = { value: 0 }, uVelo = { value: 1 };
-  const nH = MAPA.hex.length, aP = new Float32Array(nH), aD = new Float32Array(nH), mtx = new THREE.Matrix4();
+  const uCabeza = { value: 0 }, uVelo = { value: 1 }, uOla = { value: 0 };
+  const nH = MAPA.hex.length, aP = new Float32Array(nH), aD = new Float32Array(nH), aH = new Float32Array(nH), mtx = new THREE.Matrix4();
   const hexG = new THREE.CylinderGeometry(MAPA.r * K * .95, MAPA.r * K * .95, 1, 6).translate(0, .5, 0);
   const hexM = new THREE.MeshStandardMaterial({ color: '#2b2416', metalness: .75, roughness: .42 });
   hexM.onBeforeCompile = (s) => {
-    s.uniforms.uCabeza = uCabeza; s.uniforms.uVelo = uVelo;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aP; attribute float aD; varying float vP; varying float vD; varying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=aP; vD=aD; vL=position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCabeza; uniform float uVelo; varying float vP; varying float vD; varying vec3 vL;')
+    s.uniforms.uCabeza = uCabeza; s.uniforms.uVelo = uVelo; s.uniforms.uOla = uOla;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aP; attribute float aD; attribute float aH; varying float vH; varying float vP; varying float vD; varying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=aP; vD=aD; vH=aH; vL=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCabeza; uniform float uVelo; uniform float uOla; varying float vH; varying float vP; varying float vD; varying vec3 vL;')
       .replace('#include <emissivemap_fragment>', `float an=atan(vL.x,vL.z), ap=${(MAPA.r * K * .95 * Math.cos(Math.PI / 6)).toFixed(4)};
         float bor=cos(mod(an,1.0471976)-.5235988)*length(vL.xz)/ap; float filo=smoothstep(.86,.97,bor)*step(.999,vL.y);
         float ya=smoothstep(vP-.012,vP+.012,uCabeza), chispa=ya*exp(-max(uCabeza-vP,0.)*14.), cerca=exp(-vD*vD*7.);
-        totalEmissiveRadiance+=vec3(.83,.6,.17)*(filo*(.1+ya*cerca*.7+chispa*cerca*2.2)+step(.999,vL.y)*cerca*(ya*.09+chispa*.6));`)
+        totalEmissiveRadiance+=vec3(.83,.6,.17)*(filo*(.1+ya*cerca*.7+chispa*cerca*2.2)+step(.999,vL.y)*cerca*(ya*.09+chispa*.6));
+        float ola=smoothstep(0.,.15,uOla)*smoothstep(6.4,5.,uOla), fr=vH-uOla;
+        totalEmissiveRadiance+=vec3(.95,.7,.22)*step(.999,vL.y)*ola*(exp(-fr*fr*9.)*(.45+filo*1.4)+step(vH,uOla)*filo*.35);`)
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb*=uVelo;');
   };
   const hexs = new THREE.InstancedMesh(hexG, hexM, nH);
   MAPA.hex.forEach(([lon, lat, h], i) => {
     const p = aMapa(lon, lat); hexs.setMatrixAt(i, mtx.makeScale(1, h * K, 1).setPosition(p));
-    let m = 99; muestras.forEach((q, j) => { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < m) { m = d; aP[i] = j / 220; } }); aD[i] = m;
+    let m = 99; muestras.forEach((q, j) => { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < m) { m = d; aP[i] = j / 220; } }); aD[i] = m; aH[i] = Math.hypot(p.x - pies[0].x, p.z - pies[0].z);
   });
-  hexG.setAttribute('aP', new THREE.InstancedBufferAttribute(aP, 1)); hexG.setAttribute('aD', new THREE.InstancedBufferAttribute(aD, 1)); hexs.frustumCulled = false; suelo.add(hexs);
+  hexG.setAttribute('aP', new THREE.InstancedBufferAttribute(aP, 1)); hexG.setAttribute('aH', new THREE.InstancedBufferAttribute(aH, 1)); hexG.setAttribute('aD', new THREE.InstancedBufferAttribute(aD, 1)); hexs.frustumCulled = false; suelo.add(hexs);
   const estela = (r, fuerza, curva = ruta, padre = suelo, uCabeza_ = uCabeza, uVelo_ = uVelo) => {
     const m = new THREE.Mesh(new THREE.TubeGeometry(curva, 260, r, 8, false), new THREE.ShaderMaterial({
       uniforms: { uCabeza: uCabeza_, f: { value: fuerza }, uVelo: uVelo_ }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
@@ -381,6 +387,9 @@ export async function montar(raiz, op = {}) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, toneMapped: false })), p = new THREE.Sprite(cabeza.material.clone());
     s.renderOrder = 14; p.renderOrder = 11; s.position.copy(pies[i]).add(new THREE.Vector3(0, .32, 0)); p.position.copy(pies[i]); suelo.add(s, p); return { s, p, u: llegadas[i] };
   });
+  // Sede central: la tienda del logo sobre Huancayo
+  const sede = new THREE.Sprite(new THREE.SpriteMaterial({ map: lienzo(256, 320, (x) => { x.beginPath(); x.moveTo(128, 312); x.lineTo(84, 220); x.lineTo(172, 220); x.closePath(); x.fillStyle = '#C9A13B'; x.fill(); x.beginPath(); x.arc(128, 122, 114, 0, 7); x.fillStyle = degradado(x, 256, 256); x.fill(); x.beginPath(); x.arc(128, 122, 98, 0, 7); x.fillStyle = '#14100a'; x.fill(); tienda2D(x, 128, 122, .32, CLARO); }), transparent: true, depthTest: false, toneMapped: false }));
+  sede.center.set(.5, .02); sede.renderOrder = 15; sede.position.copy(pies[0]); suelo.add(sede);
   const cajaG = new THREE.Group(), LADO = .62; suelo.add(cajaG); cajaG.position.copy(pies[pies.length - 1]);
   const cuerpo = new THREE.Group(); cuerpo.position.y = LADO / 2; cajaG.add(cuerpo);
   const cinta = new THREE.MeshStandardMaterial({ color: '#14110a', metalness: .3, roughness: .45 });
@@ -395,7 +404,7 @@ export async function montar(raiz, op = {}) {
   const flareA = brillo(raya, 9, .3), flareB = brillo(raya, 4, .22), flareC = brillo(halo, 2.6, 2.6); flareB.rotation.z = Math.PI / 2; const flare = new THREE.Group(); flare.add(flareA, flareB, flareC); escena.add(flare);
 
   /* ---------- Línea de tiempo: solo cambia números; pintar() los convierte en imagen ---------- */
-  const S = { fondo: 0, linea: 0, lineaA: 0, abre: 0, trazo: 0, letras: 0, logoA: 0, logoZ: 0, barrido: -9, tel: 0, telA: 1, telGiro: 0, letrasBusca: 0, mosaicos: 0, out: PRODUCTOS.map(() => 0), sale: 0, acerca: 0, lata: 0, past: [0, 0, 0], dedo: 0, toca: 0, vivo: 0, onda: 0, fin3: 0, sube: 0, globo: 0, rutas: 0, perlas: 0, pop: 0, tel2: 0, marcas: 0, chat: 0, llega: 0, mapa: 0, ruta: 0, caja: 0, aro: 0, zoom: 0, destello: 0, fin: 0, finZ: 0, flare: 0, flareX: 0 };
+  const S = { fondo: 0, linea: 0, lineaA: 0, abre: 0, trazo: 0, letras: 0, logoA: 0, logoZ: 0, barrido: -9, tel: 0, telA: 1, telGiro: 0, letrasBusca: 0, mosaicos: 0, out: PRODUCTOS.map(() => 0), sale: 0, acerca: 0, lata: 0, past: [0, 0, 0], dedo: 0, toca: 0, vivo: 0, onda: 0, fin3: 0, sube: 0, globo: 0, rutas: 0, perlas: 0, pop: 0, tel2: 0, marcas: 0, chat: 0, llega: 0, mapa: 0, sede: 0, ola: 0, nueva: 0, ruta: 0, caja: 0, aro: 0, zoom: 0, destello: 0, fin: 0, finZ: 0, flare: 0, flareX: 0 };
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   const a = (v, t, d, ease, extra) => tl.to(S, { ...v, duration: d, ease: ease || 'power3.out', ...extra }, t);
   const D = (s, de, hasta, t, d, ease) => tl.fromTo($(s), de, { ...hasta, duration: d, ease: ease || 'expo.out', immediateRender: true }, t);
@@ -406,40 +415,46 @@ export async function montar(raiz, op = {}) {
   a({ logoA: 1 }, .6, .05, 'none'); a({ abre: 1 }, .62, .75, 'expo.out'); a({ trazo: 1 }, .55, .9, 'power2.inOut'); a({ letras: 1 }, .62, .8); a({ lineaA: 0 }, .95, .5, 'power2.in'); a({ barrido: 6 }, .85, 1.2, 'power2.inOut');
   a({ sube: 1 }, 2.15, .8, 'power3.inOut'); texto('a1', 2.45, 6); texto('a2', 3.45, 6.04); texto('a3', 4.4, 6.08);
   a({ logoZ: 1 }, 5.95, .6, 'power2.in'); a({ logoA: 0 }, 6.05, .4, 'power1.in');
-  // 2 · qué hacemos: rutas del mundo al Perú
-  a({ globo: 1 }, 6.15, 1.1, 'expo.out'); a({ rutas: 1 }, 6.75, 2.35, 'sine.inOut'); texto('b1', 6.5, 9.5); texto('b2', 7.2, 9.54); texto('b3', 8.4, 9.58);
-  a({ globo: 2 }, 9.45, .6, 'power3.in');
-  // 3 · un ejemplo: teléfono, tarjetas y la lata con sus perlas
-  a({ tel: 1 }, 9.65, .95, 'expo.out'); a({ telGiro: 1 }, 9.65, 2.6, 'power1.inOut'); a({ fondo: 1 }, 9.7, .8);
-  a({ letrasBusca: 22 }, 9.95, .55, 'none'); a({ mosaicos: 1 }, 10.4, .5, 'none');
-  PRODUCTOS.forEach((_, i) => tl.to(S.out, { [i]: 1, duration: .9, ease: 'back.out(1.25)' }, 10.5 + [0, .1, .22, .06, .16, .28][i]));
-  a({ sale: 1 }, 11.72, .7, 'power3.in'); a({ acerca: 1 }, 11.72, .85, 'power3.inOut'); a({ lata: 1 }, 12.2, .7, 'back.out(1.8)');
-  texto('c1', 12.05, 15.05); texto('c2', 12.5, 15.08); texto('c3', 13.05, 15.11); a({ perlas: 1 }, 12.75, 1.1, 'back.out(1.3)'); a({ pop: 1 }, 13.95, 1.15, 'none');
+  // 2 · qué hacemos: rutas de todos los continentes al Perú
+  a({ globo: 1 }, 6.42, 1, 'expo.out'); a({ rutas: 1 }, 6.7, 3.3, 'sine.inOut'); texto('b1', 6.6, 10.35); texto('b2', 7.8, 10.39); texto('b3', 9.3, 10.43);
+  a({ globo: 2 }, 10.3, .6, 'power3.in');
+  // 3 · un ejemplo de hoy (teléfono, tarjetas, la lata y sus perlas) y las marcas que vienen
+  a({ tel: 1 }, 10.5, .95, 'expo.out'); a({ telGiro: 1 }, 10.5, 2.3, 'power1.inOut'); a({ fondo: 1 }, 10.55, .8);
+  a({ letrasBusca: 22 }, 10.8, .5, 'none'); a({ mosaicos: 1 }, 11.2, .45, 'none');
+  PRODUCTOS.forEach((_, i) => tl.to(S.out, { [i]: 1, duration: .9, ease: 'back.out(1.25)' }, 11.25 + [0, .1, .22, .06, .16, .28][i]));
+  a({ sale: 1 }, 12.3, .7, 'power3.in'); a({ acerca: 1 }, 12.3, .85, 'power3.inOut'); a({ lata: 1 }, 12.8, .7, 'back.out(1.8)');
+  texto('c1', 12.6, 17.2); texto('c2', 13, 17.23); texto('c3', 14.1, 17.26); a({ perlas: 1 }, 13.1, 1, 'back.out(1.3)'); a({ pop: 1 }, 14.2, 1.1, 'none');
+  a({ nueva: 1 }, 15.3, .8, 'back.out(1.2)'); texto('c4', 15.45, 17.29); a({ nueva: 0 }, 17.15, .55, 'power3.inOut');
   // 4 · garantías, cada una cuando se nombra
-  texto('d1', 15.3, 19.85); [15.9, 17.15, 18.45].forEach((t, i) => tl.to(S.past, { [i]: 1, duration: .6, ease: 'back.out(1.5)' }, t));
-  a({ fin3: 1 }, 19.8, .5, 'power3.in');
+  texto('d1', 17.55, 22.05); [18.1, 19.35, 20.65].forEach((t, i) => tl.to(S.past, { [i]: 1, duration: .6, ease: 'back.out(1.5)' }, t));
+  a({ fin3: 1 }, 22, .5, 'power3.in');
   // 5 · cómo comprar, en 3 pasos
-  a({ tel2: 1 }, 20.05, 1, 'expo.out'); texto('e1', 20.35, 25.4);
-  [0, 1, 2].forEach((i) => { const p = `[data-paso="${i}"]`, t = [21.6, 22.95, 24.25][i]; D(p, { opacity: 0, xPercent: 12 }, { opacity: 1, xPercent: 0 }, t, .5, 'power3.out'); if (i < 2) tl.to($(p), { opacity: .5, duration: .3 }, [22.95, 24.25][i]); tl.to($(p), { opacity: 0, duration: .25 }, 25.4); });
-  a({ marcas: 1 }, 21.8, .3, 'back.out(2)'); a({ marcas: 2 }, 22.25, .3, 'back.out(2)');
-  a({ dedo: 1 }, 22.55, .5, 'power2.inOut'); a({ toca: 1 }, 23.02, .1, 'power2.in'); a({ toca: 0 }, 23.14, .3); a({ vivo: 1 }, 23.08, .12, 'none'); a({ onda: 1 }, 23.08, .8, 'power2.out'); a({ dedo: 2 }, 23.25, .3, 'power2.in');
-  a({ chat: 1 }, 23.45, .75, 'none'); a({ llega: 1 }, 24.3, .55, 'back.out(1.4)'); a({ tel2: 2 }, 25.3, .45, 'power3.in');
-  a({ destello: .85 }, 25.42, .2, 'power2.in'); a({ destello: 0 }, 25.62, .5);
-  // 6 · envíos: mapa, estela y caja
-  a({ mapa: 1 }, 25.55, .9, 'expo.out'); a({ ruta: 1 }, 25.85, 1.65, 'sine.inOut'); texto('f1', 25.8, 27.55); texto('f2', 26.55, 27.58);
-  a({ zoom: 1 }, 27.2, .9, 'power3.inOut'); a({ caja: 1 }, 27.4, .5, 'bounce.out'); a({ aro: 1 }, 27.57, .8, 'power2.out');
-  a({ destello: 1 }, 28.5, .16, 'power2.in'); a({ mapa: 2 }, 28.66, .01, 'none'); a({ destello: 0 }, 28.67, .55); a({ zoom: 1.35 }, 28.2, .46, 'power2.in');
+  a({ tel2: 1 }, 22.25, 1, 'expo.out'); texto('e1', 22.55, 27.6);
+  [0, 1, 2].forEach((i) => { const p = `[data-paso="${i}"]`, t = [23.8, 25.15, 26.45][i]; D(p, { opacity: 0, xPercent: 12 }, { opacity: 1, xPercent: 0 }, t, .5, 'power3.out'); if (i < 2) tl.to($(p), { opacity: .5, duration: .3 }, [25.15, 26.45][i]); tl.to($(p), { opacity: 0, duration: .25 }, 27.6); });
+  a({ marcas: 1 }, 24, .3, 'back.out(2)'); a({ marcas: 2 }, 24.45, .3, 'back.out(2)');
+  a({ dedo: 1 }, 24.75, .5, 'power2.inOut'); a({ toca: 1 }, 25.22, .1, 'power2.in'); a({ toca: 0 }, 25.34, .3); a({ vivo: 1 }, 25.28, .12, 'none'); a({ onda: 1 }, 25.28, .8, 'power2.out'); a({ dedo: 2 }, 25.45, .3, 'power2.in');
+  a({ chat: 1 }, 25.65, .75, 'none'); a({ llega: 1 }, 26.5, .55, 'back.out(1.4)'); a({ tel2: 2 }, 27.5, .45, 'power3.in');
+  a({ destello: .85 }, 27.62, .2, 'power2.in'); a({ destello: 0 }, 27.82, .5);
+  // 6 · sede central en Huancayo, expansión y envíos
+  a({ mapa: 1 }, 27.75, .9, 'expo.out'); texto('f1', 28.2, 30.7); texto('f2', 29.4, 30.74); a({ sede: 1 }, 28.8, .7, 'back.out(1.8)');
+  texto('g1', 31, 33.2); texto('g2', 31.15, 33.24); texto('g3', 32.2, 33.28); a({ ola: 6.5 }, 30.9, 2.7, 'sine.inOut');
+  texto('h1', 33.55, 35.2); texto('h2', 33.85, 35.24); a({ ruta: 1 }, 33.45, 1.75, 'sine.inOut');
+  a({ zoom: 1 }, 34.95, .9, 'power3.inOut'); a({ sede: 0 }, 34.95, .3, 'power2.in'); a({ caja: 1 }, 35.15, .5, 'bounce.out'); a({ aro: 1 }, 35.32, .8, 'power2.out');
+  a({ destello: 1 }, 36.25, .16, 'power2.in'); a({ mapa: 2 }, 36.41, .01, 'none'); a({ destello: 0 }, 36.42, .55); a({ zoom: 1.35 }, 35.95, .46, 'power2.in');
   // 7 · para quién: por mayor y por unidad
-  D('[data-duo="0"]', { opacity: 0, yPercent: 30, scale: .8 }, { opacity: 1, yPercent: 0, scale: 1 }, 28.75, .7); D('[data-duo="1"]', { opacity: 0, yPercent: 30, scale: .8 }, { opacity: 1, yPercent: 0, scale: 1 }, 30.45, .7);
-  tl.fromTo($('.cine-duo'), { scale: 1, opacity: 1 }, { scale: 1.25, opacity: 0, duration: .32, ease: 'power2.in' }, 31.8);
+  D('[data-duo="0"]', { opacity: 0, yPercent: 30, scale: .8 }, { opacity: 1, yPercent: 0, scale: 1 }, 36.5, .7); D('[data-duo="1"]', { opacity: 0, yPercent: 30, scale: .8 }, { opacity: 1, yPercent: 0, scale: 1 }, 38.2, .7);
+  tl.fromTo($('.cine-duo'), { scale: 1, opacity: 1 }, { scale: 1.25, opacity: 0, duration: .32, ease: 'power2.in' }, 39.55);
   // 8 · cierre
-  a({ trazo: 0, letras: 0, barrido: -9, logoZ: 0, sube: 0 }, 31.7, .01, 'none'); a({ fin: 1 }, 31.95, .05, 'none'); a({ trazo: 1 }, 31.95, .75, 'power2.inOut'); a({ letras: 1 }, 32, .75, 'expo.out'); a({ finZ: 1 }, 31.95, 1.5, 'expo.out');
-  a({ barrido: 6 }, 32.75, 1.15, 'power2.inOut'); a({ barrido: -9 }, 34, .01, 'none'); a({ barrido: 6 }, 34.1, 1.4, 'power2.inOut'); a({ flareX: 1 }, 34.1, 1.1, 'power2.inOut'); a({ flare: 1 }, 34.25, .6, 'power2.out'); a({ flare: 0 }, 34.95, .7, 'power2.inOut');
+  a({ trazo: 0, letras: 0, barrido: -9, logoZ: 0, sube: 0 }, 39.45, .01, 'none'); a({ fin: 1 }, 39.7, .05, 'none'); a({ trazo: 1 }, 39.7, .75, 'power2.inOut'); a({ letras: 1 }, 39.75, .75, 'expo.out'); a({ finZ: 1 }, 39.7, 1.5, 'expo.out');
+  a({ barrido: 6 }, 40.5, 1.15, 'power2.inOut'); a({ barrido: -9 }, 41.75, .01, 'none'); a({ barrido: 6 }, 41.85, 1.4, 'power2.inOut'); a({ flareX: 1 }, 41.85, 1.1, 'power2.inOut'); a({ flare: 1 }, 42, .6, 'power2.out'); a({ flare: 0 }, 42.7, .7, 'power2.inOut');
   tl.to({}, { duration: .01 }, DURACION);
 
   /* ---------- Pintar un instante ---------- */
-  let P = false, asp = 16 / 9, tAct = 0; const v = new THREE.Vector3(), foc = new THREE.Vector3(), CENTRO = new THREE.Vector3();
+  let P = false, asp = 16 / 9, tAct = 0; const v = new THREE.Vector3(), foc = new THREE.Vector3(), CENTRO = new THREE.Vector3(), EJE_Y = new THREE.Vector3(0, 1, 0);
   const L = (l, p) => (P ? p : l);
+  // En vertical el alto visible cambia con la barra del navegador: las escenas se colocan por franjas de la pantalla
+  // (0 = arriba, 1 = abajo), las mismas que usan los textos en CSS, para que nunca se encimen
+  let U = 3.75; const en = (f, z = 0) => U * (1 - 2 * f) * (14 - z) / 14;
   const SLOTS = [[[-3, 1.7, -1], [-1.55, 2.05, -.4]], [[3, 1.6, .3], [1.55, 2.0, .3]], [[-2.95, -1.3, 1], [-1.5, -1.55, 1]], [[5.3, .1, -.8], [1.7, .2, -.5]], [[-5.1, .1, .2], [-1.75, .25, .2]], [[2.95, -1.35, .8], [1.5, -1.6, .9]]];
   const subs = $('.cine-sub'), subT = $('.cine-sub span'), dest = $('.cine-destello'); let subI = -2;
 
@@ -462,7 +477,7 @@ export async function montar(raiz, op = {}) {
       palabra.position.y += (1 - S.letras) * -1.6;
       trazos.forEach((m, i) => { const k = clamp(S.trazo * 1.5 - i * .1, 0, 1); m.geometry.setDrawRange(0, Math.floor(m.userData.n * k / 48) * 48); }); pomo.scale.setScalar(clamp(S.trazo * 4 - 3, .001, 1));
       const ent = fin ? 1 - S.finZ : 0;
-      logo.scale.setScalar(esc * (fin ? 1 + ent * .5 : 1)); logo.scale.multiplyScalar(lerp(1, L(.6, .74), S.sube)); logo.position.set(0, .15 + S.sube * L(1.75, 2) + (fin ? 0 : S.logoZ * 1.1), (fin ? 0 : -S.logoZ * 7)); logo.rotation.set(ent * -.25, fin ? ent * -.9 + deriva * .05 : Math.sin(t * 1.2) * .05, 0);
+      logo.scale.setScalar(esc * (fin ? 1 + ent * .5 : 1)); logo.scale.multiplyScalar(lerp(1, L(.6, .74), S.sube)); logo.position.set(0, .15 + S.sube * L(1.75, en(.3) - .15) + (fin ? 0 : S.logoZ * 1.1), (fin ? 0 : -S.logoZ * 7)); logo.rotation.set(ent * -.25, fin ? ent * -.9 + deriva * .05 : Math.sin(t * 1.2) * .05, 0);
       const h = fin ? 9 : S.abre * 3.2 + S.sube * 6; corteA.constant = .15 + h; corteB.constant = -.15 + h; oroLogo.opacity = fin ? 1 : S.logoA; uBarrido.value = S.barrido * L(1, .55);
     }
     [linea1, linea2].forEach((l, i) => { l.visible = S.lineaA > .01; l.scale.set(Math.max(.001, S.linea * L(1, .55)), 1 + S.linea * .3, 1); l.position.set(0, .15 + (i ? -1 : 1) * S.abre * 2, .6); l.material.opacity = S.lineaA; });
@@ -471,8 +486,8 @@ export async function montar(raiz, op = {}) {
     // Teléfono
     const eTel = L(1.16, .8); const paso2 = S.tel2 > .001; tel.visible = (S.tel > .001 && S.sale < .999) || (paso2 && S.tel2 < 1.999);
     if (paso2 && tel.visible) {
-      const k = Math.min(1, S.tel2), s = Math.max(0, S.tel2 - 1); tel.scale.setScalar(L(1.3, .9));
-      tel.position.set(L(-3, 0) - s * L(5, 0), lerp(-8, L(.05, .95), k) + Math.sin(t * 1.3) * .05 - s * L(0, 9), 0); tel.rotation.set(lerp(-.6, -.03, k), lerp(-.9, L(.2, .08), k) + deriva * .06 - s, 0);
+      const k = Math.min(1, S.tel2), s = Math.max(0, S.tel2 - 1); tel.scale.setScalar(L(1.3, Math.min(.9, U * .172)));
+      tel.position.set(L(-3, 0) - s * L(5, 0), lerp(-8, L(.05, en(.41)), k) + Math.sin(t * 1.3) * .05 - s * L(0, 9), 0); tel.rotation.set(lerp(-.6, -.03, k), lerp(-.9, L(.2, .08), k) + deriva * .06 - s, 0);
       dibujarPasos(S.marcas, S.vivo, S.chat, S.llega);
     } else if (tel.visible) {
       tel.scale.setScalar(eTel); tel.position.set(S.sale * L(3, 1.5), lerp(-8, .2, S.tel) + Math.sin(t * 1.3) * .06 - S.sale * 9, -S.sale * 3);
@@ -481,21 +496,24 @@ export async function montar(raiz, op = {}) {
     }
     // Tarjetas
     tarjetas.forEach((g, i) => {
-      const o = S.out[i], est = i === ESTRELLA; g.visible = o > .001 && (est ? S.fin3 < .999 : S.sale < .999); if (!g.visible) return;
+      const o = S.out[i], est = i === ESTRELLA; g.visible = o > .001 && (est ? S.fin3 < .999 : S.sale < .999 || (i === SECRETA && S.nueva > .001)); if (!g.visible) return;
       const s = SLOTS[i][P ? 1 : 0], e = L(1.14, .8), k = clamp(o, 0, 1);
       v.set(lerp(0, s[0], o), lerp(.1, s[1], o) + Math.sin(t * 1.1 + i * 1.7) * .09 * k, lerp(-.3, s[2], o) + Math.sin(Math.PI * k) * 1.6);
       let rx = Math.sin(t * .9 + i) * .06, ry = lerp(1.4 * Math.sign(s[0]), -Math.sign(s[0]) * .3, k) + Math.sin(t * .8 + i * 2) * .08, rz = Math.sin(t * .7 + i * 1.3) * .04, sc = lerp(.15, 1, o) * e;
       if (est) {
-        const q = S.acerca; v.lerp(new THREE.Vector3(L(-2.75, 0), L(.15, 1.55), 1.2), q); sc = lerp(sc, L(2, 1.2), q); rx = lerp(rx, .02, q); ry = lerp(ry, L(.3, .16) + deriva * .1, q) + Math.sin(q * Math.PI) * .5; rz = lerp(rz, -.03, q);
+        const q = S.acerca; v.lerp(new THREE.Vector3(L(-2.75 - S.nueva * .95, -S.nueva * .7), L(.15, en(.4, 1.2)), 1.2), q); sc = lerp(sc, L(2, Math.min(1.2, U * .285)), q); rx = lerp(rx, .02, q); ry = lerp(ry, L(.3, .16) + deriva * .1, q) + Math.sin(q * Math.PI) * .5; rz = lerp(rz, -.03, q);
         v.x -= S.fin3 * L(7, 5); ry += S.fin3 * 1.2;
         const la = g.userData.lata; if (la) { la.position.z = .04 + S.lata * .32; la.scale.setScalar(1 + S.lata * .2); la.position.y = .2 + S.lata * .1; la.rotation.z = S.lata * -.09; }
       } else { v.x += Math.sign(s[0]) * S.sale * 5; v.z += S.sale * 5; ry += S.sale * Math.sign(s[0]) * -.8; }
+      if (i === SECRETA && S.sale > .999) { // vuelve detrás de la lata: las marcas que vienen
+        const q = S.nueva; v.set(lerp(L(-3.6, 0), L(-1.95, .85), q), L(.25, en(.4, 0)), -.2 + deriva * .05); rx = 0; ry = L(-.22, -.18) + (1 - q) * .8; rz = -.07 * q; sc = L(1.75, Math.min(1.1, U * .265)) * clamp(q, .001, 1.1);
+      }
       g.position.copy(v); g.rotation.set(rx, ry, rz); g.scale.setScalar(sc);
     });
     // Pastillas, botón y toque
     const e3 = S.fin3; pastillas.forEach((m, i) => {
       const k = S.past[i]; m.visible = k > .001 && e3 < .999; if (!m.visible) return;
-      const h = L(.82, asp < .7 ? .46 : .56), x = L(2.55 + [-.35, .3, -.1][i], [-.35, .3, -.15][i]), y = L([1.3, .25, -.8][i], [-.2, -.85, -1.5][i]);
+      const h = L(.82, Math.min(.5, U * .11)), x = L(2.55 + [-.35, .3, -.1][i], [-.35, .3, -.15][i]), y = L([1.3, .25, -.8][i], en([.645, .725, .805][i], 1.6));
       m.scale.setScalar(h * lerp(.4, 1, k)); m.position.set(x + (1 - k) * L(3, 0) + e3 * 6, y + Math.sin(t * 1.5 + i * 1.4) * .05 - (1 - k) * L(0, 2), 1.4 + [.3, .1, .25][i]); m.rotation.set(0, L(-.16, -.05) + Math.sin(t + i) * .04, 0); m.material.opacity = clamp(k * 1.5, 0, 1);
     });
     dedo.visible = S.dedo > .01 && S.dedo < 1.99; onda.visible = S.onda > .001 && S.onda < .999;
@@ -507,30 +525,36 @@ export async function montar(raiz, op = {}) {
     // Perlas de jugo alrededor de la lata
     perlas.forEach(({ m, o, g, r, tam, cuando }) => {
       const k = S.perlas, b = clamp((S.pop - cuando * .72) / .28, 0, 1); m.visible = k > .01 && b < .999; o.visible = b > .01 && b < .99;
-      if (!m.visible && !o.visible) return; const e = L(1, .62), an = g + t * .35;
-      m.position.set(L(-2.75, 0) + Math.cos(an) * r * k * e * 1.05, L(.4, 1.75) + Math.sin(an) * r * k * e, 2.4 + Math.sin(g * 3) * .4); m.scale.setScalar(Math.max(.001, tam * k * e * (1.1 + b * .9))); m.material.opacity = 1 - b * b;
+      if (!m.visible && !o.visible) return; const e = L(1, Math.min(.62, U * .14)), an = g + t * .35;
+      m.position.set(L(-2.75, 0) + Math.cos(an) * r * k * e * 1.05, L(.4, en(.385, 2.4)) + Math.sin(an) * r * k * e, 2.4 + Math.sin(g * 3) * .4); m.scale.setScalar(Math.max(.001, tam * k * e * (1.1 + b * .9))); m.material.opacity = 1 - b * b;
       o.position.copy(m.position); o.scale.setScalar(tam * (1 + b * 3.4) * e); o.material.opacity = 1 - b;
     });
     // Globo
     globo.visible = S.globo > .001 && S.globo < 1.999;
     if (globo.visible) {
       const k = Math.min(1, S.globo), s = Math.max(0, S.globo - 1), q = clamp(S.rutas, 0, 1);
-      globo.position.set(L(3.4, 0), L(.1, -.9) - (1 - k) * 2, -(1 - k) * 8 + s * 6); globo.scale.setScalar(L(1.12, .82) * (.5 + .5 * k) * (1 + s * 1.2)); globo.position.x -= s * L(3.4, 0);
-      esfera.rotation.y = -lerp(168, 272, q) * Math.PI / 180; globo.rotation.x = .12;
-      rutas.forEach(({ c, u, punta, i }) => { const w = clamp((q - i * .05) / .78, 0, 1); u.value = w; punta.visible = w > .01 && w < .99; c.getPointAt(w, punta.position); punta.quaternion.copy(esfera.quaternion).invert(); });
-      const fijo = clamp((q - .72) * 6, 0, 1); marca.scale.setScalar(.01 + fijo * (.8 + Math.sin(t * 7) * .12)); rotGlobo[0].material.opacity = clamp(k * 2 - 1, 0, 1) * clamp(1.6 - q * 4, 0, 1); rotGlobo[1].material.opacity = fijo * (1 - s);
+      globo.position.set(L(3.65, 0), L(.1, en(.575)) - (1 - k) * 2, -(1 - k) * 8 + s * 6); globo.scale.setScalar(L(1.06, Math.min(.8, U * .182)) * (.5 + .5 * k) * (1 + s * 1.2)); globo.position.x -= s * L(3.65, 0);
+      esfera.rotation.y = -lerp(118, -72, q) * Math.PI / 180; globo.rotation.x = .12;
+      rutas.forEach(({ c, u, punta, i }) => { const w = clamp((q - i * .035) / .62, 0, 1); u.value = w; punta.visible = w > .01 && w < .99; c.getPointAt(w, punta.position); punta.quaternion.copy(esfera.quaternion).invert(); });
+      const fijo = clamp((q - .72) * 6, 0, 1); marca.scale.setScalar(.01 + fijo * (.8 + Math.sin(t * 7) * .12)); rotGlobo.forEach((m, i) => { // cada continente se nombra cuando mira a la cámara
+        const cara = v.copy(m.position).normalize().applyAxisAngle(EJE_Y, esfera.rotation.y).z, peru = i === rotGlobo.length - 1; m.scale.set(L(1.5, 1.8), L(.464, .557), 1);
+        m.material.opacity = clamp((cara - .55) * 5, 0, 1) * (1 - s) * (peru ? fijo : clamp(k * 2 - 1, 0, 1));
+      });
     }
 
     // Mapa
     mapa.visible = S.mapa > .001 && S.mapa < 2;
     if (mapa.visible) {
       const m = S.mapa, z = Math.min(1, S.zoom), ex = Math.max(0, S.zoom - 1), pc = cajaG.position;
-      uCabeza.value = S.ruta; uVelo.value = lerp(1, .5, z) * clamp(m * 1.4, 0, 1);
+      uCabeza.value = S.ruta; uOla.value = S.ola; uVelo.value = lerp(1, .5, z) * clamp(m * 1.4, 0, 1);
       foc.copy(CENTRO).lerp(v.set(pc.x, pc.y + LADO * .5, pc.z), z); suelo.position.copy(foc).negate();
-      giro.rotation.y = lerp(L(.62, .1), .5, z) + (1 - m) * -.7 + (t - 27) * .045; mapa.rotation.x = lerp(L(.98, .85), .36, z);
-      const esc = lerp(L(1.05, asp < .7 ? .64 : .76), L(5.6, asp < .7 ? 3.9 : 4.7), z) * (1 + ex * 4); mapa.scale.setScalar(esc); mapa.position.set(lerp(L(1.35, -.35), 0, z), lerp(L(-.1, -.3), .3, z) - (1 - m) * 3, 0);
+      giro.rotation.y = lerp(L(.62, .1), .5, z) + (1 - m) * -.7 + (t - 32) * .03; mapa.rotation.x = lerp(L(.98, .85), .36, z);
+      const esc = lerp(L(.92, Math.min(.7, U * .137)), L(5.6, asp < .7 ? 3.9 : 4.7), z) * (1 + ex * 4); mapa.scale.setScalar(esc); mapa.position.set(lerp(L(1.75, -.3), 0, z), lerp(L(-.1, en(.545)), .3, z) - (1 - m) * 3, 0);
       ruta.getPointAt(clamp(S.ruta, 0, 1), cabeza.position); cabeza.visible = S.ruta > .001 && S.ruta < .999; cabeza.scale.setScalar(.95 + Math.sin(t * 30) * .06);
-      rotulos.forEach(({ s, p, u }, i) => { const k = clamp((S.ruta - u + .015) * 16, 0, 1) * clamp(1 - z * 3, 0, 1) * m; s.visible = p.visible = k > .01; const w = L(1.5, 1.9) * (.7 + .3 * k); s.scale.set(w, w * .262, 1); s.material.opacity = k; s.position.y = pies[i].y + L(.3, .36); p.scale.setScalar(.42 * k); });
+      rotulos.forEach(({ s, p, u }, i) => { const k = clamp((S.ruta - u + .015) * 16, 0, 1) * clamp(1 - z * 3, 0, 1) * m; p.visible = k > .01; s.visible = i > 0 && k > .01; const w = L(1.5, 1.9) * (.7 + .3 * k); s.scale.set(w, w * .262, 1); s.material.opacity = k; s.position.y = pies[i].y + L(.3, .36); p.scale.setScalar(.42 * k); });
+      if (S.ruta < .001 && S.ola > 0) rotulos.forEach(({ p }, i) => { // la expansión enciende puntos por todo el mapa
+        const k = clamp((S.ola - Math.hypot(pies[i].x - pies[0].x, pies[i].z - pies[0].z)) * 3, 0, 1); p.visible = k > .01; p.scale.setScalar(.5 * k); });
+      sede.visible = S.sede > .001; sede.scale.set(L(.95, 1.25) * S.sede, L(1.19, 1.56) * S.sede, 1);
       cajaG.visible = S.caja > .001; cuerpo.position.y = LADO / 2 + (1 - S.caja) * 2.2; cuerpo.rotation.set(0, -.2 + (1 - S.caja) * 1.6, (1 - S.caja) * .3);
       aro.visible = S.aro > .001 && S.aro < .999; aro.scale.setScalar(.2 + S.aro * 2.2); aro.material.opacity = 1 - S.aro;
     }
@@ -547,7 +571,7 @@ export async function montar(raiz, op = {}) {
   function medir() {
     const w = raiz.clientWidth, h = raiz.clientHeight; if (!w || !h) return;
     asp = w / h; P = asp < 1; capa.classList.toggle('is-vertical', P);
-    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix();
+    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix();
     renderer.setPixelRatio(op.dpr || dpr); renderer.setSize(w, h, false); pintar(tAct);
   }
   let raf = 0, antes = 0, pedido = 0, activo = false, conVoz = false, reloj = 0, lentos = 0, hablo = -1, alFin = null;
