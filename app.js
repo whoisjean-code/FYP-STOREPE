@@ -250,7 +250,7 @@
       });
       grid.classList.add('reveal');
       grid.removeAttribute('tabindex');
-      window.CalloutDeck.montar(grid);
+      window.CalloutDeck.montar(grid, { controles: true });
     }
     if (!vids.length) return;
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

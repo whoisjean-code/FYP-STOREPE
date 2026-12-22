@@ -5,9 +5,10 @@ import vm from "node:vm";
 
 type Carta = { x: number; z: number };
 type Reposo = { w: number; paso: number; x: number[] };
-const ventana: { CalloutDeck?: { reposo(n: number, ancho: number): Reposo; abierto(r: Reposo, ancho: number, a: number): Carta[] } } = {};
+const ventana: { CalloutDeck?: { reposo(n: number, ancho: number): Reposo; abierto(r: Reposo, ancho: number, a: number): Carta[];
+  enFila(n: number, ancho: number, frente: number): { w: number; cartas: (Carta & { oculta: boolean })[] } } } = {};
 vm.runInNewContext(readFileSync(new URL("../../callout-deck.js", import.meta.url), "utf8"), { window: ventana });
-const { reposo, abierto } = ventana.CalloutDeck!;
+const { reposo, abierto, enFila } = ventana.CalloutDeck!;
 
 const ANCHOS = [304, 328, 358, 398, 600, 736, 992, 1232];
 
@@ -42,5 +43,18 @@ test("en laptop, cuatro tarjetas abren un espacio limpio alrededor de la activa"
     const c = abierto(r, 1232, a);
     if (a > 0) assert.ok(c[a].x - (c[a - 1].x + r.w) >= 20);
     if (a < 3) assert.ok(c[a + 1].x - (c[a].x + r.w) >= 20);
+  }
+});
+
+test("en el celular se ven tres tarjetas, la del frente al centro y con vecinas a ambos lados", () => {
+  for (const ancho of [304, 328, 358, 398]) for (let f = 0; f < 12; f++) {
+    const { w, cartas } = enFila(12, ancho, f);
+    const vistas = cartas.filter((c) => !c.oculta);
+    assert.equal(vistas.length, 3);
+    vistas.forEach((c) => assert.ok(c.x >= 0 && c.x + w <= ancho));
+    assert.ok(Math.abs(cartas[f].x - (ancho - w) / 2) < 0.01);
+    assert.ok(cartas.every((c, i) => i === f || c.z < cartas[f].z));
+    const [ant, sig] = [cartas[(f + 11) % 12], cartas[(f + 1) % 12]];
+    assert.ok(cartas[f].x - ant.x >= 50 && sig.x - cartas[f].x >= 50);
   }
 });
