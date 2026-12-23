@@ -3,26 +3,17 @@ import { useState } from "react";
 import { Landmark, Plus, QrCode, Send } from "lucide-react";
 import { Boton, Cargando, Encabezado, Seccion, Vacio, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
-import { BUCKET_QR, ModalMedio } from "@/components/admin/pagos/ModalMedio";
+import { conQr, leerMedios } from "@/components/admin/pagos/cargar";
+import { ModalMedio } from "@/components/admin/pagos/ModalMedio";
 import { TarjetaBanco, TarjetaQr } from "@/components/admin/pagos/Tarjetas";
 import { VistaCliente } from "@/components/admin/pagos/VistaCliente";
 import { enviar, type MedioConQr } from "@/components/admin/pagos/piezas";
-import { sb } from "@/lib/consultas";
-import { COLOR_TIPO, NOMBRE_TIPO, ordenar, textoTodos, type MedioPago, type TipoMedio } from "@/lib/mediosPago";
-import { req, useDatos } from "@/lib/useDatos";
-
-/** Los QR se bajan de una vez: así "Enviar" y "Guardar" responden al primer toque (el iPhone lo exige) */
-async function conQr(m: MedioPago): Promise<MedioConQr> {
-  if (!m.qr_path) return { ...m, qr: null, qrFallo: false };
-  const { data } = await sb().storage.from(BUCKET_QR).download(m.qr_path);
-  return { ...m, qr: data ? new File([data], `QR ${NOMBRE_TIPO[m.tipo]} ${m.titular}.png`, { type: "image/png" }) : null, qrFallo: !data };
-}
+import { COLOR_TIPO, NOMBRE_TIPO, textoTodos, type TipoMedio } from "@/lib/mediosPago";
+import { useDatos } from "@/lib/useDatos";
 
 async function cargar() {
-  const r = await sb().from("medios_pago").select("*");
-  // La tabla todavía no existe: falta la migración 23
-  if (r.error?.code === "PGRST205" || r.error?.code === "42P01") return { activado: false, medios: [] as MedioConQr[] };
-  return { activado: true, medios: await Promise.all(ordenar(req(r) as MedioPago[]).map(conQr)) };
+  const medios = await leerMedios();
+  return { activado: medios !== null, medios: await Promise.all((medios ?? []).map(conQr)) };
 }
 
 const TEXTO_ROL: Record<string, string> = {

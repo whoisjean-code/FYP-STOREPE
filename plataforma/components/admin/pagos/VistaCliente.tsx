@@ -1,30 +1,12 @@
 "use client";
 // Pantalla completa para que el cliente escanee desde el celular del vendedor.
-import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { useUrl, type MedioConQr } from "./piezas";
+import { usePantallaCompleta, useUrl, type MedioConQr } from "./piezas";
 import { celularBonito, colorDe, nombreDe } from "@/lib/mediosPago";
 
 export function VistaCliente({ medios, medio: m, onCambiar, onCerrar }: { medios: MedioConQr[]; medio: MedioConQr; onCambiar: (m: MedioConQr) => void; onCerrar: () => void }) {
   const url = useUrl(m.qr);
-  const cerrar = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const antes = document.activeElement as HTMLElement | null;
-    cerrar.current?.focus();
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; antes?.focus(); };
-  }, []);
-  useEffect(() => {
-    const f = (e: KeyboardEvent) => e.key === "Escape" && onCerrar();
-    window.addEventListener("keydown", f);
-    return () => window.removeEventListener("keydown", f);
-  }, [onCerrar]);
-  // Con la pantalla apagándose el cliente no alcanza a escanear
-  useEffect(() => {
-    let bloqueo: WakeLockSentinel | undefined, cerrado = false;
-    navigator.wakeLock?.request("screen").then((b) => { if (cerrado) b.release(); else bloqueo = b; }).catch(() => {});
-    return () => { cerrado = true; bloqueo?.release().catch(() => {}); };
-  }, []);
+  const cerrar = usePantallaCompleta(onCerrar);
 
   return (
     <div role="dialog" aria-modal="true" aria-label={`QR de ${nombreDe(m)}`} className="fixed inset-0 z-50 flex flex-col overflow-y-auto text-white transition-colors duration-200"

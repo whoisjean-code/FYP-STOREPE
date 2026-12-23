@@ -2,13 +2,24 @@
 // Cada venta se guarda primero en el celular y luego se envía a Supabase, así no se pierde
 // si en el evento se va la señal. Los id se crean aquí: reintentar nunca duplica una venta.
 import { esMarcaEscalas } from "./asistente.ts";
+import type { MedioPago } from "./mediosPago.ts";
 import type { Escala } from "./tipos.ts";
 export { agruparPorMarca, marcaDe, type GrupoMarca } from "./marcas.ts";
 
 export const RUTA_VENTA_RAPIDA = "/admin/ventas/rapida";
 export const CANAL_EVENTO = "Feria / Evento";
-export const MEDIOS_RAPIDOS = ["Yape", "Plin", "Efectivo"] as const;
+/** "Transferencia BCP" es el único nombre de transferencia que admite la tabla ventas */
+export const MEDIOS_RAPIDOS = ["Yape", "Plin", "Efectivo", "Transferencia BCP"] as const;
 export type MedioRapido = (typeof MEDIOS_RAPIDOS)[number];
+export const nombreMedio = (m: string) => (m === "Transferencia BCP" ? "Transferencia" : m);
+
+/** Lo cargado en Medios de pago que sirve para cobrar por ese medio: activo, en soles y, si es banco, BCP */
+export function cuentasDe<M extends Pick<MedioPago, "tipo" | "banco" | "moneda" | "activo">>(medio: MedioRapido, medios: M[]): M[] {
+  const sirve = (m: M) => (medio === "Yape" ? m.tipo === "YAPE" : medio === "Plin" ? m.tipo === "PLIN"
+    : medio === "Transferencia BCP" && m.tipo === "BANCO" && m.banco === "BCP" && m.moneda === "PEN");
+  return medios.filter((m) => m.activo && sirve(m));
+}
+
 /** Desde cuántas latas de Popping Jacky (sabores a elección) se aplica el precio de pack */
 export const LATAS_PACK = 4;
 /** Tiempo para deshacer antes de que la venta se envíe */

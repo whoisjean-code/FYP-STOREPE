@@ -142,3 +142,6 @@ body { @apply bg-white text-marino antialiased; }
 @keyframes sumar-lata { 0% { transform: scale(.6); } 55% { transform: scale(1.18); } 100% { transform: none; } }
 .sumar-lata { animation: sumar-lata .22s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .sumar-lata { animation: none; } }
+@keyframes subir-cobro { from { transform: translateY(100%); } to { transform: none; } }
+.subir-cobro { animation: subir-cobro .3s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .subir-cobro { animation: none; } }
