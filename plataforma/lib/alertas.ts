@@ -2,6 +2,7 @@
 // Funciones puras: las usa el Centro de alertas (navegador) y el resumen diario (cron).
 
 import { avanceMeta } from "./meta.ts";
+import { rutaPedido } from "./pedidosProveedor.ts";
 
 export type NivelAlerta = "alta" | "media" | "info";
 
@@ -17,6 +18,7 @@ export type Alerta = {
 export type DatosAlertas = {
   stock?: { nombre: string; stock_actual: number; stock_minimo: number; activo: boolean; unidades_por_caja?: number }[];
   packsArmables?: number;
+  pedidosPorEnviar?: { numero: string; proveedor: string; cajas: number }[];
   cuelloBotella?: string | null;
   meta?: { meta: number; vendido: number };
   vencimientos?: { codigo_lote: string; producto: string; dias: number; stock_actual: number }[];
@@ -38,6 +40,15 @@ export function calcularAlertas(d: DatosAlertas): Alerta[] {
   const ahora = d.ahora ?? new Date();
   const horas = (iso: string) => (ahora.getTime() - new Date(iso).getTime()) / 3_600_000;
   const out: Alerta[] = [];
+
+  // Pedidos a proveedores ya preparados: solo falta enviarlos
+  const porEnviar = d.pedidosPorEnviar ?? [];
+  if (porEnviar.length) {
+    const uno = porEnviar.length === 1 ? porEnviar[0] : null;
+    out.push({ id: "pedido-proveedor", nivel: "alta", titulo: uno ? "Pedido a proveedor listo para enviar" : `${porEnviar.length} pedidos a proveedores listos para enviar`,
+      detalle: lista(porEnviar.map((p) => `${p.proveedor}: ${plural(p.cajas, "caja", "cajas")}`)),
+      href: uno ? rutaPedido(uno.numero) : "/admin/productos?tab=pedidos", accion: "Enviar por WhatsApp" });
+  }
 
   // Stock
   const activos = (d.stock ?? []).filter((s) => s.activo);

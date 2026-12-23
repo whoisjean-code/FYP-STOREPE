@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cajasEnCamino, cajasSugeridas, enlacePedido, fabricanteDe, mensajePedido, numeroPedido, paisDe, unirMarcas, vendidoPorProducto, type ItemPedido } from "../lib/pedidosProveedor.ts";
+import { calcularAlertas } from "../lib/alertas.ts";
+import { legible } from "../lib/notificaciones.ts";
+import { cajasEnCamino, cajasSugeridas, enlacePedido, fabricanteDe, mensajePedido, numeroPedido, paisDe, rutaPedido, unirMarcas, vendidoPorProducto, type ItemPedido } from "../lib/pedidosProveedor.ts";
 
 const item = (x: Partial<ItemPedido>): ItemPedido => ({ producto_id: "a", sku: "A1", nombre: "Mango", marca: "POSSMEI", cajas: 1, unidades: 24, ...x });
 
@@ -54,4 +56,14 @@ test("mensaje y enlace de WhatsApp", () => {
 
 test("número de pedido en hora de Perú", () => {
   assert.equal(numeroPedido(new Date("2026-12-23T01:48:05Z")), "PED-261222-204805");
+});
+
+test("el aviso de pedido listo lleva al mensaje de WhatsApp", () => {
+  const l = legible({ usuario_nombre: "Asistente FYP", usuario_rol: "SISTEMA", modulo: "Pedidos a proveedores", accion: "AVISO",
+    mensaje: "dejó listo el pedido PED-261222-204805 para BOBA CORPORATION", detalle_cambios: "2 cajas de Mango" });
+  assert.equal(l.enlace?.href, rutaPedido("PED-261222-204805"));
+  assert.equal(legible({ usuario_nombre: "Asistente FYP", usuario_rol: "SISTEMA", modulo: "Resumen diario", accion: "AVISO", mensaje: "PED-261222-204805", detalle_cambios: null }).enlace, undefined);
+  const uno = { numero: "PED-1", proveedor: "Boba", cajas: 1 };
+  assert.deepEqual(calcularAlertas({ pedidosPorEnviar: [uno] }).map((a) => [a.nivel, a.detalle, a.href]), [["alta", "Boba: 1 caja", rutaPedido("PED-1")]]);
+  assert.equal(calcularAlertas({ pedidosPorEnviar: [uno, { ...uno, numero: "PED-2" }] })[0].href, "/admin/productos?tab=pedidos");
 });

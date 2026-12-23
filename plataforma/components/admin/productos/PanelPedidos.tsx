@@ -28,7 +28,8 @@ export function PanelPedidos({ datos, onPedir, recargar }: { datos: DatosProduct
   const porReponer = compras.filter((c) => c.falta.length);
   const alDia = compras.filter((c) => !c.falta.length);
   const sinProveedor = datos.marcas.filter((m) => !activos.some((p) => p.id === m.proveedor_id) && m.productos.some((p) => p.activo));
-  const enCurso = datos.pedidos.filter(enCamino), cerrados = datos.pedidos.filter((p) => !enCamino(p));
+  const porEnviar = datos.pedidos.filter((p) => p.estado === "POR_ENVIAR");
+  const enCurso = datos.pedidos.filter((p) => enCamino(p) && p.estado !== "POR_ENVIAR"), cerrados = datos.pedidos.filter((p) => !enCamino(p));
 
   async function cambiar(p: PedidoProveedor, estado: EstadoPedido) {
     const { error } = await sb().from("pedidos_proveedores").update({ estado }).eq("id", p.id);
@@ -43,6 +44,32 @@ export function PanelPedidos({ datos, onPedir, recargar }: { datos: DatosProduct
         <p className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           Falta elegir proveedor en {sinProveedor.map((m) => m.nombre).join(", ")}. <Link href="/admin/productos?tab=marcas" className="font-semibold underline underline-offset-2">Ir a Marcas</Link>
         </p>
+      )}
+
+      {porEnviar.length > 0 && (
+        <div className="mb-4 grid gap-4 lg:grid-cols-2">
+          {porEnviar.map((p) => {
+            const prov = datos.proveedores.find((x) => x.id === p.proveedor_id);
+            return (
+              <article key={p.id} className={TARJETA}>
+                <div className="p-4">
+                  <p className="text-sm font-semibold text-emerald-700">Listo para enviar</p>
+                  <h2 className="mt-0.5 font-display text-lg font-extrabold leading-snug">{p.proveedor}</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">{p.automatico ? "Se preparó solo porque bajó tu stock · " : ""}{dia(p.created_at)}</p>
+                  <ul className="mt-3 space-y-2">
+                    {p.items.map((i) => (
+                      <li key={i.producto_id} className="flex items-center gap-3 text-sm"><span className="min-w-0 flex-1 truncate">{i.nombre}</span><b className="shrink-0 tabular-nums">{cajasTxt(i.cajas)}</b></li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-auto flex gap-2 p-4 pt-0 [&>*]:min-h-11">
+                  {prov && <BotonPedir className="flex-1" onClick={() => onPedir(prov, p)}>Enviar {cajasTxt(p.cajas)}</BotonPedir>}
+                  <Boton type="button" variante="fantasma" onClick={() => setCancelar(p)}>Cancelar</Boton>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
 
       {porReponer.length > 0 ? (
@@ -67,7 +94,7 @@ export function PanelPedidos({ datos, onPedir, recargar }: { datos: DatosProduct
             </article>
           ))}
         </div>
-      ) : activos.length > 0 ? (
+      ) : porEnviar.length > 0 ? null : activos.length > 0 ? (
         <p className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"><CheckCircle2 className="h-5 w-5 shrink-0" /> Nada por reponer ahora</p>
       ) : <Vacio>Agrega un proveedor para empezar a pedir. <Link href="/admin/productos?tab=proveedores" className="font-semibold text-slate-950 underline underline-offset-2">Ir a Proveedores</Link></Vacio>}
 
@@ -91,9 +118,8 @@ export function PanelPedidos({ datos, onPedir, recargar }: { datos: DatosProduct
                     <p className="mt-1 text-sm text-slate-600"><b className="text-slate-950">{cajasTxt(p.cajas)}</b>: {p.items.map((i) => `${i.cajas} ${i.nombre}`).join(", ")}</p>
                   </div>
                   <div className="mt-auto flex flex-wrap gap-2 p-4 pt-0 [&>*]:min-h-11 [&>*]:flex-auto">
-                    {p.estado === "POR_ENVIAR" && prov && <BotonPedir onClick={() => onPedir(prov, p)}>Enviar</BotonPedir>}
                     {p.estado === "ENVIADO" && <Boton type="button" onClick={() => cambiar(p, "CONFIRMADO")}>Me confirmó</Boton>}
-                    {p.estado !== "POR_ENVIAR" && <Boton type="button" variante={p.estado === "CONFIRMADO" ? "primario" : "secundario"} onClick={() => setLlego(p)}>Ya llegó</Boton>}
+                    <Boton type="button" variante={p.estado === "CONFIRMADO" ? "primario" : "secundario"} onClick={() => setLlego(p)}>Ya llegó</Boton>
                     {p.estado === "ENVIADO" && prov && <Boton type="button" variante="secundario" onClick={() => onPedir(prov, p)}>Reenviar</Boton>}
                     <Boton type="button" variante="fantasma" onClick={() => setCancelar(p)}>Cancelar</Boton>
                   </div>
@@ -132,7 +158,8 @@ export function PanelPedidos({ datos, onPedir, recargar }: { datos: DatosProduct
       {lote && <ModalLote abierto lote={null} inicial={lote.inicial} productos={datos.productos} tipoCambio={datos.config.tipo_cambio_actual} igv={datos.config.igv}
         onCerrar={() => setLote(null)} onGuardado={() => void cambiar(lote.pedido, "RECIBIDO")} />}
       <Confirmar abierto={!!cancelar} titulo="Cancelar pedido" textoConfirmar="Cancelar pedido" onCancelar={() => setCancelar(null)}
-        mensaje="Solo cambia aquí en el panel. Si ya lo enviaste, avísale también al proveedor."
+        mensaje={cancelar?.estado !== "POR_ENVIAR" ? "Solo cambia aquí en el panel. Si ya lo enviaste, avísale también al proveedor."
+          : cancelar.automatico ? "El sistema no volverá a preparar estos productos por 7 días. Igual puedes pedirlos tú." : "Este pedido aún no se envió."}
         onConfirmar={() => { if (cancelar) void cambiar(cancelar, "CANCELADO"); setCancelar(null); }} />
     </>
   );
