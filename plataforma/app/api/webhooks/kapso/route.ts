@@ -7,7 +7,7 @@ import { eventoDeMensaje, extraerMensajes, mismoTelefono, type MensajeKapso } fr
 import { esResumenEvento } from "@/lib/resumenEvento";
 
 // Webhook de Kapso: recibe los mensajes de WhatsApp y los guarda en la bandeja del panel.
-// URL para Kapso: https://www.fypstore.online/api/webhooks/kapso?secret=KAPSO_WEBHOOK_SECRET
+// URL para Kapso: https://www.fypcorp.com/api/webhooks/kapso?secret=KAPSO_WEBHOOK_SECRET
 export const dynamic = "force-dynamic";
 
 const json = (cuerpo: unknown, status = 200) => NextResponse.json(cuerpo, { status });

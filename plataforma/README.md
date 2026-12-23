@@ -1,7 +1,7 @@
 # FYP CORP · Web pública + ERP/CMS (`/admin`)
 
 Aplicación Next.js + Supabase que reemplaza el libro de Excel **POPPING JACKY.xlsm** y administra la web
-**www.fypstore.online** en tiempo real.
+**www.fypcorp.com** en tiempo real.
 
 | Ruta | Qué es |
 |---|---|
@@ -38,7 +38,7 @@ Aplicación Next.js + Supabase que reemplaza el libro de Excel **POPPING JACKY.x
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = clave `anon` / *publishable*
    - `SUPABASE_SERVICE_ROLE_KEY` = clave `service_role` / *secret* (**sin** `NEXT_PUBLIC_`; la usa solo el
      servidor para crear usuarios y cambiar roles). Escríbela tú directamente en Vercel; no la pegues en chats.
-4. **Deploy**. Cuando todo esté bien, en Vercel → Settings → Domains agrega `www.fypstore.online`
+4. **Deploy**. Cuando todo esté bien, en Vercel → Settings → Domains agrega `www.fypcorp.com`
    y cambia el DNS como te indique Vercel (hoy el dominio apunta a GitHub Pages con el archivo `CNAME`).
 
 > La `SUPABASE_SERVICE_ROLE_KEY` **nunca** lleva el prefijo `NEXT_PUBLIC_` ni se usa en el navegador:
@@ -128,7 +128,7 @@ Los 4 gastos de ejemplo (publicidad, boleta electrónica, roll screen, volantes)
 - `/api/admin/users` (GET / POST / PATCH) usa la llave secreta y verifica antes que quien llama sea ADMIN activo.
   Suspender una cuenta también la bloquea en Supabase Auth (no puede volver a iniciar sesión).
 - El correo de "restablecer contraseña" lleva a `/restablecer-clave`. Agrega esa URL en Supabase →
-  Authentication → URL Configuration → **Redirect URLs** (p. ej. `https://www.fypstore.online/restablecer-clave`).
+  Authentication → URL Configuration → **Redirect URLs** (p. ej. `https://www.fypcorp.com/restablecer-clave`).
 
 ## Web pública: cookies, analítica y antispam
 
