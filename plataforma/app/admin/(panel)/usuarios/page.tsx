@@ -297,7 +297,7 @@ export default function Usuarios() {
 
       <Confirmar abierto={!!reset} titulo="Restablecer contraseña" textoConfirmar="Enviar correo" cargando={ocupado === reset?.id}
         onCancelar={() => setReset(null)} onConfirmar={enviarReset}
-        mensaje={<span className="inline-flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 shrink-0" />Se enviará a <b>{reset?.email}</b> un enlace para crear una nueva contraseña.</span>} />
+        mensaje={<span className="inline-flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 shrink-0" />Se enviará a <b>{reset?.email}</b> un correo para crear una nueva contraseña.</span>} />
       <Confirmar abierto={!!borrar} titulo="Eliminar usuario" textoConfirmar="Eliminar" cargando={ocupado === borrar?.id}
         onCancelar={() => setBorrar(null)} onConfirmar={eliminar}
         mensaje={<>Se borrará <b>{borrar?.nombre_completo ?? borrar?.email}</b> ({borrar?.email}) y ya no podrá entrar al panel. <b>No se puede deshacer.</b> Sus ventas registradas se conservan. Si solo quieres quitarle el acceso por un tiempo, usa el interruptor <b>Suspendido</b>.</>} />
