@@ -1,22 +1,28 @@
 // Venta rápida en eventos: cálculos y cola local de envíos.
 // Cada venta se guarda primero en el celular y luego se envía a Supabase, así no se pierde
 // si en el evento se va la señal. Los id se crean aquí: reintentar nunca duplica una venta.
+import { esMarcaEscalas } from "./asistente.ts";
 import type { Escala } from "./tipos.ts";
 
 export const RUTA_VENTA_RAPIDA = "/admin/ventas/rapida";
 export const CANAL_EVENTO = "Feria / Evento";
 export const MEDIOS_RAPIDOS = ["Yape", "Plin", "Efectivo"] as const;
 export type MedioRapido = (typeof MEDIOS_RAPIDOS)[number];
-/** Desde cuántas latas (sabores a elección) se aplica el precio de pack */
+/** Desde cuántas latas de Popping Jacky (sabores a elección) se aplica el precio de pack */
 export const LATAS_PACK = 4;
 /** Tiempo para deshacer antes de que la venta se envíe */
 export const MS_DESHACER = 6000;
 export const EVENTO_COLA = "fyp:ventas-rapidas";
 
-export type Precios = { unidad: number; pack: number };
-export type ItemRapido = { id: string; producto_id: string; nombre: string; cantidad: number };
+/** `unidad` y `pack` son de Popping Jacky; `otros`, los precios del día de los demás productos (por id) */
+export type Precios = { unidad: number; pack: number; otros?: Record<string, number> };
+export type ProductoRapido = {
+  id: string; marca: string; fabricante?: string | null; precio_sugerido_unidad?: number | null;
+};
+/** `precio` falta solo en ventas guardadas antes de tener varias marcas: vale el de la venta */
+export type ItemRapido = { id: string; producto_id: string; nombre: string; cantidad: number; precio?: number };
 export type VentaRapida = {
-  id: string; hora: string; fecha: string; items: ItemRapido[]; precio: number; total: number;
+  id: string; hora: string; fecha: string; items: ItemRapido[]; precio?: number; total: number;
   medio: MedioRapido; evento: string; vendedor: string;
   /** Ya se intentó enviar: puede estar en la base aunque no haya llegado la respuesta */
   intentada?: boolean; error?: string;
@@ -30,10 +36,61 @@ export function preciosDeEscalas(escalas: Pick<Escala, "codigo" | "precio_lata">
   return { unidad, pack: Number(p("PACK_MAS4") ?? unidad) };
 }
 
-export function calcularCarrito(carrito: Record<string, number>, precios: Precios) {
-  const latas = Object.values(carrito).reduce((a, n) => a + n, 0);
-  const precio = latas >= LATAS_PACK ? precios.pack : precios.unidad;
-  return { latas, precio, total: redondear(latas * precio) };
+/** Popping Jacky usa las escalas de precio; cualquier otra marca, el precio de cada producto */
+export const usaEscalas = (p: Pick<ProductoRapido, "marca">) => esMarcaEscalas(p.marca);
+
+/** Precio de un producto fuera de las escalas: el del día o el del catálogo. null = sin precio */
+export function precioPropio(p: ProductoRapido, precios: Precios): number | null {
+  const n = Number(precios.otros?.[p.id] ?? p.precio_sugerido_unidad ?? 0);
+  return n > 0 ? n : null;
+}
+
+export type LineaCarrito<P> = { producto: P; cantidad: number; precio: number };
+
+/** El precio de pack cuenta solo las latas de Popping Jacky: otros productos no lo activan ni lo reciben. */
+export function calcularCarrito<P extends ProductoRapido>(carrito: Record<string, number>, productos: P[], precios: Precios) {
+  const elegidos = productos.filter((p) => carrito[p.id] > 0);
+  const latas = elegidos.filter(usaEscalas).reduce((a, p) => a + carrito[p.id], 0);
+  const precioLata = latas >= LATAS_PACK ? precios.pack : precios.unidad;
+  const lineas: LineaCarrito<P>[] = elegidos.map((p) => ({
+    producto: p, cantidad: carrito[p.id], precio: usaEscalas(p) ? precioLata : precioPropio(p, precios) ?? 0,
+  }));
+  return {
+    lineas, unidades: lineas.reduce((a, l) => a + l.cantidad, 0),
+    total: redondear(lineas.reduce((a, l) => a + l.cantidad * l.precio, 0)),
+  };
+}
+
+/** Cuántas unidades van a cada precio, en el orden del pedido */
+export function porPrecio(lineas: { cantidad: number; precio: number }[]): { precio: number; cantidad: number }[] {
+  const m = new Map<number, number>();
+  for (const l of lineas) m.set(l.precio, (m.get(l.precio) ?? 0) + l.cantidad);
+  return [...m].map(([precio, cantidad]) => ({ precio, cantidad }));
+}
+
+// ---------- Marcas ----------
+
+/** Marca que se muestra: el fabricante sin el país ("POSSMEI (Taiwán)" → "POSSMEI"). Sin fabricante, la línea. */
+export const marcaDe = (p: Pick<ProductoRapido, "marca" | "fabricante">) =>
+  p.fabricante?.replace(/\s*\(.*$/, "").trim() || p.marca.trim() || "Sin marca";
+
+const clave = (t: string) => t.trim().toLowerCase();
+const legible = (t: string) => (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|\s)\S/g, (l) => l.toUpperCase()) : t);
+
+export type GrupoMarca<P> = { clave: string; marca: string; lineas: { nombre: string; productos: P[] }[] };
+
+/** Marca (POSSMEI) y, dentro, sus líneas (Popping Jacky). `nombre` queda vacío si la línea repite la marca. */
+export function agruparPorMarca<P extends ProductoRapido>(productos: P[]): GrupoMarca<P>[] {
+  const grupos = new Map<string, GrupoMarca<P>>();
+  for (const p of productos) {
+    const marca = marcaDe(p), k = clave(marca);
+    const g = grupos.get(k) ?? { clave: k, marca, lineas: [] };
+    grupos.set(k, g);
+    const nombre = clave(p.marca) === k ? "" : legible(p.marca.trim());
+    const l = g.lineas.find((x) => clave(x.nombre) === clave(nombre));
+    if (l) l.productos.push(p); else g.lineas.push({ nombre, productos: [p] });
+  }
+  return [...grupos.values()];
 }
 
 /** Billetes con los que podrían pagar, con su vuelto. El primero es el monto exacto. */
@@ -53,11 +110,13 @@ export function jornada(ahora = Date.now()): { dia: string; desde: string } {
   return { dia, desde: new Date(Date.parse(`${dia}T00:00:00Z`) + PERU_MS + CORTE_MS).toISOString() };
 }
 
-/** Filas para la tabla ventas: una por sabor. El costo lo calcula la base. */
+export const precioItem = (v: Pick<VentaRapida, "precio">, i: ItemRapido) => i.precio ?? v.precio ?? 0;
+
+/** Filas para la tabla ventas: una por producto. El costo lo calcula la base. */
 export function filasVenta(v: VentaRapida) {
-  return v.items.map((i) => ({
+  return v.items.map((i) => ({ ...i, precio: precioItem(v, i) })).map((i) => ({
     id: i.id, fecha: v.fecha, canal: CANAL_EVENTO, es_pack_4: false, producto_id: i.producto_id,
-    cantidad_unidades: i.cantidad, precio_unitario: v.precio, total_cobrado: redondear(i.cantidad * v.precio),
+    cantidad_unidades: i.cantidad, precio_unitario: i.precio, total_cobrado: redondear(i.cantidad * i.precio),
     medio_pago: v.medio, estado_pago: "Pagado", vendedor: v.vendedor || null,
     notas: v.evento ? `Evento: ${v.evento}` : "Venta rápida",
   }));

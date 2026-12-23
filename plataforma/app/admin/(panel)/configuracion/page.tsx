@@ -122,7 +122,7 @@ function Catalogo() {
     if (!modal) return;
     setGuardando(true);
     const fila = {
-      sku: modal.sku?.trim().toUpperCase(), nombre: modal.nombre?.trim(), marca: modal.marca?.trim() || "POPPING JACKY",
+      sku: modal.sku?.trim().toUpperCase(), nombre: modal.nombre?.trim(), marca: modal.marca?.trim() || "POPPING JACKY", fabricante: modal.fabricante?.trim() || null,
       color_hex: modal.color_hex, unidades_por_caja: Number(modal.unidades_por_caja) || 24, activo: Boolean(modal.activo),
       ...(tienePreciosDist ? {
         precio_distribuidor_caja: numeroONull(modal.precio_distribuidor_caja),
@@ -153,7 +153,7 @@ function Catalogo() {
             <tbody>{datos.map((p) => (
               <tr key={p.id}>
                 <td><span className="inline-block h-5 w-5 rounded-full border border-slate-200" style={{ background: p.color_hex }} /></td>
-                <td className="font-mono text-xs">{p.sku}</td><td className="font-semibold">{p.nombre}</td><td>{p.marca}</td>
+                <td className="font-mono text-xs">{p.sku}</td><td className="font-semibold">{p.nombre}</td><td>{p.marca}{p.fabricante && <span className="block text-xs text-slate-500">{p.fabricante}</span>}</td>
                 <td className="num">{p.unidades_por_caja}</td>
                 {tienePreciosDist && <>
                   <td className="num">{p.precio_distribuidor_caja != null ? soles(p.precio_distribuidor_caja) : <span className="text-xs text-slate-400">{p.incluido_en_pack4 ? "Pack" : "Escala"}</span>}</td>
@@ -172,7 +172,8 @@ function Catalogo() {
           <form id="form-producto" onSubmit={guardar} className="grid gap-4 sm:grid-cols-2">
             <Campo etiqueta="SKU"><input className="campo" required value={modal.sku ?? ""} onChange={(e) => setModal({ ...modal, sku: e.target.value })} /></Campo>
             <Campo etiqueta="Nombre"><input className="campo" required value={modal.nombre ?? ""} onChange={(e) => setModal({ ...modal, nombre: e.target.value })} /></Campo>
-            <Campo etiqueta="Marca"><input className="campo" required value={modal.marca ?? ""} onChange={(e) => setModal({ ...modal, marca: e.target.value })} /></Campo>
+            <Campo etiqueta="Fabricante" ayuda="Venta rápida agrupa por este nombre"><input className="campo" placeholder="POSSMEI (Taiwán)" value={modal.fabricante ?? ""} onChange={(e) => setModal({ ...modal, fabricante: e.target.value })} /></Campo>
+            <Campo etiqueta="Marca"><input className="campo" required placeholder="POPPING JACKY" value={modal.marca ?? ""} onChange={(e) => setModal({ ...modal, marca: e.target.value })} /></Campo>
             <Campo etiqueta="Unidades por caja"><input className="campo" type="number" min="1" required value={modal.unidades_por_caja ?? 24} onChange={(e) => setModal({ ...modal, unidades_por_caja: Number(e.target.value) })} /></Campo>
             <Campo etiqueta="Color"><input className="h-10 w-full cursor-pointer rounded-lg border border-slate-300" type="color" value={modal.color_hex ?? "#0F172A"} onChange={(e) => setModal({ ...modal, color_hex: e.target.value.toUpperCase() })} /></Campo>
             <Campo etiqueta="Activo"><Interruptor activo={Boolean(modal.activo)} onChange={(v) => setModal({ ...modal, activo: v })} /></Campo>
@@ -181,7 +182,7 @@ function Catalogo() {
               <Campo etiqueta="Precio por caja (S/)" ayuda="Vacío = escala Pack Distribuidor">
                 <input className="campo" inputMode="decimal" value={modal.precio_distribuidor_caja ?? ""} onChange={(e) => setModal({ ...modal, precio_distribuidor_caja: e.target.value as unknown as number })} />
               </Campo>
-              <Campo etiqueta="Precio sugerido de reventa c/u (S/)" ayuda="Para el cálculo de margen del distribuidor">
+              <Campo etiqueta="Precio sugerido de reventa c/u (S/)" ayuda="Para el margen del distribuidor. También es el precio en Venta rápida, salvo Popping Jacky">
                 <input className="campo" inputMode="decimal" value={modal.precio_sugerido_unidad ?? ""} onChange={(e) => setModal({ ...modal, precio_sugerido_unidad: e.target.value as unknown as number })} />
               </Campo>
               <Campo etiqueta="Mínimo de cajas por pedido">

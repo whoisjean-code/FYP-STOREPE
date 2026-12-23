@@ -1,5 +1,5 @@
 "use client";
-// Venta rápida para eventos: tocar los sabores y luego el medio de pago. Nada más.
+// Venta rápida para eventos: tocar los productos (por marca) y luego el medio de pago. Nada más.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
@@ -11,10 +11,10 @@ import { cargarEscalas, cargarStockOperativo, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, hoyPeru, numero, soles } from "@/lib/formato";
 import { reporteVentas } from "@/lib/pdf/reportes";
-import type { EventoWeb, VentaDetalle } from "@/lib/tipos";
+import type { EventoWeb, Producto, VentaDetalle } from "@/lib/tipos";
 import {
-  calcularCarrito, CANAL_EVENTO, encolar, EVENTO_COLA, jornada, LATAS_PACK, leerCola, MEDIOS_RAPIDOS, MS_DESHACER,
-  opcionesEfectivo, preciosDeEscalas, quitarDeCola, type MedioRapido, type Precios, type VentaRapida,
+  agruparPorMarca, calcularCarrito, CANAL_EVENTO, encolar, EVENTO_COLA, jornada, LATAS_PACK, leerCola, marcaDe, MEDIOS_RAPIDOS,
+  MS_DESHACER, opcionesEfectivo, porPrecio, precioItem, precioPropio, preciosDeEscalas, quitarDeCola, usaEscalas, type MedioRapido, type Precios, type VentaRapida,
 } from "@/lib/ventaRapida";
 
 type VentaFila = VentaDetalle & { created_at: string };
@@ -42,18 +42,21 @@ export default function VentaRapidaPagina() {
   const puedeEliminar = can("ventas", "eliminar");
   const { datos, cargando, error, recargar } = useDatos(async () => {
     const j = jornada();
-    const [stock, escalas, ventas, eventos] = await Promise.all([
+    const [stock, escalas, ventas, eventos, fichas] = await Promise.all([
       cargarStockOperativo(), cargarEscalas(),
       sb().from(can("ventas", "costos") ? "v_ventas_detalle" : "v_ventas_vendedor").select("*")
         .eq("canal", CANAL_EVENTO).gte("fecha", j.dia).gte("created_at", j.desde).order("created_at", { ascending: false }),
       sb().from("eventos_web").select("*").eq("activo", true).lte("fecha", j.dia).order("fecha", { ascending: false }),
+      sb().from("productos").select("id, fabricante, presentacion, precio_sugerido_unidad").eq("activo", true),
     ]);
+    const ficha = new Map((req(fichas) as Pick<Producto, "id" | "fabricante" | "presentacion" | "precio_sugerido_unidad">[]).map((f) => [f.id, f]));
     const evento = (req(eventos) as EventoWeb[]).find((e) => (e.fecha_fin ?? e.fecha) >= j.dia)?.nombre ?? "";
-    return { dia: j.dia, stock: stock.filter((s) => s.activo), precios: preciosDeEscalas(escalas), ventas: req(ventas) as VentaFila[], evento };
+    return { dia: j.dia, stock: stock.filter((s) => s.activo).map((s) => ({ ...s, ...ficha.get(s.id) })), precios: preciosDeEscalas(escalas), ventas: req(ventas) as VentaFila[], evento };
   });
 
   const [ajustes, setAjustes] = useState<Ajustes | null>(null);
-  const [editando, setEditando] = useState<{ evento: string; unidad: string; pack: string } | null>(null);
+  const [editando, setEditando] = useState<{ evento: string; unidad: string; pack: string; otros: Record<string, string>; foco?: string } | null>(null);
+  const [filtro, setFiltro] = useState("");
   const [carrito, setCarrito] = useState<Record<string, number>>({});
   const [efectivo, setEfectivo] = useState(false);
   const [ultima, setUltima] = useState<{ id: string; texto: string; vuelto: number } | null>(null);
@@ -103,9 +106,17 @@ export default function VentaRapidaPagina() {
 
   const precios = ajustes?.precios ?? datos?.precios ?? { unidad: 0, pack: 0 };
   const evento = ajustes?.evento ?? datos?.evento ?? "";
-  const { latas, precio, total } = calcularCarrito(carrito, precios);
+  const { lineas, unidades, total } = calcularCarrito(carrito, datos?.stock ?? [], precios);
+  const grupos = useMemo(() => agruparPorMarca(datos?.stock ?? []), [datos]);
+  const variasMarcas = grupos.length > 1;
+  const visibles = grupos.some((g) => g.clave === filtro) ? grupos.filter((g) => g.clave === filtro) : grupos;
+  const otros = (datos?.stock ?? []).filter((s) => !usaEscalas(s));
+  const conEscalas = otros.length < (datos?.stock.length ?? 0);
+  // "latas" si todos esos productos vienen en lata; si no, "unidades"
+  const cuantas = (n: number, de = datos?.stock ?? []) => (de.every((s) => /lata/i.test(s.presentacion ?? "lata"))
+    ? `${numero(n)} ${n === 1 ? "lata" : "latas"}` : `${numero(n)} ${n === 1 ? "unidad" : "unidades"}`);
 
-  const { resumidas, porMedio, totalHoy, latasHoy, pendientesPor } = useMemo(() => {
+  const { resumidas, porMedio, porMarca, totalHoy, unidadesHoy, pendientesPor } = useMemo(() => {
     const desde = datos ? jornada().desde : "";
     const enBase = new Set((datos?.ventas ?? []).map((v) => v.id));
     const enCola = new Set(cola.map((v) => v.id));
@@ -128,6 +139,14 @@ export default function VentaRapidaPagina() {
     lista.push(...grupos.values());
     const pagadas = lista.filter((v) => v.pagada);
     const medios = [...new Set<string>([...MEDIOS_RAPIDOS, ...pagadas.map((v) => v.medio)])];
+    const marcas = new Map<string, number>();
+    const sumar = (producto: string | null, monto: number) => {
+      const s = datos?.stock.find((x) => x.id === producto);
+      const m = s ? marcaDe(s) : "Otros";
+      marcas.set(m, (marcas.get(m) ?? 0) + monto);
+    };
+    for (const v of locales) for (const i of v.items) sumar(i.producto_id, i.cantidad * precioItem(v, i));
+    for (const v of datos?.ventas ?? []) if (v.estado_pago === "Pagado") sumar(v.producto_id, Number(v.total_cobrado));
     const pend: Record<string, number> = {};
     for (const v of sinLeer) for (const i of v.items) pend[i.producto_id] = (pend[i.producto_id] ?? 0) + i.cantidad;
     return {
@@ -135,7 +154,7 @@ export default function VentaRapidaPagina() {
         const del = pagadas.filter((v) => v.medio === medio);
         return { medio, monto: del.reduce((a, v) => a + v.total, 0), operaciones: del.length };
       }),
-      totalHoy: pagadas.reduce((a, v) => a + v.total, 0), latasHoy: lista.reduce((a, v) => a + v.latas, 0), pendientesPor: pend,
+      totalHoy: pagadas.reduce((a, v) => a + v.total, 0), porMarca: [...marcas].sort((a, b) => b[1] - a[1]), unidadesHoy: lista.reduce((a, v) => a + v.latas, 0), pendientesPor: pend,
     };
   }, [datos, cola, enviadas]);
 
@@ -155,13 +174,13 @@ export default function VentaRapidaPagina() {
   const vaciar = () => { setCarrito({}); setEfectivo(false); };
 
   function vender(medio: MedioRapido, vuelto = 0) {
-    if (!latas || !usuario) return;
-    if (!(precio > 0)) return avisar("error", "Falta el precio. Tócalo arriba para ponerlo.");
-    const items = datos!.stock.filter((s) => carrito[s.id]).map((s) => ({
-      id: crypto.randomUUID(), producto_id: s.id, nombre: s.nombre_corto ?? s.nombre, cantidad: carrito[s.id],
+    if (!unidades || !usuario) return;
+    if (lineas.some((l) => !(l.precio > 0))) return avisar("error", "Falta un precio. Tócalo arriba para ponerlo.");
+    const items = lineas.map(({ producto: s, cantidad, precio }) => ({
+      id: crypto.randomUUID(), producto_id: s.id, nombre: s.nombre_corto ?? s.nombre, cantidad, precio,
     }));
     const v: VentaRapida = {
-      id: crypto.randomUUID(), hora: new Date().toISOString(), fecha: hoyPeru(), items, precio, total, medio,
+      id: crypto.randomUUID(), hora: new Date().toISOString(), fecha: hoyPeru(), items, total, medio,
       evento: evento.trim(), vendedor: perfil?.nombre_completo ?? "",
     };
     try { encolar(usuario, v); } catch { return avisar("error", "Este navegador no deja guardar la venta. Regístrala en Ventas & Caja."); }
@@ -183,7 +202,7 @@ export default function VentaRapidaPagina() {
     const ok = quitar(ultima.id);
     setUltima(null);
     if (!ok) return avisar("error", puedeEliminar ? "La venta ya se envió. Bórrala en la lista de abajo." : "La venta ya se envió. Pide la corrección en Ventas.");
-    if (v && !latas) setCarrito(Object.fromEntries(v.items.map((i) => [i.producto_id, i.cantidad])));
+    if (v && !unidades) setCarrito(Object.fromEntries(v.items.map((i) => [i.producto_id, i.cantidad])));
   }
 
   async function eliminar() {
@@ -201,12 +220,19 @@ export default function VentaRapidaPagina() {
     recargar();
   }
 
+  const abrirAjustes = (foco?: string) => setEditando({
+    evento, unidad: String(precios.unidad), pack: String(precios.pack), foco,
+    otros: Object.fromEntries(otros.map((s) => [s.id, String(precioPropio(s, precios) ?? "")])),
+  });
+
   function guardarAjustes(e: React.FormEvent) {
     e.preventDefault();
     if (!editando) return;
     const unidad = Number(editando.unidad), pack = Number(editando.pack);
-    if (!(unidad > 0) || !(pack > 0)) return avisar("error", "Los precios deben ser mayores a 0.");
-    const a: Ajustes = { dia: jornada().dia, evento: editando.evento.trim(), precios: { unidad, pack } };
+    if (conEscalas && (!(unidad > 0) || !(pack > 0))) return avisar("error", "Los precios deben ser mayores a 0.");
+    // Vacío = vuelve al precio del catálogo
+    const delDia = Object.fromEntries(Object.entries(editando.otros).map(([id, p]) => [id, Number(p)] as const).filter(([, p]) => p > 0));
+    const a: Ajustes = { dia: jornada().dia, evento: editando.evento.trim(), precios: { unidad, pack, otros: delDia } };
     try { localStorage.setItem(CLAVE_AJUSTES, JSON.stringify(a)); } catch { /* vale solo hasta cerrar la página */ }
     setAjustes(a);
     setEditando(null);
@@ -216,7 +242,8 @@ export default function VentaRapidaPagina() {
   const sinEnviar = cola.filter((v) => v.intentada || ahora - Date.parse(v.hora) > MS_DESHACER + 4000);
   const falla = sinEnviar.find((v) => v.error && !/fetch|network|load failed/i.test(v.error));
 
-  const vacio = latas === 0;
+  const vacio = unidades === 0;
+  const desglose = porPrecio(lineas);
   return (
     <div className="mx-auto max-w-5xl pb-64">
       <header className="mb-3">
@@ -227,11 +254,11 @@ export default function VentaRapidaPagina() {
             <span className="inline-flex items-center gap-1 text-sm text-slate-600">Caja de hoy <ChevronDown className="h-4 w-4" /></span>
           </a>
         </div>
-        <button type="button" onClick={() => setEditando({ evento, unidad: String(precios.unidad), pack: String(precios.pack) })}
+        <button type="button" onClick={() => abrirAjustes()}
           aria-label="Cambiar evento y precios" className="-mx-2 -mt-5 flex max-w-full items-center gap-2 rounded-xl px-2 py-1 text-left text-sm text-slate-600 transition hover:bg-white">
           <span className="min-w-0">
             <span className="block max-w-[13rem] truncate font-semibold text-slate-900 md:max-w-md">{evento || "Ponle nombre al evento"}</span>
-            <span className="block">{soles(precios.unidad)} la lata, {soles(precios.pack)} desde {LATAS_PACK}</span>
+            {conEscalas && <span className="block">{otros.length > 0 && "Popping Jacky "}{soles(precios.unidad)} la lata, {soles(precios.pack)} desde {LATAS_PACK}</span>}
           </span>
           <Pencil className="h-4 w-4 shrink-0 text-slate-500" />
         </button>
@@ -245,32 +272,60 @@ export default function VentaRapidaPagina() {
         </p>
       )}
 
-      {/* Cada sabor es un bloque de su color: pálido en reposo, encendido al sumar */}
-      <div className="grid grid-cols-2 gap-1.5 overflow-hidden rounded-[1.75rem] md:grid-cols-4">
-        {datos.stock.map((s) => {
-          const n = carrito[s.id] ?? 0;
-          const quedan = s.stock_actual - (pendientesPor[s.id] ?? 0) - n;
-          const nombre = s.nombre_corto ?? s.nombre;
-          return (
-            <div key={s.id} className="relative h-40 md:h-80">
-              <button type="button" onClick={() => cambiar(s.id, 1)} aria-label={`Agregar ${nombre}${n ? `, van ${n}` : ""}`}
-                className={clsx("relative flex h-full w-full touch-manipulation select-none flex-col items-start overflow-hidden p-3 text-left md:p-5 transition-colors duration-150 focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-tinta", n ? "text-white" : "text-tinta")}
-                style={{ background: n ? `color-mix(in srgb, ${s.color_hex} 76%, black)` : `color-mix(in srgb, ${s.color_hex} 20%, white)` }}>
-                <span className="block font-display text-xl font-extrabold leading-tight md:text-2xl">{nombre}</span>
-                <span className="block text-sm">{quedan < 0 ? `Faltan ${-quedan}` : `Quedan ${numero(quedan)}`}</span>
-                {s.imagen_url
-                  ? <img src={s.imagen_url} alt="" draggable={false} className={clsx("absolute -bottom-3 right-4 h-32 origin-bottom object-contain transition-transform duration-200 md:right-8 md:h-60", n ? "scale-110" : "rotate-[7deg]")} />
-                  : <span className="absolute bottom-0 right-4 h-28 w-14 rounded-t-2xl md:h-48 md:w-24" style={{ background: s.color_hex }} />}
-                {n > 0 && <span key={n} className="sumar-lata mt-1 origin-left font-display text-4xl font-extrabold leading-none tabular-nums md:mt-4 md:text-7xl">{n}</span>}
-              </button>
-              {n > 0 && (
-                <button type="button" onClick={() => cambiar(s.id, -1)} aria-label={`Quitar una de ${nombre}`}
-                  className="absolute bottom-3 left-3 flex h-11 w-11 touch-manipulation items-center justify-center rounded-full bg-white text-tinta transition active:scale-90"><Minus className="h-6 w-6" strokeWidth={2.5} /></button>
-              )}
+      {variasMarcas && (
+        <div role="group" aria-label="Filtrar por marca" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 py-1">
+          {[{ clave: "", marca: "Todas" }, ...grupos].map((g) => {
+            const activa = g.clave === (visibles.length === grupos.length ? "" : filtro);
+            return (
+              <button key={g.clave} type="button" aria-pressed={activa} onClick={() => setFiltro(g.clave)}
+                className={clsx("h-11 shrink-0 touch-manipulation rounded-full px-5 text-sm font-bold transition-colors", activa ? "bg-tinta text-white" : "bg-white text-slate-700 hover:bg-slate-200")}>{g.marca}</button>
+            );
+          })}
+        </div>
+      )}
+
+      {visibles.map((g) => (
+        <section key={g.clave} aria-label={g.marca} className="mb-6">
+          {g.lineas.map((l, i) => (
+            <div key={l.nombre} className={clsx(i > 0 && "mt-4")}>
+              <h2 className="mb-2 flex items-baseline gap-2">
+                {i === 0 && <span className="font-display text-lg font-extrabold">{g.marca}</span>}
+                {l.nombre && <span className="text-sm text-slate-600">{l.nombre}</span>}
+              </h2>
+              {/* Cada producto es un bloque de su color: pálido en reposo, encendido al sumar */}
+              <div className="flex flex-wrap gap-1.5 overflow-hidden rounded-[1.75rem]">
+                {l.productos.map((s) => {
+                  const n = carrito[s.id] ?? 0;
+                  const quedan = s.stock_actual - (pendientesPor[s.id] ?? 0) - n;
+                  const nombre = s.nombre_corto ?? s.nombre;
+                  const propio = usaEscalas(s) ? null : precioPropio(s, precios);
+                  const sinPrecio = !usaEscalas(s) && propio === null;
+                  const stock = quedan < 0 ? `Faltan ${-quedan}` : `Quedan ${numero(quedan)}`;
+                  return (
+                    <div key={s.id} className={clsx("relative h-40 min-w-0 grow basis-[40%] md:basis-[22%]", variasMarcas ? "md:h-56" : "md:h-80")}>
+                      <button type="button" onClick={() => (sinPrecio ? abrirAjustes(s.id) : cambiar(s.id, 1))}
+                        aria-label={sinPrecio ? `Poner precio a ${nombre}` : `Agregar ${nombre}${n ? `, van ${n}` : ""}`}
+                        className={clsx("relative flex h-full w-full touch-manipulation select-none flex-col items-start overflow-hidden p-3 text-left md:p-5 transition-colors duration-150 focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-tinta", n ? "text-white" : "text-tinta")}
+                        style={{ background: n ? `color-mix(in srgb, ${s.color_hex} 76%, black)` : `color-mix(in srgb, ${s.color_hex} 20%, white)` }}>
+                        {s.imagen_url
+                          ? <img src={s.imagen_url} alt="" draggable={false} className={clsx("absolute -bottom-3 right-4 h-32 origin-bottom object-contain transition-transform duration-200 md:right-8", variasMarcas ? "md:h-44" : "md:h-60", n ? "scale-110" : "rotate-[7deg]")} />
+                          : <span className={clsx("absolute bottom-0 right-4 h-20 w-14 rounded-t-2xl md:w-24", variasMarcas ? "md:h-28" : "md:h-48")} style={{ background: s.color_hex }} />}
+                        <span className={clsx("relative font-display text-xl font-extrabold leading-tight md:text-2xl", n ? "line-clamp-1" : "line-clamp-2")}>{nombre}</span>
+                        <span className="relative block text-sm">{sinPrecio ? <b className="underline underline-offset-4">Ponle precio</b> : propio ? <><b>{soles(propio)}</b><span className="ml-2">{stock}</span></> : stock}</span>
+                        {n > 0 && <span key={n} className={clsx("sumar-lata relative mt-1 origin-left font-display text-4xl font-extrabold leading-none tabular-nums", variasMarcas ? "md:mt-2 md:text-5xl" : "md:mt-4 md:text-7xl")}>{n}</span>}
+                      </button>
+                      {n > 0 && (
+                        <button type="button" onClick={() => cambiar(s.id, -1)} aria-label={`Quitar una unidad de ${nombre}`}
+                          className="absolute bottom-3 left-3 flex h-11 w-11 touch-manipulation items-center justify-center rounded-full bg-white text-tinta transition active:scale-90"><Minus className="h-6 w-6" strokeWidth={2.5} /></button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </section>
+      ))}
       {datos.stock.length === 0 && <Vacio>No hay productos activos en el catálogo.</Vacio>}
 
       <section id="caja" className="mt-8 scroll-mt-24">
@@ -284,7 +339,7 @@ export default function VentaRapidaPagina() {
           }} />}
         </div>
         {resumidas.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">Aún no hay ventas. Toca un sabor y elige cómo te pagan.</p>
+          <p className="mt-2 text-sm text-slate-600">Aún no hay ventas. Toca un producto y elige cómo te pagan.</p>
         ) : <>
           <div className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
             {porMedio.filter((m) => m.monto > 0).map((m) => <span key={m.medio} style={{ flexGrow: m.monto, background: tono(m.medio) }} />)}
@@ -297,7 +352,8 @@ export default function VentaRapidaPagina() {
               </div>
             ))}
           </dl>
-          <p className="mt-5 text-sm text-slate-600">{resumidas.length === 1 ? "1 venta" : `${resumidas.length} ventas`}, {latasHoy === 1 ? "1 lata" : `${numero(latasHoy)} latas`}</p>
+          <p className="mt-5 text-sm text-slate-600">{resumidas.length === 1 ? "1 venta" : `${resumidas.length} ventas`}, {cuantas(unidadesHoy)}</p>
+          {variasMarcas && <p className="text-sm text-slate-600">{porMarca.map(([m, monto], i) => <span key={m}>{i > 0 && ", "}{m} <b className="tabular-nums text-slate-900">{soles(monto)}</b></span>)}</p>}
           <ul className="mt-1 divide-y divide-slate-200">
             {resumidas.map((v) => (
               <li key={v.clave} className="flex min-h-14 items-center gap-3 py-2">
@@ -328,12 +384,12 @@ export default function VentaRapidaPagina() {
             </div>
           )}
           {vacio ? (
-            <p className="py-2 text-center text-base font-medium text-slate-300">Toca un sabor para empezar</p>
+            <p className="py-2 text-center text-base font-medium text-slate-300">Toca un producto para empezar</p>
           ) : <>
             <div className="mb-3 flex items-end justify-between gap-3">
               <p>
                 <span className="block font-display text-4xl font-extrabold leading-none tabular-nums" aria-live="polite">{soles(total)}</span>
-                <span className="mt-1.5 block text-sm text-slate-300">{latas} lata{latas > 1 ? "s" : ""} a {soles(precio)}</span>
+                <span className="mt-1.5 block text-sm text-slate-300">{desglose.length === 1 ? `${cuantas(unidades, lineas.map((l) => l.producto))} a ${soles(desglose[0].precio)}` : desglose.map((d) => `${d.cantidad} a ${soles(d.precio)}`).join(" + ")}</span>
               </p>
               <button type="button" onClick={efectivo ? () => setEfectivo(false) : vaciar} className="flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10">
                 {efectivo ? <><ArrowLeft className="h-4 w-4" /> Otro pago</> : <><X className="h-4 w-4" /> Vaciar</>}
@@ -371,8 +427,24 @@ export default function VentaRapidaPagina() {
         {editando && (
           <form onSubmit={guardarAjustes} className="grid grid-cols-2 gap-4 pb-2">
             <Campo etiqueta="Evento" className="col-span-2"><input className="campo" maxLength={80} value={editando.evento} placeholder="Ej. Feria universitaria" onChange={(e) => setEditando({ ...editando, evento: e.target.value })} /></Campo>
+            {conEscalas && <>
+            {otros.length > 0 && <h3 className="col-span-2 -mb-2 font-display font-extrabold">Popping Jacky</h3>}
             <Campo etiqueta="1 lata (S/)"><input className="campo" type="number" inputMode="decimal" step="0.1" min="0.1" required value={editando.unidad} onChange={(e) => setEditando({ ...editando, unidad: e.target.value })} /></Campo>
             <Campo etiqueta={`Desde ${LATAS_PACK} (S/ c/u)`}><input className="campo" type="number" inputMode="decimal" step="0.1" min="0.1" required value={editando.pack} onChange={(e) => setEditando({ ...editando, pack: e.target.value })} /></Campo>
+            </>}
+            {agruparPorMarca(otros).map((g) => (
+              <fieldset key={g.clave} className="col-span-2">
+                <legend className="font-display font-extrabold">{g.marca}</legend>
+                {g.lineas.flatMap((l) => l.productos).map((s) => (
+                  <label key={s.id} className="mt-2 flex items-center gap-3 text-sm font-medium">
+                    <span className="min-w-0 flex-1">{s.nombre_corto ?? s.nombre}</span>
+                    <span className="text-slate-600">S/</span>
+                    <input className="campo !w-24" type="number" inputMode="decimal" step="0.1" min="0.1" autoFocus={editando.foco === s.id} value={editando.otros[s.id] ?? ""}
+                      onChange={(e) => setEditando({ ...editando, otros: { ...editando.otros, [s.id]: e.target.value } })} />
+                  </label>
+                ))}
+              </fieldset>
+            ))}
             <p className="col-span-2 text-sm text-slate-600">Estos precios valen solo hoy en este equipo.</p>
             <Boton type="submit" className="col-span-2 h-12 text-base">Guardar</Boton>
           </form>
@@ -380,7 +452,7 @@ export default function VentaRapidaPagina() {
       </Modal>
 
       <Confirmar abierto={!!borrar} titulo="Eliminar venta" onCancelar={() => setBorrar(null)} onConfirmar={eliminar} cargando={borrando}
-        mensaje={<>Se eliminará la venta de <b>{borrar?.detalle}</b> por <b>{soles(borrar?.total)}</b>. Las latas vuelven al stock.</>} />
+        mensaje={<>Se eliminará la venta de <b>{borrar?.detalle}</b> por <b>{soles(borrar?.total)}</b>. El stock se devuelve.</>} />
     </div>
   );
 }
