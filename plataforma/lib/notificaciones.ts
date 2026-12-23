@@ -1,6 +1,8 @@
 // Convierte las filas de notificaciones_admin (que arma fn_notificar_cualquier_cambio en la BD)
 // en textos que se entienden de un vistazo: quién, qué hizo, sobre qué y qué cambió.
 
+import { rutaPedido } from "./pedidosProveedor.ts";
+
 export type NotificacionBD = {
   usuario_nombre: string | null; usuario_rol: string | null; modulo: string | null;
   accion: string | null; mensaje: string | null; detalle_cambios: string | null;
@@ -21,6 +23,8 @@ export type NotificacionLegible = {
   cambios: Cambio[];
   /** Texto libre de los avisos automáticos (resumen diario del Asistente FYP) */
   texto?: string;
+  /** Botón del aviso: a dónde lleva */
+  enlace?: { href: string; txt: string };
 };
 
 // modulo (tal como lo escribe la BD) → [etiqueta corta, cómo se nombra un registro]
@@ -41,6 +45,7 @@ const MODULOS: Record<string, [string, string]> = {
   "Escalas Precio": ["Precios", "una escala de precio"],
   "Ventas Correcciones": ["Correcciones de ventas", "una corrección de venta"],
   "Admin Usuarios": ["Usuarios", "un administrador"],
+  "Pedidos a proveedores": ["Pedidos a proveedores", "un pedido a proveedor"],
   "Resumen diario": ["Resumen diario", "el resumen del día"],
 };
 
@@ -169,10 +174,12 @@ export function legible(n: NotificacionBD): NotificacionLegible {
   if ((n.accion ?? "").toUpperCase() === "AVISO") {
     // Avisos que escribe la automatización: la frase viene lista en "mensaje"
     const [seccion] = MODULOS[n.modulo ?? ""] ?? [n.modulo ?? "Panel"];
+    const pedido = n.modulo === "Pedidos a proveedores" ? n.mensaje?.match(/PED-\d{6}-\d{6}/)?.[0] : undefined;
     return {
       tipo: "otro", esSistema: true, actor: n.usuario_nombre || "El sistema", rol: "Automático",
       frase: n.mensaje ?? "dejó un aviso", referencia: null, seccion, cambios: [],
       texto: n.detalle_cambios ?? undefined,
+      ...(pedido ? { enlace: { href: rutaPedido(pedido), txt: "Ver y enviar por WhatsApp" } } : {}),
     };
   }
   const tipo = tipoAccion(n.accion);

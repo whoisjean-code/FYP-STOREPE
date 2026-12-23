@@ -14,6 +14,7 @@ export type ItemPedido = { producto_id: string; sku: string; nombre: string; mar
 export type PedidoProveedor = {
   id: string; numero: string; proveedor_id: string | null; proveedor: string; items: ItemPedido[]; cajas: number;
   notas: string | null; estado: EstadoPedido; enviado_at: string | null; created_at: string;
+  automatico?: boolean; // lo preparó el sistema al bajar el stock (migración 25)
 };
 
 export const ESTADOS: Record<EstadoPedido, { txt: string; color: string }> = {
@@ -74,6 +75,7 @@ export const DIAS_VENTAS = 30;
 const DIAS_COBERTURA = 30;
 
 /**
+ * La base repite esta regla en preparar_pedidos_proveedores() (migración 25): si cambias una, cambia la otra.
  * Cajas que conviene pedir. Se pide cuando lo que queda (más lo que ya viene) no alcanza para esperar
  * la entrega sin bajar del mínimo, y se pide para cubrir un mes de ventas. 0 = todavía alcanza.
  */
@@ -93,6 +95,9 @@ export function numeroPedido(ahora = new Date()): string {
   const t = new Date(ahora.getTime() - 5 * 3600_000).toISOString().replace(/\D/g, "");
   return `PED-${t.slice(2, 8)}-${t.slice(8, 14)}`;
 }
+
+/** Abre el pedido ya listo para enviarlo por WhatsApp */
+export const rutaPedido = (numero: string) => `/admin/productos?tab=pedidos&pedido=${encodeURIComponent(numero)}`;
 
 const cajasTxt = (n: number) => `${n} ${n === 1 ? "caja" : "cajas"}`;
 

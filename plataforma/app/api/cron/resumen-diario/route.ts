@@ -27,6 +27,8 @@ export async function GET(req: NextRequest) {
   if (!supabaseAdminConfigurado()) return NextResponse.json({ error: "Falta SUPABASE_SERVICE_ROLE_KEY" }, { status: 500 });
 
   const sb = supabaseAdmin();
+  // Por si el stock mínimo, el proveedor o los días de entrega cambiaron sin una venta. Sin la migración 25 no hace nada
+  await sb.rpc("preparar_pedidos_proveedores");
   const { texto: ctx, alertas } = await contextoNegocio(sb, "ADMIN", { servicio: true });
 
   let resumen = alertasComoTexto(alertas);

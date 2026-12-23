@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Bot, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react";
 import clsx from "clsx";
 import { legible, type NotificacionBD, type TipoAccion } from "@/lib/notificaciones";
@@ -14,8 +15,8 @@ const ESTILO: Record<TipoAccion, { icono: LucideIcon; circulo: string }> = {
 const VISIBLES = 3;
 
 /** Una notificación del panel escrita en lenguaje claro. La usan la campana y el historial. */
-export function NotificacionItem({ n, hora, noLeida, onAbrir, compacto }: {
-  n: NotificacionBD; hora: string; noLeida?: boolean; onAbrir?: () => void; compacto?: boolean;
+export function NotificacionItem({ n, hora, noLeida, onAbrir, onIr, compacto }: {
+  n: NotificacionBD; hora: string; noLeida?: boolean; onAbrir?: () => void; onIr?: () => void; compacto?: boolean;
 }) {
   const l = legible(n);
   const e = ESTILO[l.tipo];
@@ -60,6 +61,12 @@ export function NotificacionItem({ n, hora, noLeida, onAbrir, compacto }: {
             onClick={(ev) => { ev.stopPropagation(); setVerTodo((v) => !v); }}>
             {l.texto}
           </p>
+        )}
+
+        {l.enlace && (
+          <Link href={l.enlace.href} onClick={onIr} className="mt-2.5 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800">
+            {l.enlace.txt} <ArrowRight className="h-4 w-4" />
+          </Link>
         )}
 
         {cambios.length > 0 && (
