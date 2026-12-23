@@ -3,7 +3,7 @@
 import { puede, type Accion, type Modulo, type Rol } from "./permisos.ts";
 
 export type IconoMenu =
-  | "inicio" | "resumen" | "operaciones" | "finanzas" | "clientes" | "distribucion" | "eventos" | "web" | "config"
+  | "inicio" | "resumen" | "operaciones" | "finanzas" | "clientes" | "distribucion" | "productos" | "eventos" | "web" | "config"
   | "rapida" | "vender" | "inversion" | "contenido" | "pedidos" | "mensajes" | "negocio";
 
 export type ItemMenu = { txt: string; href: string; modulo: Modulo | null; accion?: Accion; insignia?: "chats" | "dist"; soloEditar?: boolean };
@@ -24,6 +24,12 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
       { txt: "Ventas y caja", href: "/admin/ventas", modulo: "ventas" },
       { txt: "Inventario", href: "/admin/inventario", modulo: "inventario" },
       { txt: "Compras y costos", href: "/admin/compras", modulo: "compras" },
+    ] },
+    { id: "productos", titulo: "Productos", icono: "productos", color: "from-teal-400 to-teal-600", items: [
+      { txt: "Marcas", href: "/admin/productos?tab=marcas", modulo: "productos" },
+      { txt: "Catálogo", href: "/admin/productos?tab=catalogo", modulo: "productos" },
+      { txt: "Proveedores", href: "/admin/productos?tab=proveedores", modulo: "productos" },
+      { txt: "Pedidos a proveedores", href: "/admin/productos?tab=pedidos", modulo: "productos" },
     ] },
     { id: "clientes", titulo: "Clientes", icono: "clientes", color: "from-rose-400 to-rose-600", items: [
       { txt: "Tiendas", href: "/admin/crm?tab=tiendas", modulo: "crm" },
@@ -57,7 +63,6 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
     ] },
     { id: "config", titulo: "Configuración", icono: "config", color: "from-amber-400 to-orange-500", items: [
       { txt: "Empresa", href: "/admin/configuracion?tab=empresa", modulo: "usuarios" },
-      { txt: "Productos y marcas", href: "/admin/configuracion?tab=catalogo", modulo: "usuarios" },
       { txt: "Usuarios y permisos", href: "/admin/usuarios", modulo: "usuarios" },
       { txt: "Historial de cambios", href: "/admin/configuracion?tab=historial", modulo: "usuarios" },
       { txt: "Respaldo", href: "/admin/configuracion?tab=respaldo", modulo: "usuarios" },
@@ -159,6 +164,7 @@ export const accesosMovil = (rol: Rol): AccesoMovil[] => ACCESOS[rol];
 // Pestaña que abre cada página cuando la URL no trae ?tab=
 const TAB_POR_DEFECTO: Record<string, (rol: Rol) => string> = {
   "/admin/crm": () => "tiendas",
+  "/admin/productos": () => "marcas",
   "/admin/distribuidor": () => "pedidos",
   "/admin/configuracion": () => "empresa",
   "/admin/finanzas": (rol) => (puede(rol, "simulador", "editar") ? "caja" : "rentabilidad"),

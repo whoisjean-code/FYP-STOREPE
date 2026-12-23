@@ -39,6 +39,14 @@ test("ADMIN: Distribuidores y Eventos son secciones propias, sin enlaces repetid
   assert.equal(enlaceActivo(grupos, "/admin/videos", "eventos", "ADMIN"), "/admin/videos?tab=eventos");
 });
 
+test("ADMIN: Productos está en Día a día y solo la ve el ADMIN", () => {
+  const grupos = menuDeRol("ADMIN");
+  assert.deepEqual(grupos.slice(2, 7).map((g) => g.titulo), ["Operaciones", "Productos", "Clientes", "Distribuidores", "Eventos"]);
+  assert.equal(enlaceActivo(grupos, "/admin/productos", null, "ADMIN"), "/admin/productos?tab=marcas");
+  assert.equal(enlaceActivo(grupos, "/admin/productos", "pedidos", "ADMIN"), "/admin/productos?tab=pedidos");
+  for (const r of ROLES) assert.equal(puedeVerRuta(r, "/admin/productos"), r === "ADMIN", r);
+});
+
 test("el INVERSOR no ve Flujo de Caja; el ADMIN sí", () => {
   assert.ok(!hrefs("INVERSOR").includes("/admin/finanzas?tab=caja"));
   assert.ok(hrefs("ADMIN").includes("/admin/finanzas?tab=caja"));

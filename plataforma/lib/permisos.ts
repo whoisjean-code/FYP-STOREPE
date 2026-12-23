@@ -6,7 +6,7 @@ export const ROLES = ["ADMIN", "VENDEDOR", "INVERSOR", "MARKETING", "DISTRIBUIDO
 export type Rol = (typeof ROLES)[number];
 
 export const MODULOS = [
-  "resumen", "inventario", "ventas", "compras", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "anuncios", "material", "envios", "distribuidor", "usuarios",
+  "resumen", "inventario", "ventas", "compras", "productos", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "anuncios", "material", "envios", "distribuidor", "usuarios",
 ] as const;
 export type Modulo = (typeof MODULOS)[number];
 
@@ -20,6 +20,7 @@ export const RUTAS: Record<Modulo, string> = {
   inventario: "/admin/inventario",
   ventas: "/admin/ventas",
   compras: "/admin/compras",
+  productos: "/admin/productos",
   simulador: "/admin/simulador",
   crm: "/admin/crm",
   chats: "/admin/chats",
@@ -38,6 +39,7 @@ export const NOMBRES_MODULO: Record<Modulo, string> = {
   inventario: "Inventario",
   ventas: "Ventas y caja",
   compras: "Compras y costos",
+  productos: "Productos",
   simulador: "Finanzas",
   crm: "Clientes y tiendas",
   chats: "Chats de WhatsApp",
