@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Check, Copy, KeyRound, RotateCcw, SendHorizontal, Sparkles, X } from "lucide-react";
 import clsx from "clsx";
 import { usePermissions } from "@/components/admin/Permisos";
 import { pedirIA, useIAEstado } from "@/lib/ia/cliente";
 import type { Rol } from "@/lib/permisos";
+import { RUTA_VENTA_RAPIDA } from "@/lib/ventaRapida";
 import { TextoIA } from "./TextoIA";
 
 type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
@@ -21,6 +23,7 @@ const CLAVE = "fyp-asistente";
 
 export function AsistenteIA() {
   const { rol, perfil } = usePermissions();
+  const ruta = usePathname();
   const estado = useIAEstado();
   const [abierto, setAbierto] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -76,11 +79,12 @@ export function AsistenteIA() {
 
   return (
     <>
-      <button type="button" onClick={() => setAbierto((v) => !v)} aria-label="Asistente IA (Ctrl + J)" title="Asistente IA (Ctrl + J)"
+      {/* En Venta rápida taparía los botones de cobro; ahí queda el acceso de la barra superior */}
+      {ruta !== RUTA_VENTA_RAPIDA && <button type="button" onClick={() => setAbierto((v) => !v)} aria-label="Asistente IA (Ctrl + J)" title="Asistente IA (Ctrl + J)"
         className={clsx("fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-tinta text-amber-300 shadow-xl shadow-slate-900/25 ring-2 ring-amber-400/40 transition hover:scale-105",
           abierto && "pointer-events-none scale-90 opacity-0")}>
         <Sparkles className="h-6 w-6" />
-      </button>
+      </button>}
 
       {abierto && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/30 backdrop-blur-[2px]" onMouseDown={() => setAbierto(false)}>

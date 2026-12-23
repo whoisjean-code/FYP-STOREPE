@@ -28,7 +28,7 @@ test("ADMIN: Distribuidores y Eventos son secciones propias, sin enlaces repetid
   const grupos = menuDeRol("ADMIN");
   const de = (t: string) => grupos.find((g) => g.titulo === t)!.items.map((i) => i.href);
   assert.deepEqual(de("Distribuidores"), ["/admin/distribuidor?tab=pedidos", "/admin/distribuidor?tab=mensajes", "/admin/distribuidor?tab=avisos", "/admin/material"]);
-  assert.deepEqual(de("Eventos"), ["/admin/eventos", "/admin/videos?tab=eventos"]);
+  assert.deepEqual(de("Eventos"), ["/admin/ventas/rapida", "/admin/eventos", "/admin/videos?tab=eventos"]);
   assert.ok(!de("Web / CMS").includes("/admin/eventos"));
   assert.equal(new Set(hrefs("ADMIN")).size, hrefs("ADMIN").length);
   assert.equal(enlaceActivo(grupos, "/admin/videos", "eventos", "ADMIN"), "/admin/videos?tab=eventos");
@@ -53,6 +53,8 @@ test("enlace activo: el más específico, con la pestaña por defecto", () => {
   const admin = menuDeRol("ADMIN");
   assert.equal(enlaceActivo(admin, "/admin", null, "ADMIN"), "/admin");
   assert.equal(enlaceActivo(admin, "/admin/videos/tiktok", null, "ADMIN"), "/admin/videos/tiktok");
+  assert.equal(enlaceActivo(admin, "/admin/ventas/rapida", null, "ADMIN"), "/admin/ventas/rapida");
+  assert.equal(enlaceActivo(admin, "/admin/ventas", null, "ADMIN"), "/admin/ventas");
   assert.equal(enlaceActivo(admin, "/admin/videos", null, "ADMIN"), "/admin/videos");
   assert.equal(enlaceActivo(admin, "/admin/crm", null, "ADMIN"), "/admin/crm?tab=tiendas");
   assert.equal(enlaceActivo(admin, "/admin/crm", "cobranzas", "ADMIN"), "/admin/crm?tab=cobranzas");
