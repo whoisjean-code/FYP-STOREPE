@@ -1,6 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Banknote, CheckCircle2, Download, Landmark, MessageSquareWarning, Pencil, Smartphone, Trash2, X } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, Download, Landmark, MessageSquareWarning, Pencil, Smartphone, Trash2, X, Zap } from "lucide-react";
 import { CentroAlertas } from "@/components/admin/CentroAlertas";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { cargarConfig, cargarEscalas, cargarStock, cargarStockOperativo, sb } from "@/lib/consultas";
@@ -194,6 +195,9 @@ export default function Ventas() {
   return (
     <>
       <Encabezado titulo="Ventas & Caja" descripcion={verCostos ? "Registra cada venta en segundos. El costo, la ganancia y el reparto se calculan solos." : "Registra tus ventas en segundos. Aquí ves tus ventas y tu arqueo de caja del día."} acciones={<>
+        <Link href="/admin/ventas/rapida" className="inline-flex items-center gap-1.5 rounded-xl bg-tinta px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800">
+          <Zap className="h-4 w-4 text-amber-300" /> Venta rápida
+        </Link>
         <Boton variante="secundario" onClick={() => exportarExcel("Ventas_FYP", [{ nombre: "Ventas", filas: lista.map((v) => ({
           Fecha: v.fecha, Cliente: v.cliente_nombre, Canal: v.canal, Producto: v.producto, Packs: v.cantidad_packs, Latas: v.cantidad_unidades,
           "Precio unit.": v.precio_unitario, "Total cobrado": v.total_cobrado, "Medio de pago": v.medio_pago, Estado: v.estado_pago,

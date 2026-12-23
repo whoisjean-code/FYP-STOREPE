@@ -39,6 +39,7 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
       { txt: "Material de venta", href: "/admin/material", modulo: "material" },
     ] },
     { id: "eventos", titulo: "Eventos", icono: "eventos", color: "from-fuchsia-400 to-pink-600", items: [
+      { txt: "Venta rápida", href: "/admin/ventas/rapida", modulo: "ventas", accion: "crear" },
       { txt: "Calendario de eventos", href: "/admin/eventos", modulo: "eventos" },
       { txt: "Videos de eventos", href: "/admin/videos?tab=eventos", modulo: "videos" },
     ] },
@@ -60,6 +61,7 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
   VENDEDOR: [
     { id: "inicio", titulo: "Mi día", icono: "inicio", color: "from-amber-300 to-amber-600", directo: true, items: [{ ...INICIO_ROL, txt: "Mi día" }] },
     { id: "vender", titulo: "Vender", icono: "vender", color: "from-emerald-400 to-emerald-600", items: [
+      { txt: "Venta rápida (eventos)", href: "/admin/ventas/rapida", modulo: "ventas", accion: "crear" },
       { txt: "Registrar venta y caja", href: "/admin/ventas", modulo: "ventas" },
       { txt: "Cotizador Rápido B2B", href: "/admin/crm?tab=cotizador", modulo: "crm" },
       { txt: "Stock disponible", href: "/admin/inventario", modulo: "inventario" },

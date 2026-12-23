@@ -132,7 +132,7 @@ function MiDia() {
         </>} />
 
       <AccionesRapidas acciones={[
-        { href: "/admin/ventas", txt: "Registrar venta", detalle: "Venta y cobro en segundos", icono: ShoppingCart, color: "from-emerald-400 to-emerald-600" },
+        { href: "/admin/ventas/rapida", txt: "Venta rápida", detalle: "Para eventos: toca y cobra", icono: ShoppingCart, color: "from-emerald-400 to-emerald-600" },
         { href: "/admin/crm?tab=cotizador", txt: "Cotizar", detalle: "Precio por cajas para tiendas", icono: Receipt, color: "from-sky-400 to-sky-600" },
         { href: "/admin/chats", txt: "Chats WhatsApp", detalle: "Responde a tus clientes", icono: MessageCircle, color: "from-green-400 to-green-600", insignia: chats },
         { href: "/admin/crm?tab=cobranzas", txt: "Cobranzas", detalle: `${pendientes.length} venta(s) por cobrar`, icono: Wallet, color: "from-amber-400 to-orange-500" },

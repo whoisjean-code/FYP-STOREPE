@@ -9,6 +9,7 @@ import { BotonSalir } from "@/components/admin/BotonSalir";
 import { PermissionsProvider } from "@/components/admin/Permisos";
 import { BarraSuperior } from "@/components/admin/BarraSuperior";
 import { BuscadorComandos } from "@/components/admin/BuscadorComandos";
+import { EnvioVentasRapidas } from "@/components/admin/EnvioVentasRapidas";
 import { AsistenteIA } from "@/components/admin/ia/AsistenteIA";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </div>
         </div>
         <BuscadorComandos />
+        <EnvioVentasRapidas />
         <AsistenteIA />
       </ProveedorAvisos>
     </PermissionsProvider>
