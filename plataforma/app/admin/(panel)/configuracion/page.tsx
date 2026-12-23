@@ -6,6 +6,7 @@ import { Boton, Campo, Cargando, Encabezado, Tarjeta, mensajeError, useAvisos } 
 import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { exportarExcel } from "@/lib/exportar";
+import { ConfigResumenEvento } from "@/components/admin/caja/ConfigResumenEvento";
 import { HistorialCambios } from "@/components/admin/HistorialCambios";
 import type { Configuracion } from "@/lib/tipos";
 
@@ -89,6 +90,7 @@ function Empresa() {
         </dl>
         <p className="mt-4 text-xs text-slate-500">Estos datos son fijos y no se editan desde aquí.</p>
       </Tarjeta>
+      <ConfigResumenEvento />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
 import { demasiadosIntentos, ipDeSolicitud, limitador, REGLAS } from "@/lib/seguridad/limite";
 import { eventoDeMensaje, extraerMensajes, mismoTelefono, type MensajeKapso } from "@/lib/kapso";
+import { esResumenEvento } from "@/lib/resumenEvento";
 
 // Webhook de Kapso: recibe los mensajes de WhatsApp y los guarda en la bandeja del panel.
 // URL para Kapso: https://www.fypstore.online/api/webhooks/kapso?secret=KAPSO_WEBHOOK_SECRET
@@ -79,7 +80,8 @@ export async function POST(req: NextRequest) {
   let cuerpo: unknown;
   try { cuerpo = await req.json(); } catch { return json({ error: "JSON inválido" }, 400); }
 
-  const mensajes = extraerMensajes(cuerpo, evento);
+  // El resumen de eventos lleva la ganancia: no se guarda en Chats, que también leen los vendedores
+  const mensajes = extraerMensajes(cuerpo, evento).filter((m) => m.direccion === "ENTRANTE" || !esResumenEvento(m.contenido));
   const sb = supabaseAdmin();
   try {
     for (const m of mensajes) await guardar(sb, m);

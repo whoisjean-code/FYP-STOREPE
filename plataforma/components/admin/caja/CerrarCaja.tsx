@@ -6,6 +6,8 @@ import clsx from "clsx";
 import { mensajeError, useAvisos } from "../ui";
 import { BotonPdf } from "../BotonPdf";
 import { enviar, usePantallaCompleta } from "../pagos/piezas";
+import { usePermissions } from "../Permisos";
+import { pedirResumen, type EstadoResumen } from "./resumenWhatsapp";
 import { COLOR_MEDIO, ICONO_MEDIO } from "../pagos/PantallaCobro";
 import { sb } from "@/lib/consultas";
 import { diferencia, diferenciaDe, efectivoDe, leerMonto, textoCierre, textoDiferencia, type CierreCaja, type MontoMedio } from "@/lib/cierreCaja";
@@ -25,6 +27,8 @@ const tonoDif = (d: number) => (d === 0 ? "bg-emerald-300 text-emerald-950" : d 
 
 export function CerrarCaja({ evento, ventas, porMedio, total, operaciones, unidades, porEnviar, marcaDe, onRecargar, onCerrar, onCerrada }: Props) {
   const avisar = useAvisos();
+  const { rol } = usePermissions();
+  const [resumen, setResumen] = useState<EstadoResumen | null>(null);
   const [guardando, setGuardando] = useState(false);
   const salir = () => { if (!guardando) onCerrar(); };
   const cerrar = usePantallaCompleta(salir);
@@ -53,6 +57,8 @@ export function CerrarCaja({ evento, ventas, porMedio, total, operaciones, unida
     }
     setHecho({ cierre: r.data as CierreCaja, ventas });
     navigator.vibrate?.(40);
+    // Sale solo; al vendedor no se le muestra nada porque el mensaje es para el dueño
+    pedirResumen((r.data as CierreCaja).id).then(setResumen);
     onCerrada();
   }
 
@@ -75,9 +81,14 @@ export function CerrarCaja({ evento, ventas, porMedio, total, operaciones, unida
               {hecho.cierre.evento && <p className="mt-1 text-lg">{hecho.cierre.evento}</p>}
               {difHecha !== null && <p className={clsx("mx-auto mt-4 w-fit rounded-full px-4 py-1.5 font-bold", tonoDif(difHecha))}>{difHecha === 0 ? "El efectivo cuadra" : `${textoDiferencia(difHecha)} en efectivo`}</p>}
               <p className="mt-4 text-slate-300">La próxima venta empieza una caja nueva.</p>
+              {rol === "ADMIN" && resumen?.estado !== "APAGADO" && (
+                <p role="status" className="mt-2 text-sm text-slate-300">
+                  {!resumen ? "Enviando el resumen a tu WhatsApp…" : resumen.estado === "FALLIDO" ? "El resumen no llegó a tu WhatsApp. Reenvíalo desde Cajas cerradas" : "Resumen enviado a tu WhatsApp"}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
-              <button type="button" onClick={() => compartir(hecho.cierre)} className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-oro font-display text-lg font-extrabold text-tinta transition active:scale-[.98]"><Send className="h-5 w-5" aria-hidden /> Enviar resumen</button>
+              <button type="button" onClick={() => compartir(hecho.cierre)} className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-oro font-display text-lg font-extrabold text-tinta transition active:scale-[.98]"><Send className="h-5 w-5" aria-hidden /> Compartir resumen</button>
               <div className="grid grid-cols-2 gap-2">
                 <BotonPdf nombre="Cierre_caja" etiqueta="PDF" className="h-14 rounded-2xl" generar={() => reporteCierre(hecho.cierre, hecho.ventas, marcaDe)} />
                 <button type="button" onClick={onCerrar} className="h-14 rounded-2xl bg-white/15 font-bold transition hover:bg-white/25">Listo</button>

@@ -41,6 +41,7 @@ const MODULOS: Record<string, [string, string]> = {
   "Escalas Precio": ["Precios", "una escala de precio"],
   "Ventas Correcciones": ["Correcciones de ventas", "una corrección de venta"],
   "Admin Usuarios": ["Usuarios", "un administrador"],
+  "Resumen de evento": ["Eventos", "el resumen de un evento"],
   "Resumen diario": ["Resumen diario", "el resumen del día"],
 };
 
