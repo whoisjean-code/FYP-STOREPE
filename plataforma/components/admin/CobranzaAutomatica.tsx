@@ -60,7 +60,7 @@ export function CobranzaAutomatica() {
       accion={<Interruptor activo={reglas.activo} nombre="Recordatorios automáticos" etiqueta={reglas.activo ? "Activados" : "Apagados"}
         deshabilitado={ocupado !== null || (!listo && !reglas.activo)}
         onChange={(v) => hacer("activo", () => guardar({ activo: v }), v ? "Recordatorios activados" : "Recordatorios apagados")} />}>
-      <p className="text-sm text-slate-600">De lunes a viernes, entre 10 y 11 a. m., sin feriados. A cada cliente le llega un solo mensaje con todo lo que debe.</p>
+      <p className="text-sm text-slate-600">De lunes a viernes, entre 10 y 11 a. m., sin feriados. A cada cliente le llega un solo mensaje, aunque deba varios pedidos.</p>
 
       <form className="mt-4 grid items-end gap-3 sm:grid-cols-4" onSubmit={(e) => { e.preventDefault();
         hacer("reglas", () => guardar({ dias_primero: f.dias_primero, cada_dias: f.cada_dias, maximo: f.maximo }), "Reglas guardadas"); }}>
@@ -98,8 +98,8 @@ export function CobranzaAutomatica() {
             return (
               <li key={t.clienteId} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{t.cliente} · {soles(t.total)}</p>
-                  <p className={`text-xs ${t.espera ? "text-slate-500" : "font-semibold text-emerald-700"}`}>{t.espera ?? "En el próximo envío"}</p>
+                  <p className="truncate text-sm font-medium">{t.cliente}</p>
+                  <p className={`text-xs ${t.espera ? "text-slate-500" : "font-semibold text-emerald-700"}`}>{soles(t.total)} · {t.espera ?? "En el próximo envío"}</p>
                 </div>
                 <Interruptor activo={!pausado} nombre={`Recordar a ${t.cliente}`} deshabilitado={ocupado !== null}
                   onChange={(v) => hacer(t.clienteId, () => guardar({ pausados: v ? reglas.pausados.filter((x) => x !== t.clienteId) : [...reglas.pausados, t.clienteId] }),
