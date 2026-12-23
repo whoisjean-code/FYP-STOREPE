@@ -4,16 +4,19 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { CheckCircle2, ChevronDown, CloudOff, Minus, Pencil, RotateCcw, Trash2, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, CloudOff, LockKeyhole, Minus, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Modal, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { conQr, leerMedios } from "@/components/admin/pagos/cargar";
 import type { MedioConQr } from "@/components/admin/pagos/piezas";
 import { COLOR_MEDIO, ICONO_MEDIO, PantallaCobro } from "@/components/admin/pagos/PantallaCobro";
+import { CajasCerradas } from "@/components/admin/caja/CajasCerradas";
+import { CerrarCaja } from "@/components/admin/caja/CerrarCaja";
 import { BotonPdf } from "@/components/admin/BotonPdf";
 import { usePermissions } from "@/components/admin/Permisos";
 import { cargarEscalas, cargarStockOperativo, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, hoyPeru, numero, soles } from "@/lib/formato";
+import { DIAS_CAJA_ABIERTA, eventoDeVentas, faltaMigracion } from "@/lib/cierreCaja";
 import { reporteVentas } from "@/lib/pdf/reportes";
 import type { EventoWeb, Producto, VentaDetalle } from "@/lib/tipos";
 import {
@@ -27,7 +30,11 @@ type Resumida = { clave: string; hora: string; detalle: string; medio: string; t
 
 const CLAVE_AJUSTES = "fyp:venta-rapida:ajustes";
 const tono = (medio: string) => COLOR_MEDIO[medio as MedioRapido] ?? "#64748b";
-const horaCorta = (iso: string) => new Date(iso).toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit", timeZone: "America/Lima" });
+/** Hora, con el día si la venta no es de esta jornada */
+const horaCorta = (iso: string) => {
+  const hora = new Date(iso).toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit", timeZone: "America/Lima" });
+  return iso >= jornada().desde ? hora : `${new Date(iso).toLocaleDateString("es-PE", { weekday: "short", day: "numeric", timeZone: "America/Lima" })}, ${hora}`;
+};
 
 function leerAjustes(dia: string): Ajustes | null {
   try {
@@ -43,16 +50,23 @@ export default function VentaRapidaPagina() {
   const puedeEliminar = can("ventas", "eliminar");
   const { datos, cargando, error, recargar } = useDatos(async () => {
     const j = jornada();
+    const antes = new Date(Date.parse(j.desde) - DIAS_CAJA_ABIERTA * 864e5).toISOString();
+    const cerradas = await sb().rpc("ventas_cerradas", { p_desde: antes });
+    // Sin la migración 24 no se puede cerrar: la caja es la de la jornada, como antes
+    const activo = !faltaMigracion(cerradas.error);
+    const yaCerradas = new Set(activo ? req(cerradas) as string[] : []);
+    const desde = activo ? antes : j.desde;
     const [stock, escalas, ventas, eventos, fichas] = await Promise.all([
       cargarStockOperativo(), cargarEscalas(),
       sb().from(can("ventas", "costos") ? "v_ventas_detalle" : "v_ventas_vendedor").select("*")
-        .eq("canal", CANAL_EVENTO).gte("fecha", j.dia).gte("created_at", j.desde).order("created_at", { ascending: false }),
+        .eq("canal", CANAL_EVENTO).gte("fecha", activo ? antes.slice(0, 10) : j.dia).gte("created_at", desde).order("created_at", { ascending: false }),
       sb().from("eventos_web").select("*").eq("activo", true).lte("fecha", j.dia).order("fecha", { ascending: false }),
       sb().from("productos").select("id, fabricante, presentacion, precio_sugerido_unidad").eq("activo", true),
     ]);
     const ficha = new Map((req(fichas) as Pick<Producto, "id" | "fabricante" | "presentacion" | "precio_sugerido_unidad">[]).map((f) => [f.id, f]));
     const evento = (req(eventos) as EventoWeb[]).find((e) => (e.fecha_fin ?? e.fecha) >= j.dia)?.nombre ?? "";
-    return { dia: j.dia, stock: stock.filter((s) => s.activo).map((s) => ({ ...s, ...ficha.get(s.id) })), precios: preciosDeEscalas(escalas), ventas: req(ventas) as VentaFila[], evento };
+    const abiertas = (req(ventas) as VentaFila[]).filter((v) => !yaCerradas.has(v.id));
+    return { dia: j.dia, desde, activo, yaCerradas, stock: stock.filter((s) => s.activo).map((s) => ({ ...s, ...ficha.get(s.id) })), precios: preciosDeEscalas(escalas), ventas: abiertas, evento };
   });
 
   // Lo cargado en Medios de pago se lee una vez al entrar; los QR quedan en memoria por si se va la señal
@@ -78,6 +92,8 @@ export default function VentaRapidaPagina() {
   const [cola, setCola] = useState<VentaRapida[]>([]);
   const [borrar, setBorrar] = useState<Resumida | null>(null);
   const [borrando, setBorrando] = useState(false);
+  const [cerrando, setCerrando] = useState(false);
+  const [cierres, setCierres] = useState(0); // cambia al cerrar o reabrir: la lista de cierres se vuelve a leer
 
   // Cola local: al enviarse una venta se vuelven a leer stock y ventas
   const anterior = useRef<VentaRapida[]>([]);
@@ -101,7 +117,7 @@ export default function VentaRapidaPagina() {
     return () => window.removeEventListener(EVENTO_COLA, leer);
   }, [leer]);
   useEffect(() => {
-    const enBase = new Set(datos?.ventas.map((v) => v.id));
+    const enBase = new Set([...(datos?.ventas.map((v) => v.id) ?? []), ...(datos?.yaCerradas ?? [])]);
     setEnviadas((e) => e.filter((v) => !v.items.some((i) => enBase.has(i.id))));
   }, [datos]);
   useEffect(() => { setAjustes(leerAjustes(jornada().dia)); }, []);
@@ -132,8 +148,8 @@ export default function VentaRapidaPagina() {
     ? `${numero(n)} ${n === 1 ? "lata" : "latas"}` : `${numero(n)} ${n === 1 ? "unidad" : "unidades"}`);
 
   const { resumidas, porMedio, porMarca, totalHoy, unidadesHoy, pendientesPor } = useMemo(() => {
-    const desde = datos ? jornada().desde : "";
-    const enBase = new Set((datos?.ventas ?? []).map((v) => v.id));
+    const desde = datos?.desde ?? "";
+    const enBase = new Set([...(datos?.ventas ?? []).map((v) => v.id), ...(datos?.yaCerradas ?? [])]);
     const enCola = new Set(cola.map((v) => v.id));
     const sinLeer = [...enviadas.filter((v) => !enCola.has(v.id)), ...cola].filter((v) => !v.items.some((i) => enBase.has(i.id)));
     const locales = sinLeer.filter((v) => v.hora >= desde);
@@ -263,6 +279,14 @@ export default function VentaRapidaPagina() {
   const falla = sinEnviar.find((v) => v.error && !/fetch|network|load failed/i.test(v.error));
 
   const vacio = unidades === 0;
+  const tituloCaja = datos.activo ? "Caja abierta" : "Caja de hoy";
+  const abrirCierre = () => {
+    if (!datos.activo) return avisar("error", "Falta un paso para activar el cierre de caja: aplicar la migración 24 en Supabase.");
+    if (!resumidas.length) return avisar("error", "Aún no hay ventas por cerrar.");
+    setUltima(null);
+    setCerrando(true);
+  };
+  const marcaVenta = (v: VentaDetalle) => { const s = datos.stock.find((x) => x.id === v.producto_id); return s ? marcaDe(s) : "Otros"; };
   const desglose = porPrecio(lineas);
   return (
     <div className="mx-auto max-w-5xl pb-64">
@@ -271,7 +295,7 @@ export default function VentaRapidaPagina() {
           <h1 className="font-display text-2xl font-extrabold tracking-tight md:text-4xl">Venta rápida</h1>
           <a href="#caja" className="shrink-0 rounded-xl text-right">
             <span className="block font-display text-2xl font-extrabold tabular-nums md:text-4xl">{soles(totalHoy)}</span>
-            <span className="inline-flex items-center gap-1 text-sm text-slate-600">Caja de hoy <ChevronDown className="h-4 w-4" /></span>
+            <span className="inline-flex items-center gap-1 text-sm text-slate-600">{tituloCaja} <ChevronDown className="h-4 w-4" /></span>
           </a>
         </div>
         <button type="button" onClick={() => abrirAjustes()}
@@ -350,8 +374,8 @@ export default function VentaRapidaPagina() {
 
       <section id="caja" className="mt-8 scroll-mt-24">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-extrabold">Caja de hoy</h2>
-          {datos.ventas.length > 0 && <BotonPdf nombre="Cierre_evento" etiqueta="Cierre en PDF" generar={() => {
+          <h2 className="font-display text-xl font-extrabold">{tituloCaja}</h2>
+          {!datos.activo && datos.ventas.length > 0 && <BotonPdf nombre="Cierre_evento" etiqueta="Cierre en PDF" generar={() => {
             if (cola.length) throw new Error("hay ventas por enviar. Espera a que lleguen y vuelve a intentar.");
             return reporteVentas(datos.ventas, {
               verCostos: false, titulo: "Cierre de caja del evento", subtitulo: `${evento ? `${evento} · ` : ""}${fecha(datos.dia)}`,
@@ -392,6 +416,9 @@ export default function VentaRapidaPagina() {
         <Link href="/admin/ventas" className="mt-4 inline-block py-2 text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-950">Ver todas las ventas</Link>
       </section>
 
+      {datos.activo && <CajasCerradas version={cierres} puedeReabrir={puedeEliminar} vista={can("ventas", "costos") ? "v_ventas_detalle" : "v_ventas_vendedor"}
+        marcaDe={marcaVenta} onReabierta={() => { setCierres((n) => n + 1); recargar(); }} />}
+
       {/* Mostrador de cobro, siempre a la mano */}
       <div className="fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-tinta px-4 pt-4 text-white lg:left-64"
         style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
@@ -404,7 +431,10 @@ export default function VentaRapidaPagina() {
             </div>
           )}
           {vacio ? (
-            <p className="py-2 text-center text-base font-medium text-slate-300">Toca un producto para empezar</p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-base font-medium text-slate-300">Toca un producto para empezar</p>
+              <button type="button" onClick={abrirCierre} className="flex h-14 shrink-0 touch-manipulation items-center gap-2 rounded-2xl bg-oro px-4 font-display text-base font-extrabold text-tinta transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><LockKeyhole className="h-5 w-5" aria-hidden /> Cerrar caja</button>
+            </div>
           ) : <>
             <div className="mb-3 flex items-end justify-between gap-3">
               <p>
@@ -433,6 +463,18 @@ export default function VentaRapidaPagina() {
       {cobro && !vacio && (
         <PantallaCobro medio={cobro} total={total} cuentas={cuentas} fallo={!!medios.error} puedeConfigurar={can("medios_pago", "editar")}
           onCambiar={setCobro} onCerrar={() => setCobro(null)} onPagado={vender} />
+      )}
+
+      {cerrando && (
+        <CerrarCaja evento={eventoDeVentas(datos.ventas) || evento} ventas={datos.ventas} porMedio={porMedio} total={totalHoy} operaciones={resumidas.length} unidades={cuantas(unidadesHoy)}
+          porEnviar={cola.length + enviadas.length} marcaDe={marcaVenta} onRecargar={recargar} onCerrar={() => setCerrando(false)}
+          onCerrada={() => {
+            // El próximo evento empieza sin el nombre ni los precios especiales de este
+            try { localStorage.removeItem(CLAVE_AJUSTES); } catch { /* sin almacenamiento */ }
+            setAjustes(null);
+            setCierres((n) => n + 1);
+            recargar();
+          }} />
       )}
 
       <Modal abierto={!!editando} onCerrar={() => setEditando(null)} titulo="Evento y precios" ancho="max-w-md">
