@@ -45,7 +45,7 @@ export function calcularAlertas(d: DatosAlertas): Alerta[] {
   const bajos = activos.filter((s) => s.stock_actual > 0 && s.stock_actual <= Math.max(s.stock_minimo, 0));
   if (agotados.length) {
     out.push({ id: "stock-agotado", nivel: "alta", titulo: `${plural(agotados.length, "producto agotado", "productos agotados")}`,
-      detalle: `Sin stock: ${lista(agotados.map((s) => s.nombre))}. Programa una compra o desactívalo en la web`, href: "/admin/compras", accion: "Registrar compra" });
+      detalle: `Sin stock: ${lista(agotados.map((s) => s.nombre))}. Pídelo a tu proveedor o desactívalo en la web`, href: "/admin/productos?tab=pedidos", accion: "Pedir por WhatsApp" });
   }
   if (bajos.length) {
     out.push({ id: "stock-bajo", nivel: "media", titulo: `Stock bajo en ${plural(bajos.length, "producto", "productos")}`,

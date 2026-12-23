@@ -11,13 +11,16 @@ import { esMarcaEscalas } from "@/lib/asistente";
 import { claveMarca, marcaDe, marcasDe } from "@/lib/marcas";
 import type { Lote, Producto } from "@/lib/tipos";
 
+/** Compra que nace de un pedido a proveedor */
+export type LoteInicial = { proveedor: string; notas: string; items: { producto_id: string; cajas: number }[] };
+
 type Det = { producto_id: string; cajas: string; costo_caja_usd: string; fecha_vencimiento: string };
 
 // US$ 26 es el costo por caja de Popping Jacky; el de otras marcas se escribe
 const filaVacia = (p?: Producto): Det => ({ producto_id: p?.id ?? "", cajas: "", costo_caja_usd: p && !esMarcaEscalas(p.marca) ? "" : "26", fecha_vencimiento: "" });
 
-export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar, onGuardado }: {
-  abierto: boolean; lote: Lote | null; productos: Producto[]; tipoCambio: number; igv: number; onCerrar: () => void; onGuardado: () => void;
+export function ModalLote({ abierto, lote, inicial, productos, tipoCambio, igv, onCerrar, onGuardado }: {
+  abierto: boolean; lote: Lote | null; inicial?: LoteInicial; productos: Producto[]; tipoCambio: number; igv: number; onCerrar: () => void; onGuardado: () => void;
 }) {
   const avisar = useAvisos();
   const [f, setF] = useState({ codigo_lote: "", fecha: hoyPeru(), proveedor: "BOBA CORPORATION S.A.C. (Boba Market+)", factura_ref: "",
@@ -56,12 +59,18 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
       void leer();
     } else {
       sb().from("lotes_compras").select("id", { count: "exact", head: true }).then(({ count }) =>
-        setF((x) => ({ ...x, codigo_lote: `LOTE-${(count ?? 0) + 2}`, tipo_cambio: String(tipoCambio) })));
+        setF((x) => ({ ...x, codigo_lote: `LOTE-${(count ?? 0) + 2}`, tipo_cambio: String(tipoCambio),
+          ...(inicial ? { proveedor: inicial.proveedor, notas: inicial.notas } : {}) })));
+      if (inicial) {
+        setMarca("");
+        setDet(inicial.items.map((i) => ({ ...filaVacia(productos.find((p) => p.id === i.producto_id)), producto_id: i.producto_id, cajas: String(i.cajas) })));
+        return;
+      }
       const delPack = productos.filter((p) => p.activo && p.incluido_en_pack4);
       setMarca(delPack.length ? claveMarca(marcaDe(delPack[0])) : "");
       setDet(delPack.map(filaVacia));
     }
-  }, [abierto, lote, productos, tipoCambio]);
+  }, [abierto, lote, inicial, productos, tipoCambio]);
 
   const tc = Number(f.tipo_cambio) || 0;
   const filas = useMemo(() => det.map((d) => ({

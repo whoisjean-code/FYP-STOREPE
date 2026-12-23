@@ -77,13 +77,14 @@ export function Campo({ etiqueta, ayuda, children, className, accion }: { etique
   );
 }
 
-export function Interruptor({ activo, onChange, etiqueta, deshabilitado }: { activo: boolean; onChange: (v: boolean) => void; etiqueta?: string; deshabilitado?: boolean }) {
+/** `nombre`: qué enciende, para lectores de pantalla, cuando no lleva etiqueta visible */
+export function Interruptor({ activo, onChange, etiqueta, nombre, deshabilitado }: { activo: boolean; onChange: (v: boolean) => void; etiqueta?: string; nombre?: string; deshabilitado?: boolean }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={activo}
-      aria-label={etiqueta}
+      aria-label={nombre ?? etiqueta}
       disabled={deshabilitado}
       onClick={() => onChange(!activo)}
       className="inline-flex items-center gap-2 text-xs font-semibold disabled:opacity-50"

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   BarChart3, Briefcase, CalendarDays, ChevronDown, ExternalLink, Globe, Home, LayoutDashboard, MessageCircle, Megaphone, PackageCheck, PiggyBank,
-  Settings, ShoppingCart, Store, Truck, Users, Wallet, X, Zap,
+  Tags,  Settings, ShoppingCart, Store, Truck, Users, Wallet, X, Zap,
 } from "lucide-react";
 import clsx from "clsx";
 import { BotonSalir } from "./BotonSalir";
@@ -16,7 +16,7 @@ import { useMenu } from "./useMenu";
 import type { IconoMenu, ItemMenu } from "@/lib/menu";
 
 export const ICONOS: Record<IconoMenu, typeof BarChart3> = {
-  inicio: Home, resumen: LayoutDashboard, operaciones: Truck, finanzas: Wallet, clientes: Users, distribucion: PackageCheck, eventos: CalendarDays,
+  inicio: Home, resumen: LayoutDashboard, operaciones: Truck, finanzas: Wallet, clientes: Users, distribucion: PackageCheck, eventos: CalendarDays, productos: Tags,
   web: Globe, config: Settings, rapida: Zap, vender: ShoppingCart, inversion: PiggyBank, contenido: Megaphone, pedidos: Briefcase,
   mensajes: MessageCircle, negocio: Store,
 };

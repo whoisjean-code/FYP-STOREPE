@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { Campo, Insignia } from "./ui";
 import { sb } from "@/lib/consultas";
-import { agruparPorMarca, claveMarca, marcasDe, productosDe, type ConMarca, type Marca } from "@/lib/marcas";
+import { fabricanteDe, unirMarcas, type FilaMarca } from "@/lib/pedidosProveedor";
+import { agruparPorMarca, claveMarca, marcaDe, marcasDe, productosDe, type ConMarca, type Marca } from "@/lib/marcas";
 
 /** Botones para ver todas las marcas o una sola. `detalles`: texto corto por marca (p. ej. su monto). */
 export function FiltroMarca({ marcas, valor, onChange, detalles, className = "mb-4 pb-1" }: {
@@ -88,20 +89,40 @@ export function CampoMarca({ control, valor, onChange, className }: { control: M
 export const EtiquetaMarca = ({ control, fila }: { control: MarcaContenido; fila: { marca?: string | null } }) =>
   control.activa && fila.marca ? <Insignia color="morado">{fila.marca}</Insignia> : null;
 
-/** Marca y línea de un producto, con las que ya existen como sugerencia */
+const OTRA = "otra";
+
+/** Marca y línea de un producto. La marca se elige de una lista para que siempre quede escrita igual. */
 export function CamposMarcaProducto({ productos, marca, linea, onMarca, onLinea }: {
   productos: ConMarca[]; marca: string; linea: string; onMarca: (v: string) => void; onLinea: (v: string) => void;
 }) {
-  const unicos = (xs: (string | null | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x?.trim()))];
+  const [tabla, setTabla] = useState<FilaMarca[]>([]);
+  const [escribir, setEscribir] = useState(false);
+  // Sin la migración 22 la tabla no existe: quedan las marcas de los productos
+  useEffect(() => { void sb().from("marcas").select("*").then(({ data }) => setTabla((data ?? []) as FilaMarca[])); }, []);
+  const marcas = unirMarcas(tabla, productos);
+  // Un producto antiguo sin fabricante usa su línea como marca
+  const clave = marca || linea ? claveMarca(marcaDe({ marca: linea, fabricante: marca })) : "";
+  const elegida = marcas.find((m) => m.clave === clave);
+  const libre = escribir || (!!marca && !elegida);
+  const lineas = [...new Set(elegida?.productos.map((p) => p.marca).filter((x): x is string => !!x?.trim()))];
   return (
     <>
-      <Campo etiqueta="Marca (fabricante)" ayuda="Todo el sistema agrupa por esta marca. Escríbela siempre igual">
-        <input className="campo" list="marcas-producto" value={marca} onChange={(e) => onMarca(e.target.value)} placeholder="POSSMEI (Taiwán)" />
-        <datalist id="marcas-producto">{unicos(productos.map((p) => p.fabricante)).map((m) => <option key={m} value={m} />)}</datalist>
+      <Campo etiqueta="Marca *">
+        <select required className="campo" value={libre ? OTRA : elegida?.clave ?? ""} onChange={(e) => {
+          const m = marcas.find((x) => x.clave === e.target.value);
+          setEscribir(!m);
+          onMarca(m ? fabricanteDe(m) : "");
+          onLinea(m?.productos[0]?.marca ?? "");
+        }}>
+          <option value="" disabled>Elige…</option>
+          {marcas.map((m) => <option key={m.clave} value={m.clave}>{m.nombre}</option>)}
+          <option value={OTRA}>Otra marca…</option>
+        </select>
+        {libre && <input required className="campo mt-2" aria-label="Nombre de la marca nueva" value={marca} onChange={(e) => { setEscribir(true); onMarca(e.target.value); }} placeholder="Nombre de la marca" />}
       </Campo>
-      <Campo etiqueta="Línea de producto *" ayuda="Si la marca no tiene líneas, repite su nombre">
-        <input required className="campo" list="lineas-producto" value={linea} onChange={(e) => onLinea(e.target.value)} placeholder="POPPING JACKY" />
-        <datalist id="lineas-producto">{unicos(productos.map((p) => p.marca)).map((m) => <option key={m} value={m} />)}</datalist>
+      <Campo etiqueta="Línea" ayuda="Opcional. Ej. Popping Jacky es una línea de POSSMEI">
+        <input className="campo" list="lineas-producto" value={linea} onChange={(e) => onLinea(e.target.value)} />
+        <datalist id="lineas-producto">{lineas.map((m) => <option key={m} value={m} />)}</datalist>
       </Campo>
     </>
   );
