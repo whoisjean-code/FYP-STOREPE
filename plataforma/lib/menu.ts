@@ -4,9 +4,9 @@ import { puede, type Accion, type Modulo, type Rol } from "./permisos.ts";
 
 export type IconoMenu =
   | "inicio" | "resumen" | "operaciones" | "finanzas" | "clientes" | "distribucion" | "productos" | "eventos" | "web" | "config"
-  | "rapida" | "vender" | "inversion" | "contenido" | "pedidos" | "mensajes" | "negocio";
+  | "rapida" | "vender" | "inversion" | "contenido" | "pedidos" | "mensajes" | "negocio" | "pagos";
 
-export type ItemMenu = { txt: string; href: string; modulo: Modulo | null; accion?: Accion; insignia?: "chats" | "dist"; soloEditar?: boolean };
+export type ItemMenu = { txt: string; href: string; modulo: Modulo | null; accion?: Accion; insignia?: "chats" | "dist"; soloEditar?: boolean; claves?: string };
 export type GrupoMenu = { id: string; titulo: string; icono: IconoMenu; color: string; items: ItemMenu[]; directo?: boolean; zona?: string };
 
 const INICIO_ROL: ItemMenu = { txt: "Mi inicio", href: "/admin/inicio", modulo: null };
@@ -14,6 +14,11 @@ const INICIO_ROL: ItemMenu = { txt: "Mi inicio", href: "/admin/inicio", modulo: 
 const VENTA_RAPIDA: GrupoMenu = {
   id: "rapida", titulo: "Venta rápida", icono: "rapida", color: "from-yellow-300 to-orange-500", directo: true,
   items: [{ txt: "Venta rápida", href: "/admin/ventas/rapida", modulo: "ventas", accion: "crear" }],
+};
+
+const MEDIOS_PAGO: GrupoMenu = {
+  id: "pagos", titulo: "Medios de pago", icono: "pagos", color: "from-cyan-400 to-cyan-700", directo: true,
+  items: [{ txt: "Medios de pago", href: "/admin/medios-pago", modulo: "medios_pago", claves: "yape plin qr banco cuenta cci deposito transferencia cobrar" }],
 };
 
 const MENUS: Record<Rol, GrupoMenu[]> = {
@@ -54,6 +59,7 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
       { txt: "Liquidación", href: "/admin/finanzas?tab=liquidacion", modulo: "simulador" },
       { txt: "Precios y simulador", href: "/admin/finanzas?tab=simulador", modulo: "simulador" },
     ] },
+    MEDIOS_PAGO,
     { id: "web", titulo: "Página web", icono: "web", color: "from-violet-400 to-violet-600", items: [
       { txt: "Videos de la web", href: "/admin/videos", modulo: "videos" },
       { txt: "TikTok", href: "/admin/videos/tiktok", modulo: "videos" },
@@ -76,6 +82,7 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
       { txt: "Cotizador", href: "/admin/crm?tab=cotizador", modulo: "crm" },
       { txt: "Stock disponible", href: "/admin/inventario", modulo: "inventario" },
     ] },
+    MEDIOS_PAGO,
     { id: "clientes", titulo: "Mis clientes", icono: "clientes", color: "from-rose-400 to-rose-600", items: [
       { txt: "Chats de WhatsApp", href: "/admin/chats", modulo: "chats", insignia: "chats" },
       { txt: "Tiendas", href: "/admin/crm?tab=tiendas", modulo: "crm" },
@@ -117,6 +124,7 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
       { txt: "Mis pedidos", href: "/admin/distribuidor?tab=pedidos", modulo: "distribuidor" },
       { txt: "Documentos", href: "/admin/distribuidor?tab=documentos", modulo: "distribuidor" },
     ] },
+    MEDIOS_PAGO,
     { id: "ventas", titulo: "Vender más", icono: "vender", color: "from-emerald-400 to-emerald-600", items: [
       { txt: "Mis tiendas", href: "/admin/distribuidor?tab=tiendas", modulo: "distribuidor" },
       { txt: "Mi margen", href: "/admin/distribuidor?tab=margen", modulo: "distribuidor" },

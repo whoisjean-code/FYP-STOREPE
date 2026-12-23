@@ -6,7 +6,7 @@ export const ROLES = ["ADMIN", "VENDEDOR", "INVERSOR", "MARKETING", "DISTRIBUIDO
 export type Rol = (typeof ROLES)[number];
 
 export const MODULOS = [
-  "resumen", "inventario", "ventas", "compras", "productos", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "anuncios", "material", "envios", "distribuidor", "usuarios",
+  "resumen", "inventario", "ventas", "compras", "productos", "simulador", "crm", "chats", "videos", "puntos_venta", "eventos", "anuncios", "material", "envios", "distribuidor", "medios_pago", "usuarios",
 ] as const;
 export type Modulo = (typeof MODULOS)[number];
 
@@ -31,6 +31,7 @@ export const RUTAS: Record<Modulo, string> = {
   material: "/admin/material",
   envios: "/admin/envios",
   distribuidor: "/admin/distribuidor",
+  medios_pago: "/admin/medios-pago",
   usuarios: "/admin/usuarios",
 };
 
@@ -50,6 +51,7 @@ export const NOMBRES_MODULO: Record<Modulo, string> = {
   material: "Material de venta",
   envios: "Tarifas de envío",
   distribuidor: "Distribuidores",
+  medios_pago: "Medios de pago",
   usuarios: "Configuración y usuarios",
 };
 
@@ -63,10 +65,10 @@ export const NOMBRES_ROL: Record<Rol, string> = {
 
 export const DESCRIPCION_ROL: Record<Rol, string> = {
   ADMIN: "Gerencia / dueño. Acceso total, precios, liquidación de lotes y usuarios.",
-  VENDEDOR: "Ventas y reparto en Huancayo / Junín. Registra ventas y degustaciones, responde chats de WhatsApp y pide correcciones, sin ver costos.",
+  VENDEDOR: "Ventas y reparto en Huancayo / Junín. Registra ventas y degustaciones, responde chats de WhatsApp, ve los medios de pago y pide correcciones, sin ver costos.",
   INVERSOR: "Socio inversionista. Solo lectura de sus lotes asignados.",
   MARKETING: "Marketing / CMS. Gestiona videos, puntos de venta, eventos y el anuncio de la web; sus cambios salen tras la aprobación del administrador. Sin costos ni ventas.",
-  DISTRIBUIDOR: "Distribuidor B2B. Hace pedidos del Pack Distribuidor y sigue su estado, escribe al administrador, descarga boletas, facturas y material de venta. Solo ve sus tiendas asignadas, sin costos internos.",
+  DISTRIBUIDOR: "Distribuidor B2B. Hace pedidos del Pack Distribuidor y sigue su estado, escribe al administrador, descarga boletas, facturas y material de venta, y ve dónde pagar. Solo ve sus tiendas asignadas, sin costos internos.",
 };
 
 const TODO: Accion[] = ["ver", "crear", "editar", "eliminar", "costos", "auditoria"];
@@ -80,6 +82,7 @@ export const MATRIZ: Record<Rol, Partial<Record<Modulo, Accion[]>>> = {
     crm: ["ver", "crear", "editar"],
     chats: ["ver", "crear"],    // ver y responder chats de WhatsApp (Kapso)
     puntos_venta: ["ver"],
+    medios_pago: ["ver"],       // QR, celulares y cuentas para cobrar
   },
   INVERSOR: {
     resumen: ["ver"],
@@ -95,6 +98,7 @@ export const MATRIZ: Record<Rol, Partial<Record<Modulo, Accion[]>>> = {
   },
   DISTRIBUIDOR: {
     distribuidor: ["ver"], // sus pedidos, sus tiendas y el cotizador del pack distribuidor
+    medios_pago: ["ver"],  // dónde depositar sus pedidos
   },
 };
 

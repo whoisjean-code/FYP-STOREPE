@@ -18,10 +18,10 @@ test("cada rol tiene su propio menú y solo enlaces que puede abrir", () => {
 
 test("menús con nombres del día a día de cada rol", () => {
   const titulos = (r: Rol) => menuDeRol(r).map((g) => g.titulo);
-  assert.deepEqual(titulos("VENDEDOR"), ["Mi día", "Venta rápida", "Vender", "Mis clientes", "Consultas"]);
+  assert.deepEqual(titulos("VENDEDOR"), ["Mi día", "Venta rápida", "Vender", "Medios de pago", "Mis clientes", "Consultas"]);
   assert.deepEqual(titulos("INVERSOR"), ["Mi inversión", "Reportes"]);
   assert.deepEqual(titulos("MARKETING"), ["Mi tablero", "Contenido", "Web y eventos", "Ventas y marca"]);
-  assert.deepEqual(titulos("DISTRIBUIDOR"), ["Mi negocio", "Pedidos", "Vender más", "Mensajes"]);
+  assert.deepEqual(titulos("DISTRIBUIDOR"), ["Mi negocio", "Pedidos", "Medios de pago", "Vender más", "Mensajes"]);
 });
 
 test("Venta rápida es una sección propia para quien vende", () => {
@@ -53,8 +53,8 @@ test("el INVERSOR no ve Flujo de Caja; el ADMIN sí", () => {
   assert.ok(!puede("INVERSOR", "simulador", "editar"));
 });
 
-test("el DISTRIBUIDOR solo navega dentro de su módulo", () => {
-  for (const h of hrefs("DISTRIBUIDOR")) assert.ok(base(h) === RUTA_INICIO_ROL || moduloDeRuta(base(h)) === "distribuidor", h);
+test("el DISTRIBUIDOR solo navega dentro de su módulo y los medios de pago", () => {
+  for (const h of hrefs("DISTRIBUIDOR")) assert.ok(base(h) === RUTA_INICIO_ROL || ["distribuidor", "medios_pago"].includes(moduloDeRuta(base(h))!), h);
 });
 
 test("Mi inicio lo abre cualquier rol con sesión", () => {
@@ -79,4 +79,11 @@ test("enlace activo: el más específico, con la pestaña por defecto", () => {
   assert.equal(enlaceActivo(dist, "/admin/inicio", null, "DISTRIBUIDOR"), "/admin/inicio");
   assert.equal(enlaceActivo(dist, "/admin/distribuidor", null, "DISTRIBUIDOR"), "/admin/distribuidor?tab=pedidos");
   assert.equal(enlaceActivo(dist, "/admin/distribuidor", "mensajes", "DISTRIBUIDOR"), "/admin/distribuidor?tab=mensajes");
+});
+
+test("Medios de pago: en Administrar para el ADMIN; VENDEDOR y DISTRIBUIDOR solo lo ven", () => {
+  const titulos = menuDeRol("ADMIN").map((g) => g.titulo);
+  assert.deepEqual(titulos.slice(7), ["Finanzas", "Medios de pago", "Página web", "Configuración"]);
+  for (const r of ROLES) assert.equal(hrefs(r).includes("/admin/medios-pago"), ["ADMIN", "VENDEDOR", "DISTRIBUIDOR"].includes(r), r);
+  for (const r of ["VENDEDOR", "DISTRIBUIDOR"] as Rol[]) assert.ok(!puede(r, "medios_pago", "editar") && !puede(r, "medios_pago", "crear"), r);
 });
