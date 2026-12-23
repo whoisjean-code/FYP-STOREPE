@@ -177,7 +177,7 @@ export default function AnunciosAdmin() {
 
   return (
     <>
-      <Encabezado titulo="Anuncio Web"
+      <Encabezado titulo="Anuncio"
         descripcion="Una imagen o un video promocional que aparece una sola vez cuando el visitante baja por tu web. Si hay varios visibles, sale el más reciente que esté dentro de sus fechas."
         acciones={<Boton onClick={() => setModal({ abierto: true, a: null })}><Plus className="h-4 w-4" /> Nuevo anuncio</Boton>} />
       <AvisoAprobacion filas={datos} tabla="anuncios_web" onCambio={recargar} />

@@ -1,6 +1,7 @@
 "use client";
 import { PiggyBank, TrendingUp, Wallet } from "lucide-react";
 import { Cargando, Encabezado, Insignia, KPI, Tarjeta, Vacio } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { GraficoRecuperacion } from "@/components/admin/graficos";
 import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 import { cargarConfig, sb } from "@/lib/consultas";
@@ -65,7 +66,7 @@ export function ResumenInversor() {
 
       {lotes.length === 0 ? <Vacio>Aún no tienes lotes asignados. Pide al administrador que te asigne tu lote.</Vacio> : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="kpis xl:grid-cols-4">
             <KPI etiqueta="Cobrado" icono={<Wallet className="h-5 w-5" />} tono="exito" valor={soles(cobrado)}
               detalle={`Vendido ${soles(total("ventas_total"))} · por cobrar ${soles(total("por_cobrar"))}`} />
             <KPI etiqueta="Inversión total" valor={soles(inversion)} detalle={`${numero(total("cajas"))} cajas · ${numero(total("latas"))} latas`} />
@@ -85,7 +86,7 @@ export function ResumenInversor() {
               <GraficoRecuperacion datos={curva} meta={inversion} />
             </Tarjeta>
             <Tarjeta titulo="Detalle por lote" sinPadding>
-              <div className="overflow-x-auto">
+              <Tabla>
                 <table className="tabla">
                   <thead><tr><th>Lote</th><th className="num">Inversión</th><th className="num">Cobrado</th>
                     <th className="num">Por devolver</th><th className="num">Avance</th><th className="num">Latas vendidas</th>
@@ -104,7 +105,7 @@ export function ResumenInversor() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </Tabla>
             </Tarjeta>
           </div>
 
@@ -112,7 +113,7 @@ export function ResumenInversor() {
             <Tarjeta className="mt-6" titulo={`Ventas de tus lotes (${visibles.length})`} sinPadding>
               <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
               {visibles.length === 0 ? <div className="p-5"><Vacio>Todavía no hay ventas registradas en tus lotes.</Vacio></div> : (
-                <div className="max-h-[480px] overflow-auto">
+                <Tabla className="max-h-[480px] overflow-auto">
                   <table className="tabla">
                     <thead><tr><th>Fecha</th><th>Lote</th><th>Producto</th><th>Canal</th><th className="num">Latas</th>
                       <th className="num">Cobrado</th><th>Pago</th></tr></thead>
@@ -130,7 +131,7 @@ export function ResumenInversor() {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </Tabla>
               )}
             </Tarjeta>
           )}

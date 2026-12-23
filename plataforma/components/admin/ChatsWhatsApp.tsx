@@ -159,7 +159,7 @@ export function ChatsWhatsApp() {
   if (!convs) return <Cargando />;
 
   return (
-    <div className="flex h-[calc(100dvh-14rem)] min-h-[28rem] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:h-[calc(100dvh-12rem)]">
+    <div className="flex h-[calc(100dvh-21rem)] min-h-[22rem] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:h-[calc(100dvh-15.5rem)] lg:min-h-[28rem]">
       {/* Columna 1: conversaciones */}
       <aside className={clsx("w-full flex-col border-r border-slate-200 md:flex md:w-80 md:shrink-0", sel ? "hidden" : "flex")}>
         <div className="border-b border-slate-100 p-3">
@@ -219,7 +219,7 @@ export function ChatsWhatsApp() {
               <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5">
                 {!sel.crm_clientes && can("crm", "crear") && (
                   <Boton variante="secundario" className="shrink-0 !px-3 !py-1.5 !text-xs" onClick={() => setModalCrm(true)}>
-                    <UserPlus className="h-3.5 w-3.5" /> Guardar en CRM Tiendas
+                    <UserPlus className="h-3.5 w-3.5" /> Guardar como tienda
                   </Boton>
                 )}
                 {can("ventas", "crear") && (
@@ -327,7 +327,7 @@ function ModalGuardarCrm({ abierto, conv, onCerrar, onGuardado }: {
   }
 
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Guardar en CRM Tiendas" ancho="max-w-md">
+    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Guardar como tienda" ancho="max-w-md">
       <form onSubmit={guardar} className="space-y-3">
         <Campo etiqueta="Nombre del negocio"><input className="campo" value={f.nombre_negocio} onChange={(e) => setF({ ...f, nombre_negocio: e.target.value })} required /></Campo>
         <Campo etiqueta="Contacto"><input className="campo" value={f.contacto_nombre} onChange={(e) => setF({ ...f, contacto_nombre: e.target.value })} /></Campo>

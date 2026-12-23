@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Boton, Campo, Modal, mensajeError, useAvisos } from "./ui";
+import { Tabla } from "./Tabla";
 import { sb } from "@/lib/consultas";
 import { prorratearFlete } from "@/lib/calculos";
 import { hoyPeru, numero, soles, usd } from "@/lib/formato";
@@ -127,7 +128,7 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
             <FiltroMarca marcas={marcas} valor={marca} onChange={elegirMarca} className="" />
           </div>
         )}
-        <div className="overflow-x-auto rounded-xl border border-slate-200">
+        <Tabla className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="tabla">
             <thead><tr><th>Producto</th><th>Cajas</th><th>US$ por caja (con IGV)</th>{conVence && <th>Vence</th>}<th className="num">Base sin IGV</th><th className="num">Total US$</th>
               <th className="num">Mercadería S/</th><th className="num">Flete prorr.</th><th className="num">Costo caja puesto</th><th className="num">Costo lata puesto</th><th /></tr></thead>
@@ -160,7 +161,7 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
               <td className="num px-3">{soles(tot.latas ? tot.pen / tot.latas : 0, 4)}</td><td />
             </tr></tfoot>
           </table>
-        </div>
+        </Tabla>
       </form>
     </Modal>
   );

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download, RotateCcw, Save } from "lucide-react";
 import { Boton, Campo, Cargando, Encabezado, Insignia, KPI, Tarjeta, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { GraficoSimulacion } from "@/components/admin/graficos";
 import { cargarConfig, cargarEscalas, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
@@ -76,8 +77,8 @@ export default function Simulador() {
 
   return (
     <>
-      <Encabezado titulo="Matriz de Precios & Simulador Inversor"
-        descripcion="Márgenes por escala, punto de equilibrio y simulación de cuánto capital y utilidad recibe el inversor según cómo vendas las cajas del lote. Las escalas de precio son de Popping Jacky."
+      <Encabezado titulo="Precios y simulador"
+        descripcion="Márgenes por escala y cuánto recibe el inversor según cómo vendas el lote. Las escalas de precio son de Popping Jacky."
         acciones={<Boton variante="secundario" onClick={() => exportarExcel("Simulacion_Inversor_FYP", [
           { nombre: "Matriz de precios", filas: matriz.map((m) => ({ Escala: m.nombre, "Precio lata": m.precio_lata, "Precio venta": m.precio_venta,
             "Costo lata": m.costo_lata, "Ganancia lata": m.ganancia_lata, "Margen %": m.margen_pct, "Ganancia por caja": m.ganancia_caja,
@@ -94,7 +95,7 @@ export default function Simulador() {
       )}
 
       <Tarjeta titulo={editable ? "Liquidación con el inversor al día de hoy (ventas reales)" : `Liquidación de tu inversión al día de hoy · ${lotes.map((l) => l.codigo_lote).join(", ")}`}>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="kpis xl:grid-cols-5">
           <KPI etiqueta="Cobrado" valor={soles(dash.cobrado)} />
           <KPI etiqueta="Inversión total" valor={soles(dash.inversion_total)} />
           <KPI etiqueta="Capital por devolver" tono={dash.saldo_por_recuperar > 0 ? "peligro" : "exito"} valor={soles(dash.saldo_por_recuperar)} detalle={`${pct(dash.pct_recuperado ?? 0)} recuperado`} />
@@ -105,12 +106,12 @@ export default function Simulador() {
 
       <div className="mt-6 flex flex-wrap items-end gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <Campo etiqueta="Lote a simular">
-          <select className="campo !w-auto" value={loteId} onChange={(e) => { setLoteId(e.target.value); setMezcla({}); }}>
+          <select className="campo sm:!w-auto" value={loteId} onChange={(e) => { setLoteId(e.target.value); setMezcla({}); }}>
             {lotes.map((l) => <option key={l.id} value={l.id}>{l.codigo_lote} · {l.cajas} cajas · {soles(l.inversion_integral_pen)}</option>)}
           </select>
         </Campo>
         <Campo etiqueta="Capital a devolver">
-          <select className="campo !w-auto" value={base} onChange={(e) => setBase(e.target.value as typeof base)}>
+          <select className="campo sm:!w-auto" value={base} onChange={(e) => setBase(e.target.value as typeof base)}>
             <option value="integral">Inversión integral (A + B + C)</option>
             <option value="fisico">Solo costo físico (A)</option>
           </select>
@@ -121,10 +122,10 @@ export default function Simulador() {
       <Tarjeta className="mt-6" titulo="Matriz de precios, márgenes y punto de equilibrio" sinPadding
         accion={editable && <><Boton variante="fantasma" onClick={() => setPrecios(datos.escalas)}><RotateCcw className="h-4 w-4" /> Deshacer</Boton>
           <Boton onClick={guardarPrecios} cargando={guardando}><Save className="h-4 w-4" /> Guardar precios</Boton></>}>
-        <div className="overflow-x-auto">
+        <Tabla id="matriz">
           <table className="tabla">
-            <thead><tr><th>Escala</th><th>Precio por lata</th><th className="num">Precio de venta</th><th className="num">Costo lata</th><th className="num">Ganancia lata</th>
-              <th className="num">Margen</th><th className="num">Ganancia / caja</th><th className="num">Equilibrio</th><th>Nota (web)</th><th>Activa</th></tr></thead>
+            <thead><tr><th>Escala</th><th>Precio por lata</th><th className="num">Precio de venta</th><th className="num" data-detalle>Costo lata</th><th className="num">Ganancia lata</th>
+              <th className="num">Margen</th><th className="num" data-detalle>Ganancia / caja</th><th className="num" data-detalle>Equilibrio</th><th>Nota (web)</th><th>Activa</th></tr></thead>
             <tbody>
               {precios.map((e) => {
                 const m = matriz.find((x) => x.codigo === e.codigo);
@@ -139,14 +140,14 @@ export default function Simulador() {
                     <td className="num">{m ? <Insignia color={m.margen_pct < 10 ? "rojo" : m.margen_pct < 25 ? "ambar" : "verde"}>{pct(m.margen_pct)}</Insignia> : "—"}</td>
                     <td className="num">{m ? soles(m.ganancia_caja) : "—"}</td>
                     <td className="num text-xs">{m?.equilibrio_cajas != null ? `${numero(m.equilibrio_cajas, 1)} cj (${numero(m.equilibrio_latas)} latas)` : "—"}</td>
-                    <td>{!editable ? <span className="text-xs text-slate-600">{e.nota ?? "—"}</span> : <input className="campo !w-56 !py-1.5" value={e.nota ?? ""} onChange={(ev) => setPrecios(precios.map((x) => x.id === e.id ? { ...x, nota: ev.target.value } : x))} />}</td>
+                    <td>{!editable ? <span className="text-xs text-slate-600">{e.nota ?? "—"}</span> : <input className="campo sm:!w-56 sm:!py-1.5" value={e.nota ?? ""} onChange={(ev) => setPrecios(precios.map((x) => x.id === e.id ? { ...x, nota: ev.target.value } : x))} />}</td>
                     <td><input type="checkbox" className="h-4 w-4 accent-marino" checked={e.activo} disabled={!editable} onChange={(ev) => setPrecios(precios.map((x) => x.id === e.id ? { ...x, activo: ev.target.checked } : x))} /></td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-        </div>
+        </Tabla>
         <p className="px-5 py-3 text-xs text-slate-500">Equilibrio = latas que hay que vender a ese precio para recuperar la inversión elegida del lote.</p>
       </Tarjeta>
 

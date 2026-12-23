@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Info, Pencil, Plus, Trash2, Truck } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { soles } from "@/lib/formato";
@@ -56,7 +57,7 @@ export default function EnviosAdmin() {
     const falta = /tarifas_envio|does not exist|schema cache/i.test(String(error ?? ""));
     return (
       <>
-        <Encabezado titulo="Tarifas de Envío" />
+        <Encabezado titulo="Tarifas de envío" />
         <Tarjeta>
           <Vacio>
             <Truck className="mx-auto mb-2 h-8 w-8 text-slate-300" />
@@ -112,7 +113,7 @@ export default function EnviosAdmin() {
 
   return (
     <>
-      <Encabezado titulo="Tarifas de Envío"
+      <Encabezado titulo="Tarifas de envío"
         descripcion="Lo que cobras por agencia a cada ciudad. La calculadora “¿Cuánto cuesta el envío?” de la web usa solo las tarifas visibles."
         acciones={<Boton onClick={() => setModal({ abierto: true, t: null })}><Plus className="h-4 w-4" /> Nueva tarifa</Boton>} />
 
@@ -135,14 +136,14 @@ export default function EnviosAdmin() {
           </div>
         }>
         {lista.length === 0 ? <Vacio>No hay tarifas todavía.</Vacio> : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-sm">
+          <Tabla id="envios">
+            <table className="tabla">
               <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-4 py-2.5">Destino</th><th className="px-3 py-2.5">Agencia</th>
                   <th className="px-3 py-2.5 text-right">Hasta 12 latas</th><th className="px-3 py-2.5 text-right">1 caja x24</th>
-                  <th className="px-3 py-2.5 text-right">Caja adicional</th><th className="px-3 py-2.5 text-right">Pack 4 cajas</th>
-                  <th className="px-3 py-2.5">Tiempo</th><th className="px-3 py-2.5">En la web</th><th className="px-3 py-2.5" />
+                  <th className="px-3 py-2.5 text-right" data-detalle>Caja adicional</th><th className="px-3 py-2.5 text-right">Pack 4 cajas</th>
+                  <th className="px-3 py-2.5" data-detalle>Tiempo</th><th className="px-3 py-2.5">En la web</th><th className="px-3 py-2.5" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -174,7 +175,7 @@ export default function EnviosAdmin() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </Tarjeta>
 

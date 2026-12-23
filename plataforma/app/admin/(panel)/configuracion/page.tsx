@@ -1,10 +1,9 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download, Pencil, Plus, Save } from "lucide-react";
-import clsx from "clsx";
 import { Boton, Campo, Cargando, Encabezado, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { exportarExcel } from "@/lib/exportar";
@@ -16,10 +15,10 @@ import type { Configuracion, Producto } from "@/lib/tipos";
 
 type Tab = "empresa" | "catalogo" | "historial" | "respaldo";
 const TABS: { id: Tab; txt: string }[] = [
-  { id: "empresa", txt: "Empresa & Parámetros" },
-  { id: "catalogo", txt: "Catálogo & Marcas" },
+  { id: "empresa", txt: "Empresa" },
+  { id: "catalogo", txt: "Productos y marcas" },
   { id: "historial", txt: "Historial de cambios" },
-  { id: "respaldo", txt: "Respaldo Excel" },
+  { id: "respaldo", txt: "Respaldo" },
 ];
 // Datos de contacto fijos de la empresa (no hay columnas para ellos en configuracion_sistema)
 const CONTACTO = { telefono: "+1 (267) 440-1343", correo: "fypstorepe@gmail.com", web: "www.fypstore.online" };
@@ -33,15 +32,7 @@ function Contenido() {
   const tab = TABS.find((t) => t.id === pedida)?.id ?? "empresa";
   return (
     <div>
-      <Encabezado titulo="Configuración" descripcion="Parámetros del sistema, catálogo de productos y respaldo de datos." />
-      <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
-        {TABS.map((t) => (
-          <Link key={t.id} href={`/admin/configuracion?tab=${t.id}`}
-            className={clsx("rounded-lg px-4 py-2 text-sm font-semibold transition", tab === t.id ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100")}>
-            {t.txt}
-          </Link>
-        ))}
-      </div>
+      <Encabezado titulo={TABS.find((t) => t.id === tab)!.txt} />
       {tab === "empresa" ? <Empresa /> : tab === "catalogo" ? <Catalogo /> : tab === "historial" ? <HistorialCambios /> : <Respaldo />}
     </div>
   );
@@ -96,7 +87,7 @@ function Empresa() {
           <div><dt className="etiqueta">Correo</dt><dd className="font-semibold">{CONTACTO.correo}</dd></div>
           <div><dt className="etiqueta">Web</dt><dd className="font-semibold">{CONTACTO.web}</dd></div>
         </dl>
-        <p className="mt-4 text-xs text-slate-500">Estos datos son fijos: la tabla configuracion_sistema no tiene columnas para guardarlos.</p>
+        <p className="mt-4 text-xs text-slate-500">Estos datos son fijos y no se editan desde aquí.</p>
       </Tarjeta>
     </div>
   );
@@ -155,8 +146,8 @@ function Catalogo() {
       <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
       <Tarjeta titulo={`Productos (${visibles.length})`} sinPadding accion={<Boton onClick={nuevo}><Plus className="h-4 w-4" /> Nuevo producto</Boton>}>
         {!datos?.length ? <div className="p-5"><Vacio>No hay productos.</Vacio></div> : (
-          <div className="overflow-x-auto"><table className="tabla">
-            <thead><tr><th>Color</th><th>SKU</th><th>Nombre</th><th>Marca</th><th className="num">Unid./caja</th>{tienePreciosDist && <><th className="num">Caja distribuidor</th><th className="num">Sugerido c/u</th></>}<th>Activo</th><th /></tr></thead>
+          <Tabla><table className="tabla">
+            <thead><tr><th>Color</th><th>SKU</th><th data-titulo>Nombre</th><th>Marca</th><th className="num">Unid./caja</th>{tienePreciosDist && <><th className="num">Caja distribuidor</th><th className="num">Sugerido c/u</th></>}<th>Activo</th><th /></tr></thead>
             <tbody>{visibles.map((p) => (
               <tr key={p.id}>
                 <td><span className="inline-block h-5 w-5 rounded-full border border-slate-200" style={{ background: p.color_hex }} /></td>
@@ -170,7 +161,7 @@ function Catalogo() {
                 <td><button onClick={() => setModal(p)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button></td>
               </tr>
             ))}</tbody>
-          </table></div>
+          </table></Tabla>
         )}
       </Tarjeta>
       <Modal abierto={!!modal} onCerrar={() => setModal(null)} titulo={modal?.id ? "Editar producto" : "Nuevo producto"}

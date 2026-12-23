@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Banknote, CheckCircle2, Download, Landmark, MessageSquareWarning, Pencil, Smartphone, Trash2, X, Zap } from "lucide-react";
 import { CentroAlertas } from "@/components/admin/CentroAlertas";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { cargarConfig, cargarEscalas, cargarStock, cargarStockOperativo, sb } from "@/lib/consultas";
 import { usePermissions } from "@/components/admin/Permisos";
 import { InsigniaCorreccion, ModalSolicitarCorreccion, PanelCorrecciones, ultimaPorVenta, useCorrecciones } from "@/components/admin/CorreccionesVentas";
@@ -201,7 +202,7 @@ export default function Ventas() {
 
   return (
     <>
-      <Encabezado titulo="Ventas & Caja" descripcion={verCostos ? "Registra cada venta en segundos. El costo, la ganancia y el reparto se calculan solos." : "Registra tus ventas en segundos. Aquí ves tus ventas y tu arqueo de caja del día."} acciones={<>
+      <Encabezado titulo="Ventas y caja" descripcion={verCostos ? "Registra cada venta en segundos. El costo, la ganancia y el reparto se calculan solos." : "Registra tus ventas en segundos. Aquí ves tus ventas y tu arqueo de caja del día."} acciones={<>
         <Link href="/admin/ventas/rapida" className="inline-flex items-center gap-1.5 rounded-xl bg-tinta px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800">
           <Zap className="h-4 w-4 text-amber-300" /> Venta rápida
         </Link>
@@ -239,13 +240,13 @@ export default function Ventas() {
       </div>
 
       <Tarjeta className="order-1 md:order-2" titulo={f.id ? "Editar venta" : "Nueva venta"} accion={f.id && <Boton variante="fantasma" onClick={() => setF(nuevo())}><X className="h-4 w-4" /> Cancelar edición</Boton>}>
-        <form onSubmit={guardar} className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <form onSubmit={guardar} className="grid grid-cols-2 items-start gap-x-3 gap-y-4 md:gap-4 xl:grid-cols-4">
           <Campo etiqueta="Fecha"><input type="date" required className="campo" value={f.fecha} onChange={(e) => set("fecha", e.target.value)} /></Campo>
           <Campo etiqueta="Cliente">
             <input className="campo" list="clientes-crm" value={f.cliente} onChange={(e) => set("cliente", e.target.value)} placeholder="Público / nombre del negocio" />
             <datalist id="clientes-crm">{crm.map((c) => <option key={c.id} value={c.nombre_negocio} />)}</datalist>
           </Campo>
-          <Campo etiqueta="Canal / tipo">
+          <Campo etiqueta="Canal / tipo" className="col-span-2 md:col-span-1">
             <select className="campo" value={f.canal} onChange={(e) => {
               const canal = e.target.value;
               setF((x) => ({ ...x, canal, precioManual: false, totalManual: false, producto: canal === "Pack 4 Sabores" ? PACK : x.producto === PACK ? "" : x.producto }));
@@ -253,7 +254,7 @@ export default function Ventas() {
               {CANALES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </Campo>
-          <Campo etiqueta="Producto / sabor">
+          <Campo etiqueta="Producto / sabor" className="col-span-2 md:col-span-1">
             <select required className="campo" value={f.producto} onChange={(e) => {
               const producto = e.target.value;
               setF((x) => ({ ...x, producto, precioManual: false, totalManual: false,
@@ -302,9 +303,9 @@ export default function Ventas() {
             </Campo>
           )}
           <Campo etiqueta="Vendedor"><input className="campo" value={f.vendedor} onChange={(e) => set("vendedor", e.target.value)} /></Campo>
-          <Campo etiqueta="Notas" className="md:col-span-2"><input className="campo" value={f.notas} onChange={(e) => set("notas", e.target.value)} /></Campo>
+          <Campo etiqueta="Notas" className="col-span-2"><input className="campo" value={f.notas} onChange={(e) => set("notas", e.target.value)} /></Campo>
 
-          <div className="rounded-xl bg-niebla p-4 md:col-span-2 xl:col-span-4">
+          <div className="rounded-xl bg-niebla p-4 col-span-2 xl:col-span-4">
             <div className={`grid gap-3 text-sm ${verCostos ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-2"}`}>
               {(verCostos ? [
                 ["Total cobrado", soles(calc.total), "text-marino"],
@@ -326,7 +327,7 @@ export default function Ventas() {
               </p>
             )}
           </div>
-          <div className="flex items-end md:col-span-2 xl:col-span-4">
+          <div className="flex items-end col-span-2 xl:col-span-4">
             <Boton type="submit" cargando={guardando} variante="exito" className="w-full py-3 text-base md:w-auto md:px-10">
               <CheckCircle2 className="h-5 w-5" /> {f.id ? "Guardar cambios" : "Registrar venta"}
             </Boton>
@@ -342,27 +343,27 @@ export default function Ventas() {
       )}
 
       <Tarjeta className="mt-6" titulo={`Historial de ventas (${lista.length})`} sinPadding accion={
-        <div className="flex flex-wrap gap-2">
-          <input type="date" className="campo !w-auto !py-1.5" value={filtro.desde} onChange={(e) => setFiltro({ ...filtro, desde: e.target.value })} aria-label="Desde" />
-          <input type="date" className="campo !w-auto !py-1.5" value={filtro.hasta} onChange={(e) => setFiltro({ ...filtro, hasta: e.target.value })} aria-label="Hasta" />
-          <select className="campo !w-auto !py-1.5" value={filtro.canal} onChange={(e) => setFiltro({ ...filtro, canal: e.target.value })}>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap [&>:last-child]:max-sm:col-span-2">
+          <input type="date" className="campo sm:!w-auto sm:!py-1.5" value={filtro.desde} onChange={(e) => setFiltro({ ...filtro, desde: e.target.value })} aria-label="Desde" />
+          <input type="date" className="campo sm:!w-auto sm:!py-1.5" value={filtro.hasta} onChange={(e) => setFiltro({ ...filtro, hasta: e.target.value })} aria-label="Hasta" />
+          <select className="campo sm:!w-auto sm:!py-1.5" value={filtro.canal} onChange={(e) => setFiltro({ ...filtro, canal: e.target.value })}>
             <option value="">Todos los canales</option>{CANALES.map((c) => <option key={c}>{c}</option>)}
           </select>
-          <select className="campo !w-auto !py-1.5" value={filtro.medio} onChange={(e) => setFiltro({ ...filtro, medio: e.target.value })}>
+          <select className="campo sm:!w-auto sm:!py-1.5" value={filtro.medio} onChange={(e) => setFiltro({ ...filtro, medio: e.target.value })}>
             <option value="">Todo medio</option>{MEDIOS_PAGO.map((c) => <option key={c}>{c}</option>)}
           </select>
-          <input className="campo !w-40 !py-1.5" placeholder="Buscar…" value={filtro.texto} onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })} />
+          <input className="campo sm:!w-40 sm:!py-1.5" placeholder="Buscar…" value={filtro.texto} onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })} />
         </div>}>
         <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} detalles={montos} className="px-5 py-3" />
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay ventas con esos filtros.</Vacio></div> : (
-          <div className="max-h-[600px] overflow-auto">
+          <Tabla id="ventas" className="max-h-[600px] overflow-auto">
             <table className="tabla">
               <thead><tr>
-                <th>Fecha</th><th>Cliente</th><th>Canal</th><th>Producto</th><th className="num">Latas</th><th className="num">P. unit.</th>
+                <th>Fecha</th><th>Cliente</th><th data-detalle>Canal</th><th data-titulo>Producto</th><th className="num">Latas</th><th data-detalle className="num">P. unit.</th>
                 <th className="num">Total</th><th>Pago</th>
-                {verCostos && <><th className="num">Costo</th><th className="num">Ganancia</th>
-                <th className="num">{numero(config.porcentaje_inversor)}% Inv.</th><th className="num">{numero(config.porcentaje_gestor)}% FYP</th></>}
-                {auditoria && <th>Registrado por</th>}
+                {verCostos && <><th data-detalle className="num">Costo</th><th className="num">Ganancia</th>
+                <th data-detalle className="num">{numero(config.porcentaje_inversor)}% Inv.</th><th data-detalle className="num">{numero(config.porcentaje_gestor)}% FYP</th></>}
+                {auditoria && <th data-detalle>Registrado por</th>}
                 {conAcciones && <th />}
               </tr></thead>
               <tbody>
@@ -389,7 +390,7 @@ export default function Ventas() {
                       <td className="num">{soles(v.parte_inversor)}</td>
                       <td className="num">{soles(v.parte_gestor)}</td>
                     </>}
-                    {auditoria && <td className="text-xs text-slate-500">{v.registrado_por_nombre ? `Registrado por: ${v.registrado_por_nombre}` : "—"}</td>}
+                    {auditoria && <td className="text-xs text-slate-500">{v.registrado_por_nombre ? v.registrado_por_nombre : "—"}</td>}
                     {conAcciones && (
                       <td className="whitespace-nowrap">
                         {puedeSolicitar && correccionDe.get(v.id)?.estado !== "Pendiente" && (
@@ -404,7 +405,7 @@ export default function Ventas() {
                 ))}
               </tbody>
               <tfoot><tr className="bg-slate-50 font-semibold">
-                <td className="px-3 py-2" colSpan={4}>Totales</td>
+                <td className="px-3 py-2">Totales</td><td /><td /><td />
                 <td className="num px-3">{numero(sum("cantidad_unidades"))}</td><td />
                 <td className="num px-3">{soles(sum("total_cobrado"))}</td><td />
                 {verCostos && <><td className="num px-3">{soles(sum("costo_aplicado"))}</td><td className="num px-3">{soles(sum("ganancia"))}</td>
@@ -413,7 +414,7 @@ export default function Ventas() {
                 {conAcciones && <td />}
               </tr></tfoot>
             </table>
-          </div>
+          </Tabla>
         )}
       </Tarjeta>
 

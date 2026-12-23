@@ -5,7 +5,6 @@ import { RedactarIA } from "@/components/admin/ia/RedactarIA";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { CampoMarca, EtiquetaMarca, FiltroMarca, useMarcaContenido } from "@/components/admin/Marcas";
 import { usePermissions } from "@/components/admin/Permisos";
-import { PestanasVideos } from "@/components/admin/PestanasVideos";
 import { ReproductorVideo } from "@/components/publico/ReproductorVideo";
 import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
@@ -175,8 +174,7 @@ export default function VideosTikTok() {
 
   return (
     <>
-      <PestanasVideos />
-      <Encabezado titulo="Videos de TikTok"
+      <Encabezado titulo="TikTok"
         descripcion={admin
           ? "Marketing prepara cada video con título, descripción, audio y portada. Tú lo apruebas o pides cambios; solo lo aprobado se programa o publica. Nada se publica solo desde aquí."
           : "Prepara cada video con título, descripción, audio y portada, revisa las reglas y envíalo a aprobación. El administrador lo aprueba antes de programarlo o publicarlo."}

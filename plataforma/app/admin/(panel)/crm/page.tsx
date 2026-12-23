@@ -1,9 +1,9 @@
 "use client";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Download, Globe, MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Interruptor, KPI, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { sb } from "@/lib/consultas";
 import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 import { req, useDatos } from "@/lib/useDatos";
@@ -14,7 +14,6 @@ import { Cobranzas } from "@/components/admin/Cobranzas";
 import { FiltroMarca, useFiltroMarca } from "@/components/admin/Marcas";
 import { indiceMarcas, type ProductoConMarca } from "@/lib/marcas";
 import { RUTAS } from "@/lib/permisos";
-import clsx from "clsx";
 import { ESTADOS_CRM, RUBROS, type CrmCliente, type CrmResumen } from "@/lib/tipos";
 
 const CLASE_ESTADO: Record<string, string> = { Prospecto: "bg-slate-100 text-slate-700", "Muestra Entregada": "bg-sky-100 text-sky-800", "Cliente Activo": "bg-emerald-100 text-emerald-800", Inactivo: "bg-rose-100 text-rose-800" };
@@ -124,7 +123,7 @@ function CrmTiendas() {
 
   return (
     <>
-      <Encabezado titulo="CRM de Tiendas Aliadas (B2B)" descripcion="Prospectos y clientes en Junín. El historial de compras sale solo de tus ventas (por cliente o por nombre)."
+      <Encabezado titulo="Tiendas" descripcion="Prospectos y clientes. Sus compras se suman solas desde tus ventas."
         acciones={<>
           <Boton variante="secundario" onClick={() => exportarExcel("CRM_Tiendas_FYP", [{ nombre: "CRM", filas: datos.map((c) => ({
             Negocio: c.nombre_negocio, Contacto: c.contacto_nombre, Rubro: c.rubro, Distrito: c.distrito, Dirección: c.direccion, WhatsApp: c.whatsapp,
@@ -136,22 +135,22 @@ function CrmTiendas() {
         </>} />
       <AvisoSoloLectura modulo="crm" />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="kpis xl:grid-cols-4">
         {ESTADOS_CRM.map((e) => (
           <button key={e} onClick={() => setFiltro({ ...filtro, estado: filtro.estado === e ? "" : e })} className="text-left">
-            <KPI etiqueta={e} valor={numero(cuenta(e))} tono={filtro.estado === e ? "alerta" : "normal"} detalle={filtro.estado === e ? "Filtrando · clic para quitar" : "Clic para filtrar"} />
+            <KPI etiqueta={e} valor={numero(cuenta(e))} tono={filtro.estado === e ? "alerta" : "normal"} detalle={filtro.estado === e ? "Filtrando, toca para quitar" : "Toca para filtrar"} />
           </button>
         ))}
       </div>
 
       <Tarjeta className="mt-6" titulo={`Directorio (${lista.length})`} sinPadding
-        accion={<input className="campo !w-56 !py-1.5" placeholder="Buscar negocio, distrito…" value={filtro.texto} onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })} />}>
+        accion={<input className="campo sm:!w-56 sm:!py-1.5" placeholder="Buscar negocio, distrito…" value={filtro.texto} onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })} />}>
         <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay negocios con ese filtro.</Vacio></div> : (
-          <div className="overflow-x-auto">
+          <Tabla id="tiendas">
             <table className="tabla">
-              <thead><tr><th>Negocio</th><th>Rubro / distrito</th><th>Contacto</th><th>Estado</th><th>Material POP</th>
-                {varias && <th>Marcas que compra</th>}<th className="num">Cajas</th><th className="num">Total comprado</th><th className="num">Por cobrar</th><th>Última compra</th><th className="num">Días</th><th>Seguimiento</th>{puedePublicar && <th>Web</th>}{(puedeEditar || puedeEliminar) && <th />}</tr></thead>
+              <thead><tr><th>Negocio</th><th data-detalle>Rubro / distrito</th><th>Contacto</th><th>Estado</th><th data-detalle>Material POP</th>
+                {varias && <th data-detalle>Marcas que compra</th>}<th data-detalle className="num">Cajas</th><th className="num">Total comprado</th><th className="num">Por cobrar</th><th>Última compra</th><th data-detalle className="num">Días</th><th data-detalle>Seguimiento</th>{puedePublicar && <th data-detalle>Web</th>}{(puedeEditar || puedeEliminar) && <th />}</tr></thead>
               <tbody>
                 {lista.map((c) => (
                   <tr key={c.id}>
@@ -192,7 +191,7 @@ function CrmTiendas() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </Tarjeta>
 
@@ -220,10 +219,10 @@ function CrmTiendas() {
 }
 
 const PESTANAS = [
-  { id: "tiendas", txt: "CRM Tiendas" },
+  { id: "tiendas", txt: "Tiendas" },
   { id: "cobranzas", txt: "Cobranzas" },
   { id: "directos", txt: "Clientes Directos (B2C)" },
-  { id: "cotizador", txt: "Cotizador Rápido B2B" },
+  { id: "cotizador", txt: "Cotizador" },
 ] as const;
 
 export default function Crm() {
@@ -240,14 +239,6 @@ function CrmConPestanas() {
   useEffect(() => { if (pedida === "chats") router.replace(RUTAS.chats); }, [pedida, router]);
   return (
     <>
-      <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
-        {pestanas.map((t) => (
-          <Link key={t.id} href={`/admin/crm?tab=${t.id}`}
-            className={clsx("rounded-lg px-4 py-2 text-sm font-semibold transition", tab === t.id ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100")}>
-            {t.txt}
-          </Link>
-        ))}
-      </div>
       {tab === "tiendas" ? <CrmTiendas /> : tab === "cobranzas" ? <Cobranzas /> : tab === "directos" ? <ClientesDirectos /> : <CotizadorB2B />}
     </>
   );

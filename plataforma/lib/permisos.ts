@@ -34,21 +34,21 @@ export const RUTAS: Record<Modulo, string> = {
 };
 
 export const NOMBRES_MODULO: Record<Modulo, string> = {
-  resumen: "Resumen Ejecutivo",
-  inventario: "Inventario & Stock",
-  ventas: "Ventas & Caja",
-  compras: "Compras & Costos",
-  simulador: "Simulador Inversor",
-  crm: "CRM Tiendas",
-  chats: "Chats WhatsApp",
-  videos: "Videos Web",
-  puntos_venta: "Puntos de Venta Web",
-  eventos: "Eventos Web",
-  anuncios: "Anuncio Web",
-  material: "Material Distribuidores",
-  envios: "Tarifas de Envío",
-  distribuidor: "Mi Distribución",
-  usuarios: "Usuarios & Permisos",
+  resumen: "Resumen",
+  inventario: "Inventario",
+  ventas: "Ventas y caja",
+  compras: "Compras y costos",
+  simulador: "Finanzas",
+  crm: "Clientes y tiendas",
+  chats: "Chats de WhatsApp",
+  videos: "Videos",
+  puntos_venta: "Puntos de venta",
+  eventos: "Eventos",
+  anuncios: "Anuncio",
+  material: "Material de venta",
+  envios: "Tarifas de envío",
+  distribuidor: "Distribuidores",
+  usuarios: "Configuración y usuarios",
 };
 
 export const NOMBRES_ROL: Record<Rol, string> = {

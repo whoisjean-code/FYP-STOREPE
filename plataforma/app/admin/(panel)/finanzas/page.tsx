@@ -1,10 +1,9 @@
 "use client";
 import { Suspense } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Copy } from "lucide-react";
-import clsx from "clsx";
 import { Boton, Cargando, Encabezado, KPI, Tarjeta, Vacio, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { BotonPdf } from "@/components/admin/BotonPdf";
 import { reporteLiquidacion } from "@/lib/pdf/reportes";
 import { cargarConfig, sb } from "@/lib/consultas";
@@ -19,9 +18,9 @@ import { rentabilidadPorMarca, type FilaRentabilidad, type ProductoMarca } from 
 
 type Tab = "caja" | "rentabilidad" | "simulador" | "liquidacion";
 const TABS: { id: Tab; txt: string; soloAdmin?: boolean }[] = [
-  { id: "caja", txt: "Flujo de Caja", soloAdmin: true },
+  { id: "caja", txt: "Flujo de caja", soloAdmin: true },
   { id: "rentabilidad", txt: "Rentabilidad" },
-  { id: "simulador", txt: "Simulador Inversor" },
+  { id: "simulador", txt: "Precios y simulador" },
   { id: "liquidacion", txt: "Liquidación" },
 ];
 const MEDIOS = ["Yape", "Plin", "Efectivo", "Transferencia"];
@@ -41,15 +40,7 @@ function Contenido() {
 
   return (
     <div>
-      <Encabezado titulo="Finanzas" descripcion={admin ? "Caja, rentabilidad y liquidación con los datos reales del sistema." : "Rentabilidad y liquidación de tus lotes asignados (solo lectura)."} />
-      <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
-        {visibles.map((t) => (
-          <Link key={t.id} href={`/admin/finanzas?tab=${t.id}`}
-            className={clsx("rounded-lg px-4 py-2 text-sm font-semibold transition", tab === t.id ? "bg-marino text-white" : "text-slate-600 hover:bg-slate-100")}>
-            {t.txt}
-          </Link>
-        ))}
-      </div>
+      {tab !== "simulador" && <Encabezado titulo={visibles.find((t) => t.id === tab)!.txt} descripcion={admin ? "Caja, rentabilidad y liquidación con los datos reales del sistema." : "Rentabilidad y liquidación de tus lotes asignados (solo lectura)."} />}
       {tab === "simulador" ? <Simulador /> : <Datos tab={tab} admin={admin} />}
     </div>
   );
@@ -88,7 +79,7 @@ function FlujoCaja({ ventas, gastos, lotes, productos }: { ventas: VentaDetalle[
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="kpis sm:grid-cols-3">
         <KPI etiqueta="Ingresos reales" valor={soles(ingresos)} tono="exito" detalle={`${cobradas.length} ventas cobradas · ${soles(pendiente)} por cobrar`} />
         <KPI etiqueta="Egresos reales" valor={soles(egresos)} tono="alerta" detalle="Mercadería + gastos operativos" />
         <KPI etiqueta="Saldo neto real en caja" valor={soles(saldo)} tono={saldo >= 0 ? "exito" : "peligro"} />
@@ -116,7 +107,7 @@ function Filas({ filas, total }: { filas: [string, number][]; total: number }) {
     <table className="tabla">
       <tbody>
         {filas.map(([k, v]) => (
-          <tr key={k}><td>{k}</td><td className="num">{soles(v)}</td><td className="num text-xs text-slate-500">{total ? pct((100 * v) / total) : "—"}</td></tr>
+          <tr key={k}><td className="!whitespace-normal">{k}</td><td className="num">{soles(v)}</td><td className="num text-xs text-slate-500">{total ? pct((100 * v) / total) : "—"}</td></tr>
         ))}
         <tr className="font-semibold"><td>Total</td><td className="num">{soles(total)}</td><td /></tr>
       </tbody>
@@ -141,13 +132,13 @@ function Rentabilidad({ ventas, lotes, productos, admin }: { ventas: VentaDetall
       {admin && (
         <Tarjeta titulo="Por canal de venta" sinPadding>
           {canales.length === 0 ? <Vacio>Aún no hay ventas.</Vacio> : (
-            <div className="overflow-x-auto"><table className="tabla">
+            <Tabla><table className="tabla">
               <thead><tr><th>Canal</th><th className="num">Ventas</th><th className="num">Ingresos</th><th className="num">Costo</th><th className="num">Utilidad</th><th className="num">Margen</th></tr></thead>
               <tbody>{canales.map((r) => (
                 <tr key={r.c}><td className="font-semibold">{r.c}</td><td className="num">{r.n}</td><td className="num">{soles(r.ingresos)}</td><td className="num">{soles(r.costo)}</td>
                   <td className="num font-semibold">{soles(r.utilidad)}</td><td className="num">{r.ingresos ? pct((100 * r.utilidad) / r.ingresos) : "—"}</td></tr>
               ))}</tbody>
-            </table></div>
+            </table></Tabla>
           )}
         </Tarjeta>
       )}
@@ -159,13 +150,13 @@ function Rentabilidad({ ventas, lotes, productos, admin }: { ventas: VentaDetall
       )}
       <Tarjeta titulo="Por lote" sinPadding>
         {lotes.length === 0 ? <Vacio>No hay lotes {admin ? "registrados" : "asignados"}.</Vacio> : (
-          <div className="overflow-x-auto"><table className="tabla">
+          <Tabla><table className="tabla">
             <thead><tr><th>Lote</th><th>Fecha</th><th className="num">Ingresos</th><th className="num">Costo vendido</th><th className="num">Utilidad neta real</th><th className="num">Recuperado</th></tr></thead>
             <tbody>{lotes.map((l) => (
               <tr key={l.id}><td className="font-semibold">{l.codigo_lote}</td><td>{fecha(l.fecha)}</td><td className="num">{soles(l.ventas_total)}</td>
                 <td className="num">{soles(l.costo_vendido)}</td><td className="num font-semibold">{soles(l.utilidad_neta)}</td><td className="num">{pct(l.pct_recuperado)}</td></tr>
             ))}</tbody>
-          </table></div>
+          </table></Tabla>
         )}
       </Tarjeta>
     </div>
@@ -177,7 +168,7 @@ function TablaRentabilidad({ titulo, filas, conMarca, resaltada }: { titulo: str
   return (
     <Tarjeta titulo={titulo} sinPadding>
       {filas.length === 0 ? <Vacio>Aún no hay ventas.</Vacio> : (
-        <div className="overflow-x-auto"><table className="tabla">
+        <Tabla><table className="tabla">
           <thead><tr><th>{conMarca ? "Producto" : "Marca"}</th><th className="num">Latas</th><th className="num">Ingresos</th><th className="num">Costo</th><th className="num">Utilidad</th><th className="num">Margen</th></tr></thead>
           <tbody>{filas.map((r) => (
             <tr key={r.clave} className={resaltada && claveMarca(r.nombre) === resaltada ? "bg-amber-50" : ""}>
@@ -186,7 +177,7 @@ function TablaRentabilidad({ titulo, filas, conMarca, resaltada }: { titulo: str
               <td className="num font-semibold">{soles(r.utilidad)}</td><td className="num">{r.margen == null ? "—" : pct(r.margen)}</td>
             </tr>
           ))}</tbody>
-        </table></div>
+        </table></Tabla>
       )}
     </Tarjeta>
   );
@@ -219,7 +210,7 @@ function Liquidacion({ lotes, config, variasMarcas }: { lotes: LiquidacionLote[]
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="kpis">
         <KPI etiqueta="Capital invertido" valor={soles(invertido)} />
         <KPI etiqueta="Capital recuperado" valor={soles(recuperado)} detalle={invertido ? `${pct((100 * recuperado) / invertido)} de la inversión` : undefined} />
         <KPI etiqueta="Utilidad acumulada" valor={soles(utilidad)} tono={utilidad >= 0 ? "exito" : "peligro"} />

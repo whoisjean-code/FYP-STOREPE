@@ -10,6 +10,7 @@ import {
   Receipt, ShoppingCart, Sparkles, Store, Truck, Wallet,
 } from "lucide-react";
 import { Boton, Cargando, Insignia, KPI, Tarjeta, Vacio } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { usePermissions } from "@/components/admin/Permisos";
 import { CentroAlertas } from "@/components/admin/CentroAlertas";
 import { BotonPdf } from "@/components/admin/BotonPdf";
@@ -138,7 +139,7 @@ function MiDia() {
       <AccionesRapidas acciones={[
         { href: "/admin/ventas/rapida", txt: "Venta rápida", detalle: "Para eventos: toca y cobra", icono: ShoppingCart, color: "from-emerald-400 to-emerald-600" },
         { href: "/admin/crm?tab=cotizador", txt: "Cotizar", detalle: "Precio por cajas para tiendas", icono: Receipt, color: "from-sky-400 to-sky-600" },
-        { href: "/admin/chats", txt: "Chats WhatsApp", detalle: "Responde a tus clientes", icono: MessageCircle, color: "from-green-400 to-green-600", insignia: chats },
+        { href: "/admin/chats", txt: "Chats de WhatsApp", detalle: "Responde a tus clientes", icono: MessageCircle, color: "from-green-400 to-green-600", insignia: chats },
         { href: "/admin/crm?tab=cobranzas", txt: "Cobranzas", detalle: `${pendientes.length} venta(s) por cobrar`, icono: Wallet, color: "from-amber-400 to-orange-500" },
       ]} />
 
@@ -179,7 +180,7 @@ function MiDia() {
 
         <Tarjeta titulo="Mis últimas ventas" sinPadding accion={<VerTodo href="/admin/ventas" />}>
           {datos.ventas.length === 0 ? <div className="p-5"><Vacio>Aún no registras ventas. Empieza con “Registrar venta”.</Vacio></div> : (
-            <div className="overflow-x-auto">
+            <Tabla>
               <table className="tabla">
                 <thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th className="num">Total</th><th>Pago</th></tr></thead>
                 <tbody>{datos.ventas.slice(0, 8).map((v) => (
@@ -192,7 +193,7 @@ function MiDia() {
                   </tr>
                 ))}</tbody>
               </table>
-            </div>
+            </Tabla>
           )}
         </Tarjeta>
       </div>
@@ -348,7 +349,7 @@ function MiNegocio() {
         {activos.length === 0 ? (
           <div className="p-5"><Vacio>Aún no tienes pedidos.<div className="mt-3"><Link href="/admin/distribuidor?tab=nuevo"><Boton type="button"><PackagePlus className="h-4 w-4" /> Hacer mi primer pedido</Boton></Link></div></Vacio></div>
         ) : (
-          <div className="overflow-x-auto">
+          <Tabla>
             <table className="tabla">
               <thead><tr><th>N.º</th><th>Fecha</th><th>Tienda</th><th>Detalle</th><th className="num">Total</th><th>Estado</th></tr></thead>
               <tbody>{activos.slice(0, 6).map((p) => (
@@ -362,7 +363,7 @@ function MiNegocio() {
                 </tr>
               ))}</tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </Tarjeta>
     </>

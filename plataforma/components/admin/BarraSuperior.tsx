@@ -18,7 +18,7 @@ export function BarraSuperior() {
   return (
     <div className="vidrio sticky top-0 z-30 flex items-center gap-2 px-3 py-2.5 md:px-8">
       <button type="button" onClick={() => window.dispatchEvent(new Event("fyp:abrir-menu"))} aria-label="Abrir menú"
-        className="rounded-xl p-2 text-slate-700 hover:bg-slate-100 lg:hidden"><Menu className="h-5 w-5" /></button>
+        className="rounded-xl p-2 text-slate-700 hover:bg-slate-100 lg:hidden" title="Menú"><Menu className="h-5 w-5" /></button>
       <img src="/media/img/logo-fyp-icono.png" alt="" className="h-8 w-8 rounded-full object-cover lg:hidden" />
       <p className="hidden text-sm text-slate-500 xl:block">{saludo()}{nombre && <>, <b className="text-slate-800">{nombre}</b></>}</p>
 

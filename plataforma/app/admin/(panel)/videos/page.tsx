@@ -2,11 +2,10 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Film, Link2, Pencil, Plus, Trash2, Upload } from "lucide-react";
-import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Boton, Campo, Cargando, Confirmar, Encabezado, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { CampoMarca, EtiquetaMarca, FiltroMarca, useMarcaContenido } from "@/components/admin/Marcas";
 import { usePermissions } from "@/components/admin/Permisos";
 import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/AprobacionWeb";
-import { PestanasVideos } from "@/components/admin/PestanasVideos";
 import { ReproductorVideo } from "@/components/publico/ReproductorVideo";
 import { cargarProductos, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
@@ -167,8 +166,7 @@ function VideosWeb() {
 
   return (
     <>
-      {!soloEventos && <PestanasVideos />}
-      <Encabezado titulo={soloEventos ? "Videos de eventos" : "Videos Web"} descripcion="Lo que publiques aquí aparece al instante en www.fypstore.online. Cada sección se ve igual que en la página. Arrastra o usa las flechas para cambiar el orden; el interruptor muestra u oculta el video."
+      <Encabezado titulo={soloEventos ? "Videos de eventos" : "Videos de la web"} descripcion="Lo que publiques aparece al instante en tu web. Arrastra o usa las flechas para cambiar el orden."
         acciones={<Boton onClick={() => setModal({ abierto: true, v: null })}><Plus className="h-4 w-4" /> Subir / agregar video</Boton>} />
       <AvisoAprobacion filas={soloEventos ? lista.filter((v) => v.ubicacion === "FERIAS_EVENTOS") : lista} tabla="videos_web" onCambio={recargar} />
 

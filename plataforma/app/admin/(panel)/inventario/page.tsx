@@ -2,6 +2,7 @@
 import { Fragment, useState } from "react";
 import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { ModalProducto } from "@/components/admin/ModalProducto";
 import { cargarProductos, cargarStock, cargarStockOperativo, sb } from "@/lib/consultas";
 import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
@@ -85,21 +86,21 @@ export default function Inventario() {
 
   return (
     <>
-      <Encabezado titulo="Inventario & Stock"
-        descripcion="Stock actual = inicial + lotes − ventas por unidad − ventas en pack − degustaciones − mermas ± ajustes. El Pack 4 Sabores descuenta 1 lata de cada sabor."
+      <Encabezado titulo="Inventario"
+        descripcion="El stock se descuenta solo con cada venta, degustación y merma. El Pack 4 Sabores descuenta 1 lata de cada sabor."
         acciones={<>
           <Boton variante="secundario" onClick={exportar}><Download className="h-4 w-4" /> Exportar</Boton>
-          {can("inventario", "crear") && puedeEditar && <Boton onClick={() => setModal({ abierto: true, producto: null })}><Plus className="h-4 w-4" /> Agregar Nuevo Producto/Marca Internacional</Boton>}
+          {can("inventario", "crear") && puedeEditar && <Boton onClick={() => setModal({ abierto: true, producto: null })}><Plus className="h-4 w-4" /> Nuevo producto</Boton>}
         </>} />
       <AvisoSoloLectura modulo="inventario" texto="Stock en solo lectura · puedes registrar degustaciones y entregas de muestras" />
 
       <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
-      <Tarjeta titulo="Stock en vivo por SKU" sinPadding>
-        <div className="overflow-x-auto">
+      <Tarjeta titulo="Stock por producto" sinPadding>
+        <Tabla id="inventario">
           <table className="tabla">
             <thead><tr>
-              <th>Producto</th><th className="num">Stock inicial</th><th className="num">Entradas lotes</th><th className="num">Ventas unidad</th>
-              <th className="num">Ventas pack</th><th className="num">Degust.</th><th className="num">Mermas</th><th className="num">Ajustes</th>
+              <th>Producto</th><th data-detalle className="num">Stock inicial</th><th data-detalle className="num">Entradas lotes</th><th data-detalle className="num">Ventas unidad</th>
+              <th data-detalle className="num">Ventas pack</th><th data-detalle className="num">Degustaciones</th><th data-detalle className="num">Mermas</th><th data-detalle className="num">Ajustes</th>
               <th className="num">Stock actual</th><th className="num">Cajas</th><th>Estado</th>
               {verCostos && <><th className="num">Costo lata</th><th className="num">Valor</th></>}{puedeEditar && <th />}
             </tr></thead>
@@ -109,7 +110,7 @@ export default function Inventario() {
                 {varias && !marca && (
                   <tr className="bg-slate-50 font-semibold">
                     <td>{g.marca} <span className="text-xs font-normal text-slate-500">{productosDe(g).length} productos</span></td>
-                    <td colSpan={7} /><td className="num">{numero(tot("stock_actual", productosDe(g)))}</td>
+                    {Array.from({ length: 7 }, (_, i) => <td key={i} />)}<td className="num">{numero(tot("stock_actual", productosDe(g)))}</td>
                     <td className="num">{numero(tot("cajas_equivalentes", productosDe(g)), 2)}</td><td />
                     {verCostos && <><td /><td className="num">{soles(tot("valor_stock_costo", productosDe(g)))}</td></>}{puedeEditar && <td />}
                   </tr>
@@ -162,7 +163,7 @@ export default function Inventario() {
               </tr>
             </tfoot>
           </table>
-        </div>
+        </Tabla>
       </Tarjeta>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[380px_1fr]">
@@ -197,11 +198,11 @@ export default function Inventario() {
           </form>
         </Tarjeta>
 
-        <Tarjeta titulo="Historial de movimientos manuales" sinPadding>
+        <Tarjeta titulo="Movimientos registrados" sinPadding>
           {ajustes.length === 0 ? <div className="p-5"><Vacio>Sin movimientos todavía.</Vacio></div> : (
-            <div className="max-h-[420px] overflow-auto">
+            <Tabla className="max-h-[420px] overflow-auto">
               <table className="tabla">
-                <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th className="num">Latas</th><th>Motivo</th>{auditoria && <th>Registrado por</th>}{puedeEliminar && <th />}</tr></thead>
+                <thead><tr><th>Fecha</th><th data-titulo>Producto</th><th>Tipo</th><th className="num">Latas</th><th>Motivo</th>{auditoria && <th>Registrado por</th>}{puedeEliminar && <th />}</tr></thead>
                 <tbody>
                   {ajustes.map((a) => (
                     <tr key={a.id}>
@@ -210,13 +211,13 @@ export default function Inventario() {
                       <td>{TIPOS[a.tipo]}</td>
                       <td className={`num font-semibold ${a.cantidad > 0 ? "text-emerald-700" : "text-rose-700"}`}>{a.cantidad > 0 ? "+" : ""}{a.cantidad}</td>
                       <td className="max-w-[220px] truncate">{a.motivo}</td>
-                      {auditoria && <td className="text-xs text-slate-500">{a.registrado?.nombre_completo ? `Registrado por: ${a.registrado.nombre_completo}` : "—"}</td>}
+                      {auditoria && <td className="text-xs text-slate-500">{a.registrado?.nombre_completo ? a.registrado.nombre_completo : "—"}</td>}
                       {puedeEliminar && <td><button onClick={() => setBorrar(a)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button></td>}
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Tabla>
           )}
         </Tarjeta>
       </div>
