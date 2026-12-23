@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, ImagePlus, Megaphone, Pencil, Plus, Trash2, X } from "lucide-react";
 import { RedactarIA } from "@/components/admin/ia/RedactarIA";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { CampoMarca, EtiquetaMarca, FiltroMarca, useMarcaContenido } from "@/components/admin/Marcas";
 import { usePermissions } from "@/components/admin/Permisos";
 import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/AprobacionWeb";
 import { sb } from "@/lib/consultas";
@@ -13,9 +14,9 @@ import type { AnuncioWeb, FormatoAnuncio } from "@/lib/tipos";
 
 type Form = {
   titulo: string; enlace: string; desde: string; hasta: string; frecuencia: AnuncioWeb["frecuencia"]; activo: boolean;
-  imagen_url: string; video_url: string; archivo: File | null; formato: FormatoAnuncio;
+  imagen_url: string; video_url: string; archivo: File | null; formato: FormatoAnuncio; marca: string;
 };
-const vacio: Form = { titulo: "", enlace: "", desde: "", hasta: "", frecuencia: "VISITA", activo: true, imagen_url: "", video_url: "", archivo: null, formato: "AUTO" };
+const vacio: Form = { titulo: "", enlace: "", desde: "", hasta: "", frecuencia: "VISITA", activo: true, imagen_url: "", video_url: "", archivo: null, formato: "AUTO", marca: "" };
 
 const FORMATOS: { valor: FormatoAnuncio; etiqueta: string }[] = [
   { valor: "AUTO", etiqueta: "Tamaño original" },
@@ -85,6 +86,7 @@ export default function AnunciosAdmin() {
   const editor = usePermissions().rol === "MARKETING";
   const { datos, cargando, recargar } = useDatos(async () =>
     req(await sb().from("anuncios_web").select("*").order("created_at", { ascending: false })) as AnuncioWeb[]);
+  const marca = useMarcaContenido("anuncios_web");
   const [modal, setModal] = useState<{ abierto: boolean; a: AnuncioWeb | null }>({ abierto: false, a: null });
   const [f, setF] = useState<Form>(vacio);
   const [guardando, setGuardando] = useState(false);
@@ -97,12 +99,14 @@ export default function AnunciosAdmin() {
     if (!modal.abierto) return;
     const a = modal.a;
     setF(a ? { titulo: a.titulo, enlace: a.enlace ?? "", desde: a.desde ?? "", hasta: a.hasta ?? "", frecuencia: a.frecuencia, activo: a.activo,
-      imagen_url: a.imagen_url, video_url: a.tipo === "VIDEO" ? a.video_url ?? "" : "", archivo: null, formato: a.formato ?? "AUTO" } : { ...vacio, desde: hoyLima() });
+      imagen_url: a.imagen_url, video_url: a.tipo === "VIDEO" ? a.video_url ?? "" : "", archivo: null, formato: a.formato ?? "AUTO", marca: a.marca ?? "" } : { ...vacio, desde: hoyLima(), marca: marca.inicial });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modal]);
 
   if (cargando && !datos) return <Cargando />;
   if (!datos) return null;
   const hoy = hoyLima();
+  const visibles = datos.filter(marca.pasa);
   const enWeb = anuncioVigente(datos, hoy);
 
   const estado = (a: AnuncioWeb) => {
@@ -139,7 +143,7 @@ export default function AnunciosAdmin() {
         nuevos.push(r.path); tipo = "IMAGEN"; imagen_url = r.url; imagen_path = r.path; video_url = null; video_path = null;
       }
       const fila = { titulo: f.titulo.trim(), enlace: enlace || null, desde: f.desde || null, hasta: f.hasta || null,
-        frecuencia: f.frecuencia, activo: f.activo, imagen_url, imagen_path, tipo, video_url, video_path, formato: f.formato };
+        frecuencia: f.frecuencia, activo: f.activo, imagen_url, imagen_path, tipo, video_url, video_path, formato: f.formato, ...marca.fila(f.marca) };
       const r = modal.a ? await sb().from("anuncios_web").update(fila).eq("id", modal.a.id) : await sb().from("anuncios_web").insert(fila);
       if (r.error) throw r.error;
       const viejos = [modal.a?.imagen_path, modal.a?.video_path].filter((x) => x && x !== imagen_path && x !== video_path);
@@ -177,13 +181,14 @@ export default function AnunciosAdmin() {
         descripcion="Una imagen o un video promocional que aparece una sola vez cuando el visitante baja por tu web. Si hay varios visibles, sale el más reciente que esté dentro de sus fechas."
         acciones={<Boton onClick={() => setModal({ abierto: true, a: null })}><Plus className="h-4 w-4" /> Nuevo anuncio</Boton>} />
       <AvisoAprobacion filas={datos} tabla="anuncios_web" onCambio={recargar} />
+      <FiltroMarca marcas={marca.marcas} valor={marca.marca} onChange={marca.setMarca} />
 
-      <Tarjeta titulo={<h2 className="font-display text-base font-bold">Tus anuncios <span className="font-normal text-slate-400">· {datos.length}</span></h2>}>
-        {datos.length === 0
-          ? <Vacio><Megaphone className="mx-auto mb-2 h-8 w-8 text-slate-300" />Aún no hay anuncios. Crea uno con tu imagen o video y saldrá en la web.</Vacio>
+      <Tarjeta titulo={<h2 className="font-display text-base font-bold">Tus anuncios <span className="font-normal text-slate-400">· {visibles.length}</span></h2>}>
+        {visibles.length === 0
+          ? <Vacio><Megaphone className="mx-auto mb-2 h-8 w-8 text-slate-300" />{datos.length ? "No hay anuncios de esta marca." : "Aún no hay anuncios."} Crea uno con tu imagen o video y saldrá en la web.</Vacio>
           : (
             <ul className="space-y-2">
-              {datos.map((a) => (
+              {visibles.map((a) => (
                 <li key={a.id} className={`flex flex-wrap items-center gap-4 rounded-xl border bg-white p-3 ${enWeb?.id === a.id ? "border-emerald-300 ring-2 ring-emerald-100" : "border-slate-200"} ${a.activo ? "" : "opacity-60"}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={a.imagen_url} alt="" className="h-20 w-16 shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-cover" />
@@ -191,6 +196,7 @@ export default function AnunciosAdmin() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <p className="font-semibold">{a.titulo}</p>
                       {estado(a)}
+                      <EtiquetaMarca control={marca} fila={a} />
                       <PendienteAprobacion fila={a} tabla="anuncios_web" onCambio={recargar} />
                     </div>
                     <p className="text-sm text-slate-600">{a.tipo === "VIDEO" ? "Video" : "Imagen"} · {a.formato && a.formato !== "AUTO" ? a.formato : "Tamaño original"} · {textoFechas(a)} · {a.frecuencia === "UNA_VEZ" ? "Una sola vez por persona" : "Una vez por visita"}</p>
@@ -219,6 +225,7 @@ export default function AnunciosAdmin() {
             <Campo etiqueta="Nombre del anuncio *" ayuda="Solo lo ves tú; también sirve como descripción de la imagen." accion={<RedactarIA tipo="anuncio" etiqueta="Idea con IA" onUsar={(t) => setF((x) => ({ ...x, titulo: t.split("\n")[0].slice(0, 80) }))} />}>
               <input required className="campo" maxLength={80} value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} placeholder="Ej. Promo Navidad 20% de descuento" />
             </Campo>
+            <CampoMarca control={marca} valor={f.marca} onChange={(v) => setF((x) => ({ ...x, marca: v }))} />
             <Campo etiqueta="Imagen o video *" ayuda={`Imagen JPG o PNG, o video MP4 (sale en silencio y en bucle, con botón para activar el sonido). Máximo ${LIMITE_MB} MB.`}>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-50">

@@ -54,3 +54,14 @@ test("reporte horizontal cuando hay muchas columnas", async () => {
   const { width, height } = doc.getPage(0).getSize();
   assert.ok(width > height);
 });
+
+test("ventas por marca: aparece solo con dos marcas o más y cuadra con el total", () => {
+  const v = (producto: string, total_cobrado: number) => ({ fecha: "2026-12-20", cliente_nombre: null, producto, canal: "Cliente Final", unidades: 1, latas_totales: 1, total_cobrado, medio_pago: "Yape", estado_pago: "Pagado", costo_aplicado: 2, ganancia: total_cobrado - 2 }) as never;
+  const marca = (x: { producto: string }) => (x.producto === "Matcha" ? "TÉ ANDINO" : "POSSMEI");
+  const dos = reporteVentas([v("Lychee", 8), v("Matcha", 12)], { verCostos: false, marcaDe: marca });
+  const seccion = dos.secciones.find((s) => s.titulo === "Ventas por marca")!;
+  assert.deepEqual(seccion.filas.map((f) => f[0]), ["TÉ ANDINO", "POSSMEI"]);
+  assert.match(String(seccion.total!.at(-1)), /20/);
+  assert.ok(!seccion.columnas.some((c) => /ganancia/i.test(c.titulo)), "el vendedor no ve la ganancia");
+  assert.ok(!reporteVentas([v("Lychee", 8)], { verCostos: true, marcaDe: marca }).secciones.some((s) => s.titulo === "Ventas por marca"));
+});

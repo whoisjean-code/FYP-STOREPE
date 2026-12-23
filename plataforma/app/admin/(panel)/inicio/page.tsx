@@ -22,6 +22,8 @@ import { fecha, hoyPeru, numero, soles } from "@/lib/formato";
 import { reporteEventos, reportePedidosDist, reportePuntosVenta, reporteVentas } from "@/lib/pdf/reportes";
 import { SITUACIONES, situacion, type DatosTikTok } from "@/lib/tiktok";
 import type { EventoWeb, PuntoVenta, VentaDetalle } from "@/lib/tipos";
+import { FiltroMarca, useFiltroMarca } from "@/components/admin/Marcas";
+import { indiceMarcas, marcaDe } from "@/lib/marcas";
 import { ClicsWhatsapp } from "@/components/admin/ClicsWhatsapp";
 
 const GRUPOS_PAGO = ["Yape / Plin", "Efectivo", "Transferencia BCP"];
@@ -104,8 +106,9 @@ function MiDia() {
       sb().from("v_ventas_vendedor").select("*").order("fecha", { ascending: false }).order("created_at", { ascending: false }).limit(500),
       cargarStockOperativo(),
     ]);
-    return { ventas: req(ventas) as VentaDetalle[], stock };
+    return { ventas: req(ventas) as VentaDetalle[], stock: stock.filter((s) => s.activo) };
   });
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(datos?.stock);
   if (cargando && !datos) return <Cargando />;
   if (error || !datos) return <p className="text-rose-600">No se pudo cargar tu día: {error}</p>;
 
@@ -119,7 +122,8 @@ function MiDia() {
   });
   const cobradoHoy = arqueo.reduce((a, x) => a + x.monto, 0);
   const pendientes = datos.ventas.filter((v) => v.estado_pago !== "Pagado");
-  const activos = datos.stock.filter((s) => s.activo);
+  const activos = datos.stock;
+  const { deVenta } = indiceMarcas(activos);
   const totalLatas = activos.reduce((a, s) => a + Math.max(0, s.stock_actual), 0);
   const max = Math.max(1, ...activos.map((s) => s.stock_actual));
 
@@ -127,8 +131,8 @@ function MiDia() {
     <>
       <Bienvenida titulo="Mi día" texto="Tus ventas, tu caja y el stock disponible, todo en un vistazo."
         acciones={<>
-          <BotonPdf nombre="Arqueo_del_dia" etiqueta="Arqueo del día" generar={() => reporteVentas(deHoy, { verCostos: false, titulo: "Arqueo de caja del día", subtitulo: `Día ${fecha(hoy)}`, arqueo })} />
-          <BotonPdf nombre="Mis_ventas_del_mes" etiqueta="Ventas del mes" generar={() => reporteVentas(delMes, { verCostos: false, titulo: "Mis ventas del mes" })} />
+          <BotonPdf nombre="Arqueo_del_dia" etiqueta="Arqueo del día" generar={() => reporteVentas(deHoy, { verCostos: false, marcaDe: deVenta, titulo: "Arqueo de caja del día", subtitulo: `Día ${fecha(hoy)}`, arqueo })} />
+          <BotonPdf nombre="Mis_ventas_del_mes" etiqueta="Ventas del mes" generar={() => reporteVentas(delMes, { verCostos: false, marcaDe: deVenta, titulo: "Mis ventas del mes" })} />
         </>} />
 
       <AccionesRapidas acciones={[
@@ -159,11 +163,12 @@ function MiDia() {
             <li className="flex items-center justify-between pt-3 text-sm font-bold"><span>Total</span><span className="tabular-nums text-emerald-700">{soles(cobradoHoy)}</span></li>
           </ul>
           <h3 className="mb-2 mt-6 text-xs font-bold uppercase tracking-wider text-slate-500">Stock por producto</h3>
+          <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="mb-3" />
           <ul className="space-y-2.5">
-            {activos.map((s) => (
+            {activos.filter((s) => pasa(marcaDe(s))).map((s) => (
               <li key={s.id}>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color_hex }} />{s.nombre_corto ?? s.nombre}</span>
+                  <span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color_hex }} /><span>{s.nombre_corto ?? s.nombre}{varias && !marca && <span className="block text-xs font-normal text-slate-500">{marcaDe(s)}</span>}</span></span>
                   <span className={clsx("tabular-nums font-semibold", s.estado === "AGOTADO" ? "text-rose-600" : s.estado === "STOCK BAJO" ? "text-amber-600" : "")}>{numero(s.stock_actual)}</span>
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full" style={{ width: `${Math.max(0, (s.stock_actual / max) * 100)}%`, background: s.color_hex }} /></div>
@@ -181,7 +186,7 @@ function MiDia() {
                   <tr key={v.id}>
                     <td>{fecha(v.fecha)}</td>
                     <td>{v.cliente_nombre || "Público"}</td>
-                    <td className="text-xs">{v.producto}</td>
+                    <td className="text-xs">{v.producto}{varias && <span className="block text-slate-500">{deVenta(v)}</span>}</td>
                     <td className="num font-semibold">{soles(v.total_cobrado)}</td>
                     <td><Insignia color={v.estado_pago === "Pagado" ? "verde" : "ambar"}>{v.estado_pago}</Insignia></td>
                   </tr>

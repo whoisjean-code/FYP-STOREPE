@@ -77,7 +77,7 @@ export default function Simulador() {
   return (
     <>
       <Encabezado titulo="Matriz de Precios & Simulador Inversor"
-        descripcion="Márgenes por escala, punto de equilibrio y simulación de cuánto capital y utilidad recibe el inversor según cómo vendas las cajas del lote."
+        descripcion="Márgenes por escala, punto de equilibrio y simulación de cuánto capital y utilidad recibe el inversor según cómo vendas las cajas del lote. Las escalas de precio son de Popping Jacky."
         acciones={<Boton variante="secundario" onClick={() => exportarExcel("Simulacion_Inversor_FYP", [
           { nombre: "Matriz de precios", filas: matriz.map((m) => ({ Escala: m.nombre, "Precio lata": m.precio_lata, "Precio venta": m.precio_venta,
             "Costo lata": m.costo_lata, "Ganancia lata": m.ganancia_lata, "Margen %": m.margen_pct, "Ganancia por caja": m.ganancia_caja,

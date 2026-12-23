@@ -2457,6 +2457,50 @@ alter table public.configuracion_sistema
   check (meta_ventas_mes is null or meta_ventas_mes > 0);
 
 
+-- >>> migrations/20261221000020_anuncio_video_formato.sql
+-- =====================================================================
+-- Migración 20: el anuncio emergente acepta video y formato (pedido de FARID 2026-12-21)
+--   tipo     IMAGEN | VIDEO (con VIDEO, imagen_url guarda la miniatura del video)
+--   formato  AUTO (tamaño original) | 9:16 | 4:3 | 1:1
+-- =====================================================================
+alter table public.anuncios_web add column if not exists tipo text not null default 'IMAGEN';
+alter table public.anuncios_web add column if not exists video_url text;
+alter table public.anuncios_web add column if not exists video_path text;
+alter table public.anuncios_web add column if not exists formato text not null default 'AUTO';
+
+alter table public.anuncios_web drop constraint if exists anuncios_web_tipo;
+alter table public.anuncios_web add constraint anuncios_web_tipo
+  check (tipo in ('IMAGEN','VIDEO') and (tipo = 'IMAGEN' or video_url is not null));
+alter table public.anuncios_web drop constraint if exists anuncios_web_formato;
+alter table public.anuncios_web add constraint anuncios_web_formato
+  check (formato in ('AUTO','9:16','4:3','1:1'));
+
+
+-- >>> migrations/20261223000021_marca_contenido.sql
+-- =====================================================================
+-- Migración 21: marca del contenido y de los gastos
+--   Agrega `marca` a videos, eventos, anuncios, material de venta y gastos para
+--   clasificarlos en el panel cuando FYP CORP vende varias marcas.
+--   Vacío = general (sirve para todas las marcas).
+--   Los videos, anuncios y material que ya existen son de Popping Jacky, así que
+--   quedan en POSSMEI. Se hace con un valor por defecto que luego se quita: así no
+--   se dispara la aprobación de contenido ni se crean notificaciones.
+-- Idempotente: se puede correr más de una vez.
+-- =====================================================================
+alter table public.videos_web        add column if not exists marca text default 'POSSMEI';
+alter table public.anuncios_web      add column if not exists marca text default 'POSSMEI';
+alter table public.dist_material     add column if not exists marca text default 'POSSMEI';
+alter table public.eventos_web       add column if not exists marca text;
+alter table public.gastos_operativos add column if not exists marca text;
+
+alter table public.videos_web    alter column marca drop default;
+alter table public.anuncios_web  alter column marca drop default;
+alter table public.dist_material alter column marca drop default;
+
+-- La API de Supabase reconoce las columnas nuevas de inmediato
+notify pgrst, 'reload schema';
+
+
 -- >>> seed.sql
 -- =====================================================================
 -- DATOS INICIALES · tomados de "POPPING JACKY.xlsm" (dic-2026)
@@ -2597,21 +2641,3 @@ where not exists (select 1 from public.videos_web);
 --   insert into public.admin_usuarios (email, nombre) values ('tu-correo@ejemplo.com', 'FARID');
 -- o usa:  npm run crear-admin -- tu-correo@ejemplo.com TuClaveSegura
 -- ---------------------------------------------------------------------
-
-
--- =====================================================================
--- Migración 20: el anuncio emergente acepta video y formato (pedido de FARID 2026-12-21)
---   tipo     IMAGEN | VIDEO (con VIDEO, imagen_url guarda la miniatura del video)
---   formato  AUTO (tamaño original) | 9:16 | 4:3 | 1:1
--- =====================================================================
-alter table public.anuncios_web add column if not exists tipo text not null default 'IMAGEN';
-alter table public.anuncios_web add column if not exists video_url text;
-alter table public.anuncios_web add column if not exists video_path text;
-alter table public.anuncios_web add column if not exists formato text not null default 'AUTO';
-
-alter table public.anuncios_web drop constraint if exists anuncios_web_tipo;
-alter table public.anuncios_web add constraint anuncios_web_tipo
-  check (tipo in ('IMAGEN','VIDEO') and (tipo = 'IMAGEN' or video_url is not null));
-alter table public.anuncios_web drop constraint if exists anuncios_web_formato;
-alter table public.anuncios_web add constraint anuncios_web_formato
-  check (formato in ('AUTO','9:16','4:3','1:1'));

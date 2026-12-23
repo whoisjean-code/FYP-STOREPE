@@ -1,6 +1,7 @@
 "use client";
 import { supabaseNavegador } from "./supabase/client";
 import { req } from "./useDatos";
+import { conFicha } from "./marcas";
 import type { Configuracion, Escala, Producto, StockFila } from "./tipos";
 
 export const sb = () => supabaseNavegador();
@@ -14,12 +15,17 @@ export async function cargarEscalas(): Promise<Escala[]> {
 export async function cargarProductos(): Promise<Producto[]> {
   return req(await sb().from("productos").select("*").order("orden").order("sku")) as Producto[];
 }
+/** Las vistas de stock no traen el fabricante ni los precios propios: se leen de productos */
+async function conMarcas(stock: Parameters<typeof req>[0]): Promise<StockFila[]> {
+  const filas = req(stock) as StockFila[];
+  return conFicha(filas, await cargarProductos());
+}
 export async function cargarStock(): Promise<StockFila[]> {
-  return req(await sb().from("v_stock_estado").select("*").order("orden").order("sku")) as StockFila[];
+  return conMarcas(await sb().from("v_stock_estado").select("*").order("orden").order("sku"));
 }
 /** Stock sin costos (roles que no ven costos, p. ej. VENDEDOR) */
 export async function cargarStockOperativo(): Promise<StockFila[]> {
-  const filas = req(await sb().from("v_stock_operativo").select("*").order("orden").order("sku")) as StockFila[];
+  const filas = await conMarcas(await sb().from("v_stock_operativo").select("*").order("orden").order("sku"));
   return filas.map((f) => ({ ...f, costo_promedio_lata: null, valor_stock_costo: 0 }));
 }
 

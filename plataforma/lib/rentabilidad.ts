@@ -1,5 +1,8 @@
 // Rentabilidad por marca y por producto (sabor), con las ventas reales del sistema.
+// La marca es la que se muestra en todo el panel (POSSMEI); ver lib/marcas.ts.
 // Función pura: la usa Finanzas → Rentabilidad y sus pruebas.
+
+import { indiceMarcas } from "./marcas.ts";
 
 export type VentaRentable = {
   es_pack_4: boolean;
@@ -10,7 +13,7 @@ export type VentaRentable = {
   costo_aplicado: number;
 };
 
-export type ProductoMarca = { id: string; marca: string | null; nombre: string; nombre_corto?: string | null };
+export type ProductoMarca = { id: string; marca: string | null; fabricante?: string | null; nombre: string; nombre_corto?: string | null };
 
 export type FilaRentabilidad = {
   clave: string;
@@ -24,21 +27,18 @@ export type FilaRentabilidad = {
   margen: number | null;
 };
 
-// El Pack 4 Sabores es de POPPING JACKY (los cuatro sabores de la marca).
-const MARCA_PACK = "POPPING JACKY";
-const SIN_MARCA = "Sin marca";
-
 const nuevaFila = (clave: string, nombre: string, marca: string): FilaRentabilidad =>
   ({ clave, nombre, marca, latas: 0, ingresos: 0, costo: 0, utilidad: 0, margen: null });
 
 export function rentabilidadPorMarca(ventas: VentaRentable[], productos: ProductoMarca[]) {
   const info = new Map(productos.map((p) => [p.id, p]));
+  const { deVenta } = indiceMarcas(productos);
   const marcas = new Map<string, FilaRentabilidad>();
   const items = new Map<string, FilaRentabilidad>();
 
   for (const v of ventas) {
     const p = v.producto_id ? info.get(v.producto_id) : undefined;
-    const marca = v.es_pack_4 ? MARCA_PACK : (p?.marca?.trim() || SIN_MARCA);
+    const marca = deVenta(v);
     const claveItem = v.es_pack_4 ? "pack4" : (v.producto_id ?? `sin:${v.producto}`);
     const nombreItem = v.es_pack_4 ? "Pack 4 Sabores" : (p?.nombre_corto || p?.nombre || v.producto || "Sin producto");
     const ingresos = Number(v.total_cobrado) || 0;

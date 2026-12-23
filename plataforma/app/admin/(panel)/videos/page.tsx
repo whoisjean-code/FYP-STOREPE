@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Film, Link2, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { CampoMarca, EtiquetaMarca, FiltroMarca, useMarcaContenido } from "@/components/admin/Marcas";
 import { usePermissions } from "@/components/admin/Permisos";
 import { AvisoAprobacion, PendienteAprobacion } from "@/components/admin/AprobacionWeb";
 import { PestanasVideos } from "@/components/admin/PestanasVideos";
@@ -16,7 +17,7 @@ import { UBICACIONES, type Video } from "@/lib/tipos";
 type Form = {
   titulo: string; descripcion: string; etiqueta: string; tipo_fuente: Video["tipo_fuente"]; video_url: string;
   thumbnail_url: string; ubicacion: Video["ubicacion"]; activo: boolean;
-  archivo: File | null; miniatura: File | null;
+  archivo: File | null; miniatura: File | null; marca: string;
 };
 /** Secciones en el mismo orden y con el mismo nombre que en la web. */
 const SECCIONES: { ub: Video["ubicacion"]; titulo: string; ayuda: string; fondo: string }[] = [
@@ -25,7 +26,7 @@ const SECCIONES: { ub: Video["ubicacion"]; titulo: string; ayuda: string; fondo:
 ];
 
 const vacio: Form = { titulo: "", descripcion: "", etiqueta: "", tipo_fuente: "ARCHIVO_MP4", video_url: "", thumbnail_url: "",
-  ubicacion: "GALERIA_SABORES", activo: true, archivo: null, miniatura: null };
+  ubicacion: "GALERIA_SABORES", activo: true, archivo: null, miniatura: null, marca: "" };
 
 export default function Videos() {
   return <Suspense fallback={<Cargando />}><VideosWeb /></Suspense>;
@@ -44,6 +45,7 @@ function VideosWeb() {
     ]);
     return { videos: req(videos) as Video[], productos };
   });
+  const marca = useMarcaContenido("videos_web");
   const [lista, setLista] = useState<Video[]>([]);
   useEffect(() => { if (datos) setLista(datos.videos); }, [datos]);
   const [modal, setModal] = useState<{ abierto: boolean; v: Video | null }>({ abierto: false, v: null });
@@ -57,7 +59,8 @@ function VideosWeb() {
     if (!modal.abierto) return;
     const v = modal.v;
     setF(v ? { titulo: v.titulo, descripcion: v.descripcion ?? "", etiqueta: v.etiqueta ?? "", tipo_fuente: v.tipo_fuente, video_url: v.video_url,
-      thumbnail_url: v.thumbnail_url ?? "", ubicacion: v.ubicacion, activo: v.activo, archivo: null, miniatura: null } : { ...vacio, ubicacion: soloEventos ? "FERIAS_EVENTOS" : vacio.ubicacion });
+      thumbnail_url: v.thumbnail_url ?? "", ubicacion: v.ubicacion, activo: v.activo, archivo: null, miniatura: null, marca: v.marca ?? "" } : { ...vacio, marca: marca.inicial, ubicacion: soloEventos ? "FERIAS_EVENTOS" : vacio.ubicacion });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modal, soloEventos]);
 
   if (cargando && !datos) return <Cargando />;
@@ -93,7 +96,7 @@ function VideosWeb() {
       }
       setGuardando("Guardando…");
       const fila = { titulo: f.titulo.trim(), descripcion: f.descripcion.trim() || null, etiqueta: f.etiqueta.trim() || null,
-        tipo_fuente: f.tipo_fuente, video_url, video_path, thumbnail_url, thumbnail_path, ubicacion: f.ubicacion, activo: f.activo };
+        tipo_fuente: f.tipo_fuente, video_url, video_path, thumbnail_url, thumbnail_path, ubicacion: f.ubicacion, activo: f.activo, ...marca.fila(f.marca) };
       if (editando) {
         const r = await sb().from("videos_web").update({ ...fila, ...(editando.ubicacion !== f.ubicacion ? { orden: 999 } : {}) }).eq("id", editando.id);
         if (r.error) throw r.error;
@@ -169,16 +172,19 @@ function VideosWeb() {
         acciones={<Boton onClick={() => setModal({ abierto: true, v: null })}><Plus className="h-4 w-4" /> Subir / agregar video</Boton>} />
       <AvisoAprobacion filas={soloEventos ? lista.filter((v) => v.ubicacion === "FERIAS_EVENTOS") : lista} tabla="videos_web" onCambio={recargar} />
 
+      <FiltroMarca marcas={marca.marcas} valor={marca.marca} onChange={marca.setMarca} />
+      {marca.marca && <p className="-mt-2 mb-4 text-xs text-slate-500">Para cambiar el orden de los videos, vuelve a “Todas las marcas”.</p>}
+
       <div className="space-y-6">
         {secciones.map(({ ub, titulo, ayuda, fondo }) => {
-          const grupo = lista.filter((v) => v.ubicacion === ub).sort((a, b) => a.orden - b.orden);
+          const grupo = lista.filter((v) => v.ubicacion === ub && marca.pasa(v)).sort((a, b) => a.orden - b.orden);
           return (
             <Tarjeta key={ub} titulo={<div><h2 className="font-display text-base font-bold">{titulo} <span className="font-normal text-slate-400">· {grupo.filter((g) => g.activo).length} visibles de {grupo.length}</span></h2>
               <p className="text-xs text-slate-500">{ayuda}</p></div>}>
               {grupo.length === 0 ? <Vacio>No hay videos en esta sección.</Vacio> : (
                 <ul className={`grid grid-cols-2 gap-4 rounded-2xl p-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${fondo}`}>
                   {grupo.map((v, i) => (
-                    <li key={v.id} draggable onDragStart={() => setArrastrando(v.id)} onDragOver={(e) => e.preventDefault()} onDrop={() => soltar(ub, v.id)}
+                    <li key={v.id} draggable={!marca.marca} onDragStart={() => setArrastrando(v.id)} onDragOver={(e) => e.preventDefault()} onDrop={() => soltar(ub, v.id)}
                       className={`flex flex-col gap-2 transition ${arrastrando === v.id ? "scale-95 opacity-70" : ""}`}>
                       <button onClick={() => setVista(v)} aria-label={`Ver ${v.titulo}`}
                         className={`relative aspect-[9/16] w-full cursor-grab overflow-hidden rounded-2xl border-4 border-white bg-marino shadow-lg ${v.activo ? "" : "opacity-40 grayscale"}`}>
@@ -187,6 +193,7 @@ function VideosWeb() {
                         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-10 text-left font-serif text-sm font-bold leading-tight text-white">{v.titulo}</span>
                         {!v.activo && <span className="absolute right-2 top-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700">Oculto</span>}
                       </button>
+                      <div className="mt-1 empty:hidden"><EtiquetaMarca control={marca} fila={v} /></div>
                       <PendienteAprobacion fila={v} tabla="videos_web" onCambio={recargar} />
                       <div className="flex flex-wrap items-center justify-between gap-y-1 rounded-xl bg-white px-2 py-1 shadow-sm">
                         <Interruptor activo={v.activo} onChange={(a) => alternar(v, a)} etiqueta={v.activo ? "Visible" : "Oculto"} />
@@ -231,6 +238,7 @@ function VideosWeb() {
               <input className="campo" value={f.video_url} onChange={(e) => setF({ ...f, video_url: e.target.value })} placeholder="https://" />
             </Campo>
           )}
+          <CampoMarca control={marca} valor={f.marca} onChange={(v) => setF({ ...f, marca: v })} className="sm:col-span-2" />
           <Campo etiqueta="Título *" className="sm:col-span-2"><input required className="campo" value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} /></Campo>
           <Campo etiqueta="Descripción corta" className="sm:col-span-2"><input className="campo" maxLength={160} value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></Campo>
           <Campo etiqueta="Etiqueta (sabor o categoría)">

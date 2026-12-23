@@ -5,9 +5,15 @@ import { Boton, Campo, Modal, mensajeError, useAvisos } from "./ui";
 import { sb } from "@/lib/consultas";
 import { prorratearFlete } from "@/lib/calculos";
 import { hoyPeru, numero, soles, usd } from "@/lib/formato";
+import { FiltroMarca, OpcionesProductos } from "./Marcas";
+import { esMarcaEscalas } from "@/lib/asistente";
+import { claveMarca, marcaDe, marcasDe } from "@/lib/marcas";
 import type { Lote, Producto } from "@/lib/tipos";
 
 type Det = { producto_id: string; cajas: string; costo_caja_usd: string; fecha_vencimiento: string };
+
+// US$ 26 es el costo por caja de Popping Jacky; el de otras marcas se escribe
+const filaVacia = (p?: Producto): Det => ({ producto_id: p?.id ?? "", cajas: "", costo_caja_usd: p && !esMarcaEscalas(p.marca) ? "" : "26", fecha_vencimiento: "" });
 
 export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar, onGuardado }: {
   abierto: boolean; lote: Lote | null; productos: Producto[]; tipoCambio: number; igv: number; onCerrar: () => void; onGuardado: () => void;
@@ -19,6 +25,18 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
   const [guardando, setGuardando] = useState(false);
   // La columna "Vence" solo aparece si la base ya tiene la migración 18 (fecha_vencimiento).
   const [conVence, setConVence] = useState(false);
+
+  const activos = productos.filter((p) => p.activo);
+  const marcas = marcasDe(activos);
+  /** Marca del lote nuevo: llena la tabla con sus productos */
+  const [marca, setMarca] = useState("");
+  function elegirMarca(clave: string) {
+    setMarca(clave);
+    setDet((actual) => {
+      const conCajas = actual.filter((d) => Number(d.cajas) > 0);
+      return [...conCajas, ...activos.filter((p) => (!clave || claveMarca(marcaDe(p)) === clave) && !conCajas.some((d) => d.producto_id === p.id)).map(filaVacia)];
+    });
+  }
 
   useEffect(() => {
     if (!abierto) return;
@@ -38,7 +56,9 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
     } else {
       sb().from("lotes_compras").select("id", { count: "exact", head: true }).then(({ count }) =>
         setF((x) => ({ ...x, codigo_lote: `LOTE-${(count ?? 0) + 2}`, tipo_cambio: String(tipoCambio) })));
-      setDet(productos.filter((p) => p.activo && p.incluido_en_pack4).map((p) => ({ producto_id: p.id, cajas: "", costo_caja_usd: "26", fecha_vencimiento: "" })));
+      const delPack = productos.filter((p) => p.activo && p.incluido_en_pack4);
+      setMarca(delPack.length ? claveMarca(marcaDe(delPack[0])) : "");
+      setDet(delPack.map(filaVacia));
     }
   }, [abierto, lote, productos, tipoCambio]);
 
@@ -101,6 +121,12 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
           <Campo etiqueta="Notas" className="lg:col-span-3"><input className="campo" value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></Campo>
         </div>
 
+        {!lote && marcas.length > 1 && (
+          <div>
+            <span className="etiqueta">Marca de esta compra</span>
+            <FiltroMarca marcas={marcas} valor={marca} onChange={elegirMarca} className="" />
+          </div>
+        )}
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="tabla">
             <thead><tr><th>Producto</th><th>Cajas</th><th>US$ por caja (con IGV)</th>{conVence && <th>Vence</th>}<th className="num">Base sin IGV</th><th className="num">Total US$</th>
@@ -111,7 +137,7 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
                   <td>
                     <select className="campo !py-1.5" value={x.producto_id} onChange={(e) => setDet(det.map((d, j) => j === i ? { ...d, producto_id: e.target.value } : d))}>
                       <option value="">Elige…</option>
-                      {productos.map((p) => <option key={p.id} value={p.id}>{p.sku} · {p.nombre}</option>)}
+                      <OpcionesProductos productos={productos} texto={(p) => `${p.sku} · ${p.nombre}`} />
                     </select>
                   </td>
                   <td><input type="number" min={0} className="campo !w-20 !py-1.5" value={x.cajas} onChange={(e) => setDet(det.map((d, j) => j === i ? { ...d, cajas: e.target.value } : d))} /></td>
@@ -128,7 +154,7 @@ export function ModalLote({ abierto, lote, productos, tipoCambio, igv, onCerrar,
               ))}
             </tbody>
             <tfoot><tr className="bg-slate-50 font-semibold">
-              <td className="px-3 py-2"><Boton type="button" variante="fantasma" onClick={() => setDet([...det, { producto_id: "", cajas: "", costo_caja_usd: "26", fecha_vencimiento: "" }])}><Plus className="h-4 w-4" /> Producto</Boton></td>
+              <td className="px-3 py-2"><Boton type="button" variante="fantasma" onClick={() => setDet([...det, { ...filaVacia(), costo_caja_usd: marcas.length > 1 ? "" : "26" }])}><Plus className="h-4 w-4" /> Producto</Boton></td>
               <td className="px-3">{numero(filas.reduce((a, x) => a + x.cajasN, 0))} cj · {numero(tot.latas)} latas</td><td /><td />{conVence && <td />}
               <td className="num px-3">{usd(tot.usd)}</td><td colSpan={3} className="num px-3">Costo físico total: {soles(tot.pen)}</td>
               <td className="num px-3">{soles(tot.latas ? tot.pen / tot.latas : 0, 4)}</td><td />

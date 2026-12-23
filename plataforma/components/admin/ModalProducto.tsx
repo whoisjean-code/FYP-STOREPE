@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Upload } from "lucide-react";
 import { Boton, Campo, Interruptor, Modal, mensajeError, useAvisos } from "./ui";
+import { CamposMarcaProducto } from "./Marcas";
 import { sb } from "@/lib/consultas";
 import { subirArchivo } from "@/lib/storage";
 import type { Producto } from "@/lib/tipos";
@@ -12,8 +13,8 @@ const vacio: Partial<Producto> = {
   stock_minimo: null, incluido_en_pack4: false, orden: 99, activo: true,
 };
 
-export function ModalProducto({ abierto, producto, onCerrar, onGuardado }: {
-  abierto: boolean; producto: Producto | null; onCerrar: () => void; onGuardado: () => void;
+export function ModalProducto({ abierto, producto, productos, onCerrar, onGuardado }: {
+  abierto: boolean; producto: Producto | null; productos: Producto[]; onCerrar: () => void; onGuardado: () => void;
 }) {
   const avisar = useAvisos();
   const [f, setF] = useState<Partial<Producto>>(vacio);
@@ -61,10 +62,9 @@ export function ModalProducto({ abierto, producto, onCerrar, onGuardado }: {
       </>}>
       <form id="form-producto" onSubmit={guardar} className="grid gap-4 sm:grid-cols-2">
         <Campo etiqueta="SKU *"><input required className="campo uppercase" value={f.sku ?? ""} onChange={(e) => set("sku", e.target.value)} placeholder="C-A14005" /></Campo>
-        <Campo etiqueta="Marca *"><input required className="campo" value={f.marca ?? ""} onChange={(e) => set("marca", e.target.value)} placeholder="POPPING JACKY" /></Campo>
-        <Campo etiqueta="Nombre del producto *" className="sm:col-span-2"><input required className="campo" value={f.nombre ?? ""} onChange={(e) => set("nombre", e.target.value)} placeholder="Uva y Té Verde" /></Campo>
+        <Campo etiqueta="Nombre del producto *"><input required className="campo" value={f.nombre ?? ""} onChange={(e) => set("nombre", e.target.value)} placeholder="Uva y Té Verde" /></Campo>
+        <CamposMarcaProducto productos={productos} marca={f.fabricante ?? ""} linea={f.marca ?? ""} onMarca={(v) => set("fabricante", v)} onLinea={(v) => set("marca", v)} />
         <Campo etiqueta="Nombre corto"><input className="campo" value={f.nombre_corto ?? ""} onChange={(e) => set("nombre_corto", e.target.value)} placeholder="Uva" /></Campo>
-        <Campo etiqueta="Fabricante / origen"><input className="campo" value={f.fabricante ?? ""} onChange={(e) => set("fabricante", e.target.value)} placeholder="POSSMEI (Taiwán)" /></Campo>
         <Campo etiqueta="Categoría"><input className="campo" value={f.categoria ?? ""} onChange={(e) => set("categoria", e.target.value)} /></Campo>
         <Campo etiqueta="Presentación"><input className="campo" value={f.presentacion ?? ""} onChange={(e) => set("presentacion", e.target.value)} placeholder="Lata 240 ml" /></Campo>
         <Campo etiqueta="Unidades por caja *"><input required type="number" min={1} className="campo" value={f.unidades_por_caja ?? 24} onChange={(e) => set("unidades_por_caja", e.target.value)} /></Campo>

@@ -16,6 +16,8 @@ import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, soles } from "@/lib/formato";
 import { RUTAS } from "@/lib/permisos";
 import { BotonPdf } from "@/components/admin/BotonPdf";
+import { FiltroMarca, useFiltroMarca } from "@/components/admin/Marcas";
+import { conFicha, indiceMarcas, type ProductoConMarca } from "@/lib/marcas";
 import { reportePedidosDist } from "@/lib/pdf/reportes";
 
 type TiendaDist = {
@@ -75,12 +77,16 @@ function DistribuidorConPestanas() {
 function PanelDistribuidor({ tab }: { tab: string }) {
   const { perfil } = usePermissions();
   const { datos, cargando, error, recargar } = useDatos(async () => {
-    const [tiendas, compras, config, escalas, pedidos, catalogo] = await Promise.all([
+    const [tiendas, compras, config, escalas, pedidos, catalogo, productos] = await Promise.all([
       sb().rpc("tiendas_distribuidor"), sb().rpc("pedidos_distribuidor"), cargarConfig(),
       sb().from("escalas_precio").select("codigo,nombre,precio_lata,latas_por_venta").in("codigo", ["CAJA", "VOLUMEN", "DISTRIBUIDOR"]),
       sb().from("dist_pedidos").select(SELECT_PEDIDO_DIST).order("created_at", { ascending: false }),
       sb().rpc("catalogo_distribuidor"),
+      sb().from("productos").select("id,nombre,nombre_corto,marca,fabricante").order("orden"),
     ]);
+    const fichas = (productos.data ?? []) as ProductoConMarca[];
+    // El catálogo ya trae sus precios; aquí solo se agrega el fabricante
+    const fabricante = new Map(conFicha((catalogo.error ? [] : catalogo.data) as ProductoCatalogo[], fichas).map((c) => [c.id, c.fabricante]));
     const latasCaja = config.unidades_por_caja || 24;
     const filasEscala = (escalas.data ?? []) as { codigo: string; nombre: string; precio_lata: number; latas_por_venta: number }[];
     const escala = filasEscala.find((e) => e.codigo === "DISTRIBUIDOR");
@@ -93,7 +99,8 @@ function PanelDistribuidor({ tab }: { tab: string }) {
       cajasPack: Math.max(1, Math.round(Number(escala?.latas_por_venta ?? 96) / latasCaja)),
       // Si las migraciones 10/11 aún no están aplicadas, las listas quedan vacías.
       pedidos: pedidos.error ? [] : (pedidos.data as unknown as PedidoDist[]),
-      catalogo: catalogo.error ? [] : (catalogo.data as ProductoCatalogo[]),
+      catalogo: catalogo.error ? [] : (catalogo.data as ProductoCatalogo[]).map((c) => ({ ...c, fabricante: fabricante.get(c.id) })),
+      productos: fichas,
       escalasPj: filasEscala.sort((a, b) => orden.indexOf(a.codigo) - orden.indexOf(b.codigo))
         .map((e) => ({ id: e.codigo, txt: e.nombre, precioCaja: Math.round(Number(e.precio_lata) * latasCaja * 100) / 100 })),
     };
@@ -112,18 +119,23 @@ function PanelDistribuidor({ tab }: { tab: string }) {
       <Encabezado titulo="Mis pedidos" descripcion="Sigue el estado de tus pedidos y revisa tus compras registradas. Sin costos internos."
         acciones={<BotonPdf nombre="Mis_pedidos" etiqueta="Historial en PDF" generar={() => reportePedidosDist(pedidosParaPdf(datos.pedidos, datos.tiendas), { distribuidor: perfil.nombre_completo })} />} />
       <PedidosApp pedidos={datos.pedidos} tiendas={datos.tiendas} recargar={recargar} />
-      <div className="mt-8"><MisPedidos pedidos={datos.compras} /></div>
+      <div className="mt-8"><MisPedidos pedidos={datos.compras} productos={datos.productos} /></div>
     </>
   );
 }
 
-function MisPedidos({ pedidos }: { pedidos: CompraDist[] }) {
+function MisPedidos({ pedidos: todos, productos }: { pedidos: CompraDist[]; productos: ProductoConMarca[] }) {
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(productos);
+  const { deNombre } = indiceMarcas(productos);
+  const marcaCompra = (p: CompraDist) => deNombre(p.es_pack_4 ? "Pack 4 Sabores" : p.producto);
+  const pedidos = todos.filter((p) => pasa(marcaCompra(p)));
   const total = pedidos.reduce((a, p) => a + Number(p.total_cobrado), 0);
   const porCobrar = pedidos.filter((p) => p.estado_pago === "Pendiente").reduce((a, p) => a + Number(p.total_cobrado), 0);
   const latas = pedidos.reduce((a, p) => a + Number(p.latas), 0);
   return (
     <>
-            <div className="grid gap-4 sm:grid-cols-3">
+      <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
+      <div className="grid gap-4 sm:grid-cols-3">
         <KPI etiqueta="Total comprado" icono={<Wallet className="h-5 w-5" />} valor={soles(total)} detalle={`${pedidos.length} compra${pedidos.length === 1 ? "" : "s"} registrada${pedidos.length === 1 ? "" : "s"}`} />
         <KPI etiqueta="Por pagar" tono={porCobrar > 0 ? "alerta" : "exito"} valor={soles(porCobrar)} />
         <KPI etiqueta="Latas / cajas" icono={<PackageCheck className="h-5 w-5" />} valor={`${numero(latas)} / ${numero(Math.round((latas / 24) * 10) / 10)}`} />
@@ -137,7 +149,7 @@ function MisPedidos({ pedidos }: { pedidos: CompraDist[] }) {
                 <tr key={p.id}>
                   <td>{fecha(p.fecha)}</td>
                   <td className="font-semibold">{p.tienda}</td>
-                  <td>{p.producto ?? "—"}{p.es_pack_4 && p.cantidad_packs ? ` ×${p.cantidad_packs}` : ""}</td>
+                  <td>{p.producto ?? "—"}{p.es_pack_4 && p.cantidad_packs ? ` ×${p.cantidad_packs}` : ""}{varias && <span className="block text-xs text-slate-500">{marcaCompra(p)}</span>}</td>
                   <td className="num">{numero(p.latas)}</td>
                   <td className="num">{soles(p.precio_unitario)}</td>
                   <td className="num font-semibold">{soles(p.total_cobrado)}</td>

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CalendarClock, Check, Copy, Download, ExternalLink, Film, MessageSquareWarning, Music2, Pencil, Plus, Send, Trash2, Undo2 } from "lucide-react";
 import { RedactarIA } from "@/components/admin/ia/RedactarIA";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { CampoMarca, EtiquetaMarca, FiltroMarca, useMarcaContenido } from "@/components/admin/Marcas";
 import { usePermissions } from "@/components/admin/Permisos";
 import { PestanasVideos } from "@/components/admin/PestanasVideos";
 import { ReproductorVideo } from "@/components/publico/ReproductorVideo";
@@ -16,9 +17,9 @@ import type { Video } from "@/lib/tipos";
 type Form = {
   titulo: string; descripcion: string; hashtags: string; audio_tipo: TipoAudio | ""; audio_detalle: string;
   fecha_propuesta: string; checklist: Partial<Record<Regla, boolean>>;
-  archivo: File | null; portada: File | null;
+  archivo: File | null; portada: File | null; marca: string;
 };
-const vacio: Form = { titulo: "", descripcion: "", hashtags: "", audio_tipo: "", audio_detalle: "", fecha_propuesta: "", checklist: {}, archivo: null, portada: null };
+const vacio: Form = { titulo: "", descripcion: "", hashtags: "", audio_tipo: "", audio_detalle: "", fecha_propuesta: "", checklist: {}, archivo: null, portada: null, marca: "" };
 
 /** "2026-12-20T19:00" (hora local) ⇄ ISO */
 const aLocal = (iso?: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
@@ -35,6 +36,7 @@ export default function VideosTikTok() {
     const r = await sb().from("videos_web").select("*").eq("ubicacion", "TIKTOK").order("created_at", { ascending: false });
     return req(r) as (Video & { created_at: string })[];
   });
+  const marca = useMarcaContenido("videos_web");
   const [filtro, setFiltro] = useState<Situacion | "TODOS">("TODOS");
   const [modal, setModal] = useState<{ abierto: boolean; v: Video | null }>({ abierto: false, v: null });
   const [f, setF] = useState<Form>(vacio);
@@ -49,10 +51,12 @@ export default function VideosTikTok() {
     if (!modal.abierto) return;
     const v = modal.v, d = v?.tiktok ?? {};
     setF(v ? { titulo: v.titulo, descripcion: v.descripcion ?? "", hashtags: d.hashtags ?? "", audio_tipo: d.audio_tipo ?? "",
-      audio_detalle: d.audio_detalle ?? "", fecha_propuesta: aLocal(d.fecha_propuesta), checklist: { ...(d.checklist ?? {}) }, archivo: null, portada: null } : vacio);
+      audio_detalle: d.audio_detalle ?? "", fecha_propuesta: aLocal(d.fecha_propuesta), checklist: { ...(d.checklist ?? {}) }, archivo: null, portada: null, marca: v.marca ?? "" } : { ...vacio, marca: marca.inicial });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modal]);
 
-  const lista = useMemo(() => datos ?? [], [datos]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const lista = useMemo(() => (datos ?? []).filter(marca.pasa), [datos, marca.marca]);
   const conteo = useMemo(() => {
     const c: Record<string, number> = { TODOS: lista.length };
     for (const v of lista) { const s = situacion(v); c[s] = (c[s] ?? 0) + 1; }
@@ -105,7 +109,7 @@ export default function VideosTikTok() {
         estado: editando?.tiktok?.estado ?? "BORRADOR",
       };
       const fila = { titulo: f.titulo.trim(), descripcion: f.descripcion.trim(), etiqueta: "TikTok", tipo_fuente: "ARCHIVO_MP4" as const,
-        video_url, video_path, thumbnail_url, thumbnail_path, ubicacion: "TIKTOK" as const, activo: true, tiktok };
+        video_url, video_path, thumbnail_url, thumbnail_path, ubicacion: "TIKTOK" as const, activo: true, tiktok, ...marca.fila(f.marca) };
       const r = editando
         ? await sb().from("videos_web").update(fila).eq("id", editando.id)
         : await sb().from("videos_web").insert({ ...fila, orden: 0 });
@@ -167,7 +171,7 @@ export default function VideosTikTok() {
     recargar();
   }
 
-  const pendientesAdmin = lista.filter((v) => situacion(v) === "PENDIENTE").length;
+  const pendientesAdmin = datos.filter((v) => situacion(v) === "PENDIENTE").length;
 
   return (
     <>
@@ -184,6 +188,7 @@ export default function VideosTikTok() {
         </p>
       )}
 
+      <FiltroMarca marcas={marca.marcas} valor={marca.marca} onChange={marca.setMarca} />
       <div className="mb-4 flex flex-wrap gap-2">
         {FILTROS.map((k) => (
           <button key={k} onClick={() => setFiltro(k)}
@@ -194,7 +199,7 @@ export default function VideosTikTok() {
       </div>
 
       <Tarjeta>
-        {visibles.length === 0 ? <Vacio>{lista.length ? "No hay videos con este estado." : "Aún no hay videos de TikTok. Marketing los sube con “Nuevo video de TikTok”."}</Vacio> : (
+        {visibles.length === 0 ? <Vacio>{datos.length ? "No hay videos con este filtro." : "Aún no hay videos de TikTok. Marketing los sube con “Nuevo video de TikTok”."}</Vacio> : (
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {visibles.map((v) => {
               const d = v.tiktok ?? {}, s = situacion(v);
@@ -208,6 +213,7 @@ export default function VideosTikTok() {
                   </button>
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">
                     <span className={`self-start rounded-full px-2 py-0.5 text-[11px] font-bold ${SITUACIONES[s].color}`}>{SITUACIONES[s].texto}</span>
+                    <span className="empty:hidden"><EtiquetaMarca control={marca} fila={v} /></span>
                     <p className="font-semibold leading-tight">{v.titulo}</p>
                     <p className="line-clamp-3 whitespace-pre-line text-xs text-slate-600">{v.descripcion}</p>
                     {d.hashtags && <p className="truncate text-xs text-sky-700">{d.hashtags}</p>}
@@ -266,6 +272,7 @@ export default function VideosTikTok() {
           <Campo etiqueta="Título (texto de la portada) *" className="sm:col-span-2">
             <input className="campo" maxLength={90} value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} />
           </Campo>
+          <CampoMarca control={marca} valor={f.marca} onChange={(v) => setF((x) => ({ ...x, marca: v }))} className="sm:col-span-2" />
           <Campo etiqueta="Descripción *" className="sm:col-span-2" accion={<RedactarIA tipo="tiktok" etiqueta="Escribir con IA" pedidoInicial={f.titulo ? `Video: ${f.titulo}` : ""} onUsar={(t) => {
             const tags = (t.match(/#[\p{L}\p{N}_]+/gu) ?? []).join(" ");
             const desc = t.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/[ \t]+\n/g, "\n").trim().slice(0, LIMITE_DESCRIPCION);

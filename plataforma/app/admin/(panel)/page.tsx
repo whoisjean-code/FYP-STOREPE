@@ -14,6 +14,10 @@ import { ResumenInversor } from "@/components/admin/ResumenInversor";
 import { CentroAlertas } from "@/components/admin/CentroAlertas";
 import { ClicsWhatsapp } from "@/components/admin/ClicsWhatsapp";
 import { BotonPdf } from "@/components/admin/BotonPdf";
+import { FiltroMarca, useFiltroMarca } from "@/components/admin/Marcas";
+import { claveMarca, indiceMarcas, marcaDe, sumarPorMarca } from "@/lib/marcas";
+import { esMarcaEscalas } from "@/lib/asistente";
+import { rentabilidadPorMarca, type VentaRentable } from "@/lib/rentabilidad";
 import { reporteResumen } from "@/lib/pdf/reportes";
 
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Set", "Oct", "Nov", "Dic"];
@@ -27,18 +31,20 @@ function ResumenCompleto() {
   const avisar = useAvisos();
   const { rol } = usePermissions();
   const { datos, cargando, error, recargar } = useDatos(async () => {
-    const [dash, stock, config, escalas, mensual, cobros] = await Promise.all([
+    const [dash, stock, config, escalas, mensual, cobros, ventas] = await Promise.all([
       sb().from("v_dashboard").select("*").single(),
       cargarStock(),
       cargarConfig(),
       cargarEscalas(),
       sb().from("v_reporte_mensual").select("*"),
       sb().from("ventas").select("fecha,total_cobrado").eq("estado_pago", "Pagado").order("fecha"),
+      sb().from("v_ventas_detalle").select("es_pack_4,producto_id,producto,cantidad_unidades,total_cobrado,costo_aplicado"),
     ]);
     return {
       dash: req(dash) as Dashboard, stock, config, escalas,
       mensual: req(mensual) as { mes: string; ventas: number; costo_vendido: number; gastos: number; compras: number; latas: number }[],
       cobros: req(cobros) as { fecha: string; total_cobrado: number }[],
+      ventas: req(ventas) as VentaRentable[],
     };
   });
 
@@ -47,17 +53,21 @@ function ResumenCompleto() {
   useEffect(() => { if (datos) setParam(datos.config); }, [datos]);
 
   const costoLata = useMemo(() => (datos ? costoPromedioStock(datos.stock) : 0), [datos]);
+  // Las escalas de precio son de Popping Jacky: se comparan con su propio costo
+  const costoEscalas = useMemo(() => (datos ? costoPromedioStock(datos.stock.filter((s) => esMarcaEscalas(s.marca))) : 0), [datos]);
+  const activos = useMemo(() => datos?.stock.filter((s) => s.activo), [datos]);
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(activos);
 
   if (cargando && !datos) return <Cargando />;
   if (error || !datos || !param) return <p className="text-rose-600">No se pudo cargar el resumen: {error}</p>;
-  const { dash, stock, escalas, mensual, cobros, config } = datos;
+  const { dash, stock, escalas, mensual, cobros, config, ventas } = datos;
   const upc = param.unidades_por_caja;
 
   const porEscala = escalas.filter((e) => e.activo).map((e) => ({
     nombre: e.nombre,
     ingreso: +(e.precio_lata * upc).toFixed(2),
-    costo: +(costoLata * upc).toFixed(2),
-    ganancia: +((e.precio_lata - costoLata) * upc).toFixed(2),
+    costo: +(costoEscalas * upc).toFixed(2),
+    ganancia: +((e.precio_lata - costoEscalas) * upc).toFixed(2),
   }));
 
   let acum = 0;
@@ -75,6 +85,12 @@ function ResumenCompleto() {
   const ingresoSim = dash.stock_total_latas * param.precio_simulado;
   const costoSim = dash.stock_total_latas * costoLata;
   const recuperaSim = dash.cobrado + ingresoSim >= dash.inversion_total;
+
+  const vendidoPorMarca = new Map(rentabilidadPorMarca(ventas, stock).marcas.map((m) => [claveMarca(m.nombre), m]));
+  const porMarca = sumarPorMarca(activos ?? [], marcaDe, (s) => s.stock_actual).map((m) => ({
+    ...m, valor: (activos ?? []).filter((s) => claveMarca(marcaDe(s)) === m.clave).reduce((a, s) => a + Number(s.valor_stock_costo), 0),
+    venta: vendidoPorMarca.get(m.clave),
+  })).sort((a, b) => (b.venta?.ingresos ?? 0) - (a.venta?.ingresos ?? 0));
 
   const packProductos = stock.filter((s) => s.activo && s.incluido_en_pack4);
   const minPack = packProductos.length ? Math.min(...packProductos.map((s) => s.stock_actual)) : 0;
@@ -104,13 +120,14 @@ function ResumenCompleto() {
       sb().from("gastos_operativos").select("*").order("fecha"),
       sb().from("v_crm_resumen").select("*").order("nombre_negocio"),
     ]);
+    const { deVenta } = indiceMarcas(stock);
     exportarExcel("FYP_CORP_reporte", [
       { nombre: "Resumen", filas: Object.entries(dash).map(([k, v]) => ({ Indicador: k, Valor: v })) },
-      { nombre: "Stock", filas: stock.map((s) => ({ SKU: s.sku, Producto: s.nombre, "Stock inicial": s.stock_inicial, Entradas: s.entradas_lotes,
+      { nombre: "Stock", filas: stock.map((s) => ({ SKU: s.sku, Producto: s.nombre, Marca: marcaDe(s), "Stock inicial": s.stock_inicial, Entradas: s.entradas_lotes,
         "Ventas unidad": s.salidas_individuales, "Ventas pack": s.salidas_pack, Degustaciones: s.degustaciones, Mermas: s.mermas,
         Ajustes: s.ajustes, "Stock actual": s.stock_actual, Cajas: s.cajas_equivalentes, Estado: s.estado,
         "Costo lata": s.costo_promedio_lata, "Valor al costo": s.valor_stock_costo })) },
-      { nombre: "Ventas", filas: (ventas.data ?? []) as Record<string, unknown>[] },
+      { nombre: "Ventas", filas: ((ventas.data ?? []) as (VentaRentable & Record<string, unknown>)[]).map((v) => ({ ...v, marca: deVenta(v) })) },
       { nombre: "Compras", filas: (compras.data ?? []) as Record<string, unknown>[] },
       { nombre: "Gastos", filas: (gastos.data ?? []) as Record<string, unknown>[] },
       { nombre: "CRM", filas: (crm.data ?? []) as Record<string, unknown>[] },
@@ -158,10 +175,25 @@ function ResumenCompleto() {
         <KPI etiqueta="Latas vendidas" valor={numero(dash.latas_vendidas)} detalle={`${numero(dash.num_ventas)} ventas · ticket promedio ${soles(dash.num_ventas ? dash.ventas_total / dash.num_ventas : 0)}`} />
       </div>
 
+      {varias && (
+        <Tarjeta titulo="Por marca" className="mt-6" sinPadding>
+          <div className="overflow-x-auto"><table className="tabla">
+            <thead><tr><th>Marca</th><th className="num">Productos</th><th className="num">Stock</th><th className="num">Valor al costo</th><th className="num">Vendido</th><th className="num">Utilidad</th></tr></thead>
+            <tbody>{porMarca.map((m) => (
+              <tr key={m.clave}>
+                <td className="font-semibold">{m.marca}</td><td className="num">{m.filas}</td><td className="num">{numero(m.total)}</td><td className="num">{soles(m.valor)}</td>
+                <td className="num font-semibold">{soles(m.venta?.ingresos ?? 0)}</td><td className="num">{soles(m.venta?.utilidad ?? 0)}</td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        </Tarjeta>
+      )}
+
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Tarjeta titulo="Stock por sabor" className="xl:col-span-1">
+        <Tarjeta titulo="Stock por producto" className="xl:col-span-1">
+          <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
           <ul className="space-y-3">
-            {stock.filter((s) => s.activo).map((s) => {
+            {stock.filter((s) => s.activo && pasa(marcaDe(s))).map((s) => {
               const cuello = s.incluido_en_pack4 && s.stock_actual === minPack;
               const max = Math.max(...stock.map((x) => x.stock_actual), 1);
               return (
@@ -169,7 +201,7 @@ function ResumenCompleto() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="flex items-center gap-2 font-medium">
                       <span className="h-3 w-3 rounded-full" style={{ background: s.color_hex }} />
-                      {s.nombre_corto ?? s.nombre}
+                      <span>{s.nombre_corto ?? s.nombre}{varias && !marca && <span className="block text-xs font-normal text-slate-500">{marcaDe(s)}</span>}</span>
                       {cuello && <span className="rounded bg-amber-100 px-1.5 text-[10px] font-bold uppercase text-amber-800">limita packs</span>}
                     </span>
                     <span className="tabular-nums font-semibold">{numero(s.stock_actual)} <span className="font-normal text-slate-400">({numero(s.cajas_equivalentes, 2)} cj)</span></span>
@@ -223,7 +255,7 @@ function ResumenCompleto() {
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <Tarjeta titulo={`Ingresos vs. costos por escala de precio (por caja de ${upc}, costo ${soles(costoLata)}/lata)`}>
+        <Tarjeta titulo={`Ingresos vs. costos por escala de precio${varias ? " de Popping Jacky" : ""} (por caja de ${upc}, costo ${soles(costoEscalas)}/lata)`}>
           <GraficoEscalas datos={porEscala} />
         </Tarjeta>
         <Tarjeta titulo="Avance de recuperación de capital">

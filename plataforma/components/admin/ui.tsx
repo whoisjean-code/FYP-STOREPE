@@ -7,7 +7,7 @@ export function Tarjeta({ titulo, accion, children, className = "", sinPadding =
   titulo?: React.ReactNode; accion?: React.ReactNode; children: React.ReactNode; className?: string; sinPadding?: boolean;
 }) {
   return (
-    <section className={clsx("rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/.04),0_8px_24px_-12px_rgb(15_23_42/.08)]", className)}>
+    <section className={clsx("min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/.04),0_8px_24px_-12px_rgb(15_23_42/.08)]", className)}>
       {(titulo || accion) && (
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
           {typeof titulo === "string" ? <h2 className="font-display text-base font-bold">{titulo}</h2> : titulo}

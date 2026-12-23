@@ -13,6 +13,8 @@ import { fecha, pct, soles } from "@/lib/formato";
 import { usePermissions } from "@/components/admin/Permisos";
 import { TIPOS_COSTO, type Configuracion, type Gasto, type LiquidacionLote, type VentaDetalle } from "@/lib/tipos";
 import Simulador from "../simulador/page";
+import { FiltroMarca, useFiltroMarca } from "@/components/admin/Marcas";
+import { claveMarca, indiceMarcas, marcasDe, sumarPorMarca } from "@/lib/marcas";
 import { rentabilidadPorMarca, type FilaRentabilidad, type ProductoMarca } from "@/lib/rentabilidad";
 
 type Tab = "caja" | "rentabilidad" | "simulador" | "liquidacion";
@@ -55,25 +57,25 @@ function Contenido() {
 
 function Datos({ tab, admin }: { tab: Tab; admin: boolean }) {
   const { datos, cargando } = useDatos(async () => {
-    const [lotes, config] = await Promise.all([
+    const [lotes, config, fichas] = await Promise.all([
       sb().from("v_liquidacion_lotes").select("*").order("fecha", { ascending: false }), cargarConfig(),
+      sb().from("productos").select("id,marca,fabricante,nombre,nombre_corto").order("orden"),
     ]);
-    if (!admin) return { lotes: req(lotes) as LiquidacionLote[], config, ventas: [] as VentaDetalle[], gastos: [] as Gasto[], productos: [] as ProductoMarca[] };
-    const [ventas, gastos, productos] = await Promise.all([
+    const productos = (fichas.data ?? []) as ProductoMarca[];
+    if (!admin) return { lotes: req(lotes) as LiquidacionLote[], config, ventas: [] as VentaDetalle[], gastos: [] as Gasto[], productos };
+    const [ventas, gastos] = await Promise.all([
       sb().from("v_ventas_detalle").select("*"), sb().from("gastos_operativos").select("*"),
-      sb().from("productos").select("id,marca,nombre,nombre_corto"),
     ]);
-    return { lotes: req(lotes) as LiquidacionLote[], config, ventas: req(ventas) as VentaDetalle[], gastos: req(gastos) as Gasto[],
-      productos: (productos.data ?? []) as ProductoMarca[] };
+    return { lotes: req(lotes) as LiquidacionLote[], config, ventas: req(ventas) as VentaDetalle[], gastos: req(gastos) as Gasto[], productos };
   });
   if (cargando && !datos) return <Cargando />;
   if (!datos) return null;
   if (tab === "caja") return <FlujoCaja {...datos} />;
   if (tab === "rentabilidad") return <Rentabilidad {...datos} admin={admin} />;
-  return <Liquidacion lotes={datos.lotes} config={datos.config} />;
+  return <Liquidacion lotes={datos.lotes} config={datos.config} variasMarcas={marcasDe(datos.productos).length > 1} />;
 }
 
-function FlujoCaja({ ventas, gastos, lotes }: { ventas: VentaDetalle[]; gastos: Gasto[]; lotes: LiquidacionLote[] }) {
+function FlujoCaja({ ventas, gastos, lotes, productos }: { ventas: VentaDetalle[]; gastos: Gasto[]; lotes: LiquidacionLote[]; productos: ProductoMarca[] }) {
   const cobradas = ventas.filter((v) => v.estado_pago === "Pagado");
   const ingresos = suma(cobradas, (v) => v.total_cobrado);
   const pendiente = suma(ventas.filter((v) => v.estado_pago !== "Pagado"), (v) => v.total_cobrado);
@@ -81,6 +83,7 @@ function FlujoCaja({ ventas, gastos, lotes }: { ventas: VentaDetalle[]; gastos: 
   const porTipo = Object.fromEntries(TIPOS.map((t) => [t, suma(gastos.filter((g) => g.tipo_costo === t), (g) => g.monto_real)])) as Record<string, number>;
   const egresos = mercaderia + suma(TIPOS, (t) => porTipo[t]);
   const saldo = ingresos - egresos;
+  const porMarca = sumarPorMarca(cobradas, indiceMarcas(productos).deVenta, (v) => v.total_cobrado);
   const otrosMedios = cobradas.filter((v) => !MEDIOS.includes(v.medio_pago));
 
   return (
@@ -98,6 +101,11 @@ function FlujoCaja({ ventas, gastos, lotes }: { ventas: VentaDetalle[]; gastos: 
           <Filas filas={[...MEDIOS.map((m) => [m, suma(cobradas.filter((v) => v.medio_pago === m), (v) => v.total_cobrado)] as [string, number]),
             ...(otrosMedios.length ? [["Otros", suma(otrosMedios, (v) => v.total_cobrado)] as [string, number]] : [])]} total={ingresos} />
         </Tarjeta>
+        {marcasDe(productos).length > 1 && (
+          <Tarjeta titulo="Ingresos cobrados por marca">
+            <Filas filas={porMarca.map((m) => [m.marca, m.total] as [string, number])} total={ingresos} />
+          </Tarjeta>
+        )}
       </div>
     </div>
   );
@@ -117,14 +125,19 @@ function Filas({ filas, total }: { filas: [string, number][]; total: number }) {
 }
 
 function Rentabilidad({ ventas, lotes, productos, admin }: { ventas: VentaDetalle[]; lotes: LiquidacionLote[]; productos: ProductoMarca[]; admin: boolean }) {
-  const porMarca = rentabilidadPorMarca(ventas, productos);
-  const canales = [...new Set(ventas.map((v) => v.canal))].map((c) => {
-    const vs = ventas.filter((v) => v.canal === c);
+  const { marcas, marca, setMarca, pasa } = useFiltroMarca(productos);
+  const { deVenta } = indiceMarcas(productos);
+  const visibles = ventas.filter((v) => pasa(deVenta(v)));
+  // La tabla por marca siempre compara todas
+  const porMarca = { marcas: rentabilidadPorMarca(ventas, productos).marcas, productos: rentabilidadPorMarca(visibles, productos).productos };
+  const canales = [...new Set(visibles.map((v) => v.canal))].map((c) => {
+    const vs = visibles.filter((v) => v.canal === c);
     return { c, n: vs.length, ingresos: suma(vs, (v) => v.total_cobrado), costo: suma(vs, (v) => v.costo_aplicado), utilidad: suma(vs, (v) => v.ganancia) };
   }).sort((a, b) => b.ingresos - a.ingresos);
 
   return (
     <div className="space-y-6">
+      {admin && <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="" />}
       {admin && (
         <Tarjeta titulo="Por canal de venta" sinPadding>
           {canales.length === 0 ? <Vacio>Aún no hay ventas.</Vacio> : (
@@ -140,7 +153,7 @@ function Rentabilidad({ ventas, lotes, productos, admin }: { ventas: VentaDetall
       )}
       {admin && (
         <div className="grid gap-6 xl:grid-cols-2">
-          <TablaRentabilidad titulo="Por marca" filas={porMarca.marcas} />
+          <TablaRentabilidad titulo="Por marca" filas={porMarca.marcas} resaltada={marca} />
           <TablaRentabilidad titulo="Por sabor o producto" filas={porMarca.productos} conMarca />
         </div>
       )}
@@ -160,14 +173,14 @@ function Rentabilidad({ ventas, lotes, productos, admin }: { ventas: VentaDetall
 }
 
 // Ordenada por utilidad: lo de arriba es lo que más conviene volver a comprar.
-function TablaRentabilidad({ titulo, filas, conMarca }: { titulo: string; filas: FilaRentabilidad[]; conMarca?: boolean }) {
+function TablaRentabilidad({ titulo, filas, conMarca, resaltada }: { titulo: string; filas: FilaRentabilidad[]; conMarca?: boolean; resaltada?: string }) {
   return (
     <Tarjeta titulo={titulo} sinPadding>
       {filas.length === 0 ? <Vacio>Aún no hay ventas.</Vacio> : (
         <div className="overflow-x-auto"><table className="tabla">
           <thead><tr><th>{conMarca ? "Producto" : "Marca"}</th><th className="num">Latas</th><th className="num">Ingresos</th><th className="num">Costo</th><th className="num">Utilidad</th><th className="num">Margen</th></tr></thead>
           <tbody>{filas.map((r) => (
-            <tr key={r.clave}>
+            <tr key={r.clave} className={resaltada && claveMarca(r.nombre) === resaltada ? "bg-amber-50" : ""}>
               <td className="font-semibold">{r.nombre}{conMarca && <span className="block text-xs font-normal text-slate-500">{r.marca}</span>}</td>
               <td className="num">{r.latas}</td><td className="num">{soles(r.ingresos)}</td><td className="num">{soles(r.costo)}</td>
               <td className="num font-semibold">{soles(r.utilidad)}</td><td className="num">{r.margen == null ? "—" : pct(r.margen)}</td>
@@ -179,7 +192,7 @@ function TablaRentabilidad({ titulo, filas, conMarca }: { titulo: string; filas:
   );
 }
 
-function Liquidacion({ lotes, config }: { lotes: LiquidacionLote[]; config: Configuracion }) {
+function Liquidacion({ lotes, config, variasMarcas }: { lotes: LiquidacionLote[]; config: Configuracion; variasMarcas: boolean }) {
   const avisar = useAvisos();
   const invertido = suma(lotes, (l) => l.inversion_integral_pen);
   const recuperado = Math.min(suma(lotes, (l) => l.cobrado), invertido);
@@ -189,7 +202,7 @@ function Liquidacion({ lotes, config }: { lotes: LiquidacionLote[]; config: Conf
   const pi = config.porcentaje_inversor, pg = config.porcentaje_gestor;
 
   const texto = [
-    "*Liquidación POPPING JACKY · FYP CORP (@fypstorepe)*",
+    variasMarcas ? "*Liquidación FYP CORP (@fypstorepe)*" : "*Liquidación POPPING JACKY · FYP CORP (@fypstorepe)*",
     `Lotes: ${lotes.map((l) => l.codigo_lote).join(", ") || "—"}`,
     "",
     `Capital invertido: ${soles(invertido)}`,
