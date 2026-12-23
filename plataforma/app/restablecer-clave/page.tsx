@@ -3,6 +3,7 @@ import { CampoClave } from "@/components/CampoClave";
 import { useEffect, useState } from "react";
 import { KeyRound } from "lucide-react";
 import { supabaseNavegador } from "@/lib/supabase/client";
+import { mensajeErrorClave, problemaClave } from "@/lib/recuperarClave";
 
 // Página a la que lleva el correo de "restablecer contraseña".
 export default function RestablecerClave() {
@@ -39,12 +40,12 @@ export default function RestablecerClave() {
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (clave.length < 8) return setError("Usa al menos 8 caracteres.");
-    if (clave !== clave2) return setError("Las contraseñas no coinciden.");
+    const problema = problemaClave(clave, clave2);
+    if (problema) return setError(problema);
     setGuardando(true);
     const { error } = await supabaseNavegador().auth.updateUser({ password: clave });
     setGuardando(false);
-    if (error) return setError(error.message);
+    if (error) return setError(mensajeErrorClave(error));
     setEstado("hecho");
   }
 
@@ -60,9 +61,10 @@ export default function RestablecerClave() {
         </div>
         {estado === "cargando" && <p className="text-sm text-slate-500">Verificando enlace…</p>}
         {estado === "invalido" && (
-          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-            El enlace no es válido o ya venció. Pide al administrador que te envíe uno nuevo.
-          </p>
+          <>
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">El enlace no es válido o ya venció.</p>
+            <a href="/admin/login?recuperar=1" className="mt-6 flex w-full items-center justify-center rounded-lg bg-marino py-2.5 font-semibold text-white hover:bg-slate-700">Pedir un código nuevo</a>
+          </>
         )}
         {estado === "hecho" && (
           <>
