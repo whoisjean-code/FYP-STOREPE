@@ -75,6 +75,7 @@ export type RespuestaCatalogo = {
 
 // Las escalas de precio (unidad, pack, caja, volumen, distribuidor) son de POPPING JACKY.
 const MARCA_ESCALAS = "popping jacky";
+export const esMarcaEscalas = (marca: string) => normalizar(marca) === MARCA_ESCALAS;
 
 /** `stock`: id de producto → latas disponibles (null si no se pudo leer: se muestra todo como disponible).
  *  Al cliente solo se le dice si hay o no, nunca la cantidad. */
@@ -87,7 +88,7 @@ export function catalogoBot(productos: ProductoCatalogo[], stock: Map<string, nu
 
   const porMarca = new Map<string, RespuestaCatalogo["marcas"][number]>();
   for (const p of activos) {
-    const esPj = normalizar(p.marca) === MARCA_ESCALAS;
+    const esPj = esMarcaEscalas(p.marca);
     const m = porMarca.get(p.marca) ?? { marca: p.marca, productos: [],
       escalas: esPj ? escalasPj.map((e) => ({ nombre: e.nombre, precio_lata: Number(e.precio_lata), desde_latas: e.latas_por_venta, nota: e.nota })) : [] };
     m.productos.push({

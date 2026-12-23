@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  calcularCarrito, encolar, enviarCola, filasVenta, jornada, leerCola, opcionesEfectivo, preciosDeEscalas, quitarDeCola, type VentaRapida,
+  agruparPorMarca, calcularCarrito, encolar, enviarCola, filasVenta, jornada, leerCola, marcaDe, opcionesEfectivo, porPrecio, precioPropio,
+  preciosDeEscalas, quitarDeCola, type VentaRapida,
 } from "../lib/ventaRapida.ts";
 
 const memoria = () => {
@@ -14,10 +15,53 @@ const venta = (id: string, hace = 60_000): VentaRapida => ({
 });
 const PRECIOS = { unidad: 8, pack: 7.5 };
 
+const POSSMEI = { marca: "POPPING JACKY", fabricante: "POSSMEI (Taiwán)" };
+const PRODUCTOS = [
+  { id: "mango", ...POSSMEI }, { id: "fresa", ...POSSMEI },
+  { id: "galleta", marca: "Dulzura", fabricante: null, precio_sugerido_unidad: 5 },
+  { id: "vaso", marca: "VASOS", fabricante: "possmei", precio_sugerido_unidad: null },
+];
+const carrito = (c: Record<string, number>, precios: Parameters<typeof calcularCarrito>[2] = PRECIOS) => {
+  const { lineas, unidades, total } = calcularCarrito(c, PRODUCTOS, precios);
+  return { precios: lineas.map((l) => l.precio), unidades, total };
+};
+
 test("precio de pack desde 4 latas aunque sean de sabores distintos", () => {
-  assert.deepEqual(calcularCarrito({ a: 2, b: 1 }, PRECIOS), { latas: 3, precio: 8, total: 24 });
-  assert.deepEqual(calcularCarrito({ a: 2, b: 2 }, PRECIOS), { latas: 4, precio: 7.5, total: 30 });
-  assert.equal(calcularCarrito({}, PRECIOS).total, 0);
+  assert.deepEqual(carrito({ mango: 2, fresa: 1 }), { precios: [8, 8], unidades: 3, total: 24 });
+  assert.deepEqual(carrito({ mango: 2, fresa: 2 }), { precios: [7.5, 7.5], unidades: 4, total: 30 });
+  assert.equal(carrito({}).total, 0);
+});
+
+test("otra marca no activa ni recibe el precio de pack de Popping Jacky", () => {
+  assert.deepEqual(carrito({ mango: 3, galleta: 5 }), { precios: [8, 5], unidades: 8, total: 49 });
+  assert.deepEqual(carrito({ mango: 4, galleta: 1 }), { precios: [7.5, 5], unidades: 5, total: 35 });
+});
+
+test("precio propio: el del día gana al del catálogo y sin precio es null", () => {
+  assert.equal(precioPropio(PRODUCTOS[2], PRECIOS), 5);
+  assert.equal(precioPropio(PRODUCTOS[2], { ...PRECIOS, otros: { galleta: 4 } }), 4);
+  assert.equal(precioPropio(PRODUCTOS[3], PRECIOS), null);
+});
+
+test("un producto que ya no está activo no se cobra", () => {
+  assert.equal(carrito({ mango: 1, retirado: 3 }).total, 8);
+});
+
+test("Popping Jacky se clasifica en POSSMEI; sin fabricante vale la marca", () => {
+  assert.equal(marcaDe(PRODUCTOS[0]), "POSSMEI");
+  assert.equal(marcaDe(PRODUCTOS[2]), "Dulzura");
+  assert.deepEqual(agruparPorMarca(PRODUCTOS).map((g) => [g.marca, g.lineas.map((l) => [l.nombre, l.productos.length])]),
+    [["POSSMEI", [["Popping Jacky", 2], ["Vasos", 1]]], ["Dulzura", [["", 1]]]]);
+});
+
+test("desglose por precio", () => {
+  assert.deepEqual(porPrecio([{ cantidad: 2, precio: 7.5 }, { cantidad: 1, precio: 5 }, { cantidad: 2, precio: 7.5 }]), [{ precio: 7.5, cantidad: 4 }, { precio: 5, cantidad: 1 }]);
+});
+
+test("cada fila lleva el precio de su producto; las ventas guardadas antes usan el de la venta", () => {
+  const v = venta("v");
+  v.items[1] = { ...v.items[1], precio: 5 };
+  assert.deepEqual(filasVenta(v).map((f) => [f.precio_unitario, f.total_cobrado]), [[7.5, 22.5], [5, 5]]);
 });
 
 test("precios desde las escalas; sin escala de pack vale el de unidad", () => {
