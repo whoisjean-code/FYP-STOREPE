@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Check, KeyRound, Mail, Pencil, Plus, RefreshCw, Shuffle, Trash2, UserPlus } from "lucide-react";
 import clsx from "clsx";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Interruptor, KPI, Modal, Tarjeta, Vacio, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { COLOR_ROL } from "@/components/admin/BarraLateral";
 import { useDatos } from "@/lib/useDatos";
 import { fecha } from "@/lib/formato";
@@ -55,7 +56,7 @@ export default function Usuarios() {
   if (error || !datos) {
     return (
       <>
-        <Encabezado titulo="Usuarios & Permisos" />
+        <Encabezado titulo="Usuarios y permisos" />
         <p className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">No se pudo cargar la lista de usuarios: {error}</p>
       </>
     );
@@ -130,21 +131,21 @@ export default function Usuarios() {
 
   return (
     <>
-      <Encabezado titulo="Usuarios & Permisos"
+      <Encabezado titulo="Usuarios y permisos"
         descripcion="Correos con acceso al panel (Supabase Auth). Asigna un rol, suspende cuentas y elige qué lotes ve cada inversor y qué tiendas cada distribuidor."
         acciones={<>
           <Boton variante="secundario" onClick={recargar}><RefreshCw className="h-4 w-4" /> Actualizar</Boton>
           <Boton onClick={abrirNuevo}><Plus className="h-4 w-4" /> Registrar Nuevo Usuario</Boton>
         </>} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="kpis lg:grid-cols-3 xl:grid-cols-5">
         {ROLES.map((r) => <KPI key={r} etiqueta={NOMBRES_ROL[r]} valor={cuenta(r)} detalle={DESCRIPCION_ROL[r]} />)}
       </div>
 
       <Tarjeta className="mt-6" titulo={`Gestión de correos (${lista.length})`} sinPadding
-        accion={<input className="campo !w-56 !py-1.5" placeholder="Buscar nombre o correo…" value={filtro} onChange={(e) => setFiltro(e.target.value)} />}>
+        accion={<input className="campo sm:!w-56 sm:!py-1.5" placeholder="Buscar nombre o correo…" value={filtro} onChange={(e) => setFiltro(e.target.value)} />}>
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay usuarios con ese filtro.</Vacio></div> : (
-          <div className="overflow-x-auto">
+          <Tabla>
             <table className="tabla">
               <thead><tr><th>Nombre completo</th><th>Correo</th><th>Rol</th><th>Lotes / tiendas</th><th>Estado</th><th>Último acceso</th><th /></tr></thead>
               <tbody>
@@ -188,12 +189,12 @@ export default function Usuarios() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </Tarjeta>
 
-      <Tarjeta className="mt-6" titulo="Matriz de permisos por rol" sinPadding>
-        <div className="overflow-x-auto">
+      <Tarjeta className="mt-6" titulo="Permisos por rol" sinPadding>
+        <Tabla>
           <table className="tabla">
             <thead><tr><th>Módulo</th>{ROLES.map((r) => <th key={r}>{NOMBRES_ROL[r]}</th>)}</tr></thead>
             <tbody>
@@ -205,7 +206,7 @@ export default function Usuarios() {
               ))}
             </tbody>
           </table>
-        </div>
+        </Tabla>
       </Tarjeta>
 
       <Modal abierto={modal !== null} onCerrar={() => setModal(null)} ancho="max-w-3xl"

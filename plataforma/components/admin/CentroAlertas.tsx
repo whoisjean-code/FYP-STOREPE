@@ -56,6 +56,7 @@ export function CentroAlertas() {
   }
 
   const puedeAnalizar = can("resumen", "costos") && ia?.configurada;
+  const [verTodas, setVerTodas] = useState(false);
   const urgentes = alertas?.filter((a) => a.nivel === "alta").length ?? 0;
 
   return (
@@ -87,11 +88,11 @@ export function CentroAlertas() {
         <p className="flex items-center gap-2 text-sm text-emerald-700"><CheckCircle2 className="h-5 w-5" /> Sin pendientes: stock, cobranzas, pedidos y chats al día</p>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
-          {alertas.map((a) => {
+          {alertas.map((a, i) => {
             const e = ESTILO[a.nivel];
             const Icono = e.icono;
             return (
-              <li key={a.id} className={clsx("flex gap-3 rounded-2xl border p-3.5", e.caja)}>
+              <li key={a.id} className={clsx("gap-3 rounded-2xl border p-3.5", i >= 3 && !verTodas ? "hidden md:flex" : "flex", e.caja)}>
                 <span className={clsx("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", e.chip)}><Icono className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold leading-snug text-slate-900">{a.titulo}</p>
@@ -103,6 +104,9 @@ export function CentroAlertas() {
             );
           })}
         </ul>
+      )}
+      {alertas && alertas.length > 3 && !verTodas && (
+        <button type="button" onClick={() => setVerTodas(true)} className="mt-3 min-h-11 w-full rounded-xl bg-slate-100 text-sm font-semibold text-slate-700 md:hidden">Ver los {alertas.length} avisos</button>
       )}
     </Tarjeta>
   );

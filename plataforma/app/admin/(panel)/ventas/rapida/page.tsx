@@ -183,7 +183,7 @@ export default function VentaRapidaPagina() {
       id: crypto.randomUUID(), hora: new Date().toISOString(), fecha: hoyPeru(), items, total, medio,
       evento: evento.trim(), vendedor: perfil?.nombre_completo ?? "",
     };
-    try { encolar(usuario, v); } catch { return avisar("error", "Este navegador no deja guardar la venta. Regístrala en Ventas & Caja."); }
+    try { encolar(usuario, v); } catch { return avisar("error", "Este navegador no deja guardar la venta. Regístrala en Ventas y caja."); }
     setUltima({ id: v.id, texto: vuelto > 0 ? soles(total) : `${soles(total)} por ${medio}`, vuelto });
     vaciar();
     navigator.vibrate?.(40);

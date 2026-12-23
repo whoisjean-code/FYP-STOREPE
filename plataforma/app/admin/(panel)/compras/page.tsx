@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { AlertTriangle, Download, Eye, Pencil, Plus, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { Boton, Cargando, Confirmar, Encabezado, Insignia, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { ModalLote } from "@/components/admin/ModalLote";
 import { ModalGasto } from "@/components/admin/ModalGasto";
 import { cargarConfig, cargarProductos, sb } from "@/lib/consultas";
@@ -92,14 +93,14 @@ export default function Compras() {
 
   return (
     <>
-      <Encabezado titulo="Compras & Costos" descripcion="Facturas de importación, prorrateo de flete y costo puesto en Huancayo, con los 3 niveles de costo."
+      <Encabezado titulo="Compras y costos" descripcion="Facturas de importación, prorrateo de flete y costo puesto en Huancayo, con los 3 niveles de costo."
         acciones={<>
           <Boton variante="secundario" onClick={exportar}><Download className="h-4 w-4" /> Exportar</Boton>
           <Boton variante="secundario" onClick={() => setModalGasto({ abierto: true, gasto: null })}><Plus className="h-4 w-4" /> Gasto</Boton>
           <Boton onClick={() => setModalLote({ abierto: true, lote: null })}><Plus className="h-4 w-4" /> Registrar compra</Boton>
         </>} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="kpis xl:grid-cols-4">
         <KPI etiqueta="Nivel A · Costo físico" valor={soles(totalA)} detalle="Mercadería + flete terrestre + otros físicos" />
         <KPI etiqueta="Nivel B · Operativo recurrente" valor={soles(nivel("RECURRENTE", "monto_real"))} detalle={`Presupuestado ${soles(nivel("RECURRENTE", "monto_presupuestado"))}`} />
         <KPI etiqueta="Nivel C · Inversión única" valor={soles(nivel("UNICO", "monto_real"))} detalle={`Presupuestado ${soles(nivel("UNICO", "monto_presupuestado"))}`} />
@@ -109,11 +110,11 @@ export default function Compras() {
       <FiltroMarca marcas={marcas} valor={marca} onChange={(m) => { setMarca(m); setSel(null); }} className="mt-6" />
       <Tarjeta className={varias ? "mt-4" : "mt-6"} titulo="Lotes de compra" sinPadding>
         {lotes.length === 0 ? <div className="p-5"><Vacio>{marca ? "Aún no registras compras de esta marca." : "Aún no registras compras."}</Vacio></div> : (
-          <div className="overflow-x-auto">
+          <Tabla id="lotes">
             <table className="tabla">
-              <thead><tr><th>Lote</th><th>Fecha</th><th>Proveedor / factura</th><th className="num">Cajas</th><th className="num">Total US$</th><th className="num">T.C.</th>
-                <th className="num">Mercadería S/</th><th className="num">Flete</th><th className="num">Nivel A</th><th className="num">S/ por lata</th>
-                <th className="num">Nivel B</th><th className="num">Nivel C</th><th className="num">Integral</th><th className="num">S/ lata integral</th><th /></tr></thead>
+              <thead><tr><th>Lote</th><th>Fecha</th><th>Proveedor / factura</th><th className="num">Cajas</th><th data-detalle className="num">Total US$</th><th data-detalle className="num">T.C.</th>
+                <th data-detalle className="num">Mercadería S/</th><th data-detalle className="num">Flete</th><th className="num">Nivel A</th><th className="num">S/ por lata</th>
+                <th data-detalle className="num">Nivel B</th><th data-detalle className="num">Nivel C</th><th className="num">Integral</th><th data-detalle className="num">S/ lata integral</th><th /></tr></thead>
               <tbody>
                 {lotes.map((l) => (
                   <tr key={l.id} className={l.id === loteSel?.id ? "bg-sky-50/60" : ""}>
@@ -140,16 +141,16 @@ export default function Compras() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </Tarjeta>
 
       {loteSel && (
         <Tarjeta className="mt-6" titulo={`Costo físico puesto en Huancayo · ${loteSel.codigo_lote}`} sinPadding>
-          <div className="overflow-x-auto">
+          <Tabla id="costos-lote">
             <table className="tabla">
-              <thead><tr><th>SKU / producto</th><th className="num">Cajas</th><th className="num">Latas</th><th className="num">US$ caja (c/IGV)</th><th className="num">US$ base</th>
-                <th className="num">Total US$</th><th className="num">Mercadería S/</th><th className="num">Flete prorrateado</th><th className="num">Costo físico</th>
+              <thead><tr><th>SKU / producto</th><th className="num">Cajas</th><th className="num">Latas</th><th className="num">US$ caja (c/IGV)</th><th data-detalle className="num">US$ base</th>
+                <th data-detalle className="num">Total US$</th><th data-detalle className="num">Mercadería S/</th><th data-detalle className="num">Flete prorrateado</th><th className="num">Costo físico</th>
                 <th className="num">Por caja</th><th className="num">Por lata</th></tr></thead>
               <tbody>
                 {detalle.map((c) => (
@@ -164,21 +165,21 @@ export default function Compras() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Tabla>
         </Tarjeta>
       )}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Tarjeta titulo="Gastos operativos" sinPadding accion={
-          <select className="campo !w-auto !py-1.5" value={filtroNivel} onChange={(e) => setFiltroNivel(e.target.value)}>
+          <select className="campo sm:!w-auto sm:!py-1.5" value={filtroNivel} onChange={(e) => setFiltroNivel(e.target.value)}>
             <option value="">Todos los niveles</option>
             {Object.entries(TIPOS_COSTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>}>
           <FiltroMarca marcas={marcaGasto.marcas} valor={marcaGasto.marca} onChange={marcaGasto.setMarca} className="px-5 py-3" />
           {gastosFiltrados.length === 0 ? <div className="p-5"><Vacio>Sin gastos.</Vacio></div> : (
-            <div className="max-h-[480px] overflow-auto">
+            <Tabla className="max-h-[480px] overflow-auto">
               <table className="tabla">
-                <thead><tr><th>Fecha</th><th>Concepto</th><th>Nivel</th><th>Lote</th><th className="num">Presupuesto</th><th className="num">Real</th><th /></tr></thead>
+                <thead><tr><th>Fecha</th><th data-titulo>Concepto</th><th>Nivel</th><th>Lote</th><th className="num">Presupuesto</th><th className="num">Real</th><th /></tr></thead>
                 <tbody>
                   {gastosFiltrados.map((g) => (
                     <tr key={g.id}>
@@ -196,15 +197,15 @@ export default function Compras() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Tabla>
           )}
         </Tarjeta>
 
-        <Tarjeta titulo="Auditoría histórica entre lotes" sinPadding>
+        <Tarjeta titulo="Comparación entre lotes" sinPadding>
           {lotes.length < 2 ? (
             <div className="p-5"><Vacio>Con 2 o más lotes verás aquí la variación del precio por caja en US$ y del flete, con alertas si cambian más de {UMBRAL_ALERTA}%.</Vacio></div>
           ) : (
-            <div className="overflow-x-auto">
+            <Tabla>
               <table className="tabla">
                 <thead><tr><th>Lote</th><th className="num">US$/caja</th><th className="num">Var.</th><th className="num">Flete/caja</th><th className="num">Var.</th></tr></thead>
                 <tbody>
@@ -217,7 +218,7 @@ export default function Compras() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Tabla>
           )}
         </Tarjeta>
       </div>

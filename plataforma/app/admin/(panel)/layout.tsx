@@ -7,6 +7,8 @@ import { ProveedorAvisos } from "@/components/admin/ui";
 import { InstalarApp } from "@/components/admin/InstalarApp";
 import { BotonSalir } from "@/components/admin/BotonSalir";
 import { PermissionsProvider } from "@/components/admin/Permisos";
+import { BarraInferior } from "@/components/admin/BarraInferior";
+import { Subtemas } from "@/components/admin/Subtemas";
 import { BarraSuperior } from "@/components/admin/BarraSuperior";
 import { BuscadorComandos } from "@/components/admin/BuscadorComandos";
 import { EnvioVentasRapidas } from "@/components/admin/EnvioVentasRapidas";
@@ -28,7 +30,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <h1 className="font-display text-xl font-extrabold">Sin permisos asignados</h1>
           <p className="mt-3 text-sm text-slate-600">
             El usuario <b>{user.email}</b> inició sesión, pero todavía no tiene un rol. Pide a un administrador que lo
-            registre en <b>Usuarios &amp; Permisos</b>.
+            registre en <b>Usuarios y permisos</b>.
           </p>
           <div className="mt-6"><BotonSalir /></div>
         </div>
@@ -44,9 +46,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <div className="min-w-0 flex-1">
             <InstalarApp />
             <BarraSuperior />
-            <main className="px-4 py-6 md:px-8 md:py-8">{children}</main>
+            <Suspense fallback={null}><Subtemas /></Suspense>
+            <main className="px-4 pb-28 pt-5 md:px-8 lg:py-7">{children}</main>
           </div>
         </div>
+        <Suspense fallback={null}><BarraInferior /></Suspense>
         <BuscadorComandos />
         <EnvioVentasRapidas />
         <AsistenteIA />

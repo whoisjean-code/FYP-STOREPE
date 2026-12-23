@@ -150,7 +150,7 @@ export default function PuntosVentaAdmin() {
 
   return (
     <>
-      <Encabezado titulo="Puntos de Venta Web" descripcion={`Conectado a la sección "¿Dónde encontrarnos?" de la web. Desde el CRM puedes publicar un cliente con un clic.`}
+      <Encabezado titulo="Puntos de venta" descripcion={`Conectado a la sección "¿Dónde encontrarnos?" de la web. Desde el CRM puedes publicar un cliente con un clic.`}
         acciones={<>
           <BotonPdf nombre="Puntos_de_venta" generar={() => reportePuntosVenta(vistos.map((p) => ({
             nombre: p.nombre_publico, departamento: p.departamento, provincia: p.provincia, distrito: p.distrito, direccion: p.direccion, horario: p.horario, activo: p.activo })))} />
@@ -161,7 +161,7 @@ export default function PuntosVentaAdmin() {
 
       <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
       <Tarjeta titulo={`${lista.filter((p) => p.activo).length} visibles de ${lista.length}`} accion={
-        <select className="campo !w-auto !py-1.5" value={filtroZona} onChange={(e) => setFiltroZona(e.target.value)}>
+        <select className="campo sm:!w-auto sm:!py-1.5" value={filtroZona} onChange={(e) => setFiltroZona(e.target.value)}>
           <option value="">Todos los departamentos</option>{departamentosUsados.map((z) => <option key={z}>{z}</option>)}
         </select>}>
         {vistos.length === 0 ? <Vacio>No hay puntos de venta{marca ? " con esta marca" : ""}{filtroZona ? " en este departamento" : ""}.</Vacio> : (

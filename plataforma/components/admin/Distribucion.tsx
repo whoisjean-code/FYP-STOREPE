@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Copy, Download, ExternalLink, FileText, Megaphone, Pencil, Plus, Send, Trash2, Upload, X } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, KPI, Modal, Tarjeta, Vacio, useAvisos, mensajeError } from "./ui";
+import { Tabla } from "./Tabla";
 import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, soles } from "@/lib/formato";
@@ -231,7 +232,7 @@ export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist
       ) : undefined}>
       <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
       {visibles.length === 0 ? <div className="p-5"><Vacio>{pedidos.length === 0 ? "Aún no has enviado pedidos. Usa “Nuevo pedido”." : "No tienes pedidos activos. Usa “Nuevo pedido”."}</Vacio></div> : (
-        <div className="overflow-x-auto">
+        <Tabla>
           <table className="tabla">
             <thead><tr><th>N.º</th><th>Fecha</th><th>Tienda</th><th>Detalle</th><th className="num">Total</th><th>Estado</th><th>Envío</th><th /></tr></thead>
             <tbody>{visibles.map((p) => (
@@ -251,7 +252,7 @@ export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist
               </tr>
             ))}</tbody>
           </table>
-        </div>
+        </Tabla>
       )}
       <Confirmar abierto={!!cancelar} titulo="Cancelar pedido" textoConfirmar="Cancelar pedido" cargando={ocupado}
         mensaje={`¿Cancelar el pedido D-${String(cancelar?.numero ?? 0).padStart(5, "0")}? Solo se puede mientras no esté en preparación.`}
@@ -435,7 +436,7 @@ export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPa
         <div className="min-w-0 space-y-6">
           <Tarjeta titulo="Margen por producto (precio sugerido)" sinPadding>
             <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
-            <div className="overflow-x-auto">
+            <Tabla>
               <table className="tabla">
                 <thead><tr><th>Producto</th><th className="num">Tu costo c/u</th><th className="num">Sugerido c/u</th><th className="num">Ganas por caja</th></tr></thead>
                 <tbody>{catalogo.filter((c) => pasa(marcaDe(c))).map((c) => {
@@ -451,11 +452,11 @@ export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPa
                   );
                 })}</tbody>
               </table>
-            </div>
+            </Tabla>
           </Tarjeta>
           {catalogo.some((c) => c.incluido_en_pack4) && escalasPj.length > 1 && (
             <Tarjeta titulo="¿Cuánto te conviene pedir? (Popping Jacky)" sinPadding>
-              <div className="overflow-x-auto"><table className="tabla">
+              <Tabla><table className="tabla">
                 <thead><tr><th>Compra</th><th className="num">Precio por caja</th><th className="num">Ahorro por caja</th></tr></thead>
                 <tbody>{escalasPj.map((e) => (
                   <tr key={e.id} className={e.id === "pack" ? "bg-emerald-50" : ""}>
@@ -464,7 +465,7 @@ export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPa
                     <td className="num">{e.precioCaja < escalasPj[0].precioCaja ? soles(escalasPj[0].precioCaja - e.precioCaja) : "—"}</td>
                   </tr>
                 ))}</tbody>
-              </table></div>
+              </table></Tabla>
             </Tarjeta>
           )}
         </div>
@@ -474,7 +475,7 @@ export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPa
 }
 
 /** Hilo de mensajes entre un distribuidor y el administrador. */
-export function HiloMensajes({ distribuidorId, esAdmin, alta = "h-[60vh]" }: { distribuidorId: string; esAdmin: boolean; alta?: string }) {
+export function HiloMensajes({ distribuidorId, esAdmin, alta = "h-[48vh] lg:h-[60vh]" }: { distribuidorId: string; esAdmin: boolean; alta?: string }) {
   const avisar = useAvisos();
   const [mensajes, setMensajes] = useState<Mensaje[] | null>(null);
   const [texto, setTexto] = useState("");
@@ -550,7 +551,7 @@ export function DocumentosDistribuidor({ pedidos, tiendas }: { pedidos: PedidoDi
       <Encabezado titulo="Documentos" descripcion="Resumen de cada pedido en PDF y tus boletas o facturas cuando el administrador las suba." />
       <Tarjeta sinPadding>
         {validos.length === 0 ? <div className="p-5"><Vacio>Aún no hay documentos. Aparecerán cuando hagas tu primer pedido.</Vacio></div> : (
-          <div className="overflow-x-auto">
+          <Tabla>
             <table className="tabla">
               <thead><tr><th>Pedido</th><th>Fecha</th><th>Comprobante</th><th className="num">Total</th><th>Archivos</th></tr></thead>
               <tbody>{validos.map((p) => (
@@ -566,7 +567,7 @@ export function DocumentosDistribuidor({ pedidos, tiendas }: { pedidos: PedidoDi
                 </tr>
               ))}</tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </Tarjeta>
     </>
@@ -646,19 +647,19 @@ export function AdminPedidosDist() {
   return (
     <>
       <Encabezado titulo="Pedidos de distribuidores" descripcion="Cambia el estado, agrega el envío, sube la boleta o factura y regístralo como venta." />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="kpis sm:grid-cols-3">
         <KPI etiqueta="Nuevos (por atender)" valor={pendientes} tono={pendientes ? "alerta" : "normal"} />
         <KPI etiqueta="En preparación / enviados" valor={enCurso} />
         <KPI etiqueta="Sin registrar como venta" valor={sinVenta} tono={sinVenta ? "alerta" : "exito"} />
       </div>
       <Tarjeta className="mt-6" titulo={`Pedidos (${lista.length})`} sinPadding
-        accion={<select className="campo !w-40 !py-1.5" value={filtro} onChange={(e) => setFiltro(e.target.value as typeof filtro)}>
+        accion={<select className="campo sm:!w-40 sm:!py-1.5" value={filtro} onChange={(e) => setFiltro(e.target.value as typeof filtro)}>
           <option value="activos">En curso</option><option value="todos">Todos</option></select>}>
         <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay pedidos {filtro === "activos" ? "en curso" : ""}.</Vacio></div> : (
-          <div className="overflow-x-auto">
+          <Tabla>
             <table className="tabla">
-              <thead><tr><th>N.º</th><th>Fecha</th><th>Distribuidor</th><th>Tienda</th><th>Detalle</th><th className="num">Total</th><th>Comprobante</th><th>Estado</th><th>Venta</th><th /></tr></thead>
+              <thead><tr><th>N.º</th><th>Fecha</th><th data-titulo>Distribuidor</th><th>Tienda</th><th>Detalle</th><th className="num">Total</th><th>Comprobante</th><th>Estado</th><th>Venta</th><th /></tr></thead>
               <tbody>{lista.map((p) => (
                 <tr key={p.id}>
                   <td className="font-mono text-xs">D-{String(p.numero).padStart(5, "0")}</td>
@@ -674,7 +675,7 @@ export function AdminPedidosDist() {
                 </tr>
               ))}</tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </Tarjeta>
       {edit && <ModalPedidoAdmin p={edit} nSabores={datos.nSabores} onCerrar={() => setEdit(null)} onGuardado={() => { setEdit(null); recargar(); avisar("ok", "Pedido actualizado"); }} />}
@@ -972,7 +973,7 @@ export function AdminMaterialDist() {
   if (error || !datos) return <p className="text-rose-600">No se pudo cargar el material: {error}. ¿Ya se aplicó la migración 10?</p>;
   return (
     <>
-      <Encabezado titulo="Material para distribuidores" descripcion="Lo que subas aquí lo ven y descargan los distribuidores para compartir con sus tiendas."
+      <Encabezado titulo="Material de venta" descripcion="Lo que subas aquí lo ven y descargan los distribuidores para compartir con sus tiendas."
         acciones={<Boton onClick={() => { setF({ ...f, marca: marca.inicial }); setAbierto(true); }}><Plus className="h-4 w-4" /> Agregar material</Boton>} />
       <AvisoAprobacion filas={datos} tabla="dist_material" onCambio={recargar} />
       <FiltroMarca marcas={marca.marcas} valor={marca.marca} onChange={marca.setMarca} />

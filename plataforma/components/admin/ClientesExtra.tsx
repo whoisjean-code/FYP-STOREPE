@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { Campo, Cargando, Encabezado, KPI, Tarjeta, Vacio } from "./ui";
+import { Tabla } from "./Tabla";
 import { FiltroMarca, useFiltroMarca } from "./Marcas";
 import { esMarcaEscalas } from "@/lib/asistente";
 import { agruparPorMarca, indiceMarcas, productosDe, type ProductoConMarca } from "@/lib/marcas";
@@ -55,23 +56,23 @@ export function ClientesDirectos() {
 
   return (
     <>
-      <Encabezado titulo="Clientes Directos (B2C)" descripcion="Compradores que no son tiendas del CRM, agrupados por el nombre registrado en cada venta." />
+      <Encabezado titulo="Clientes directos" descripcion="Compradores que no son tiendas del CRM, agrupados por el nombre registrado en cada venta." />
       <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="kpis sm:grid-cols-3">
         <KPI etiqueta="Clientes directos" valor={numero(clientes.length)} />
         <KPI etiqueta="Latas vendidas" valor={numero(clientes.reduce((a, c) => a + c.latas, 0))} />
         <KPI etiqueta="Gasto acumulado" valor={soles(clientes.reduce((a, c) => a + c.gasto, 0))} tono="exito" />
       </div>
       <Tarjeta className="mt-6" titulo={`Clientes (${lista.length})`} sinPadding
-        accion={<input className="campo !w-56 !py-1.5" placeholder="Buscar cliente…" value={texto} onChange={(e) => setTexto(e.target.value)} />}>
+        accion={<input className="campo sm:!w-56 sm:!py-1.5" placeholder="Buscar cliente…" value={texto} onChange={(e) => setTexto(e.target.value)} />}>
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay clientes directos con ese filtro.</Vacio></div> : (
-          <div className="overflow-x-auto"><table className="tabla">
+          <Tabla><table className="tabla">
             <thead><tr><th>Cliente</th><th className="num">Compras</th><th className="num">Latas</th><th className="num">Gasto acumulado</th><th>Producto favorito</th>{varias && <th>Marcas</th>}<th>Última compra</th></tr></thead>
             <tbody>{lista.map((c) => (
               <tr key={c.nombre}><td className="font-semibold">{c.nombre}</td><td className="num">{c.compras}</td><td className="num">{numero(c.latas)}</td>
                 <td className="num font-semibold">{soles(c.gasto)}</td><td>{c.favorito}</td>{varias && <td className="text-xs">{c.marcas}</td>}<td>{fecha(c.ultima)}</td></tr>
             ))}</tbody>
-          </table></div>
+          </table></Tabla>
         )}
       </Tarjeta>
     </>
@@ -138,7 +139,7 @@ export function CotizadorB2B() {
 
   return (
     <>
-      <Encabezado titulo="Cotizador Rápido B2B" descripcion="Arma una cotización para una tienda del CRM y envíala por WhatsApp." />
+      <Encabezado titulo="Cotizador" descripcion="Arma una cotización para una tienda del CRM y envíala por WhatsApp." />
       <div className="grid gap-6 lg:grid-cols-2">
         <Tarjeta titulo="Datos de la cotización">
           <div className="space-y-4">

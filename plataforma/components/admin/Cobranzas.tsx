@@ -4,6 +4,7 @@
 import { useMemo, useState } from "react";
 import { BellRing, Check, MessageCircle } from "lucide-react";
 import { Boton, Cargando, Confirmar, Encabezado, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "./ui";
+import { Tabla } from "./Tabla";
 import { usePermissions } from "./Permisos";
 import { FiltroMarca, useFiltroMarca } from "./Marcas";
 import { SIN_MARCA, indiceMarcas, sumarPorMarca, type ProductoConMarca } from "@/lib/marcas";
@@ -109,18 +110,18 @@ export function Cobranzas() {
     <>
       <Encabezado titulo="Cobranzas" descripcion="Ventas pendientes de pago por cliente. Envía un recordatorio por WhatsApp con un clic."
         acciones={<BotonPdf nombre="Cobranzas" generar={() => reporteCobranzas(visibles)} />} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="kpis sm:grid-cols-3">
         <KPI etiqueta="Por cobrar" valor={soles(total)} tono={total > 0 ? "alerta" : "exito"} detalle={`${numero(datos.pendientes.length)} venta(s) pendientes`} />
         <KPI etiqueta="Clientes con saldo" valor={grupos.length} />
         <KPI etiqueta="Con más de 7 días" valor={vencidos.length} tono={vencidos.length ? "peligro" : "exito"}
           detalle={vencidos.length ? soles(vencidos.reduce((a, g) => a + g.total, 0)) : "Todo al día"} />
       </div>
       <Tarjeta className="mt-6" titulo={`Clientes con saldo (${visibles.length})`} sinPadding
-        accion={<select className="campo !w-44 !py-1.5" value={orden} onChange={(e) => setOrden(e.target.value as typeof orden)}>
+        accion={<select className="campo sm:!w-44 sm:!py-1.5" value={orden} onChange={(e) => setOrden(e.target.value as typeof orden)}>
           <option value="dias">Más antiguos primero</option><option value="monto">Mayor monto primero</option></select>}>
         <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} detalles={montos} className="px-5 py-3" />
         {visibles.length === 0 ? <div className="p-5"><Vacio>{marca ? "No hay cobranzas pendientes de esta marca." : "No hay cobranzas pendientes. 🎉"}</Vacio></div> : (
-          <div className="overflow-x-auto">
+          <Tabla>
             <table className="tabla">
               <thead><tr><th>Cliente</th><th className="num">Ventas</th><th className="num">Saldo</th><th className="num">Días</th><th>Último recordatorio</th><th /></tr></thead>
               <tbody>{visibles.map((g) => (
@@ -142,11 +143,11 @@ export function Cobranzas() {
                 </tr>
               ))}</tbody>
             </table>
-          </div>
+          </Tabla>
         )}
       </Tarjeta>
       <p className="mt-3 flex items-center gap-2 text-xs text-slate-500"><BellRing className="h-3.5 w-3.5" />
-        Si el cliente ya tiene chat abierto en Chats WhatsApp, el recordatorio se envía por ahí; si no, se abre WhatsApp con el mensaje listo.</p>
+        Si el cliente ya tiene chat abierto en Chats de WhatsApp, el recordatorio se envía por ahí; si no, se abre WhatsApp con el mensaje listo.</p>
       <Confirmar abierto={!!pagar} titulo="Marcar como pagado" textoConfirmar="Marcar pagado"
         mensaje={`¿Marcar como pagadas las ${pagar?.ventas.length ?? 0} venta(s) de ${pagar?.cliente} por ${soles(pagar?.total ?? 0)}?`}
         onCancelar={() => setPagar(null)} onConfirmar={marcarPagado} />

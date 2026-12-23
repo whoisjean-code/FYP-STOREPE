@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Boxes, Coins, Download, Package, PiggyBank, TrendingUp, Wallet } from "lucide-react";
-import { Boton, Campo, Cargando, Encabezado, KPI, Tarjeta, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Boton, Cargando, Encabezado, KPI, Seccion, Tarjeta, mensajeError, useAvisos } from "@/components/admin/ui";
+import { Tabla } from "@/components/admin/Tabla";
 import { GraficoEscalas, GraficoMensual, GraficoRecuperacion } from "@/components/admin/graficos";
 import { cargarConfig, cargarEscalas, cargarStock, costoPromedioStock, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
@@ -96,20 +97,14 @@ function ResumenCompleto() {
   const minPack = packProductos.length ? Math.min(...packProductos.map((s) => s.stock_actual)) : 0;
   const pctRec = Math.min(100, Number(dash.pct_recuperado ?? 0));
 
-  async function guardarParametros() {
+  // El resto de parámetros se edita en Configuración → Empresa
+  async function guardarPrecio() {
     if (!param) return;
     setGuardando(true);
-    const { error } = await sb().from("configuracion_sistema").update({
-      tipo_cambio_actual: param.tipo_cambio_actual,
-      unidades_por_caja: param.unidades_por_caja,
-      porcentaje_inversor: param.porcentaje_inversor,
-      porcentaje_gestor: +(100 - param.porcentaje_inversor).toFixed(2),
-      precio_simulado: param.precio_simulado,
-      whatsapp_oficial: param.whatsapp_oficial.replace(/\D/g, ""),
-    }).eq("id", 1);
+    const { error } = await sb().from("configuracion_sistema").update({ precio_simulado: param.precio_simulado }).eq("id", 1);
     setGuardando(false);
     if (error) return avisar("error", mensajeError(error));
-    avisar("ok", "Parámetros guardados");
+    avisar("ok", "Precio guardado");
     recargar();
   }
 
@@ -138,136 +133,116 @@ function ResumenCompleto() {
   return (
     <>
       <Encabezado
-        titulo="Resumen Ejecutivo"
+        titulo="Resumen"
         descripcion="Todo se calcula en vivo con tus ventas, compras, gastos y ajustes de stock."
-        acciones={<><Boton variante="secundario" onClick={exportarTodo}><Download className="h-4 w-4" /> Exportar todo a Excel</Boton>
-          <BotonPdf nombre="Resumen_ejecutivo" etiqueta="Reporte PDF" variante="primario" generar={() => reporteResumen(dash, stock, mensualGraf)} /></>}
+        acciones={<><Boton variante="secundario" onClick={exportarTodo}><Download className="h-4 w-4" /> Excel</Boton>
+          <BotonPdf nombre="Resumen_ejecutivo" etiqueta="PDF" variante="primario" generar={() => reporteResumen(dash, stock, mensualGraf)} /></>}
       />
 
       <CentroAlertas />
 
       <MetaDelMes meta={Number(config.meta_ventas_mes ?? 0)} mensual={mensual} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KPI etiqueta="Stock disponible" icono={<Boxes className="h-5 w-5" />}
-          valor={`${numero(dash.stock_total_latas)} latas`} detalle={`${numero(dash.stock_total_cajas, 2)} cajas equivalentes · ${soles(dash.valor_stock_costo)} al costo`} />
-        <KPI etiqueta="Packs de 4 sabores armables hoy" icono={<Package className="h-5 w-5" />}
-          tono={dash.packs_armables < 12 ? "alerta" : "normal"}
-          valor={numero(dash.packs_armables)}
-          detalle={dash.cuello_botella ? <span className="inline-flex items-center gap-1 font-semibold text-amber-700"><AlertTriangle className="h-3.5 w-3.5" /> Cuello de botella: {dash.cuello_botella}</span> : "—"} />
-        <KPI etiqueta="Cobrado en caja" icono={<Wallet className="h-5 w-5" />} tono="exito"
-          valor={soles(dash.cobrado)} detalle={`Vendido ${soles(dash.ventas_total)} · por cobrar ${soles(dash.por_cobrar)}`} />
-        <KPI etiqueta="Saldo por recuperar" icono={<PiggyBank className="h-5 w-5" />}
-          tono={dash.saldo_por_recuperar > 0 ? "peligro" : "exito"}
-          valor={soles(dash.saldo_por_recuperar)} detalle={`Inversión total ${soles(dash.inversion_total)}`}>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
-            <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pctRec}%` }} />
-          </div>
-          <p className="mt-1 text-xs font-semibold text-slate-600">{pct(dash.pct_recuperado ?? 0)} recuperado</p>
-        </KPI>
-      </div>
+      <Seccion titulo="Caja y utilidad">
+        <div className="kpis xl:grid-cols-3">
+          <KPI etiqueta="Cobrado en caja" icono={<Wallet className="h-5 w-5" />} tono="exito"
+            valor={soles(dash.cobrado)} detalle={`Vendido ${soles(dash.ventas_total)} · por cobrar ${soles(dash.por_cobrar)}`} />
+          <KPI etiqueta="Saldo por recuperar" icono={<PiggyBank className="h-5 w-5" />}
+            tono={dash.saldo_por_recuperar > 0 ? "peligro" : "exito"}
+            valor={soles(dash.saldo_por_recuperar)} detalle={`Inversión total ${soles(dash.inversion_total)}`}>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
+              <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pctRec}%` }} />
+            </div>
+            <p className="mt-1 text-xs font-semibold text-slate-600">{pct(dash.pct_recuperado ?? 0)} recuperado</p>
+          </KPI>
+          <KPI etiqueta="Utilidad neta acumulada" icono={<TrendingUp className="h-5 w-5" />} tono={dash.utilidad_neta >= 0 ? "normal" : "peligro"}
+            valor={soles(dash.utilidad_neta)} detalle={`Ventas − costo vendido (${soles(dash.costo_vendido)}) − gastos (${soles(dash.gastos_operativos)})`} />
+          <KPI etiqueta="Latas vendidas" valor={numero(dash.latas_vendidas)} detalle={`${numero(dash.num_ventas)} ventas · ticket promedio ${soles(dash.num_ventas ? dash.ventas_total / dash.num_ventas : 0)}`} />
+          <KPI etiqueta={`Inversor (${numero(config.porcentaje_inversor)}%)`} icono={<Coins className="h-5 w-5" />} valor={soles(dash.utilidad_inversor)} detalle="Su parte de la utilidad" />
+          <KPI etiqueta={`Gestor FYP (${numero(config.porcentaje_gestor)}%)`} icono={<Coins className="h-5 w-5" />} valor={soles(dash.utilidad_gestor)} detalle="Tu parte de la utilidad" />
+        </div>
+      </Seccion>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KPI etiqueta="Utilidad neta acumulada" icono={<TrendingUp className="h-5 w-5" />} tono={dash.utilidad_neta >= 0 ? "normal" : "peligro"}
-          valor={soles(dash.utilidad_neta)} detalle={`Ventas − costo vendido (${soles(dash.costo_vendido)}) − gastos (${soles(dash.gastos_operativos)})`} />
-        <KPI etiqueta={`Inversor (${numero(config.porcentaje_inversor)}%)`} icono={<Coins className="h-5 w-5" />} valor={soles(dash.utilidad_inversor)} detalle="Su parte de la utilidad" />
-        <KPI etiqueta={`Gestor FYP (${numero(config.porcentaje_gestor)}%)`} icono={<Coins className="h-5 w-5" />} valor={soles(dash.utilidad_gestor)} detalle="Tu parte de la utilidad" />
-        <KPI etiqueta="Latas vendidas" valor={numero(dash.latas_vendidas)} detalle={`${numero(dash.num_ventas)} ventas · ticket promedio ${soles(dash.num_ventas ? dash.ventas_total / dash.num_ventas : 0)}`} />
-      </div>
-
-      {varias && (
-        <Tarjeta titulo="Por marca" className="mt-6" sinPadding>
-          <div className="overflow-x-auto"><table className="tabla">
-            <thead><tr><th>Marca</th><th className="num">Productos</th><th className="num">Stock</th><th className="num">Valor al costo</th><th className="num">Vendido</th><th className="num">Utilidad</th></tr></thead>
-            <tbody>{porMarca.map((m) => (
-              <tr key={m.clave}>
-                <td className="font-semibold">{m.marca}</td><td className="num">{m.filas}</td><td className="num">{numero(m.total)}</td><td className="num">{soles(m.valor)}</td>
-                <td className="num font-semibold">{soles(m.venta?.ingresos ?? 0)}</td><td className="num">{soles(m.venta?.utilidad ?? 0)}</td>
-              </tr>
-            ))}</tbody>
-          </table></div>
-        </Tarjeta>
-      )}
-
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Tarjeta titulo="Stock por producto" className="xl:col-span-1">
-          <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
-          <ul className="space-y-3">
-            {stock.filter((s) => s.activo && pasa(marcaDe(s))).map((s) => {
-              const cuello = s.incluido_en_pack4 && s.stock_actual === minPack;
-              const max = Math.max(...stock.map((x) => x.stock_actual), 1);
-              return (
-                <li key={s.id}>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="flex items-center gap-2 font-medium">
-                      <span className="h-3 w-3 rounded-full" style={{ background: s.color_hex }} />
-                      <span>{s.nombre_corto ?? s.nombre}{varias && !marca && <span className="block text-xs font-normal text-slate-500">{marcaDe(s)}</span>}</span>
-                      {cuello && <span className="rounded bg-amber-100 px-1.5 text-[10px] font-bold uppercase text-amber-800">limita packs</span>}
-                    </span>
-                    <span className="tabular-nums font-semibold">{numero(s.stock_actual)} <span className="font-normal text-slate-400">({numero(s.cajas_equivalentes, 2)} cj)</span></span>
-                  </div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full" style={{ width: `${Math.max(0, (s.stock_actual / max) * 100)}%`, background: s.color_hex }} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </Tarjeta>
-
-        <Tarjeta titulo="Parámetros globales" className="xl:col-span-2"
-          accion={<Boton onClick={guardarParametros} cargando={guardando}>Guardar parámetros</Boton>}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Campo etiqueta="Tipo de cambio (S/ por US$)">
-              <input type="number" step="0.001" min="0" className="campo" value={param.tipo_cambio_actual}
-                onChange={(e) => setParam({ ...param, tipo_cambio_actual: Number(e.target.value) })} />
-            </Campo>
-            <Campo etiqueta="Unidades por caja">
-              <input type="number" min="1" className="campo" value={param.unidades_por_caja}
-                onChange={(e) => setParam({ ...param, unidades_por_caja: Number(e.target.value) })} />
-            </Campo>
-            <Campo etiqueta="% Inversor" ayuda={`Gestor FYP: ${numero(100 - param.porcentaje_inversor, 2)}%`}>
-              <input type="number" min="0" max="100" step="0.5" className="campo" value={param.porcentaje_inversor}
-                onChange={(e) => setParam({ ...param, porcentaje_inversor: Math.min(100, Math.max(0, Number(e.target.value))) })} />
-            </Campo>
-            <Campo etiqueta="WhatsApp oficial (web)">
-              <input className="campo" value={param.whatsapp_oficial}
-                onChange={(e) => setParam({ ...param, whatsapp_oficial: e.target.value })} />
-            </Campo>
-          </div>
-          <div className="mt-5 rounded-xl bg-niebla p-4">
+      <Seccion titulo="Stock">
+        <div className="kpis">
+          <KPI etiqueta="Stock disponible" icono={<Boxes className="h-5 w-5" />}
+            valor={`${numero(dash.stock_total_latas)} latas`} detalle={`${numero(dash.stock_total_cajas, 2)} cajas equivalentes · ${soles(dash.valor_stock_costo)} al costo`} />
+          <KPI etiqueta="Packs de 4 sabores para armar" icono={<Package className="h-5 w-5" />}
+            tono={dash.packs_armables < 12 ? "alerta" : "normal"}
+            valor={numero(dash.packs_armables)}
+            detalle={dash.cuello_botella ? <span className="inline-flex items-center gap-1 font-semibold text-amber-700"><AlertTriangle className="h-3.5 w-3.5" /> Cuello de botella: {dash.cuello_botella}</span> : "—"} />
+        </div>
+        <div className="mt-4 grid items-start gap-4 xl:grid-cols-2">
+          <Tarjeta titulo="Stock por producto">
+            <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
+            <ul className="space-y-3">
+              {stock.filter((s) => s.activo && pasa(marcaDe(s))).map((s) => {
+                const cuello = s.incluido_en_pack4 && s.stock_actual === minPack;
+                const max = Math.max(...stock.map((x) => x.stock_actual), 1);
+                return (
+                  <li key={s.id}>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="flex items-center gap-2 font-medium">
+                        <span className="h-3 w-3 rounded-full" style={{ background: s.color_hex }} />
+                        <span>{s.nombre_corto ?? s.nombre}{varias && !marca && <span className="block text-xs font-normal text-slate-500">{marcaDe(s)}</span>}</span>
+                        {cuello && <span className="rounded bg-amber-100 px-1.5 text-[10px] font-bold uppercase text-amber-800">limita packs</span>}
+                      </span>
+                      <span className="tabular-nums font-semibold">{numero(s.stock_actual)} <span className="font-normal text-slate-400">({numero(s.cajas_equivalentes, 2)} cj)</span></span>
+                    </div>
+                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full" style={{ width: `${Math.max(0, (s.stock_actual / max) * 100)}%`, background: s.color_hex }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Tarjeta>
+          <Tarjeta titulo="¿Cuánto ganarías con tu stock?" accion={<Boton variante="secundario" onClick={guardarPrecio} cargando={guardando}>Guardar precio</Boton>}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="etiqueta !mb-0">Precio simulado por lata</span>
+              <span className="text-sm text-slate-600">Precio por lata</span>
               <span className="font-display text-2xl font-extrabold">{soles(param.precio_simulado)}</span>
             </div>
             <input type="range" min={5} max={8} step={0.5} value={param.precio_simulado} className="mt-2 w-full accent-marino"
-              onChange={(e) => setParam({ ...param, precio_simulado: Number(e.target.value) })} />
-            <div className="mt-1 flex justify-between text-xs text-slate-400"><span>S/ 5.00</span><span>S/ 8.00</span></div>
+                onChange={(e) => setParam({ ...param, precio_simulado: Number(e.target.value) })} />
+            <div className="mt-1 flex justify-between text-xs text-slate-500"><span>S/ 5.00</span><span>S/ 8.00</span></div>
             <p className="mt-3 text-sm text-slate-600">
-              Si vendes las <b>{numero(dash.stock_total_latas)}</b> latas en stock a {soles(param.precio_simulado)}: ingresas <b>{soles(ingresoSim)}</b>,
-              ganas <b>{soles(ingresoSim - costoSim)}</b> sobre su costo y{" "}
-              {recuperaSim
-                ? <b className="text-emerald-700">recuperas toda la inversión (sobran {soles(dash.cobrado + ingresoSim - dash.inversion_total)})</b>
-                : <b className="text-rose-700">aún faltarían {soles(dash.inversion_total - dash.cobrado - ingresoSim)} para recuperar la inversión</b>}.
+                Si vendes las <b>{numero(dash.stock_total_latas)}</b> latas en stock a {soles(param.precio_simulado)}: ingresas <b>{soles(ingresoSim)}</b>,
+                ganas <b>{soles(ingresoSim - costoSim)}</b> sobre su costo y{" "}
+                {recuperaSim
+                  ? <b className="text-emerald-700">recuperas toda la inversión (sobran {soles(dash.cobrado + ingresoSim - dash.inversion_total)})</b>
+                  : <b className="text-rose-700">aún faltarían {soles(dash.inversion_total - dash.cobrado - ingresoSim)} para recuperar la inversión</b>}.
             </p>
-          </div>
-        </Tarjeta>
-      </div>
+          </Tarjeta>
+        </div>
+      </Seccion>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <Tarjeta titulo={`Ingresos vs. costos por escala de precio${varias ? " de Popping Jacky" : ""} (por caja de ${upc}, costo ${soles(costoEscalas)}/lata)`}>
-          <GraficoEscalas datos={porEscala} />
+      <Seccion titulo="Ventas y resultados">
+        {varias && (
+          <Tarjeta titulo="Por marca" className="mb-4" sinPadding>
+            <Tabla><table className="tabla">
+              <thead><tr><th>Marca</th><th className="num">Productos</th><th className="num">Stock</th><th className="num">Valor al costo</th><th className="num">Vendido</th><th className="num">Utilidad</th></tr></thead>
+              <tbody>{porMarca.map((m) => (
+                <tr key={m.clave}>
+                  <td className="font-semibold">{m.marca}</td><td className="num">{m.filas}</td><td className="num">{numero(m.total)}</td><td className="num">{soles(m.valor)}</td>
+                  <td className="num font-semibold">{soles(m.venta?.ingresos ?? 0)}</td><td className="num">{soles(m.venta?.utilidad ?? 0)}</td>
+                </tr>
+              ))}</tbody>
+            </table></Tabla>
+          </Tarjeta>
+        )}
+        <div className="grid gap-4 xl:grid-cols-2">
+          <Tarjeta titulo={`Ingresos vs. costos por escala de precio${varias ? " de Popping Jacky" : ""} (por caja de ${upc}, costo ${soles(costoEscalas)}/lata)`}>
+            <GraficoEscalas datos={porEscala} />
+          </Tarjeta>
+          <Tarjeta titulo="Avance de recuperación de capital">
+            <GraficoRecuperacion datos={recuperacion} meta={Number(dash.inversion_total)} />
+          </Tarjeta>
+        </div>
+        <Tarjeta titulo="Reporte mensual" className="mt-4">
+          {mensualGraf.length ? <GraficoMensual datos={mensualGraf} /> : <p className="text-sm text-slate-500">Aún no hay movimientos.</p>}
         </Tarjeta>
-        <Tarjeta titulo="Avance de recuperación de capital">
-          <GraficoRecuperacion datos={recuperacion} meta={Number(dash.inversion_total)} />
-        </Tarjeta>
-      </div>
-
-      {rol === "ADMIN" && <ClicsWhatsapp className="mt-6" />}
-
-      <Tarjeta titulo="Reporte mensual" className="mt-6">
-        {mensualGraf.length ? <GraficoMensual datos={mensualGraf} /> : <p className="text-sm text-slate-500">Aún no hay movimientos.</p>}
-      </Tarjeta>
+        {rol === "ADMIN" && <ClicsWhatsapp className="mt-4" />}
+      </Seccion>
     </>
   );
 }

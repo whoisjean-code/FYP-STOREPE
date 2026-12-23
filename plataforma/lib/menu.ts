@@ -7,7 +7,7 @@ export type IconoMenu =
   | "rapida" | "vender" | "inversion" | "contenido" | "pedidos" | "mensajes" | "negocio";
 
 export type ItemMenu = { txt: string; href: string; modulo: Modulo | null; accion?: Accion; insignia?: "chats" | "dist"; soloEditar?: boolean };
-export type GrupoMenu = { id: string; titulo: string; icono: IconoMenu; color: string; items: ItemMenu[]; directo?: boolean };
+export type GrupoMenu = { id: string; titulo: string; icono: IconoMenu; color: string; items: ItemMenu[]; directo?: boolean; zona?: string };
 
 const INICIO_ROL: ItemMenu = { txt: "Mi inicio", href: "/admin/inicio", modulo: null };
 
@@ -18,25 +18,19 @@ const VENTA_RAPIDA: GrupoMenu = {
 
 const MENUS: Record<Rol, GrupoMenu[]> = {
   ADMIN: [
-    { id: "inicio", titulo: "Resumen Ejecutivo", icono: "resumen", color: "from-amber-300 to-amber-600", directo: true, items: [{ txt: "Resumen Ejecutivo", href: "/admin", modulo: "resumen" }] },
+    { id: "inicio", titulo: "Resumen", icono: "resumen", color: "from-amber-300 to-amber-600", directo: true, items: [{ txt: "Resumen", href: "/admin", modulo: "resumen" }] },
     VENTA_RAPIDA,
-    { id: "operaciones", titulo: "Operaciones", icono: "operaciones", color: "from-sky-400 to-sky-600", items: [
-      { txt: "Inventario & Stock", href: "/admin/inventario", modulo: "inventario" },
-      { txt: "Ventas & Caja", href: "/admin/ventas", modulo: "ventas" },
-      { txt: "Compras & Costos", href: "/admin/compras", modulo: "compras" },
-    ] },
-    { id: "finanzas", titulo: "Finanzas", icono: "finanzas", color: "from-emerald-400 to-emerald-600", items: [
-      { txt: "Flujo de Caja", href: "/admin/finanzas?tab=caja", modulo: "simulador", soloEditar: true },
-      { txt: "Rentabilidad", href: "/admin/finanzas?tab=rentabilidad", modulo: "simulador" },
-      { txt: "Simulador Inversor", href: "/admin/finanzas?tab=simulador", modulo: "simulador" },
-      { txt: "Liquidación", href: "/admin/finanzas?tab=liquidacion", modulo: "simulador" },
+    { id: "operaciones", titulo: "Operaciones", icono: "operaciones", color: "from-sky-400 to-sky-600", zona: "Día a día", items: [
+      { txt: "Ventas y caja", href: "/admin/ventas", modulo: "ventas" },
+      { txt: "Inventario", href: "/admin/inventario", modulo: "inventario" },
+      { txt: "Compras y costos", href: "/admin/compras", modulo: "compras" },
     ] },
     { id: "clientes", titulo: "Clientes", icono: "clientes", color: "from-rose-400 to-rose-600", items: [
-      { txt: "CRM Tiendas", href: "/admin/crm?tab=tiendas", modulo: "crm" },
+      { txt: "Tiendas", href: "/admin/crm?tab=tiendas", modulo: "crm" },
+      { txt: "Clientes directos", href: "/admin/crm?tab=directos", modulo: "crm" },
+      { txt: "Chats de WhatsApp", href: "/admin/chats", modulo: "chats", insignia: "chats" },
+      { txt: "Cotizador", href: "/admin/crm?tab=cotizador", modulo: "crm" },
       { txt: "Cobranzas", href: "/admin/crm?tab=cobranzas", modulo: "crm", accion: "crear" },
-      { txt: "Clientes Directos (B2C)", href: "/admin/crm?tab=directos", modulo: "crm" },
-      { txt: "Cotizador Rápido B2B", href: "/admin/crm?tab=cotizador", modulo: "crm" },
-      { txt: "Chats WhatsApp", href: "/admin/chats", modulo: "chats", insignia: "chats" },
     ] },
     { id: "distribuidores", titulo: "Distribuidores", icono: "distribucion", color: "from-indigo-400 to-indigo-600", items: [
       { txt: "Pedidos", href: "/admin/distribuidor?tab=pedidos", modulo: "distribuidor" },
@@ -45,37 +39,43 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
       { txt: "Material de venta", href: "/admin/material", modulo: "material" },
     ] },
     { id: "eventos", titulo: "Eventos", icono: "eventos", color: "from-fuchsia-400 to-pink-600", items: [
-      { txt: "Calendario de eventos", href: "/admin/eventos", modulo: "eventos" },
+      { txt: "Calendario", href: "/admin/eventos", modulo: "eventos" },
       { txt: "Videos de eventos", href: "/admin/videos?tab=eventos", modulo: "videos" },
     ] },
-    { id: "web", titulo: "Web / CMS", icono: "web", color: "from-violet-400 to-violet-600", items: [
-      { txt: "Videos Web", href: "/admin/videos", modulo: "videos" },
-      { txt: "Videos de TikTok", href: "/admin/videos/tiktok", modulo: "videos" },
-      { txt: "Puntos de Venta Web", href: "/admin/puntos-venta", modulo: "puntos_venta" },
-      { txt: "Anuncio Web", href: "/admin/anuncios", modulo: "anuncios" },
-      { txt: "Tarifas de Envío", href: "/admin/envios", modulo: "envios" },
+    { id: "finanzas", titulo: "Finanzas", icono: "finanzas", color: "from-emerald-400 to-emerald-600", zona: "Administrar", items: [
+      { txt: "Flujo de caja", href: "/admin/finanzas?tab=caja", modulo: "simulador", soloEditar: true },
+      { txt: "Rentabilidad", href: "/admin/finanzas?tab=rentabilidad", modulo: "simulador" },
+      { txt: "Liquidación", href: "/admin/finanzas?tab=liquidacion", modulo: "simulador" },
+      { txt: "Precios y simulador", href: "/admin/finanzas?tab=simulador", modulo: "simulador" },
+    ] },
+    { id: "web", titulo: "Página web", icono: "web", color: "from-violet-400 to-violet-600", items: [
+      { txt: "Videos de la web", href: "/admin/videos", modulo: "videos" },
+      { txt: "TikTok", href: "/admin/videos/tiktok", modulo: "videos" },
+      { txt: "Puntos de venta", href: "/admin/puntos-venta", modulo: "puntos_venta" },
+      { txt: "Anuncio", href: "/admin/anuncios", modulo: "anuncios" },
+      { txt: "Tarifas de envío", href: "/admin/envios", modulo: "envios" },
     ] },
     { id: "config", titulo: "Configuración", icono: "config", color: "from-amber-400 to-orange-500", items: [
-      { txt: "Usuarios & Permisos", href: "/admin/usuarios", modulo: "usuarios" },
-      { txt: "Empresa & Parámetros", href: "/admin/configuracion?tab=empresa", modulo: "usuarios" },
-      { txt: "Catálogo & Marcas", href: "/admin/configuracion?tab=catalogo", modulo: "usuarios" },
+      { txt: "Empresa", href: "/admin/configuracion?tab=empresa", modulo: "usuarios" },
+      { txt: "Productos y marcas", href: "/admin/configuracion?tab=catalogo", modulo: "usuarios" },
+      { txt: "Usuarios y permisos", href: "/admin/usuarios", modulo: "usuarios" },
       { txt: "Historial de cambios", href: "/admin/configuracion?tab=historial", modulo: "usuarios" },
-      { txt: "Respaldo Excel", href: "/admin/configuracion?tab=respaldo", modulo: "usuarios" },
+      { txt: "Respaldo", href: "/admin/configuracion?tab=respaldo", modulo: "usuarios" },
     ] },
   ],
   VENDEDOR: [
     { id: "inicio", titulo: "Mi día", icono: "inicio", color: "from-amber-300 to-amber-600", directo: true, items: [{ ...INICIO_ROL, txt: "Mi día" }] },
     VENTA_RAPIDA,
     { id: "vender", titulo: "Vender", icono: "vender", color: "from-emerald-400 to-emerald-600", items: [
-      { txt: "Registrar venta y caja", href: "/admin/ventas", modulo: "ventas" },
-      { txt: "Cotizador Rápido B2B", href: "/admin/crm?tab=cotizador", modulo: "crm" },
+      { txt: "Ventas y caja", href: "/admin/ventas", modulo: "ventas" },
+      { txt: "Cotizador", href: "/admin/crm?tab=cotizador", modulo: "crm" },
       { txt: "Stock disponible", href: "/admin/inventario", modulo: "inventario" },
     ] },
     { id: "clientes", titulo: "Mis clientes", icono: "clientes", color: "from-rose-400 to-rose-600", items: [
-      { txt: "Chats WhatsApp", href: "/admin/chats", modulo: "chats", insignia: "chats" },
-      { txt: "CRM Tiendas", href: "/admin/crm?tab=tiendas", modulo: "crm" },
+      { txt: "Chats de WhatsApp", href: "/admin/chats", modulo: "chats", insignia: "chats" },
+      { txt: "Tiendas", href: "/admin/crm?tab=tiendas", modulo: "crm" },
       { txt: "Cobranzas", href: "/admin/crm?tab=cobranzas", modulo: "crm", accion: "crear" },
-      { txt: "Clientes Directos (B2C)", href: "/admin/crm?tab=directos", modulo: "crm" },
+      { txt: "Clientes directos", href: "/admin/crm?tab=directos", modulo: "crm" },
     ] },
     { id: "web", titulo: "Consultas", icono: "web", color: "from-violet-400 to-violet-600", items: [
       { txt: "Puntos de venta", href: "/admin/puntos-venta", modulo: "puntos_venta" },
@@ -92,9 +92,9 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
   MARKETING: [
     { id: "inicio", titulo: "Mi tablero", icono: "inicio", color: "from-amber-300 to-amber-600", directo: true, items: [{ ...INICIO_ROL, txt: "Mi tablero" }] },
     { id: "contenido", titulo: "Contenido", icono: "contenido", color: "from-fuchsia-400 to-violet-600", items: [
-      { txt: "Videos de TikTok", href: "/admin/videos/tiktok", modulo: "videos" },
+      { txt: "TikTok", href: "/admin/videos/tiktok", modulo: "videos" },
       { txt: "Videos de la web", href: "/admin/videos", modulo: "videos" },
-      { txt: "Anuncio emergente", href: "/admin/anuncios", modulo: "anuncios" },
+      { txt: "Anuncio", href: "/admin/anuncios", modulo: "anuncios" },
     ] },
     { id: "web", titulo: "Web y eventos", icono: "web", color: "from-sky-400 to-sky-600", items: [
       { txt: "Eventos", href: "/admin/eventos", modulo: "eventos" },
@@ -102,7 +102,7 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
     ] },
     { id: "distribucion", titulo: "Ventas y marca", icono: "negocio", color: "from-rose-400 to-rose-600", items: [
       { txt: "Material para distribuidores", href: "/admin/material", modulo: "material" },
-      { txt: "Tiendas (CRM)", href: "/admin/crm?tab=tiendas", modulo: "crm" },
+      { txt: "Tiendas", href: "/admin/crm?tab=tiendas", modulo: "crm" },
     ] },
   ],
   DISTRIBUIDOR: [
@@ -129,6 +129,32 @@ export function menuDeRol(rol: Rol): GrupoMenu[] {
     .map((g) => ({ ...g, items: g.items.filter((i) => !i.modulo || (puede(rol, i.modulo, i.accion ?? "ver") && (!i.soloEditar || puede(rol, i.modulo, "editar")))) }))
     .filter((g) => g.items.length > 0);
 }
+
+export type AccesoMovil = { txt: string; href: string; icono: IconoMenu };
+// Lo que cada rol más usa, para la barra de abajo en celular. El resto se abre desde "Menú".
+const ACCESOS: Record<Rol, AccesoMovil[]> = {
+  ADMIN: [
+    { txt: "Resumen", href: "/admin", icono: "resumen" }, { txt: "Ventas", href: "/admin/ventas", icono: "vender" },
+    { txt: "Rápida", href: "/admin/ventas/rapida", icono: "rapida" }, { txt: "Tiendas", href: "/admin/crm?tab=tiendas", icono: "negocio" },
+  ],
+  VENDEDOR: [
+    { txt: "Mi día", href: "/admin/inicio", icono: "inicio" }, { txt: "Ventas", href: "/admin/ventas", icono: "vender" },
+    { txt: "Rápida", href: "/admin/ventas/rapida", icono: "rapida" }, { txt: "Chats", href: "/admin/chats", icono: "mensajes" },
+  ],
+  INVERSOR: [
+    { txt: "Inversión", href: "/admin", icono: "inversion" }, { txt: "Rentabilidad", href: "/admin/finanzas?tab=rentabilidad", icono: "resumen" },
+    { txt: "Liquidación", href: "/admin/finanzas?tab=liquidacion", icono: "finanzas" },
+  ],
+  MARKETING: [
+    { txt: "Tablero", href: "/admin/inicio", icono: "inicio" }, { txt: "TikTok", href: "/admin/videos/tiktok", icono: "contenido" },
+    { txt: "Eventos", href: "/admin/eventos", icono: "eventos" },
+  ],
+  DISTRIBUIDOR: [
+    { txt: "Inicio", href: "/admin/inicio", icono: "inicio" }, { txt: "Pedir", href: "/admin/distribuidor?tab=nuevo", icono: "vender" },
+    { txt: "Pedidos", href: "/admin/distribuidor?tab=pedidos", icono: "pedidos" }, { txt: "Mensajes", href: "/admin/distribuidor?tab=mensajes", icono: "mensajes" },
+  ],
+};
+export const accesosMovil = (rol: Rol): AccesoMovil[] => ACCESOS[rol];
 
 // Pestaña que abre cada página cuando la URL no trae ?tab=
 const TAB_POR_DEFECTO: Record<string, (rol: Rol) => string> = {

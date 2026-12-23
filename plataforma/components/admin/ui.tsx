@@ -9,12 +9,12 @@ export function Tarjeta({ titulo, accion, children, className = "", sinPadding =
   return (
     <section className={clsx("min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/.04),0_8px_24px_-12px_rgb(15_23_42/.08)]", className)}>
       {(titulo || accion) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 md:px-5">
           {typeof titulo === "string" ? <h2 className="font-display text-base font-bold">{titulo}</h2> : titulo}
-          {accion && <div className="flex flex-wrap items-center gap-2">{accion}</div>}
+          {accion && <div className="flex flex-wrap items-center gap-2 max-sm:has-[.campo]:w-full">{accion}</div>}
         </header>
       )}
-      <div className={sinPadding ? "" : "p-5"}>{children}</div>
+      <div className={sinPadding ? "" : "p-4 md:p-5"}>{children}</div>
     </section>
   );
 }
@@ -30,12 +30,12 @@ export function KPI({ etiqueta, valor, detalle, icono, tono = "normal", children
     peligro: { caja: "border-rose-200 bg-gradient-to-br from-rose-50 to-white", chip: "bg-rose-600 text-white" },
   };
   return (
-    <div className={clsx("group rounded-2xl border p-4 shadow-[0_1px_2px_rgb(15_23_42/.04)] transition hover:-translate-y-0.5 hover:shadow-md", tonos[tono].caja)}>
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{etiqueta}</p>
-        {icono && <span className={clsx("flex h-8 w-8 shrink-0 items-center justify-center rounded-xl [&>svg]:h-4 [&>svg]:w-4", tonos[tono].chip)}>{icono}</span>}
+    <div className={clsx("group min-w-0 rounded-2xl border p-3 shadow-[0_1px_2px_rgb(15_23_42/.04)] md:p-4", tonos[tono].caja)}>
+      <div className="flex items-start justify-between gap-2 md:min-h-8">
+        <p className="text-sm font-medium leading-tight text-slate-600">{etiqueta}</p>
+        {icono && <span className={clsx("hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:flex [&>svg]:h-4 [&>svg]:w-4", tonos[tono].chip)}>{icono}</span>}
       </div>
-      <p className="mt-2 font-display text-2xl font-extrabold tracking-tight tabular-nums">{valor}</p>
+      <p className="mt-1.5 font-display text-xl font-extrabold tracking-tight tabular-nums md:text-2xl">{valor}</p>
       {detalle && <p className="mt-1 text-xs text-slate-500">{detalle}</p>}
       {children}
     </div>
@@ -167,13 +167,23 @@ export function Cargando() {
 
 export function Encabezado({ titulo, descripcion, acciones }: { titulo: string; descripcion?: string; acciones?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">{titulo}</h1>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight lg:text-3xl">{titulo}</h1>
         {descripcion && <p className="mt-1 max-w-2xl text-sm text-slate-500">{descripcion}</p>}
       </div>
-      {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
+      {acciones && <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:min-h-11 max-sm:[&>*]:flex-auto">{acciones}</div>}
     </div>
+  );
+}
+
+/** Título de un bloque dentro de una página larga */
+export function Seccion({ titulo, children, className = "" }: { titulo: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={clsx("mt-8", className)}>
+      <h2 className="mb-3 font-display text-lg font-extrabold">{titulo}</h2>
+      {children}
+    </section>
   );
 }
 

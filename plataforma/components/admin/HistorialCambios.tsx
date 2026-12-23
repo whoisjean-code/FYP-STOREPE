@@ -54,15 +54,15 @@ export function HistorialCambios() {
               className={clsx("rounded-md px-3 py-1.5 transition", f.soloPrecios === v ? "bg-white text-marino shadow-sm" : "text-slate-500")}>{txt}</button>
           ))}
         </div>
-        <select className="campo !w-auto !py-1.5" value={f.modulo} onChange={(e) => setF({ ...f, modulo: e.target.value })} aria-label="Módulo">
+        <select className="campo sm:!w-auto sm:!py-1.5" value={f.modulo} onChange={(e) => setF({ ...f, modulo: e.target.value })} aria-label="Módulo">
           <option value="">Todos los módulos</option>{modulos.map((m) => <option key={m}>{m}</option>)}
         </select>
-        <select className="campo !w-auto !py-1.5" value={f.usuario} onChange={(e) => setF({ ...f, usuario: e.target.value })} aria-label="Usuario">
+        <select className="campo sm:!w-auto sm:!py-1.5" value={f.usuario} onChange={(e) => setF({ ...f, usuario: e.target.value })} aria-label="Usuario">
           <option value="">Todos los usuarios</option>{usuarios.map((u) => <option key={u}>{u}</option>)}
         </select>
-        <input type="date" className="campo !w-auto !py-1.5" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} aria-label="Desde" />
-        <input type="date" className="campo !w-auto !py-1.5" value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} aria-label="Hasta" />
-        <input className="campo !w-44 !py-1.5" placeholder="Buscar…" value={f.texto} onChange={(e) => setF({ ...f, texto: e.target.value })} />
+        <input type="date" className="campo sm:!w-auto sm:!py-1.5" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} aria-label="Desde" />
+        <input type="date" className="campo sm:!w-auto sm:!py-1.5" value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} aria-label="Hasta" />
+        <input className="campo sm:!w-44 sm:!py-1.5" placeholder="Buscar…" value={f.texto} onChange={(e) => setF({ ...f, texto: e.target.value })} />
       </div>
       {lista.length === 0 ? <div className="p-5"><Vacio>{f.soloPrecios ? "No hay cambios de precios con esos filtros." : "No hay cambios con esos filtros."}</Vacio></div> : (
         <ul className="max-h-[640px] divide-y divide-slate-100 overflow-y-auto">
