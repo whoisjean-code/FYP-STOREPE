@@ -24,6 +24,16 @@ test("menús con nombres del día a día de cada rol", () => {
   assert.deepEqual(titulos("DISTRIBUIDOR"), ["Mi negocio", "Pedidos", "Vender más", "Mensajes"]);
 });
 
+test("ADMIN: Distribuidores y Eventos son secciones propias, sin enlaces repetidos", () => {
+  const grupos = menuDeRol("ADMIN");
+  const de = (t: string) => grupos.find((g) => g.titulo === t)!.items.map((i) => i.href);
+  assert.deepEqual(de("Distribuidores"), ["/admin/distribuidor?tab=pedidos", "/admin/distribuidor?tab=mensajes", "/admin/distribuidor?tab=avisos", "/admin/material"]);
+  assert.deepEqual(de("Eventos"), ["/admin/eventos", "/admin/videos?tab=eventos"]);
+  assert.ok(!de("Web / CMS").includes("/admin/eventos"));
+  assert.equal(new Set(hrefs("ADMIN")).size, hrefs("ADMIN").length);
+  assert.equal(enlaceActivo(grupos, "/admin/videos", "eventos", "ADMIN"), "/admin/videos?tab=eventos");
+});
+
 test("el INVERSOR no ve Flujo de Caja; el ADMIN sí", () => {
   assert.ok(!hrefs("INVERSOR").includes("/admin/finanzas?tab=caja"));
   assert.ok(hrefs("ADMIN").includes("/admin/finanzas?tab=caja"));

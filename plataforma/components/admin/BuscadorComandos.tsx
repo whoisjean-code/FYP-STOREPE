@@ -52,7 +52,7 @@ export function BuscadorComandos() {
 
   const items = useMemo<Item[]>(() => {
     // Primero el menú propio del rol (con sus nombres), luego los accesos directos
-    const menu = rol ? menuDeRol(rol).flatMap((g) => g.items.map((i) => ({ titulo: i.txt, grupo: g.directo ? "Ir a" : g.titulo, href: i.href }))) : [];
+    const menu = rol ? menuDeRol(rol).flatMap((g) => g.items.map((i) => ({ titulo: i.txt, grupo: g.directo ? "Ir a" : g.titulo, href: i.href, claves: g.directo ? "" : g.titulo }))) : [];
     const vistos = new Set(menu.map((i) => i.href));
     const mods = MODULOS.filter((m) => can(m, "ver") && !vistos.has(RUTAS[m])).map((m) => ({ titulo: NOMBRES_MODULO[m], grupo: "Ir a", href: RUTAS[m] }));
     const extra = EXTRA.filter((e) => can(e.modulo, "ver") && (!e.soloAdmin || rol === "ADMIN") && !vistos.has(e.href))
