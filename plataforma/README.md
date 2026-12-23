@@ -166,6 +166,11 @@ y **Analizar con IA** en el Centro de alertas del Resumen.
 - **Resumen diario** (`vercel.json`): a las 8:00 a. m. de Lima, `/api/cron/resumen-diario` deja en la campana el resumen
   del día (con IA si está activa). Necesita `CRON_SECRET` y `SUPABASE_SERVICE_ROLE_KEY`.
 
+- **Cobranza automática** (Clientes › Cobranzas, solo ADMIN, migración 26): a las 10:00 a. m. de Lima, `/api/cron/cobranzas` envía
+  por Kapso un recordatorio a los clientes con deuda vencida, de lunes a viernes y sin feriados. Empieza apagada. Necesita
+  `CRON_SECRET`, `KAPSO_API_KEY` y la plantilla `recordatorio_pago` aprobada por Meta (se envía a revisión desde esa pantalla).
+  Meta cobra cada mensaje. Todo envío desde el servidor pasa por `lib/whatsapp/enviar.ts`.
+
 ## App instalable (PWA)
 
 El panel (`/admin`) se instala como app en Android, iPhone, Windows y Mac, sin tiendas. La web pública no cambia.
