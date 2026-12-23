@@ -6,7 +6,7 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--fuente-di
 const texto = DM_Sans({ subsets: ["latin"], variable: "--fuente-texto" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.fypstore.online"),
+  metadataBase: new URL("https://www.fypcorp.com"),
   title: { default: "FYP CORP · POPPING JACKY en Huancayo", template: "%s · FYP CORP" },
   description:
     "Bebidas importadas de Taiwán POPPING JACKY con perlas explosivas. Distribución en El Tambo, Huancayo y Junín. Pide por WhatsApp.",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "FYP CORP · POPPING JACKY",
     description: "Bebidas importadas de Taiwán con perlas explosivas. Pide por WhatsApp.",
-    url: "https://www.fypstore.online",
+    url: "https://www.fypcorp.com",
     siteName: "FYP CORP",
     locale: "es_PE",
     type: "website",

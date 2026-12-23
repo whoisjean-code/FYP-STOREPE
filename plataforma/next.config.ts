@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { cabecerasPanel, cabecerasSeguridad } from "./lib/seguridad/cabeceras";
+import { redireccionesDominioAnterior } from "./lib/dominioAnterior";
 
 const cache = (valor: string) => [{ key: "Cache-Control", value: valor }];
 
@@ -31,7 +32,10 @@ const nextConfig: NextConfig = {
   },
   // La web pública es la web estática de la raíz del repo (ver scripts/copiar-assets.mjs).
   async redirects() {
-    return [{ source: "/index.html", destination: "/", permanent: true }];
+    return [
+      ...redireccionesDominioAnterior(),
+      { source: "/index.html", destination: "/", permanent: true },
+    ];
   },
   async rewrites() {
     // Los videos y logos guardados con rutas /media/... viven en public/assets.

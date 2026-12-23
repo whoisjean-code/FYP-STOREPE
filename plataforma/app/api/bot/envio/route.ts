@@ -6,7 +6,7 @@ import type { TarifaEnvio } from "@/lib/envios";
 
 // Costo referencial de envío por agencia para el asistente de WhatsApp (herramienta cotizar_envio).
 // Usa las mismas tarifas que la calculadora de la web (/admin/envios). Solo lectura.
-//   POST https://www.fypstore.online/api/bot/envio
+//   POST https://www.fypcorp.com/api/bot/envio
 //   Header: Authorization: Bearer <KAPSO_BOT_TOKEN>
 //   Body:   { "ciudad": "Cusco", "latas": 24 }  o  { "ciudad": "Ica", "cajas": 2, "agencia": "Shalom" }
 export const dynamic = "force-dynamic";

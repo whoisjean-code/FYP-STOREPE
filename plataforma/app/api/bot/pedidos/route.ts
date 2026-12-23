@@ -5,7 +5,7 @@ import { jsonBot as json, revisarAccesoBot } from "@/lib/bot";
 import { respuestaParaBot, type PedidoParaBot } from "@/lib/pedidosClientes";
 
 // Estado de pedido para el asistente de WhatsApp (Kapso). Solo lectura.
-//   POST https://www.fypstore.online/api/bot/pedidos
+//   POST https://www.fypcorp.com/api/bot/pedidos
 //   Header: Authorization: Bearer <KAPSO_BOT_TOKEN>
 //   Body:   { "telefono": "{{context.phone_number}}", "numero": "FYP-261215-1035" (opcional) }
 // El teléfono debe venir del contexto de Kapso (el número que escribe), nunca de lo que tipea el cliente:

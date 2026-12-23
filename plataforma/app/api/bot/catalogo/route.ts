@@ -5,7 +5,7 @@ import { catalogoBot, type EscalaCatalogo, type ProductoCatalogo } from "@/lib/a
 
 // Catálogo en vivo para el asistente de WhatsApp (herramienta ver_catalogo): marcas activas,
 // precios del panel y si hay stock (sin cantidades ni costos). Solo lectura.
-//   POST https://www.fypstore.online/api/bot/catalogo
+//   POST https://www.fypcorp.com/api/bot/catalogo
 //   Header: Authorization: Bearer <KAPSO_BOT_TOKEN>
 //   Body:   {} o { "marca": "POPPING JACKY" }
 export const dynamic = "force-dynamic";

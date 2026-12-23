@@ -17,7 +17,7 @@ const TABS: { id: Tab; txt: string }[] = [
   { id: "respaldo", txt: "Respaldo" },
 ];
 // Datos de contacto fijos de la empresa (no hay columnas para ellos en configuracion_sistema)
-const CONTACTO = { telefono: "+1 (267) 440-1343", correo: "fypcorpe@gmail.com", web: "www.fypstore.online" };
+const CONTACTO = { telefono: "+1 (267) 440-1343", correo: "fypcorpe@gmail.com", web: "www.fypcorp.com" };
 
 export default function Configuracion() {
   return <Suspense fallback={<Cargando />}><Contenido /></Suspense>;

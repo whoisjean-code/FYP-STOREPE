@@ -47,8 +47,8 @@ test("antispam: detecta el campo trampa y los envíos instantáneos", () => {
 
 test("antispam: solo acepta envíos desde la propia web", () => {
   const h = (o: Record<string, string>) => new Headers(o);
-  assert.equal(mismoOrigen(h({ origin: "https://www.fypstore.online", host: "www.fypstore.online" })), true);
-  assert.equal(mismoOrigen(h({ origin: "https://otra.com", host: "www.fypstore.online" })), false);
-  assert.equal(mismoOrigen(h({ origin: "null", host: "www.fypstore.online" })), false);
-  assert.equal(mismoOrigen(h({ host: "www.fypstore.online" })), true);
+  assert.equal(mismoOrigen(h({ origin: "https://www.fypcorp.com", host: "www.fypcorp.com" })), true);
+  assert.equal(mismoOrigen(h({ origin: "https://otra.com", host: "www.fypcorp.com" })), false);
+  assert.equal(mismoOrigen(h({ origin: "null", host: "www.fypcorp.com" })), false);
+  assert.equal(mismoOrigen(h({ host: "www.fypcorp.com" })), true);
 });

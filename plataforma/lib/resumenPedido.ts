@@ -159,7 +159,7 @@ export async function generarPdfPedido(p: Pedido, logos: LogosPdf = {}): Promise
   const xTit = logoFyp ? M + altoCab + 12 : M;
   escribir("FYP CORP", xTit, y - 20, { tam: 18, fuente: negrita });
   escribir("Distribuidor autorizado de POPPING JACKY en Perú", xTit, y - 36, { tam: 9, color: GRIS });
-  escribir("www.fypstore.online  ·  fypcorpe@gmail.com  ·  @fypstorepe", xTit, y - 49, { tam: 9, color: GRIS });
+  escribir("www.fypcorp.com  ·  fypcorpe@gmail.com  ·  @fypstorepe", xTit, y - 49, { tam: 9, color: GRIS });
   if (logoMarca) {
     // El logo de la marca es blanco: va sobre una franja oscura.
     const s = logoMarca.scaleToFit(120, 40);

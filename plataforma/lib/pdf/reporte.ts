@@ -175,7 +175,7 @@ export async function generarPdfReporte(rep: ReportePdf, logoPng?: Uint8Array | 
     if (linea) { espacio(12); page.drawText(linea, { x: M, y, size: 8.5, font: normal, color: GRIS }); }
   }
 
-  const pie = limpiarPdf(`Generado el ${fechaHoraLima(ahora)}${rep.autor ? ` por ${rep.autor}` : ""} · www.fypstore.online`);
+  const pie = limpiarPdf(`Generado el ${fechaHoraLima(ahora)}${rep.autor ? ` por ${rep.autor}` : ""} · www.fypcorp.com`);
   paginas.forEach((p, i) => {
     p.drawText(pie, { x: M, y: 20, size: 7.5, font: normal, color: GRIS });
     const n = `Página ${i + 1} de ${paginas.length}`;
