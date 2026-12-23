@@ -127,15 +127,8 @@ Los 4 gastos de ejemplo (publicidad, boleta electrónica, roll screen, volantes)
   permitida la rechaza la base de datos.
 - `/api/admin/users` (GET / POST / PATCH) usa la llave secreta y verifica antes que quien llama sea ADMIN activo.
   Suspender una cuenta también la bloquea en Supabase Auth (no puede volver a iniciar sesión).
-- **¿Olvidaste tu contraseña?** (login del panel, `components/admin/RecuperarClave.tsx`): la persona escribe su
-  correo (`POST /api/auth/recuperar`), recibe un código, lo escribe (`POST /api/auth/verificar-codigo`) y crea su
-  contraseña nueva. La respuesta es la misma exista o no la cuenta; si el correo no sale, el motivo queda en los
-  registros de Vercel con el prefijo `[recuperar-clave]`. Configuración necesaria en Supabase → Authentication:
-  - **SMTP Settings**: un servidor de correo propio. El correo de prueba de Supabase solo escribe a los miembros
-    del proyecto y manda 2 correos por hora.
-  - **Email Templates → Reset password**: pegar `supabase/plantillas/restablecer-clave.html` (usa `{{ .Token }}`).
-  - **URL Configuration → Redirect URLs**: `https://www.fypstore.online/restablecer-clave`, para los correos con
-    enlace de la plantilla original.
+- El correo de "restablecer contraseña" lleva a `/restablecer-clave`. Agrega esa URL en Supabase →
+  Authentication → URL Configuration → **Redirect URLs** (p. ej. `https://www.fypstore.online/restablecer-clave`).
 
 ## Web pública: cookies, analítica y antispam
 

@@ -3,7 +3,6 @@ import { CampoClave } from "@/components/CampoClave";
 import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import clsx from "clsx";
-import { RecuperarClave } from "@/components/admin/RecuperarClave";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -11,8 +10,6 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const [fase, setFase] = useState<"cerrada" | "abriendo" | "lista">("cerrada");
-  // Recuperación de contraseña: null = ingreso normal.
-  const [recuperar, setRecuperar] = useState<"correo" | "codigo" | null>(null);
   function abrir() {
     const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducido) return setFase("lista");
@@ -20,14 +17,7 @@ export default function Login() {
     setTimeout(() => setFase("lista"), 1900);
   }
   useEffect(() => {
-    const parametros = new URLSearchParams(window.location.search);
-    const motivo = parametros.get("error");
-    // El correo del código trae a /admin/login?recuperar=codigo: se abre directo en ese paso.
-    const paso = parametros.get("recuperar");
-    if (paso) {
-      setRecuperar(paso === "codigo" ? "codigo" : "correo");
-      setFase("lista");
-    }
+    const motivo = new URLSearchParams(window.location.search).get("error");
     if (motivo === "cuenta_suspendida") setError("Tu cuenta está suspendida. Habla con el administrador de FYP CORP.");
     if (motivo === "sin_permisos") setError("Tu correo no tiene un rol asignado en el panel. Pide acceso al administrador.");
   }, []);
@@ -77,11 +67,7 @@ export default function Login() {
         </button>
         </div>
       )}
-      {fase === "lista" && recuperar && (
-        <RecuperarClave correoInicial={email.trim()} pasoInicial={recuperar}
-          onVolver={(correo) => { setEmail(correo); setClave(""); setError(null); setRecuperar(null); }} />
-      )}
-      {fase === "lista" && !recuperar && <form onSubmit={entrar}
+      {fase === "lista" && <form onSubmit={entrar}
         className="login-dorado aparecer-login relative w-full max-w-sm rounded-3xl border border-amber-400/50 bg-black/70 p-8 text-white shadow-[0_0_40px_rgba(251,191,36,0.25)] backdrop-blur-md">
         <div className="mb-6 flex items-center gap-3">
           <img src="/media/img/logo-fyp-icono.png" alt="" className="h-11 w-11 rounded-full object-cover" />
@@ -108,11 +94,7 @@ export default function Login() {
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-500 py-2.5 font-semibold text-black transition hover:brightness-110 disabled:opacity-50">
           <Lock className="h-4 w-4" /> {cargando ? "Entrando…" : "Entrar"}
         </button>
-        <button type="button" onClick={() => setRecuperar("correo")}
-          className="mt-4 block w-full py-1 text-center text-sm font-medium text-amber-300 underline-offset-4 hover:underline">
-          ¿Olvidaste tu contraseña?
-        </button>
-        <a href="/" className="mt-3 block text-center text-xs text-amber-200/70 hover:text-amber-300">← Volver a la web</a>
+        <a href="/" className="mt-4 block text-center text-xs text-amber-200/70 hover:text-amber-300">← Volver a la web</a>
       </form>}
     </main>
   );

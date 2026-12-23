@@ -83,13 +83,6 @@ export const REGLAS = {
   clicWa: { max: 30, ventanaMs: 60_000 },
   // Correos de restablecimiento que manda un administrador.
   recuperarClave: { max: 5, ventanaMs: 10 * 60_000 },
-  // "¿Olvidaste tu contraseña?" del login: códigos pedidos por IP+correo y por IP sola.
-  pedirCodigoCorreo: { max: 4, ventanaMs: 15 * 60_000 },
-  pedirCodigoIp: { max: 12, ventanaMs: 15 * 60_000 },
-  // Códigos equivocados: por IP+correo, por IP y por correo desde cualquier IP.
-  codigoMalo: { max: 5, ventanaMs: 15 * 60_000 },
-  codigoMaloIp: { max: 20, ventanaMs: 15 * 60_000 },
-  codigoMaloCorreo: { max: 15, ventanaMs: 15 * 60_000 },
   // Pedidos a la IA del panel (por usuario): cuida la cuota gratuita de Gemini/Groq.
   ia: { max: 20, ventanaMs: 60_000 },
 } satisfies Record<string, ReglaLimite>;
