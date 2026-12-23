@@ -8,13 +8,13 @@ test("ADMIN ve y edita los 17 módulos", () => {
   assert.ok(puede("ADMIN", "ventas", "costos"));
 });
 
-test("VENDEDOR: ventas sin costos ni edición; CRM sin borrar; puntos de venta solo lectura", () => {
+test("VENDEDOR: ventas sin costos ni edición; CRM completo; puntos de venta solo lectura", () => {
   assert.ok(puede("VENDEDOR", "ventas", "crear"));
   assert.ok(!puede("VENDEDOR", "ventas", "costos"));
   assert.ok(!puede("VENDEDOR", "ventas", "editar"));
   assert.ok(!puede("VENDEDOR", "ventas", "eliminar"));
   assert.ok(puede("VENDEDOR", "crm", "editar"));
-  assert.ok(!puede("VENDEDOR", "crm", "eliminar"));
+  assert.ok(puede("VENDEDOR", "crm", "eliminar")); // solo negocios sin ventas: migración 28
   assert.ok(soloLectura("VENDEDOR", "puntos_venta"));
   for (const m of ["resumen", "compras", "simulador", "videos", "eventos", "envios", "usuarios"] as const) assert.ok(!puede("VENDEDOR", m));
 });
