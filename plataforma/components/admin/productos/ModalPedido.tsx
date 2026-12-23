@@ -50,7 +50,9 @@ export function ModalPedido({ proveedor, pedido, datos, onCerrar, recargar }: {
   }
   async function alEnviar() {
     if (guardado?.estado === "POR_ENVIAR") {
-      const { error } = await sb().from("pedidos_proveedores").update({ estado: "ENVIADO", enviado_at: new Date().toISOString() }).eq("id", guardado.id);
+      const { error } = await sb().from("pedidos_proveedores").update({ estado: "ENVIADO", enviado_at: new Date().toISOString(),
+        items: guardado.items, cajas: guardado.cajas }) // lo que dice el mensaje, aunque el sistema haya sumado algo mientras tanto
+        .eq("id", guardado.id);
       if (error) return avisar("error", mensajeError(error));
     }
     onCerrar();

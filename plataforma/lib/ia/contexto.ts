@@ -154,6 +154,10 @@ export async function contextoNegocio(sb: SupabaseClient, rol: Rol, opciones: { 
 
   if (rol === "ADMIN") {
     tareas.push((async () => {
+      const p = await seguro<Fila[]>(sb.from("pedidos_proveedores").select("numero,proveedor,cajas").eq("estado", "POR_ENVIAR").order("created_at"));
+      if (p) datos.pedidosPorEnviar = p.map((x) => ({ numero: String(x.numero), proveedor: String(x.proveedor), cajas: Number(x.cajas) }));
+    })());
+    tareas.push((async () => {
       let total = 0;
       for (const t of ["videos_web", "puntos_venta_web", "eventos_web"]) {
         const r = await sb.from(t).select("id", { count: "exact", head: true }).eq("aprobado", false);

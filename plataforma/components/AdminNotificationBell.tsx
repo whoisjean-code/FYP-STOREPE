@@ -133,7 +133,7 @@ function Campana({ miId }: { miId: string }) {
                 <ul className="divide-y divide-slate-100">
                   {g.items.map((n) => (
                     <li key={n.id}>
-                      <NotificacionItem n={n} hora={horaCorta(n.created_at)} noLeida={!n.leido} onAbrir={n.leido ? undefined : () => marcarUna(n.id)} />
+                      <NotificacionItem n={n} hora={horaCorta(n.created_at)} noLeida={!n.leido} onAbrir={n.leido ? undefined : () => marcarUna(n.id)} onIr={() => setAbierto(false)} />
                     </li>
                   ))}
                 </ul>
