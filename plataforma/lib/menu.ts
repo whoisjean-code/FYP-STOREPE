@@ -3,7 +3,7 @@
 import { puede, type Accion, type Modulo, type Rol } from "./permisos.ts";
 
 export type IconoMenu =
-  | "inicio" | "resumen" | "operaciones" | "finanzas" | "clientes" | "distribucion" | "web" | "config"
+  | "inicio" | "resumen" | "operaciones" | "finanzas" | "clientes" | "distribucion" | "eventos" | "web" | "config"
   | "vender" | "inversion" | "contenido" | "pedidos" | "mensajes" | "negocio";
 
 export type ItemMenu = { txt: string; href: string; modulo: Modulo | null; accion?: Accion; insignia?: "chats" | "dist"; soloEditar?: boolean };
@@ -32,17 +32,20 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
       { txt: "Cotizador Rápido B2B", href: "/admin/crm?tab=cotizador", modulo: "crm" },
       { txt: "Chats WhatsApp", href: "/admin/chats", modulo: "chats", insignia: "chats" },
     ] },
-    { id: "distribucion", titulo: "Distribución", icono: "distribucion", color: "from-indigo-400 to-indigo-600", items: [
-      { txt: "Pedidos de distribuidores", href: "/admin/distribuidor?tab=pedidos", modulo: "distribuidor" },
+    { id: "distribuidores", titulo: "Distribuidores", icono: "distribucion", color: "from-indigo-400 to-indigo-600", items: [
+      { txt: "Pedidos", href: "/admin/distribuidor?tab=pedidos", modulo: "distribuidor" },
       { txt: "Mensajes", href: "/admin/distribuidor?tab=mensajes", modulo: "distribuidor", insignia: "dist" },
       { txt: "Avisos", href: "/admin/distribuidor?tab=avisos", modulo: "distribuidor" },
-      { txt: "Material Distribuidores", href: "/admin/material", modulo: "material" },
+      { txt: "Material de venta", href: "/admin/material", modulo: "material" },
+    ] },
+    { id: "eventos", titulo: "Eventos", icono: "eventos", color: "from-fuchsia-400 to-pink-600", items: [
+      { txt: "Calendario de eventos", href: "/admin/eventos", modulo: "eventos" },
+      { txt: "Videos de eventos", href: "/admin/videos?tab=eventos", modulo: "videos" },
     ] },
     { id: "web", titulo: "Web / CMS", icono: "web", color: "from-violet-400 to-violet-600", items: [
       { txt: "Videos Web", href: "/admin/videos", modulo: "videos" },
       { txt: "Videos de TikTok", href: "/admin/videos/tiktok", modulo: "videos" },
       { txt: "Puntos de Venta Web", href: "/admin/puntos-venta", modulo: "puntos_venta" },
-      { txt: "Eventos Web", href: "/admin/eventos", modulo: "eventos" },
       { txt: "Anuncio Web", href: "/admin/anuncios", modulo: "anuncios" },
       { txt: "Tarifas de Envío", href: "/admin/envios", modulo: "envios" },
     ] },

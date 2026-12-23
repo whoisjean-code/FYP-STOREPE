@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Film, Link2, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, Modal, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
@@ -27,6 +28,13 @@ const vacio: Form = { titulo: "", descripcion: "", etiqueta: "", tipo_fuente: "A
   ubicacion: "GALERIA_SABORES", activo: true, archivo: null, miniatura: null };
 
 export default function Videos() {
+  return <Suspense fallback={<Cargando />}><VideosWeb /></Suspense>;
+}
+
+function VideosWeb() {
+  // ?tab=eventos (menú Eventos): solo los videos de la sección Eventos de la web
+  const soloEventos = useSearchParams().get("tab") === "eventos";
+  const secciones = soloEventos ? SECCIONES.filter((s) => s.ub === "FERIAS_EVENTOS") : SECCIONES;
   const avisar = useAvisos();
   const editor = usePermissions().rol === "MARKETING";
   const { datos, cargando, recargar } = useDatos(async () => {
@@ -49,8 +57,8 @@ export default function Videos() {
     if (!modal.abierto) return;
     const v = modal.v;
     setF(v ? { titulo: v.titulo, descripcion: v.descripcion ?? "", etiqueta: v.etiqueta ?? "", tipo_fuente: v.tipo_fuente, video_url: v.video_url,
-      thumbnail_url: v.thumbnail_url ?? "", ubicacion: v.ubicacion, activo: v.activo, archivo: null, miniatura: null } : vacio);
-  }, [modal]);
+      thumbnail_url: v.thumbnail_url ?? "", ubicacion: v.ubicacion, activo: v.activo, archivo: null, miniatura: null } : { ...vacio, ubicacion: soloEventos ? "FERIAS_EVENTOS" : vacio.ubicacion });
+  }, [modal, soloEventos]);
 
   if (cargando && !datos) return <Cargando />;
   if (!datos) return null;
@@ -156,13 +164,13 @@ export default function Videos() {
 
   return (
     <>
-      <PestanasVideos />
-      <Encabezado titulo="Videos Web" descripcion="Lo que publiques aquí aparece al instante en www.fypstore.online. Cada sección se ve igual que en la página. Arrastra o usa las flechas para cambiar el orden; el interruptor muestra u oculta el video."
+      {!soloEventos && <PestanasVideos />}
+      <Encabezado titulo={soloEventos ? "Videos de eventos" : "Videos Web"} descripcion="Lo que publiques aquí aparece al instante en www.fypstore.online. Cada sección se ve igual que en la página. Arrastra o usa las flechas para cambiar el orden; el interruptor muestra u oculta el video."
         acciones={<Boton onClick={() => setModal({ abierto: true, v: null })}><Plus className="h-4 w-4" /> Subir / agregar video</Boton>} />
-      <AvisoAprobacion filas={lista} tabla="videos_web" onCambio={recargar} />
+      <AvisoAprobacion filas={soloEventos ? lista.filter((v) => v.ubicacion === "FERIAS_EVENTOS") : lista} tabla="videos_web" onCambio={recargar} />
 
       <div className="space-y-6">
-        {SECCIONES.map(({ ub, titulo, ayuda, fondo }) => {
+        {secciones.map(({ ub, titulo, ayuda, fondo }) => {
           const grupo = lista.filter((v) => v.ubicacion === ub).sort((a, b) => a.orden - b.orden);
           return (
             <Tarjeta key={ub} titulo={<div><h2 className="font-display text-base font-bold">{titulo} <span className="font-normal text-slate-400">· {grupo.filter((g) => g.activo).length} visibles de {grupo.length}</span></h2>

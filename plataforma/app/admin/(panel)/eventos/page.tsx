@@ -108,7 +108,7 @@ export default function EventosAdmin() {
 
   return (
     <>
-      <Encabezado titulo="Eventos Web" descripcion="Las fechas que agregues aquí salen en el calendario “¿Dónde encontrarnos?” de la sección Eventos de tu web. Los eventos que ya pasaron se quedan en el calendario, pero ya no salen en “Próximos eventos”."
+      <Encabezado titulo="Calendario de eventos" descripcion="Las fechas que agregues aquí salen en el calendario “¿Dónde encontrarnos?” de la sección Eventos de tu web. Los eventos que ya pasaron se quedan en el calendario, pero ya no salen en “Próximos eventos”."
         acciones={<>
           <BotonPdf nombre="Calendario_eventos" generar={() => reporteEventos(datos ?? [], hoy)} />
           <Boton onClick={() => setModal({ abierto: true, e: null })}><Plus className="h-4 w-4" /> Nuevo evento</Boton>
