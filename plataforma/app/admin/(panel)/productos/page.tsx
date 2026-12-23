@@ -1,6 +1,6 @@
 "use client";
 import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Boton, Cargando, Encabezado, Vacio } from "@/components/admin/ui";
 import { ModalProducto } from "@/components/admin/ModalProducto";
@@ -22,6 +22,7 @@ export default function Productos() {
 
 function Contenido() {
   const params = useSearchParams();
+  const router = useRouter();
   const pedida = params.get("tab");
   const tab: Tab = pedida && pedida in TITULOS ? (pedida as Tab) : "marcas";
   const { datos, error, recargar } = useProductos();
@@ -32,6 +33,9 @@ function Contenido() {
 
   if (!datos) return <><Encabezado titulo={TITULOS[tab]} />{error ? <Vacio>No se pudo cargar: {error}</Vacio> : <Cargando />}</>;
   const { activado } = datos;
+  // Desde un aviso (?pedido=PED-…): abre el mensaje listo. Si ya se envió, solo se ve la lista
+  const avisado = tab === "pedidos" && activado ? datos.pedidos.find((p) => p.numero === params.get("pedido") && p.estado === "POR_ENVIAR") : undefined;
+  const provAvisado = datos.proveedores.find((p) => p.id === avisado?.proveedor_id);
   const abrirPedido = (p: Proveedor, pedido: PedidoProveedor | null = null) => setPedir({ proveedor: p, pedido });
 
   return (
@@ -55,6 +59,8 @@ function Contenido() {
       <ModalProducto abierto={!!producto} producto={producto?.producto ?? null} inicial={producto?.inicial} productos={datos.productos}
         onCerrar={() => setProducto(null)} onGuardado={recargar} />
       {pedir && <ModalPedido proveedor={pedir.proveedor} pedido={pedir.pedido} datos={datos} onCerrar={() => setPedir(null)} recargar={recargar} />}
+      {!pedir && avisado && provAvisado && <ModalPedido key={avisado.id} proveedor={provAvisado} pedido={avisado} datos={datos}
+        onCerrar={() => router.replace("/admin/productos?tab=pedidos")} recargar={recargar} />}
     </>
   );
 }
