@@ -72,6 +72,7 @@ function CrmTiendas() {
   const [f, setF] = useState<Partial<CrmCliente>>(vacio);
   const [guardando, setGuardando] = useState(false);
   const [borrar, setBorrar] = useState<CrmResumen | null>(null);
+  const [borrando, setBorrando] = useState(false);
   const [filtro, setFiltro] = useState({ estado: "", texto: "" });
   useEffect(() => { if (modal.abierto) setF(modal.c ?? vacio); }, [modal]);
 
@@ -110,12 +111,23 @@ function CrmTiendas() {
     recargar();
   }
 
+  // Con ventas o cobranzas no se borra: se pasa a Inactivo y su historial queda completo.
+  // La base aplica la misma regla (migración 28), por si se registró una venta mientras tanto.
+  const conHistorial = (borrar?.num_compras ?? 0) > 0;
+  const yaInactivo = conHistorial && borrar?.estado === "Inactivo";
   async function eliminar() {
     if (!borrar) return;
-    const { error } = await sb().from("crm_clientes").delete().eq("id", borrar.id);
+    if (yaInactivo) return setBorrar(null);
+    setBorrando(true);
+    const { data, error } = conHistorial
+      ? await sb().from("crm_clientes").update({ estado: "Inactivo" }).eq("id", borrar.id).select("id")
+      : await sb().from("crm_clientes").delete().eq("id", borrar.id).select("id");
+    setBorrando(false);
     setBorrar(null);
     if (error) return avisar("error", mensajeError(error));
-    avisar("ok", "Cliente eliminado");
+    // Sin permiso, la base no da error: solo no toca ninguna fila
+    if (!data?.length) { avisar("error", `No se pudo ${conHistorial ? "cambiar" : "eliminar"} ${borrar.nombre_negocio}. Actualiza la página o pide permiso al administrador.`); return recargar(); }
+    avisar("ok", conHistorial ? `${borrar.nombre_negocio} pasó a Inactivo` : `${borrar.nombre_negocio} eliminado`);
     recargar();
   }
 
@@ -184,7 +196,7 @@ function CrmTiendas() {
                       <td className="whitespace-nowrap">
                         {c.whatsapp && <a href={abrirWhatsApp(c)} target="_blank" rel="noopener" className="inline-flex rounded p-1.5 text-emerald-600 hover:bg-emerald-50" aria-label={`Escribir por WhatsApp a ${c.nombre_negocio}`} title="Escribir por WhatsApp"><MessageCircle className="h-4 w-4" /></a>}
                         {puedeEditar && <button onClick={() => setModal({ abierto: true, c })} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>}
-                        {puedeEliminar && <button onClick={() => setBorrar(c)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>}
+                        {puedeEliminar && <button onClick={() => setBorrar(c)} className="rounded p-1.5 text-rose-600 hover:bg-rose-50" aria-label={`Eliminar ${c.nombre_negocio}`} title="Eliminar negocio"><Trash2 className="h-4 w-4" /></button>}
                       </td>
                     )}
                   </tr>
@@ -212,8 +224,11 @@ function CrmTiendas() {
           <Campo etiqueta="Notas" className="sm:col-span-2"><textarea rows={2} className="campo" value={f.notas ?? ""} onChange={(e) => setF({ ...f, notas: e.target.value })} /></Campo>
         </form>
       </Modal>
-      <Confirmar abierto={!!borrar} titulo="Eliminar negocio" onCancelar={() => setBorrar(null)} onConfirmar={eliminar}
-        mensaje={<>Se borrará <b>{borrar?.nombre_negocio}</b> del CRM. Sus ventas se conservan (quedan sin cliente vinculado) y su punto de venta en la web, si existe, se mantiene.</>} />
+      <Confirmar abierto={!!borrar} titulo={conHistorial ? "Este negocio tiene ventas" : "Eliminar negocio"} cargando={borrando}
+        textoConfirmar={yaInactivo ? "Entendido" : conHistorial ? "Pasar a Inactivo" : "Eliminar"} onCancelar={() => setBorrar(null)} onConfirmar={eliminar}
+        mensaje={conHistorial
+          ? <><b>{borrar?.nombre_negocio}</b> tiene {numero(borrar?.num_compras ?? 0)} {borrar?.num_compras === 1 ? "venta" : "ventas"} por {soles(borrar?.total_comprado)}{(borrar?.por_cobrar ?? 0) > 0 && <> y <b>{soles(borrar?.por_cobrar)} por cobrar</b></>}. Para no perder ese historial no se elimina{yaInactivo ? "; ya está como Inactivo." : ", pero puedes pasarlo a Inactivo."}</>
+          : <>¿Eliminar <b>{borrar?.nombre_negocio}</b>? Se borran sus datos de contacto y sus notas, y no se puede deshacer.{borrar?.punto_venta_id && " Su punto de venta en la web se mantiene."}</>} />
     </>
   );
 }

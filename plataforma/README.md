@@ -166,6 +166,8 @@ y **Analizar con IA** en el Centro de alertas del Resumen.
 - **Resumen diario** (`vercel.json`): a las 8:00 a. m. de Lima, `/api/cron/resumen-diario` deja en la campana el resumen
   del día (con IA si está activa). Necesita `CRON_SECRET` y `SUPABASE_SERVICE_ROLE_KEY`.
 
+- **Eliminar negocio** (Clientes › Tiendas, ADMIN y VENDEDOR, migración 28): el tacho pide confirmación. Con ventas, cobranzas o
+  pedidos de distribuidor no se elimina (lo impide un trigger): se pasa a Inactivo.
 - **Resumen de eventos** (Configuración › Empresa, solo ADMIN, migración 27): al cerrar la caja, `/api/caja/resumen` envía ventas,
   sabores y ganancia al WhatsApp guardado. Empieza apagado. Usa `KAPSO_API_KEY` y la plantilla `resumen_evento` (se envía a revisión
   de Meta desde esa pantalla). Si no sale, el resumen queda en la campana. No se guarda en Chats porque lleva la ganancia.

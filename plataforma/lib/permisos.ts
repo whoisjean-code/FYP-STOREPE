@@ -79,7 +79,7 @@ export const MATRIZ: Record<Rol, Partial<Record<Modulo, Accion[]>>> = {
   VENDEDOR: {
     inventario: ["ver", "crear"], // solo lectura del stock + registrar degustaciones / entregas
     ventas: ["ver", "crear"],     // sus ventas y su arqueo; sin editar ni borrar
-    crm: ["ver", "crear", "editar"],
+    crm: CRUD, // elimina solo negocios sin ventas ni pedidos (lo controla la base, migración 28)
     chats: ["ver", "crear"],    // ver y responder chats de WhatsApp (Kapso)
     puntos_venta: ["ver"],
     medios_pago: ["ver"],       // QR, celulares y cuentas para cobrar
