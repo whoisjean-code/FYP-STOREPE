@@ -1,10 +1,14 @@
 "use client";
-// Venta rápida para eventos: tocar los productos (por marca) y luego el medio de pago. Nada más.
+// Venta rápida para eventos: tocar los productos (por marca) y luego el medio de pago.
+// Los medios y sus QR salen de Medios de pago.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { ArrowLeft, CheckCircle2, ChevronDown, CloudOff, Minus, Pencil, RotateCcw, Trash2, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, CloudOff, Minus, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Modal, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
+import { conQr, leerMedios } from "@/components/admin/pagos/cargar";
+import type { MedioConQr } from "@/components/admin/pagos/piezas";
+import { COLOR_MEDIO, ICONO_MEDIO, PantallaCobro } from "@/components/admin/pagos/PantallaCobro";
 import { BotonPdf } from "@/components/admin/BotonPdf";
 import { usePermissions } from "@/components/admin/Permisos";
 import { cargarEscalas, cargarStockOperativo, sb } from "@/lib/consultas";
@@ -14,7 +18,7 @@ import { reporteVentas } from "@/lib/pdf/reportes";
 import type { EventoWeb, Producto, VentaDetalle } from "@/lib/tipos";
 import {
   agruparPorMarca, calcularCarrito, CANAL_EVENTO, encolar, EVENTO_COLA, jornada, LATAS_PACK, leerCola, marcaDe, MEDIOS_RAPIDOS,
-  MS_DESHACER, opcionesEfectivo, porPrecio, precioItem, precioPropio, preciosDeEscalas, quitarDeCola, usaEscalas, type MedioRapido, type Precios, type VentaRapida,
+  MS_DESHACER, nombreMedio, porPrecio, precioItem, precioPropio, preciosDeEscalas, quitarDeCola, usaEscalas, type MedioRapido, type Precios, type VentaRapida,
 } from "@/lib/ventaRapida";
 
 type VentaFila = VentaDetalle & { created_at: string };
@@ -22,10 +26,7 @@ type Ajustes = { dia: string; evento: string; precios: Precios | null };
 type Resumida = { clave: string; hora: string; detalle: string; medio: string; total: number; latas: number; ids: string[]; pagada: boolean; cola?: VentaRapida };
 
 const CLAVE_AJUSTES = "fyp:venta-rapida:ajustes";
-const COLOR_MEDIO: Record<MedioRapido, string> = { Yape: "#7c2bb0", Plin: "#007c9e", Efectivo: "#16804a" };
 const tono = (medio: string) => COLOR_MEDIO[medio as MedioRapido] ?? "#64748b";
-/** Parecidos a los billetes reales, para reconocerlos de un vistazo */
-const COLOR_BILLETE: Record<number, string> = { 10: "#3c7a4c", 20: "#a3562a", 50: "#a03e58", 100: "#2f619f", 200: "#6d5c80" };
 const horaCorta = (iso: string) => new Date(iso).toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit", timeZone: "America/Lima" });
 
 function leerAjustes(dia: string): Ajustes | null {
@@ -54,11 +55,25 @@ export default function VentaRapidaPagina() {
     return { dia: j.dia, stock: stock.filter((s) => s.activo).map((s) => ({ ...s, ...ficha.get(s.id) })), precios: preciosDeEscalas(escalas), ventas: req(ventas) as VentaFila[], evento };
   });
 
+  // Lo cargado en Medios de pago se lee una vez al entrar; los QR quedan en memoria por si se va la señal
+  const medios = useDatos(leerMedios);
+  const [cuentas, setCuentas] = useState<MedioConQr[]>([]);
+  const [cobro, setCobro] = useState<MedioRapido | null>(null);
+  useEffect(() => {
+    let vigente = true;
+    const utiles = (medios.datos ?? []).filter((m) => m.activo);
+    setCuentas(utiles.map((m) => ({ ...m, qr: null, qrFallo: false })));
+    for (const m of utiles) {
+      if (m.qr_path) conQr(m).catch(() => ({ ...m, qr: null, qrFallo: true }))
+        .then((x) => vigente && setCuentas((l) => l.map((c) => (c.id === x.id ? x : c))));
+    }
+    return () => { vigente = false; };
+  }, [medios.datos]);
+
   const [ajustes, setAjustes] = useState<Ajustes | null>(null);
   const [editando, setEditando] = useState<{ evento: string; unidad: string; pack: string; otros: Record<string, string>; foco?: string } | null>(null);
   const [filtro, setFiltro] = useState("");
   const [carrito, setCarrito] = useState<Record<string, number>>({});
-  const [efectivo, setEfectivo] = useState(false);
   const [ultima, setUltima] = useState<{ id: string; texto: string; vuelto: number } | null>(null);
   const [cola, setCola] = useState<VentaRapida[]>([]);
   const [borrar, setBorrar] = useState<Resumida | null>(null);
@@ -158,7 +173,7 @@ export default function VentaRapidaPagina() {
     };
   }, [datos, cola, enviadas]);
 
-  if (cargando && !datos) return <Cargando />;
+  if ((cargando && !datos) || (medios.cargando && !medios.datos)) return <Cargando />;
   if (!datos) return (
     <div className="text-center">
       <p className="mb-4 text-rose-600">No se pudo cargar la venta rápida: {error}</p>
@@ -171,7 +186,7 @@ export default function VentaRapidaPagina() {
     const { [id]: _, ...resto } = c;
     return cant ? { ...resto, [id]: cant } : resto;
   });
-  const vaciar = () => { setCarrito({}); setEfectivo(false); };
+  const vaciar = () => { setCarrito({}); setCobro(null); };
 
   function vender(medio: MedioRapido, vuelto = 0) {
     if (!unidades || !usuario) return;
@@ -184,9 +199,14 @@ export default function VentaRapidaPagina() {
       evento: evento.trim(), vendedor: perfil?.nombre_completo ?? "",
     };
     try { encolar(usuario, v); } catch { return avisar("error", "Este navegador no deja guardar la venta. Regístrala en Ventas y caja."); }
-    setUltima({ id: v.id, texto: vuelto > 0 ? soles(total) : `${soles(total)} por ${medio}`, vuelto });
+    setUltima({ id: v.id, texto: vuelto > 0 ? soles(total) : `${soles(total)} por ${nombreMedio(medio)}`, vuelto });
     vaciar();
     navigator.vibrate?.(40);
+  }
+
+  function cobrarCon(medio: MedioRapido) {
+    if (lineas.some((l) => !(l.precio > 0))) return avisar("error", "Falta un precio. Tócalo arriba para ponerlo.");
+    setCobro(medio);
   }
 
   function quitar(id: string) {
@@ -347,7 +367,7 @@ export default function VentaRapidaPagina() {
           <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-3">
             {porMedio.map((m) => (
               <div key={m.medio}>
-                <dt className="flex items-center gap-1.5 text-sm text-slate-600"><span className="h-2.5 w-2.5 rounded-full" style={{ background: tono(m.medio) }} />{m.medio}</dt>
+                <dt className="flex items-center gap-1.5 text-sm text-slate-600"><span className="h-2.5 w-2.5 rounded-full" style={{ background: tono(m.medio) }} />{nombreMedio(m.medio)}</dt>
                 <dd className="font-display text-lg font-extrabold tabular-nums">{soles(m.monto)}</dd>
               </div>
             ))}
@@ -359,7 +379,7 @@ export default function VentaRapidaPagina() {
               <li key={v.clave} className="flex min-h-14 items-center gap-3 py-2">
                 <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: tono(v.medio) }} aria-hidden />
                 <span className="min-w-0 flex-1 font-medium">{v.detalle}
-                  <span className="block text-sm font-normal text-slate-600">{v.medio}, {horaCorta(v.hora)}{v.cola && ", por enviar"}{!v.pagada && ", pendiente de pago"}</span>
+                  <span className="block text-sm font-normal text-slate-600">{nombreMedio(v.medio)}, {horaCorta(v.hora)}{v.cola && ", por enviar"}{!v.pagada && ", pendiente de pago"}</span>
                 </span>
                 <b className="shrink-0 font-display tabular-nums">{soles(v.total)}</b>
                 {(v.cola ? !v.cola.intentada : puedeEliminar) && (
@@ -391,37 +411,29 @@ export default function VentaRapidaPagina() {
                 <span className="block font-display text-4xl font-extrabold leading-none tabular-nums" aria-live="polite">{soles(total)}</span>
                 <span className="mt-1.5 block text-sm text-slate-300">{desglose.length === 1 ? `${cuantas(unidades, lineas.map((l) => l.producto))} a ${soles(desglose[0].precio)}` : desglose.map((d) => `${d.cantidad} a ${soles(d.precio)}`).join(" + ")}</span>
               </p>
-              <button type="button" onClick={efectivo ? () => setEfectivo(false) : vaciar} className="flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10">
-                {efectivo ? <><ArrowLeft className="h-4 w-4" /> Otro pago</> : <><X className="h-4 w-4" /> Vaciar</>}
+              <button type="button" onClick={vaciar} className="flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10">
+                <X className="h-4 w-4" /> Vaciar
               </button>
             </div>
-            {efectivo ? (
-              <div className="entrar-arriba">
-                <p className="mb-2 text-sm font-medium text-slate-300">¿Con cuánto paga?</p>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {opcionesEfectivo(total).map((o) => (
-                    <button key={o.paga} type="button" onClick={() => vender("Efectivo", o.vuelto)}
-                      className={clsx("h-16 touch-manipulation rounded-lg px-3 text-left transition active:scale-[.97]", o.vuelto ? "text-white" : "bg-white text-tinta")}
-                      style={o.vuelto ? { background: COLOR_BILLETE[o.paga] } : undefined}>
-                      <span className="block font-display text-xl font-extrabold leading-tight">{o.vuelto ? `S/ ${o.paga}` : "Exacto"}</span>
-                      <span className="block text-sm">{o.vuelto ? `Vuelto ${soles(o.vuelto)}` : "Sin vuelto"}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-3 gap-2">
-                {MEDIOS_RAPIDOS.map((m) => (
-                  <button key={m} type="button" onClick={() => (m === "Efectivo" ? setEfectivo(true) : vender(m))}
-                    className="h-16 touch-manipulation rounded-2xl font-display text-lg font-extrabold text-white transition active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" style={{ background: COLOR_MEDIO[m] }}>
-                    {m}
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+              {MEDIOS_RAPIDOS.map((m) => {
+                const Icono = ICONO_MEDIO[m];
+                return (
+                  <button key={m} type="button" onClick={() => cobrarCon(m)} style={{ background: COLOR_MEDIO[m] }}
+                    className="flex h-[4.5rem] touch-manipulation flex-col items-center justify-center gap-1.5 rounded-2xl text-[11px] font-bold tracking-tight text-white transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base">
+                    <Icono className="h-6 w-6" aria-hidden /> {nombreMedio(m)}
                   </button>
-                ))}
-              </div>
-            )}
+                );
+              })}
+            </div>
           </>}
         </div>
       </div>
+
+      {cobro && !vacio && (
+        <PantallaCobro medio={cobro} total={total} cuentas={cuentas} fallo={!!medios.error} puedeConfigurar={can("medios_pago", "editar")}
+          onCambiar={setCobro} onCerrar={() => setCobro(null)} onPagado={vender} />
+      )}
 
       <Modal abierto={!!editando} onCerrar={() => setEditando(null)} titulo="Evento y precios" ancho="max-w-md">
         {editando && (

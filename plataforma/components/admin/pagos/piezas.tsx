@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import clsx from "clsx";
 import { useAvisos } from "../ui";
@@ -18,6 +18,29 @@ export function useUrl(archivo: Blob | null): string | null {
     return () => URL.revokeObjectURL(u);
   }, [archivo]);
   return url;
+}
+
+/** Vista que tapa todo: enfoca el botón de cerrar, cierra con Escape y mantiene la pantalla encendida */
+export function usePantallaCompleta(onCerrar: () => void) {
+  const cerrar = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const antes = document.activeElement as HTMLElement | null;
+    cerrar.current?.focus();
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; antes?.focus(); };
+  }, []);
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => e.key === "Escape" && onCerrar();
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, [onCerrar]);
+  // Con la pantalla apagándose el cliente no alcanza a escanear
+  useEffect(() => {
+    let bloqueo: WakeLockSentinel | undefined, cerrado = false;
+    navigator.wakeLock?.request("screen").then((b) => { if (cerrado) b.release(); else bloqueo = b; }).catch(() => {});
+    return () => { cerrado = true; bloqueo?.release().catch(() => {}); };
+  }, []);
+  return cerrar;
 }
 
 /** Dato que se copia al tocarlo en cualquier parte de la fila */

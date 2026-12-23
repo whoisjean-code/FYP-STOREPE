@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  agruparPorMarca, calcularCarrito, encolar, enviarCola, filasVenta, jornada, leerCola, marcaDe, opcionesEfectivo, porPrecio, precioPropio,
+  agruparPorMarca, calcularCarrito, cuentasDe, encolar, enviarCola, filasVenta, jornada, leerCola, marcaDe, opcionesEfectivo, porPrecio, precioPropio,
   preciosDeEscalas, quitarDeCola, type VentaRapida,
 } from "../lib/ventaRapida.ts";
+import type { MedioPago } from "../lib/mediosPago.ts";
 
 const memoria = () => {
   const m = new Map<string, string>();
@@ -125,4 +126,22 @@ test("cada usuario tiene su propia cola", () => {
   const a = memoria();
   encolar("u1", venta("v"), a);
   assert.equal(leerCola("u2", a).length, 0);
+});
+
+const cuenta = (tipo: MedioPago["tipo"], x: Partial<MedioPago> = {}): MedioPago => ({
+  id: tipo + (x.banco ?? ""), tipo, titular: "Ana", celular: null, qr_path: null, banco: null, tipo_cuenta: null, moneda: "PEN",
+  cuenta: null, cci: null, activo: true, created_at: "2026-12-22", ...x,
+});
+const ids = (medio: Parameters<typeof cuentasDe>[0], m: MedioPago[]) => cuentasDe(medio, m).map((c) => c.id);
+
+test("cada forma de cobro usa lo cargado en Medios de pago", () => {
+  const m = [cuenta("YAPE"), cuenta("PLIN", { activo: false }), cuenta("BANCO", { banco: "BCP" })];
+  assert.deepEqual(ids("Yape", m), ["YAPE"]);
+  assert.deepEqual(ids("Plin", m), [], "oculto: no se le muestra al cliente");
+  assert.deepEqual(ids("Transferencia BCP", m), ["BANCOBCP"]);
+  assert.deepEqual(ids("Efectivo", m), []);
+});
+
+test("otro banco o una cuenta en dólares no se registra como transferencia BCP", () => {
+  assert.deepEqual(ids("Transferencia BCP", [cuenta("BANCO", { banco: "Interbank" }), cuenta("BANCO", { banco: "BCP", moneda: "USD" })]), []);
 });
