@@ -18,17 +18,22 @@ test("cada rol tiene su propio menú y solo enlaces que puede abrir", () => {
 
 test("menús con nombres del día a día de cada rol", () => {
   const titulos = (r: Rol) => menuDeRol(r).map((g) => g.titulo);
-  assert.deepEqual(titulos("VENDEDOR"), ["Mi día", "Vender", "Mis clientes", "Consultas"]);
+  assert.deepEqual(titulos("VENDEDOR"), ["Mi día", "Venta rápida", "Vender", "Mis clientes", "Consultas"]);
   assert.deepEqual(titulos("INVERSOR"), ["Mi inversión", "Reportes"]);
   assert.deepEqual(titulos("MARKETING"), ["Mi tablero", "Contenido", "Web y eventos", "Ventas y marca"]);
   assert.deepEqual(titulos("DISTRIBUIDOR"), ["Mi negocio", "Pedidos", "Vender más", "Mensajes"]);
+});
+
+test("Venta rápida es una sección propia para quien vende", () => {
+  for (const r of ["ADMIN", "VENDEDOR"] as Rol[]) assert.equal(menuDeRol(r)[1].titulo, "Venta rápida", r);
+  for (const r of ["INVERSOR", "MARKETING", "DISTRIBUIDOR"] as Rol[]) assert.ok(!hrefs(r).includes("/admin/ventas/rapida"), r);
 });
 
 test("ADMIN: Distribuidores y Eventos son secciones propias, sin enlaces repetidos", () => {
   const grupos = menuDeRol("ADMIN");
   const de = (t: string) => grupos.find((g) => g.titulo === t)!.items.map((i) => i.href);
   assert.deepEqual(de("Distribuidores"), ["/admin/distribuidor?tab=pedidos", "/admin/distribuidor?tab=mensajes", "/admin/distribuidor?tab=avisos", "/admin/material"]);
-  assert.deepEqual(de("Eventos"), ["/admin/ventas/rapida", "/admin/eventos", "/admin/videos?tab=eventos"]);
+  assert.deepEqual(de("Eventos"), ["/admin/eventos", "/admin/videos?tab=eventos"]);
   assert.ok(!de("Web / CMS").includes("/admin/eventos"));
   assert.equal(new Set(hrefs("ADMIN")).size, hrefs("ADMIN").length);
   assert.equal(enlaceActivo(grupos, "/admin/videos", "eventos", "ADMIN"), "/admin/videos?tab=eventos");
