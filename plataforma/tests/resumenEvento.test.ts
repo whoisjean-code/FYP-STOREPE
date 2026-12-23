@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { textoCierre, type CierreCaja } from "../lib/cierreCaja.ts";
-import { CUERPO_PLANTILLA, datosResumen, esResumenEvento, parametrosResumen, textoResumen, type VentaResumen } from "../lib/resumenEvento.ts";
+import { datosResumen, esResumenEvento, parametrosResumen, PLANTILLA_RESUMEN, textoResumen, type VentaResumen } from "../lib/resumenEvento.ts";
 
 const productos = [
   { id: "m", nombre: "Mango, Maracuyá", nombre_corto: "Mango", marca: "POPPING JACKY", fabricante: "POSSMEI (Taiwán)" },
@@ -42,16 +42,18 @@ test("las variables calzan con la plantilla y cumplen las reglas de Meta", () =>
   const muchos = Array.from({ length: 30 }, (_, i) => ({ id: `p${i}`, nombre: `Producto ${"largo ".repeat(12)}${i}`, marca: "A" }));
   const c = { ...cierre, evento: "Feria\n del    libro " + "x".repeat(60) };
   const p = parametrosResumen(c, datosResumen(c, muchos.map((x) => venta(x.id, 1, 8, null)), muchos));
-  const usadas = [...CUERPO_PLANTILLA.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+  const usadas = [...PLANTILLA_RESUMEN.cuerpo.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
   assert.deepEqual(Object.keys(p).sort(), usadas);
+  assert.deepEqual(Object.keys(PLANTILLA_RESUMEN.ejemplos).sort(), usadas);
   for (const v of Object.values(p)) assert.ok(v && !/[\n\t]| {4}/.test(v), v);
-  assert.ok(CUERPO_PLANTILLA.replace(/\{\{(\w+)\}\}/g, (_, k) => p[k]).length <= 1024);
+  assert.ok(PLANTILLA_RESUMEN.cuerpo.replace(/\{\{(\w+)\}\}/g, (_, k) => p[k]).length <= 1024);
   assert.equal(parametrosResumen({ ...cierre, evento: null }, datosResumen(cierre, ventas, productos)).evento, "sin nombre");
 });
 
 test("el resumen con ganancia se reconoce para no guardarlo en Chats", () => {
   assert.ok(esResumenEvento(textoResumen(cierre, datosResumen(cierre, ventas, productos))));
-  assert.ok(esResumenEvento(CUERPO_PLANTILLA));
+  assert.ok(esResumenEvento(PLANTILLA_RESUMEN.cuerpo));
+  assert.ok(esResumenEvento("[Plantilla resumen_evento] Feria, S/ 64.60"));
   assert.ok(!esResumenEvento(textoCierre(cierre)));
   assert.doesNotMatch(textoCierre(cierre), /Ganancia|Margen/, "el que comparte el vendedor no lleva ganancia");
 });

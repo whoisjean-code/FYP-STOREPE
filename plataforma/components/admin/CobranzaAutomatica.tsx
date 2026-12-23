@@ -8,7 +8,7 @@ import { useDatos } from "@/lib/useDatos";
 import { soles } from "@/lib/formato";
 import type { EstadoCobranzaAuto, ReglasCobranza } from "@/lib/cobranzaAuto";
 
-const PLANTILLA: Record<string, { txt: string; color: string }> = {
+export const PLANTILLA: Record<string, { txt: string; color: string }> = {
   APPROVED: { txt: "Aprobada por Meta", color: "verde" },
   PENDING: { txt: "En revisión de Meta", color: "ambar" },
   REJECTED: { txt: "Rechazada por Meta", color: "rojo" },

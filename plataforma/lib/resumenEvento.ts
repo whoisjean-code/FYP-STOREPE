@@ -4,6 +4,7 @@ import { diferenciaDe, textoDiferencia, type CierreCaja } from "./cierreCaja.ts"
 import { fechaHora, numero, pct, soles } from "./formato.ts";
 import { rentabilidadPorMarca, type ProductoMarca, type VentaRentable } from "./rentabilidad.ts";
 import { nombreMedio } from "./ventaRapida.ts";
+import type { DefinicionPlantilla } from "./whatsapp/plantillas.ts";
 
 export type VentaResumen = VentaRentable & { costo_unitario: number | null; estado_pago: string };
 export type EstadoAviso = { cierre_id: string; estado: "ENVIANDO" | "ENVIADO" | "FALLIDO"; motivo: string | null; actualizado_at: string };
@@ -11,7 +12,7 @@ export type ConfigResumen = { activo: boolean; telefono: string | null };
 
 export const TITULO_RESUMEN = "Resumen del evento";
 /** El webhook de Kapso no guarda estos mensajes: los vendedores leen Chats y verían la ganancia */
-export const esResumenEvento = (texto: string) => texto.replace(/^[*\s]+/, "").startsWith(TITULO_RESUMEN);
+export const esResumenEvento = (texto: string) => texto.includes(TITULO_RESUMEN) || texto.includes(PLANTILLA_RESUMEN.nombre);
 
 const cuenta = (n: number, uno: string, varios: string) => `${numero(n)} ${n === 1 ? uno : varios}`;
 
@@ -51,15 +52,20 @@ export function textoResumen(c: CierreCaja, d: Datos): string {
   ].join("\n");
 }
 
-export const PLANTILLA_RESUMEN = "resumen_evento";
-export const IDIOMA_PLANTILLA = "es";
-/** Texto de la plantilla que Meta debe aprobar. Las variables deben coincidir con parametrosResumen(). */
-export const CUERPO_PLANTILLA = [
-  `*${TITULO_RESUMEN}: {{evento}}*`, "Caja cerrada el {{fecha}}", "",
-  "*Cobrado: {{total}}*", "{{ventas}}", "Pagos: {{pagos}}", "",
-  "Sabores: {{sabores}}", "",
-  "*Ganancia: {{ganancia}}*", "Margen: {{margen}}", "Sin descontar los gastos del evento",
-].join("\n");
+/** Plantilla que Meta debe aprobar. Las variables deben coincidir con parametrosResumen(). */
+export const PLANTILLA_RESUMEN: DefinicionPlantilla = {
+  nombre: "resumen_evento", idioma: "es", categoria: "UTILITY",
+  cuerpo: [
+    `*${TITULO_RESUMEN}: {{evento}}*`, "La caja se cerró el {{fecha}}", "",
+    "*Total cobrado: {{total}}*", "Ventas registradas: {{ventas}}", "Pagos recibidos: {{pagos}}", "",
+    "Unidades vendidas por sabor: {{sabores}}", "",
+    "*Ganancia: {{ganancia}}*", "Margen de ganancia: {{margen}}", "La ganancia no descuenta los gastos del evento",
+  ].join("\n"),
+  ejemplos: {
+    evento: "Feria de ejemplo", fecha: "22/12/2026, 9:40 p. m.", total: "S/ 136.00", ventas: "3 ventas, 17 unidades",
+    pagos: "Efectivo S/ 72.00, Yape S/ 64.00", sabores: "Fresa 9, Mango 5, Lychee 3", ganancia: "S/ 64.60", margen: "47.5%",
+  },
+};
 
 /** Meta rechaza variables vacías, con saltos de línea o con muchos espacios seguidos */
 const enLinea = (t: string, max: number) => {

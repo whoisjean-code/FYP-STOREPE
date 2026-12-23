@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CierreCaja } from "./cierreCaja";
 import type { ProductoMarca } from "./rentabilidad";
 import {
-  datosResumen, IDIOMA_PLANTILLA, parametrosResumen, PLANTILLA_RESUMEN, textoResumen, type ConfigResumen, type VentaResumen,
+  datosResumen, parametrosResumen, PLANTILLA_RESUMEN, textoResumen, type ConfigResumen, type VentaResumen,
 } from "./resumenEvento";
 import { enviarWhatsApp } from "./whatsapp/enviar";
 
@@ -58,7 +58,7 @@ export async function enviarResumenCierre(sb: SupabaseClient, c: CierreCaja): Pr
     const r = await armar(sb, c);
     texto = r.texto;
     const envio = await enviarWhatsApp(sb, {
-      telefono: cfg.telefono, texto, plantilla: { nombre: PLANTILLA_RESUMEN, idioma: IDIOMA_PLANTILLA, parametros: r.parametros },
+      telefono: cfg.telefono, texto, plantilla: { nombre: PLANTILLA_RESUMEN.nombre, idioma: PLANTILLA_RESUMEN.idioma, parametros: r.parametros },
       autor: "Asistente FYP", interno: true,
     });
     if (!envio.ok) motivo = envio.motivo;
