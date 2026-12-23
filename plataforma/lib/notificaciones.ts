@@ -37,6 +37,7 @@ const MODULOS: Record<string, [string, string]> = {
   "Configuración": ["Configuración", "la configuración"],
   "Dist Pedidos": ["Pedidos de distribuidores", "un pedido de distribuidor"],
   "Dist Mensajes": ["Mensajes de distribuidores", "un mensaje de distribuidor"],
+  "Medios Pago": ["Medios de pago", "un medio de pago"],
   "Escalas Precio": ["Precios", "una escala de precio"],
   "Ventas Correcciones": ["Correcciones de ventas", "una corrección de venta"],
   "Admin Usuarios": ["Usuarios", "un administrador"],
@@ -52,6 +53,7 @@ const ROLES: Record<string, string> = {
 
 // Nombre visible de cada columna que vigila el trigger
 const CAMPOS: Record<string, string> = {
+  titular: "Titular", celular: "Celular", qr_fecha: "QR cambiado", banco: "Banco", tipo_cuenta: "Tipo de cuenta", moneda: "Moneda", cuenta: "N.º de cuenta", cci: "CCI",
   nombre: "Nombre", nombre_publico: "Nombre", nombre_negocio: "Negocio", nombre_corto: "Nombre corto", nombre_completo: "Nombre",
   contacto_nombre: "Contacto", cliente_nombre: "Cliente", titulo: "Título", descripcion: "Descripción", etiqueta: "Etiqueta",
   email: "Correo", rol: "Rol", activo: "Visible / activo", aprobado: "Aprobado", estado: "Estado", estado_pago: "Estado de pago",
