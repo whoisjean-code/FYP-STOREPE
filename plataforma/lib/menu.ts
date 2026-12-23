@@ -4,16 +4,22 @@ import { puede, type Accion, type Modulo, type Rol } from "./permisos.ts";
 
 export type IconoMenu =
   | "inicio" | "resumen" | "operaciones" | "finanzas" | "clientes" | "distribucion" | "eventos" | "web" | "config"
-  | "vender" | "inversion" | "contenido" | "pedidos" | "mensajes" | "negocio";
+  | "rapida" | "vender" | "inversion" | "contenido" | "pedidos" | "mensajes" | "negocio";
 
 export type ItemMenu = { txt: string; href: string; modulo: Modulo | null; accion?: Accion; insignia?: "chats" | "dist"; soloEditar?: boolean };
 export type GrupoMenu = { id: string; titulo: string; icono: IconoMenu; color: string; items: ItemMenu[]; directo?: boolean };
 
 const INICIO_ROL: ItemMenu = { txt: "Mi inicio", href: "/admin/inicio", modulo: null };
 
+const VENTA_RAPIDA: GrupoMenu = {
+  id: "rapida", titulo: "Venta rápida", icono: "rapida", color: "from-yellow-300 to-orange-500", directo: true,
+  items: [{ txt: "Venta rápida", href: "/admin/ventas/rapida", modulo: "ventas", accion: "crear" }],
+};
+
 const MENUS: Record<Rol, GrupoMenu[]> = {
   ADMIN: [
     { id: "inicio", titulo: "Resumen Ejecutivo", icono: "resumen", color: "from-amber-300 to-amber-600", directo: true, items: [{ txt: "Resumen Ejecutivo", href: "/admin", modulo: "resumen" }] },
+    VENTA_RAPIDA,
     { id: "operaciones", titulo: "Operaciones", icono: "operaciones", color: "from-sky-400 to-sky-600", items: [
       { txt: "Inventario & Stock", href: "/admin/inventario", modulo: "inventario" },
       { txt: "Ventas & Caja", href: "/admin/ventas", modulo: "ventas" },
@@ -39,7 +45,6 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
       { txt: "Material de venta", href: "/admin/material", modulo: "material" },
     ] },
     { id: "eventos", titulo: "Eventos", icono: "eventos", color: "from-fuchsia-400 to-pink-600", items: [
-      { txt: "Venta rápida", href: "/admin/ventas/rapida", modulo: "ventas", accion: "crear" },
       { txt: "Calendario de eventos", href: "/admin/eventos", modulo: "eventos" },
       { txt: "Videos de eventos", href: "/admin/videos?tab=eventos", modulo: "videos" },
     ] },
@@ -60,8 +65,8 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
   ],
   VENDEDOR: [
     { id: "inicio", titulo: "Mi día", icono: "inicio", color: "from-amber-300 to-amber-600", directo: true, items: [{ ...INICIO_ROL, txt: "Mi día" }] },
+    VENTA_RAPIDA,
     { id: "vender", titulo: "Vender", icono: "vender", color: "from-emerald-400 to-emerald-600", items: [
-      { txt: "Venta rápida (eventos)", href: "/admin/ventas/rapida", modulo: "ventas", accion: "crear" },
       { txt: "Registrar venta y caja", href: "/admin/ventas", modulo: "ventas" },
       { txt: "Cotizador Rápido B2B", href: "/admin/crm?tab=cotizador", modulo: "crm" },
       { txt: "Stock disponible", href: "/admin/inventario", modulo: "inventario" },

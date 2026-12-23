@@ -96,3 +96,8 @@ body { @apply bg-white text-marino antialiased; }
 @media (prefers-reduced-motion: reduce) { .entrar-derecha, .entrar-arriba, .punto-ia { animation: none; } }
 /* Barra lateral oscura: scroll discreto */
 .bg-tinta nav { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .12) transparent; }
+
+/* Venta rápida: el número salta al sumar una lata */
+@keyframes sumar-lata { 0% { transform: scale(.6); } 55% { transform: scale(1.18); } 100% { transform: none; } }
+.sumar-lata { animation: sumar-lata .22s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .sumar-lata { animation: none; } }
