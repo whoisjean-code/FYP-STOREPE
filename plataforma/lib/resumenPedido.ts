@@ -159,7 +159,7 @@ export async function generarPdfPedido(p: Pedido, logos: LogosPdf = {}): Promise
   const xTit = logoFyp ? M + altoCab + 12 : M;
   escribir("FYP CORP", xTit, y - 20, { tam: 18, fuente: negrita });
   escribir("Distribuidor autorizado de POPPING JACKY en Perú", xTit, y - 36, { tam: 9, color: GRIS });
-  escribir("www.fypstore.online  ·  fypstorepe@gmail.com  ·  @fypstorepe", xTit, y - 49, { tam: 9, color: GRIS });
+  escribir("www.fypstore.online  ·  fypcorpe@gmail.com  ·  @fypstorepe", xTit, y - 49, { tam: 9, color: GRIS });
   if (logoMarca) {
     // El logo de la marca es blanco: va sobre una franja oscura.
     const s = logoMarca.scaleToFit(120, 40);
@@ -259,7 +259,7 @@ export async function generarPdfPedido(p: Pedido, logos: LogosPdf = {}): Promise
 
   // Aviso y contacto
   const aviso = "Este documento es un resumen de tu pedido para tu control. No es un comprobante de pago válido ante SUNAT (boleta ni factura).";
-  const contacto = `Consultas: WhatsApp de FYP CORP, fypstorepe@gmail.com o @fypstorepe en TikTok e Instagram.${p.atendidoPor ? ` Te atendió: ${p.atendidoPor}.` : ""}`;
+  const contacto = `Consultas: WhatsApp de FYP CORP, fypcorpe@gmail.com o @fypstorepe en TikTok e Instagram.${p.atendidoPor ? ` Te atendió: ${p.atendidoPor}.` : ""}`;
   const lAviso = partirLineas(aviso, negrita, 8.5, W - 2 * M - 24);
   const lCont = partirLineas(contacto, normal, 8.5, W - 2 * M - 24);
   const altoAviso = (lAviso.length + lCont.length) * 11 + 22;
