@@ -14,12 +14,13 @@ import { fecha, numero, soles } from "@/lib/formato";
 import { mensajeCobranza, telefonoPeru } from "@/lib/cobranzas";
 import { reporteCobranzas } from "@/lib/pdf/reportes";
 import { BotonPdf } from "./BotonPdf";
+import { CobranzaAutomatica } from "./CobranzaAutomatica";
 
 type Pendiente = {
   venta_id: string; fecha: string; cliente: string; crm_cliente_id: string | null; whatsapp: string | null;
   producto: string | null; latas: number; total: number; dias: number; vendedor: string | null; marca: string;
 };
-type Recordatorio = { cliente_nombre: string; created_at: string };
+type Recordatorio = { cliente_nombre: string; created_at: string; estado?: string }; // estado: desde la migración 26
 type Grupo = {
   clave: string; cliente: string; crm_cliente_id: string | null; whatsapp: string | null; ventas: Pendiente[];
   total: number; dias: number; ultimo: string | null;
@@ -31,7 +32,7 @@ export function Cobranzas() {
   const { datos, cargando, error, recargar } = useDatos(async () => {
     const [pend, rec, prod, ventas] = await Promise.all([
       sb().rpc("cobranzas_pendientes"),
-      sb().from("cobranza_recordatorios").select("cliente_nombre,created_at").order("created_at", { ascending: false }).limit(1000),
+      sb().from("cobranza_recordatorios").select("*").order("created_at", { ascending: false }).limit(1000),
       sb().from("productos").select("id,nombre,nombre_corto,marca,fabricante").order("orden"),
       sb().from("ventas").select("id,producto_id,es_pack_4").eq("estado_pago", "Pendiente"),
     ]);
@@ -40,7 +41,7 @@ export function Cobranzas() {
     // La función de cobranzas trae el nombre del producto; la venta, cuál es (si el rol puede leerla)
     const porVenta = new Map(((ventas.data ?? []) as { id: string; producto_id: string | null; es_pack_4: boolean }[]).map((v) => [v.id, deVenta(v)]));
     const pendientes = (req(pend) as Omit<Pendiente, "marca">[]).map((p) => ({ ...p, marca: porVenta.get(p.venta_id) ?? deNombre(p.producto) }));
-    return { pendientes, productos, recordatorios: (rec.error ? [] : rec.data) as Recordatorio[] };
+    return { pendientes, productos, recordatorios: ((rec.error ? [] : rec.data) as Recordatorio[]).filter((r) => r.estado !== "FALLIDO") };
   });
   const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(datos?.productos);
   const [enviando, setEnviando] = useState<string | null>(null);
@@ -148,6 +149,7 @@ export function Cobranzas() {
       </Tarjeta>
       <p className="mt-3 flex items-center gap-2 text-xs text-slate-500"><BellRing className="h-3.5 w-3.5" />
         Si el cliente ya tiene chat abierto en Chats de WhatsApp, el recordatorio se envía por ahí; si no, se abre WhatsApp con el mensaje listo.</p>
+      {rol === "ADMIN" && <CobranzaAutomatica />}
       <Confirmar abierto={!!pagar} titulo="Marcar como pagado" textoConfirmar="Marcar pagado"
         mensaje={`¿Marcar como pagadas las ${pagar?.ventas.length ?? 0} venta(s) de ${pagar?.cliente} por ${soles(pagar?.total ?? 0)}?`}
         onCancelar={() => setPagar(null)} onConfirmar={marcarPagado} />

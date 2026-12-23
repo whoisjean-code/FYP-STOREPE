@@ -45,8 +45,10 @@ const MODULOS: Record<string, [string, string]> = {
   "Escalas Precio": ["Precios", "una escala de precio"],
   "Ventas Correcciones": ["Correcciones de ventas", "una corrección de venta"],
   "Admin Usuarios": ["Usuarios", "un administrador"],
+  "Resumen de evento": ["Eventos", "el resumen de un evento"],
   "Pedidos a proveedores": ["Pedidos a proveedores", "un pedido a proveedor"],
   "Resumen diario": ["Resumen diario", "el resumen del día"],
+  "Cobranza automática": ["Cobranzas", "los recordatorios de cobranza"],
 };
 
 const VERBOS: Record<TipoAccion, string> = { crear: "agregó", editar: "cambió", eliminar: "borró", otro: "modificó" };

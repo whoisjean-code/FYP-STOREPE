@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { timingSafeEqual } from "node:crypto";
 import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
 import { contextoNegocio } from "@/lib/ia/contexto";
 import { generarTexto, iaConfigurada } from "@/lib/ia/proveedores";
 import { limpiarTexto, sistemaAnalisis } from "@/lib/ia/prompts";
 import { alertasComoTexto } from "@/lib/alertas";
+import { cronAutorizado } from "@/lib/seguridad/cron";
 
 // Resumen automático de cada mañana (Vercel Cron, ver vercel.json: 8:00 a. m. de Lima).
 // Revisa stock, cobranzas, pedidos, chats y eventos; si hay IA activa la usa para
@@ -14,16 +14,8 @@ import { alertasComoTexto } from "@/lib/alertas";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-function autorizado(req: NextRequest): boolean {
-  const secreto = process.env.CRON_SECRET;
-  if (!secreto) return false;
-  const llega = Buffer.from(req.headers.get("authorization") ?? "");
-  const espera = Buffer.from(`Bearer ${secreto}`);
-  return llega.length === espera.length && timingSafeEqual(llega, espera);
-}
-
 export async function GET(req: NextRequest) {
-  if (!autorizado(req)) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!cronAutorizado(req.headers.get("authorization"))) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   if (!supabaseAdminConfigurado()) return NextResponse.json({ error: "Falta SUPABASE_SERVICE_ROLE_KEY" }, { status: 500 });
 
   const sb = supabaseAdmin();

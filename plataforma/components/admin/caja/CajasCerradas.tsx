@@ -1,15 +1,17 @@
 "use client";
 // Últimos cierres de Venta rápida: total, cuadre del efectivo, resumen, PDF y, para el ADMIN, reabrir.
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LockKeyholeOpen, Send } from "lucide-react";
+import { ChevronDown, LockKeyholeOpen, MessageCircle, Send } from "lucide-react";
 import clsx from "clsx";
 import { Boton, Confirmar, mensajeError, useAvisos } from "../ui";
 import { BotonPdf } from "../BotonPdf";
 import { enviar } from "../pagos/piezas";
+import { pedirResumen } from "./resumenWhatsapp";
 import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { diferenciaDe, textoCierre, textoDiferencia, type CierreCaja } from "@/lib/cierreCaja";
 import { fechaHora, soles } from "@/lib/formato";
+import type { ConfigResumen, EstadoAviso } from "@/lib/resumenEvento";
 import { reporteCierre } from "@/lib/pdf/reportes";
 import type { VentaDetalle } from "@/lib/tipos";
 import { nombreMedio } from "@/lib/ventaRapida";
@@ -20,6 +22,23 @@ export function CajasCerradas({ version, puedeReabrir, vista, marcaDe, onReabier
   const avisar = useAvisos();
   const { datos, error, recargar } = useDatos(async () =>
     req(await sb().from("cierres_caja").select("*").order("cerrado_at", { ascending: false }).limit(20)) as CierreCaja[]);
+  // Solo el ADMIN puede leer estas tablas; sin la migración 27 o apagado no se muestra nada
+  const avisos = useDatos(async () => {
+    if (!puedeReabrir) return null;
+    const cfg = (await sb().from("resumen_evento_config").select("activo,telefono").eq("id", 1).maybeSingle()).data as ConfigResumen | null;
+    if (!cfg?.activo) return null;
+    const { data } = await sb().from("cierres_caja_avisos").select("*").order("actualizado_at", { ascending: false }).limit(50);
+    return new Map(((data ?? []) as EstadoAviso[]).map((a) => [a.cierre_id, a]));
+  });
+  const [enviandoResumen, setEnviandoResumen] = useState<string | null>(null);
+  async function mandarResumen(id: string) {
+    setEnviandoResumen(id);
+    const r = await pedirResumen(id, [0]);
+    setEnviandoResumen(null);
+    if (r.estado === "FALLIDO") avisar("error", r.motivo ?? "No se pudo enviar el resumen");
+    else avisar("ok", "Resumen enviado a tu WhatsApp");
+    avisos.recargar();
+  }
   const [reabrir, setReabrir] = useState<CierreCaja | null>(null);
   const [borrando, setBorrando] = useState(false);
   const leida = useRef(version);
@@ -54,10 +73,10 @@ export function CajasCerradas({ version, puedeReabrir, vista, marcaDe, onReabier
       <h2 className="font-display text-xl font-extrabold">Cajas cerradas</h2>
       <ul className="mt-3 space-y-2">
         {datos.map((c) => {
-          const d = diferenciaDe(c);
+          const d = diferenciaDe(c), aviso = avisos.datos?.get(c.id);
           return (
             <li key={c.id}>
-              <details className="group rounded-2xl bg-white">
+              <details className="group rounded-2xl bg-white" onToggle={(e) => { if (e.currentTarget.open) avisos.recargar(); }}>
                 <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{c.evento || "Sin nombre"}</span>
@@ -77,9 +96,12 @@ export function CajasCerradas({ version, puedeReabrir, vista, marcaDe, onReabier
                       <Fila nombre="Efectivo contado" valor={soles(c.efectivo_contado)} />
                     </>}
                     {c.cerrado_nombre && <Fila nombre="Cerró" valor={c.cerrado_nombre} />}
+                    {aviso?.estado === "ENVIADO" && <Fila nombre="Resumen a tu WhatsApp" valor="Enviado" />}
                   </dl>
+                  {aviso?.estado === "FALLIDO" && <p className="mt-3 text-sm text-rose-700">El resumen no llegó a tu WhatsApp: {aviso.motivo}</p>}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Boton type="button" variante="secundario" onClick={() => enviar(textoCierre(c)).catch(() => avisar("error", "No se pudo abrir el menú para compartir."))}><Send className="h-4 w-4" /> Enviar</Boton>
+                    {avisos.datos && aviso?.estado !== "ENVIADO" && <Boton type="button" variante="secundario" cargando={enviandoResumen === c.id} onClick={() => mandarResumen(c.id)}><MessageCircle className="h-4 w-4" /> Enviar a mi WhatsApp</Boton>}
                     <BotonPdf nombre="Cierre_caja" generar={() => pdf(c)} />
                     {puedeReabrir && <Boton type="button" variante="fantasma" onClick={() => setReabrir(c)}><LockKeyholeOpen className="h-4 w-4" /> Reabrir</Boton>}
                   </div>
