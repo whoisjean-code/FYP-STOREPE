@@ -1,5 +1,6 @@
 // Contenido de cada reporte PDF del panel (qué columnas y totales lleva). Son funciones
 // puras: reciben los datos ya cargados y devuelven el ReportePdf que dibuja reporte.ts.
+import { claveMarca, marcaDe, marcasDe, sumarPorMarca } from "../marcas.ts";
 import { fecha, numero, pct, soles } from "../formato.ts";
 import type { Dashboard, EventoWeb, LiquidacionLote, VentaDetalle } from "../tipos.ts";
 import type { ReportePdf, SeccionPdf } from "./reporte.ts";
@@ -17,7 +18,7 @@ export function rangoFechas(fechas: string[]): string {
 export type ArqueoPdf = { grupo_pago: string; monto: number; operaciones: number };
 
 /** Ventas & Caja. Con verCostos agrega costo, ganancia y reparto (solo ADMIN). */
-export function reporteVentas(ventas: VentaDetalle[], o: { verCostos: boolean; arqueo?: ArqueoPdf[]; titulo?: string; subtitulo?: string }): ReportePdf {
+export function reporteVentas(ventas: VentaDetalle[], o: { verCostos: boolean; marcaDe?: (v: VentaDetalle) => string; arqueo?: ArqueoPdf[]; titulo?: string; subtitulo?: string }): ReportePdf {
   const cobrado = sumar(ventas.filter((v) => v.estado_pago === "Pagado"), (v) => v.total_cobrado);
   const pendiente = sumar(ventas.filter((v) => v.estado_pago !== "Pagado"), (v) => v.total_cobrado);
   const secciones: SeccionPdf[] = [];
@@ -29,6 +30,19 @@ export function reporteVentas(ventas: VentaDetalle[], o: { verCostos: boolean; a
       total: ["Total", numero(sumar(o.arqueo, (a) => a.operaciones)), soles(sumar(o.arqueo, (a) => a.monto))],
     });
   }
+  const marcas = o.marcaDe ? sumarPorMarca(ventas, o.marcaDe, (v) => v.total_cobrado) : [];
+  if (o.marcaDe && marcas.length > 1) {
+    const de = (clave: string) => ventas.filter((v) => claveMarca(o.marcaDe!(v)) === clave);
+    secciones.push({
+      titulo: "Ventas por marca",
+      columnas: [{ titulo: "Marca", ancho: 3 }, { titulo: "Ventas", alinear: "der" }, { titulo: "Unidades", alinear: "der" }, { titulo: "Total", alinear: "der" },
+        ...(o.verCostos ? [{ titulo: "Ganancia", alinear: "der" as const }] : [])],
+      filas: marcas.map((m) => [m.marca, numero(m.filas), numero(sumar(de(m.clave), latas)), soles(m.total),
+        ...(o.verCostos ? [soles(sumar(de(m.clave), (v) => v.ganancia))] : [])]),
+      total: ["Total", numero(ventas.length), numero(sumar(ventas, latas)), soles(sumar(ventas, (v) => v.total_cobrado)),
+        ...(o.verCostos ? [soles(sumar(ventas, (v) => v.ganancia))] : [])],
+    });
+  }
   const base = [
     { titulo: "Fecha", ancho: 1.1 }, { titulo: "Cliente", ancho: 2 }, { titulo: "Producto", ancho: 2 }, { titulo: "Canal", ancho: 1.4 },
     { titulo: "Latas", alinear: "der" as const, ancho: 0.8 }, { titulo: "Total", alinear: "der" as const, ancho: 1.2 }, { titulo: "Pago", ancho: 1.2 }, { titulo: "Estado", ancho: 1 },
@@ -38,7 +52,7 @@ export function reporteVentas(ventas: VentaDetalle[], o: { verCostos: boolean; a
     titulo: `Detalle de ventas (${ventas.length})`,
     columnas: o.verCostos ? [...base, ...costos] : base,
     filas: ventas.map((v) => [
-      fecha(v.fecha), v.cliente_nombre || "Público", v.producto, v.canal, numero(latas(v)), soles(v.total_cobrado), v.medio_pago, v.estado_pago,
+      fecha(v.fecha), v.cliente_nombre || "Público", marcas.length > 1 ? `${v.producto} (${o.marcaDe!(v)})` : v.producto, v.canal, numero(latas(v)), soles(v.total_cobrado), v.medio_pago, v.estado_pago,
       ...(o.verCostos ? [soles(v.costo_aplicado), soles(v.ganancia)] : []),
     ]),
     total: ["Total", "", "", "", numero(sumar(ventas, latas)), soles(sumar(ventas, (v) => v.total_cobrado)), "", "",
@@ -190,11 +204,12 @@ export function reporteCobranzas(grupos: CobranzaPdf[]): ReportePdf {
   };
 }
 
-export type StockPdf = { nombre: string; stock_actual: number; cajas_equivalentes: number; estado: string; valor_stock_costo?: number; activo: boolean };
+export type StockPdf = { nombre: string; marca: string; fabricante?: string | null; stock_actual: number; cajas_equivalentes: number; estado: string; valor_stock_costo?: number; activo: boolean };
 export type MensualPdf = { mes: string; ventas: number; costo: number; gastos: number; utilidad: number };
 
 /** Resumen ejecutivo del ADMIN: indicadores, stock por producto y resultados por mes. */
 export function reporteResumen(dash: Dashboard, stock: StockPdf[], mensual: MensualPdf[]): ReportePdf {
+  const variasMarcas = marcasDe(stock.filter((s) => s.activo)).length > 1;
   return {
     titulo: "Resumen ejecutivo",
     subtitulo: "Indicadores del negocio calculados con ventas, compras, gastos y stock",
@@ -227,7 +242,7 @@ export function reporteResumen(dash: Dashboard, stock: StockPdf[], mensual: Mens
       {
         titulo: "Stock por producto",
         columnas: [{ titulo: "Producto", ancho: 3 }, { titulo: "Latas", alinear: "der" }, { titulo: "Cajas", alinear: "der" }, { titulo: "Estado", ancho: 1.3 }, { titulo: "Valor al costo", alinear: "der", ancho: 1.3 }],
-        filas: stock.filter((s) => s.activo).map((s) => [s.nombre, numero(s.stock_actual), numero(s.cajas_equivalentes, 2), s.estado, soles(s.valor_stock_costo ?? 0)]),
+        filas: stock.filter((s) => s.activo).map((s) => [variasMarcas ? `${s.nombre} (${marcaDe(s)})` : s.nombre, numero(s.stock_actual), numero(s.cajas_equivalentes, 2), s.estado, soles(s.valor_stock_costo ?? 0)]),
         total: ["Total", numero(sumar(stock.filter((s) => s.activo), (s) => s.stock_actual)), numero(sumar(stock.filter((s) => s.activo), (s) => s.cajas_equivalentes), 2), "", soles(sumar(stock.filter((s) => s.activo), (s) => s.valor_stock_costo ?? 0))],
       },
       {

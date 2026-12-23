@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { ModalProducto } from "@/components/admin/ModalProducto";
@@ -8,7 +8,9 @@ import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, hoyPeru, numero, soles } from "@/lib/formato";
 import { exportarExcel } from "@/lib/exportar";
-import type { AjusteStock, Producto } from "@/lib/tipos";
+import { FiltroMarca, OpcionesProductos, useFiltroMarca } from "@/components/admin/Marcas";
+import { agruparPorMarca, lineaDe, marcaDe, productosDe } from "@/lib/marcas";
+import type { AjusteStock, Producto, StockFila } from "@/lib/tipos";
 
 const TIPOS = { DEGUSTACION: "Degustación", MERMA: "Merma / lata dañada", AJUSTE: "Ajuste de conteo" } as const;
 
@@ -31,12 +33,16 @@ export default function Inventario() {
   const [guardando, setGuardando] = useState(false);
   const [borrar, setBorrar] = useState<AjusteStock | null>(null);
 
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(datos?.stock);
   if (cargando && !datos) return <Cargando />;
   if (!datos) return null;
-  const { stock, productos, ajustes } = datos;
+  const { productos } = datos;
+  const stock = datos.stock.filter((s) => pasa(marcaDe(s)));
+  const marcaPorId = new Map(datos.stock.map((s) => [s.id, marcaDe(s)]));
+  const ajustes = datos.ajustes.filter((a) => pasa(marcaPorId.get(a.producto_id) ?? ""));
   const nombre = new Map(productos.map((p) => [p.id, p]));
   const tipos = puedeEditar ? TIPOS : { DEGUSTACION: "Degustación / entrega de muestra" };
-  const tot = (k: keyof (typeof stock)[number]) => stock.reduce((s, x) => s + Number(x[k] ?? 0), 0);
+  const tot = (k: keyof StockFila, de = stock) => de.reduce((s, x) => s + Number(x[k] ?? 0), 0);
 
   async function registrarAjuste(e: React.FormEvent) {
     e.preventDefault();
@@ -67,12 +73,12 @@ export default function Inventario() {
   function exportar() {
     exportarExcel("Inventario_FYP", [
       { nombre: "Stock", filas: stock.map((s) => ({
-        SKU: s.sku, Producto: s.nombre, Marca: s.marca, "Stock inicial": s.stock_inicial, "Entradas por lotes": s.entradas_lotes,
+        SKU: s.sku, Producto: s.nombre, Marca: marcaDe(s), Línea: lineaDe(s), "Stock inicial": s.stock_inicial, "Entradas por lotes": s.entradas_lotes,
         "Salidas ventas unidad/caja": s.salidas_individuales, "Salidas ventas pack": s.salidas_pack, Degustaciones: s.degustaciones,
         Mermas: s.mermas, Ajustes: s.ajustes, "Stock actual": s.stock_actual, "Cajas equivalentes": s.cajas_equivalentes,
         Estado: s.estado, ...(verCostos ? { "Costo prom. lata": s.costo_promedio_lata, "Valor stock al costo": s.valor_stock_costo } : {}) })) },
       { nombre: "Movimientos", filas: ajustes.map((a) => ({
-        Fecha: a.fecha, Producto: nombre.get(a.producto_id)?.nombre, Tipo: TIPOS[a.tipo], Latas: a.cantidad, Motivo: a.motivo,
+        Fecha: a.fecha, Producto: nombre.get(a.producto_id)?.nombre, Marca: marcaPorId.get(a.producto_id), Tipo: TIPOS[a.tipo], Latas: a.cantidad, Motivo: a.motivo,
         ...(auditoria ? { "Registrado por": a.registrado?.nombre_completo ?? "" } : {}) })) },
     ]);
   }
@@ -87,6 +93,7 @@ export default function Inventario() {
         </>} />
       <AvisoSoloLectura modulo="inventario" texto="Stock en solo lectura · puedes registrar degustaciones y entregas de muestras" />
 
+      <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
       <Tarjeta titulo="Stock en vivo por SKU" sinPadding>
         <div className="overflow-x-auto">
           <table className="tabla">
@@ -97,14 +104,24 @@ export default function Inventario() {
               {verCostos && <><th className="num">Costo lata</th><th className="num">Valor</th></>}{puedeEditar && <th />}
             </tr></thead>
             <tbody>
-              {stock.map((s) => (
+              {agruparPorMarca(stock).map((g) => (
+                <Fragment key={g.clave}>
+                {varias && !marca && (
+                  <tr className="bg-slate-50 font-semibold">
+                    <td>{g.marca} <span className="text-xs font-normal text-slate-500">{productosDe(g).length} productos</span></td>
+                    <td colSpan={7} /><td className="num">{numero(tot("stock_actual", productosDe(g)))}</td>
+                    <td className="num">{numero(tot("cajas_equivalentes", productosDe(g)), 2)}</td><td />
+                    {verCostos && <><td /><td className="num">{soles(tot("valor_stock_costo", productosDe(g)))}</td></>}{puedeEditar && <td />}
+                  </tr>
+                )}
+                {productosDe(g).map((s) => (
                 <tr key={s.id} className={s.activo ? "" : "opacity-50"}>
                   <td>
                     <div className="flex items-center gap-3">
                       {s.imagen_url ? <img src={s.imagen_url} alt="" className="h-10 w-8 object-contain" /> : <span className="h-8 w-8 rounded" style={{ background: s.color_hex }} />}
                       <div>
                         <p className="font-semibold">{s.nombre}</p>
-                        <p className="text-xs text-slate-500">{s.sku} · {s.marca}{s.incluido_en_pack4 ? " · Pack 4" : ""}{!s.activo ? " · inactivo" : ""}</p>
+                        <p className="text-xs text-slate-500">{s.sku}{lineaDe(s) && ` · ${lineaDe(s)}`}{s.incluido_en_pack4 ? " · Pack 4" : ""}{!s.activo ? " · inactivo" : ""}</p>
                       </div>
                     </div>
                   </td>
@@ -129,6 +146,8 @@ export default function Inventario() {
                     </td>
                   )}
                 </tr>
+                ))}
+                </Fragment>
               ))}
             </tbody>
             <tfoot>
@@ -160,7 +179,7 @@ export default function Inventario() {
             <Campo etiqueta="Producto">
               <select required className="campo" value={form.producto_id} onChange={(e) => setForm({ ...form, producto_id: e.target.value })}>
                 <option value="">Elige…</option>
-                {productos.filter((p) => p.activo).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                <OpcionesProductos productos={datos.stock.filter((p) => p.activo && (p.id === form.producto_id || pasa(marcaDe(p))))} texto={(p) => p.nombre} />
               </select>
             </Campo>
             <div className="grid grid-cols-2 gap-3">
@@ -187,7 +206,7 @@ export default function Inventario() {
                   {ajustes.map((a) => (
                     <tr key={a.id}>
                       <td>{fecha(a.fecha)}</td>
-                      <td><span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: nombre.get(a.producto_id)?.color_hex }} />{nombre.get(a.producto_id)?.nombre_corto ?? nombre.get(a.producto_id)?.nombre}</span></td>
+                      <td><span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: nombre.get(a.producto_id)?.color_hex }} /><span>{nombre.get(a.producto_id)?.nombre_corto ?? nombre.get(a.producto_id)?.nombre}{varias && !marca && <span className="block text-xs text-slate-500">{marcaPorId.get(a.producto_id)}</span>}</span></span></td>
                       <td>{TIPOS[a.tipo]}</td>
                       <td className={`num font-semibold ${a.cantidad > 0 ? "text-emerald-700" : "text-rose-700"}`}>{a.cantidad > 0 ? "+" : ""}{a.cantidad}</td>
                       <td className="max-w-[220px] truncate">{a.motivo}</td>
@@ -202,7 +221,7 @@ export default function Inventario() {
         </Tarjeta>
       </div>
 
-      <ModalProducto abierto={modal.abierto} producto={modal.producto} onCerrar={() => setModal({ abierto: false, producto: null })} onGuardado={recargar} />
+      <ModalProducto abierto={modal.abierto} producto={modal.producto} productos={productos} onCerrar={() => setModal({ abierto: false, producto: null })} onGuardado={recargar} />
       <Confirmar abierto={!!borrar} titulo="Eliminar movimiento" onCancelar={() => setBorrar(null)} onConfirmar={eliminarAjuste}
         mensaje={<>Se deshará este movimiento de <b>{borrar?.cantidad}</b> latas y el stock se recalculará.</>} />
     </>

@@ -14,6 +14,8 @@ export type StockFila = {
   degustaciones: number; mermas: number; ajustes: number; stock_actual: number; stock_minimo: number;
   costo_promedio_lata: number | null; cajas_equivalentes: number; valor_stock_costo: number;
   estado: "OK" | "STOCK BAJO" | "AGOTADO";
+  /** Vienen de productos (ver lib/consultas.ts) */
+  fabricante?: string | null; precio_sugerido_unidad?: number | null; precio_distribuidor_caja?: number | null;
 };
 
 export type Escala = {
@@ -72,6 +74,8 @@ export type Gasto = {
   id: string; lote_id: string | null; fecha: string; concepto: string; categoria: string;
   tipo_costo: "FISICO" | "RECURRENTE" | "UNICO"; monto_presupuestado: number; monto_real: number;
   medio_pago: string | null; comprobante: string | null; notas: string | null;
+  /** Migración 21: marca del contenido (POSSMEI…). null = general */
+  marca?: string | null;
 };
 
 export type AjusteStock = {
@@ -114,16 +118,22 @@ export type Video = {
   ubicacion: "PORTADA_HERO" | "GALERIA_SABORES" | "FERIAS_EVENTOS" | "TIKTOK"; orden: number; activo: boolean; aprobado?: boolean;
   /** Solo para ubicacion TIKTOK (ver lib/tiktok.ts). */
   tiktok?: import("./tiktok.ts").DatosTikTok | null;
+  /** Migración 21: marca del contenido (POSSMEI…). null = general */
+  marca?: string | null;
 };
 
 export type EventoWeb = {
   id: string; fecha: string; fecha_fin: string | null; hora: string | null; nombre: string; tipo: string | null;
   lugar: string | null; ciudad: string | null; mapa: string | null; nota: string | null; activo: boolean; aprobado?: boolean;
+  /** Migración 21: marca del contenido (POSSMEI…). null = general */
+  marca?: string | null;
 };
 export type AnuncioWeb = {
   id: string; titulo: string; imagen_url: string; imagen_path: string | null; enlace: string | null;
   desde: string | null; hasta: string | null; frecuencia: "VISITA" | "UNA_VEZ"; activo: boolean; aprobado?: boolean; created_at: string;
   tipo?: "IMAGEN" | "VIDEO"; video_url?: string | null; video_path?: string | null; formato?: FormatoAnuncio;
+  /** Migración 21: marca del contenido (POSSMEI…). null = general */
+  marca?: string | null;
 };
 export const FORMATOS_ANUNCIO = ["AUTO", "9:16", "4:3", "1:1"] as const;
 export type FormatoAnuncio = (typeof FORMATOS_ANUNCIO)[number];

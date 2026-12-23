@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { Eye, FileText, Plus, Trash2 } from "lucide-react";
 import { Boton, Campo, Modal, useAvisos } from "@/components/admin/ui";
+import { esMarcaEscalas } from "@/lib/asistente";
+import { marcaCompleta } from "@/lib/marcas";
 import { sb } from "@/lib/consultas";
 import { ENTREGAS, MEDIOS_PAGO } from "@/lib/tipos";
 import { soles } from "@/lib/formato";
@@ -19,7 +21,7 @@ export function ModalResumenPdf({ abierto, conversacionId, cliente, destino, onC
   onCerrar: () => void; onEnviado: (m?: MensajeEnviado) => void;
 }) {
   const avisar = useAvisos();
-  const [productos, setProductos] = useState<string[]>([]);
+  const [productos, setProductos] = useState<{ nombre: string; marca: string; fabricante: string | null; unidades_por_caja: number }[]>([]);
   const [escalas, setEscalas] = useState<Escala[]>([]);
   const [f, setF] = useState({
     cliente: "", comprobanteTipo: "BOLETA", documento: "", razonSocial: "", direccionFiscal: "", entrega: ENTREGAS[0] as string, destino: "", costoEnvio: "", codigoSeguimiento: "", clave: "",
@@ -32,13 +34,17 @@ export function ModalResumenPdf({ abierto, conversacionId, cliente, destino, onC
     if (!abierto) return;
     setF((x) => ({ ...x, cliente, destino: destino ?? "", comprobanteTipo: "BOLETA", documento: "", razonSocial: "", direccionFiscal: "", costoEnvio: "", codigoSeguimiento: "", clave: "", notas: "" }));
     setLineas([lineaVacia()]);
-    sb().from("productos").select("nombre").eq("activo", true).order("orden")
-      .then(({ data }) => setProductos((data ?? []).map((p) => p.nombre as string)));
+    sb().from("productos").select("nombre,marca,fabricante,unidades_por_caja").eq("activo", true).order("orden")
+      .then(({ data }) => setProductos((data ?? []) as typeof productos));
     sb().from("escalas_precio").select("codigo,nombre,precio_lata").order("orden")
       .then(({ data }) => setEscalas((data ?? []) as Escala[]));
   }, [abierto, cliente, destino]);
 
-  const sugerencias = [...productos, "Pack 4 Sabores (1 lata de cada sabor)", ...productos.map((p) => `Caja x24 latas · ${p}`)];
+  // Popping Jacky se escribe por sabor; los demás productos llevan su marca para no confundirlos
+  const conMarca = productos.map((p) => ({ ...p, texto: esMarcaEscalas(p.marca) ? p.nombre : `${marcaCompleta(p)} · ${p.nombre}` }));
+  const sugerencias = [...conMarca.map((p) => p.texto), "Pack 4 Sabores (1 lata de cada sabor)",
+    ...conMarca.map((p) => `Caja x${p.unidades_por_caja}${esMarcaEscalas(p.marca) ? " latas" : ""} · ${p.texto}`)];
+  const deOtraMarca = (descripcion: string) => conMarca.some((p) => !esMarcaEscalas(p.marca) && descripcion.includes(p.texto));
   const subtotal = lineas.reduce((a, l) => a + n(l.cantidad) * n(l.precio), 0);
   const total = subtotal + n(f.costoEnvio);
   const esFactura = f.comprobanteTipo === "FACTURA";
@@ -47,7 +53,7 @@ export function ModalResumenPdf({ abierto, conversacionId, cliente, destino, onC
   const cambiarLinea = (i: number, c: Partial<Linea>) => setLineas((xs) => xs.map((l, k) => (k === i ? { ...l, ...c } : l)));
   const aplicarEscala = (codigo: string) => {
     const e = escalas.find((x) => x.codigo === codigo);
-    if (e) setLineas((xs) => xs.map((l) => ({ ...l, precio: String(e.precio_lata) })));
+    if (e) setLineas((xs) => xs.map((l) => (deOtraMarca(l.descripcion) ? l : { ...l, precio: String(e.precio_lata) })));
   };
 
   async function ejecutar(vista: boolean) {

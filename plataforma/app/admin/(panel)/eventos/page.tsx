@@ -9,11 +9,12 @@ import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { TIPOS_EVENTO, type EventoWeb } from "@/lib/tipos";
 import { BotonPdf } from "@/components/admin/BotonPdf";
+import { CampoMarca, EtiquetaMarca, FiltroMarca, useMarcaContenido } from "@/components/admin/Marcas";
 import { reporteEventos } from "@/lib/pdf/reportes";
 
-type Form = Omit<EventoWeb, "id" | "fecha_fin" | "hora" | "tipo" | "lugar" | "ciudad" | "mapa" | "nota"> &
-  { fecha_fin: string; hora: string; tipo: string; lugar: string; ciudad: string; mapa: string; nota: string };
-const vacio: Form = { fecha: "", fecha_fin: "", hora: "", nombre: "", tipo: "Feria", lugar: "", ciudad: "Huancayo, Junín", mapa: "", nota: "", activo: true };
+type Form = Omit<EventoWeb, "id" | "fecha_fin" | "hora" | "tipo" | "lugar" | "ciudad" | "mapa" | "nota" | "marca"> &
+  { fecha_fin: string; hora: string; tipo: string; lugar: string; ciudad: string; mapa: string; nota: string; marca: string };
+const vacio: Form = { fecha: "", fecha_fin: "", hora: "", nombre: "", tipo: "Feria", lugar: "", ciudad: "Huancayo, Junín", mapa: "", nota: "", marca: "", activo: true };
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const aFecha = (s: string) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -27,6 +28,7 @@ export default function EventosAdmin() {
   const avisar = useAvisos();
   const editor = usePermissions().rol === "MARKETING";
   const { datos, cargando, recargar } = useDatos(async () => req(await sb().from("eventos_web").select("*").order("fecha")) as EventoWeb[]);
+  const marca = useMarcaContenido("eventos_web");
   const [modal, setModal] = useState<{ abierto: boolean; e: EventoWeb | null }>({ abierto: false, e: null });
   const [f, setF] = useState<Form>(vacio);
   const [guardando, setGuardando] = useState(false);
@@ -36,14 +38,16 @@ export default function EventosAdmin() {
     if (!modal.abierto) return;
     const e = modal.e;
     setF(e ? { fecha: e.fecha, fecha_fin: e.fecha_fin ?? "", hora: e.hora ?? "", nombre: e.nombre, tipo: e.tipo ?? "", lugar: e.lugar ?? "",
-      ciudad: e.ciudad ?? "", mapa: e.mapa ?? "", nota: e.nota ?? "", activo: e.activo } : { ...vacio, fecha: hoyISO() });
+      ciudad: e.ciudad ?? "", mapa: e.mapa ?? "", nota: e.nota ?? "", marca: e.marca ?? "", activo: e.activo } : { ...vacio, fecha: hoyISO(), marca: marca.inicial });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modal]);
 
   if (cargando && !datos) return <Cargando />;
   if (!datos) return null;
   const hoy = hoyISO();
-  const proximos = datos.filter((e) => (e.fecha_fin || e.fecha) >= hoy);
-  const pasados = datos.filter((e) => (e.fecha_fin || e.fecha) < hoy).reverse();
+  const visibles = datos.filter(marca.pasa);
+  const proximos = visibles.filter((e) => (e.fecha_fin || e.fecha) >= hoy);
+  const pasados = visibles.filter((e) => (e.fecha_fin || e.fecha) < hoy).reverse();
 
   async function guardar(ev: React.FormEvent) {
     ev.preventDefault();
@@ -52,7 +56,7 @@ export default function EventosAdmin() {
     setGuardando(true);
     const t = (s: string) => s.trim() || null;
     const fila = { fecha: f.fecha, fecha_fin: f.fecha_fin && f.fecha_fin !== f.fecha ? f.fecha_fin : null, hora: t(f.hora), nombre: f.nombre.trim(),
-      tipo: t(f.tipo), lugar: t(f.lugar), ciudad: t(f.ciudad), mapa: t(f.mapa), nota: t(f.nota), activo: f.activo };
+      tipo: t(f.tipo), lugar: t(f.lugar), ciudad: t(f.ciudad), mapa: t(f.mapa), nota: t(f.nota), activo: f.activo, ...marca.fila(f.marca) };
     const r = modal.e ? await sb().from("eventos_web").update(fila).eq("id", modal.e.id) : await sb().from("eventos_web").insert(fila);
     setGuardando(false);
     if (r.error) return avisar("error", mensajeError(r.error));
@@ -88,6 +92,7 @@ export default function EventosAdmin() {
           <div className="flex flex-wrap items-center gap-1.5">
             <p className="font-semibold">{e.nombre}</p>
             {e.tipo && <Insignia>{e.tipo}</Insignia>}
+            <EtiquetaMarca control={marca} fila={e} />
             {pasado && <Insignia color="gris">Ya pasó</Insignia>}
             <PendienteAprobacion fila={e} tabla="eventos_web" onCambio={recargar} />
           </div>
@@ -110,10 +115,11 @@ export default function EventosAdmin() {
     <>
       <Encabezado titulo="Calendario de eventos" descripcion="Las fechas que agregues aquí salen en el calendario “¿Dónde encontrarnos?” de la sección Eventos de tu web. Los eventos que ya pasaron se quedan en el calendario, pero ya no salen en “Próximos eventos”."
         acciones={<>
-          <BotonPdf nombre="Calendario_eventos" generar={() => reporteEventos(datos ?? [], hoy)} />
+          <BotonPdf nombre="Calendario_eventos" generar={() => reporteEventos(visibles, hoy)} />
           <Boton onClick={() => setModal({ abierto: true, e: null })}><Plus className="h-4 w-4" /> Nuevo evento</Boton>
         </>} />
       <AvisoAprobacion filas={datos ?? []} tabla="eventos_web" onCambio={recargar} />
+      <FiltroMarca marcas={marca.marcas} valor={marca.marca} onChange={marca.setMarca} />
 
       <div className="space-y-6">
         <Tarjeta titulo={<h2 className="font-display text-base font-bold">Próximos eventos <span className="font-normal text-slate-400">· {proximos.length}</span></h2>}>
@@ -142,6 +148,7 @@ export default function EventosAdmin() {
             <input className="campo" list="tipos-evento" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })} />
             <datalist id="tipos-evento">{TIPOS_EVENTO.map((t) => <option key={t} value={t} />)}</datalist>
           </Campo>
+          <CampoMarca control={marca} valor={f.marca} onChange={(v) => setF({ ...f, marca: v })} className="sm:col-span-2" />
           <Campo etiqueta="Lugar"><input className="campo" value={f.lugar} onChange={(e) => setF({ ...f, lugar: e.target.value })} placeholder="Universidad Tecnológica del Perú" /></Campo>
           <Campo etiqueta="Ciudad"><input className="campo" value={f.ciudad} onChange={(e) => setF({ ...f, ciudad: e.target.value })} placeholder="Huancayo, Junín" /></Campo>
           <Campo etiqueta="Enlace de Google Maps" className="sm:col-span-2" ayuda="En Google Maps: Compartir, Copiar vínculo. Si lo dejas vacío no sale el botón “Cómo llegar”.">

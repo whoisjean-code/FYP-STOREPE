@@ -9,6 +9,8 @@ import { req, useDatos } from "@/lib/useDatos";
 import { borrarArchivos, subirArchivo } from "@/lib/storage";
 import { RUBROS, type PuntoVenta } from "@/lib/tipos";
 import { BotonPdf } from "@/components/admin/BotonPdf";
+import { FiltroMarca, useFiltroMarca } from "@/components/admin/Marcas";
+import { agruparPorMarca, marcaDe, marcasDe, productosDe } from "@/lib/marcas";
 import { reportePuntosVenta } from "@/lib/pdf/reportes";
 
 type Ubigeo = Record<string, Record<string, string[]>>;
@@ -55,6 +57,7 @@ export default function PuntosVentaAdmin() {
   const [borrar, setBorrar] = useState<PuntoVenta | null>(null);
   const [filtroZona, setFiltroZona] = useState("");
   const ubigeo = useUbigeo();
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(datos?.productos);
 
   useEffect(() => {
     if (!modal.abierto || !datos) return;
@@ -68,7 +71,8 @@ export default function PuntosVentaAdmin() {
   if (!datos) return null;
   const { productos, crm } = datos;
   const porSku = new Map(productos.map((p) => [p.sku, p]));
-  const vistos = filtroZona ? lista.filter((p) => p.departamento === filtroZona) : lista;
+  const productosPunto = (p: PuntoVenta) => p.sabores_disponibles.flatMap((s) => porSku.get(s) ?? []);
+  const vistos = lista.filter((p) => (!filtroZona || p.departamento === filtroZona) && (!marca || productosPunto(p).some((x) => pasa(marcaDe(x)))));
   const departamentosUsados = [...new Set(lista.map((p) => p.departamento))].sort();
   const provincias = Object.keys(ubigeo[f.departamento] ?? {});
   const distritos = (f.provincia && ubigeo[f.departamento]?.[f.provincia]) || [];
@@ -155,11 +159,12 @@ export default function PuntosVentaAdmin() {
       <AvisoSoloLectura modulo="puntos_venta" texto="Solo lectura · direcciones y horarios de los puntos de venta" />
       <AvisoAprobacion filas={lista} tabla="puntos_venta_web" onCambio={recargar} />
 
+      <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} />
       <Tarjeta titulo={`${lista.filter((p) => p.activo).length} visibles de ${lista.length}`} accion={
         <select className="campo !w-auto !py-1.5" value={filtroZona} onChange={(e) => setFiltroZona(e.target.value)}>
           <option value="">Todos los departamentos</option>{departamentosUsados.map((z) => <option key={z}>{z}</option>)}
         </select>}>
-        {vistos.length === 0 ? <Vacio>No hay puntos de venta{filtroZona ? " en este departamento" : ""}.</Vacio> : (
+        {vistos.length === 0 ? <Vacio>No hay puntos de venta{marca ? " con esta marca" : ""}{filtroZona ? " en este departamento" : ""}.</Vacio> : (
           <ul className="grid gap-3 md:grid-cols-2">
             {[...vistos].sort((a, b) => a.orden - b.orden).map((p) => (
               <li key={p.id} className={`flex gap-3 rounded-xl border border-slate-200 p-3 ${p.activo ? "" : "opacity-60"}`}>
@@ -177,6 +182,7 @@ export default function PuntosVentaAdmin() {
                       : <Insignia color={p.activo ? "verde" : undefined}>{p.activo ? "Visible" : "Oculto"}</Insignia>}
                   </div>
                   {p.direccion && <p className="mt-1 flex items-center gap-1 truncate text-xs text-slate-600"><MapPin className="h-3.5 w-3.5 shrink-0" />{p.direccion}</p>}
+                  {varias && productosPunto(p).length > 0 && <p className="mt-0.5 text-xs font-semibold text-slate-600">{marcasDe(productosPunto(p)).map((m) => m.marca).join(", ")}</p>}
                   {p.horario && <p className="mt-0.5 truncate text-xs text-slate-500">🕒 {p.horario}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-1">
                     {p.sabores_disponibles.map((s) => porSku.get(s) && <Insignia key={s} color={porSku.get(s)!.color_hex}>{porSku.get(s)!.nombre_corto ?? s}</Insignia>)}
@@ -238,9 +244,13 @@ export default function PuntosVentaAdmin() {
               {(f.archivo || f.imagen_url) && <button type="button" className="text-xs font-semibold text-rose-600" onClick={() => setF({ ...f, archivo: null, imagen_url: "" })}>Quitar</button>}
             </div>
           </Campo>
-          <Campo etiqueta="Sabores disponibles" className="sm:col-span-2">
+          <div className="space-y-3 sm:col-span-2">
+            <span className="etiqueta">Productos disponibles</span>
+            {agruparPorMarca(productos.filter((p) => p.activo)).map((g) => (
+            <div key={g.clave}>
+            {varias && <p className="mb-1.5 text-xs font-semibold text-slate-500">{g.marca}</p>}
             <div className="flex flex-wrap gap-2">
-              {productos.filter((p) => p.activo).map((p) => {
+              {productosDe(g).map((p) => {
                 const on = f.sabores_disponibles.includes(p.sku);
                 return (
                   <button type="button" key={p.id} onClick={() => setF({ ...f, sabores_disponibles: on ? f.sabores_disponibles.filter((s) => s !== p.sku) : [...f.sabores_disponibles, p.sku] })}
@@ -251,7 +261,9 @@ export default function PuntosVentaAdmin() {
                 );
               })}
             </div>
-          </Campo>
+            </div>
+            ))}
+          </div>
           <Campo etiqueta="Vincular con cliente del CRM">
             <select className="campo" value={f.crm_cliente_id ?? ""} onChange={(e) => setF({ ...f, crm_cliente_id: e.target.value || null })}>
               <option value="">Sin vincular</option>{crm.map((c) => <option key={c.id} value={c.id}>{c.nombre_negocio}</option>)}

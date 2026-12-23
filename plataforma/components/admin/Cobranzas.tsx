@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { BellRing, Check, MessageCircle } from "lucide-react";
 import { Boton, Cargando, Confirmar, Encabezado, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "./ui";
 import { usePermissions } from "./Permisos";
+import { FiltroMarca, useFiltroMarca } from "./Marcas";
+import { SIN_MARCA, indiceMarcas, sumarPorMarca, type ProductoConMarca } from "@/lib/marcas";
 import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, soles } from "@/lib/formato";
@@ -14,7 +16,7 @@ import { BotonPdf } from "./BotonPdf";
 
 type Pendiente = {
   venta_id: string; fecha: string; cliente: string; crm_cliente_id: string | null; whatsapp: string | null;
-  producto: string | null; latas: number; total: number; dias: number; vendedor: string | null;
+  producto: string | null; latas: number; total: number; dias: number; vendedor: string | null; marca: string;
 };
 type Recordatorio = { cliente_nombre: string; created_at: string };
 type Grupo = {
@@ -26,12 +28,20 @@ export function Cobranzas() {
   const avisar = useAvisos();
   const { rol } = usePermissions();
   const { datos, cargando, error, recargar } = useDatos(async () => {
-    const [pend, rec] = await Promise.all([
+    const [pend, rec, prod, ventas] = await Promise.all([
       sb().rpc("cobranzas_pendientes"),
       sb().from("cobranza_recordatorios").select("cliente_nombre,created_at").order("created_at", { ascending: false }).limit(1000),
+      sb().from("productos").select("id,nombre,nombre_corto,marca,fabricante").order("orden"),
+      sb().from("ventas").select("id,producto_id,es_pack_4").eq("estado_pago", "Pendiente"),
     ]);
-    return { pendientes: req(pend) as Pendiente[], recordatorios: (rec.error ? [] : rec.data) as Recordatorio[] };
+    const productos = (prod.data ?? []) as ProductoConMarca[];
+    const { deVenta, deNombre } = indiceMarcas(productos);
+    // La función de cobranzas trae el nombre del producto; la venta, cuál es (si el rol puede leerla)
+    const porVenta = new Map(((ventas.data ?? []) as { id: string; producto_id: string | null; es_pack_4: boolean }[]).map((v) => [v.id, deVenta(v)]));
+    const pendientes = (req(pend) as Omit<Pendiente, "marca">[]).map((p) => ({ ...p, marca: porVenta.get(p.venta_id) ?? deNombre(p.producto) }));
+    return { pendientes, productos, recordatorios: (rec.error ? [] : rec.data) as Recordatorio[] };
   });
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(datos?.productos);
   const [enviando, setEnviando] = useState<string | null>(null);
   const [pagar, setPagar] = useState<Grupo | null>(null);
   const [orden, setOrden] = useState<"dias" | "monto">("dias");
@@ -54,6 +64,9 @@ export function Cobranzas() {
   if (cargando && !datos) return <Cargando />;
   if (error || !datos) return <p className="text-rose-600">No se pudieron cargar las cobranzas: {error}. ¿Ya se aplicó la migración 14?</p>;
 
+  // Con una marca elegida se ven los clientes que deben algo de ella, con su saldo completo
+  const visibles = grupos.filter((g) => g.ventas.some((v) => pasa(v.marca)));
+  const montos = Object.fromEntries(sumarPorMarca(datos.pendientes, (p) => p.marca, (p) => p.total).map((m) => [m.clave, soles(m.total)]));
   const total = grupos.reduce((a, g) => a + g.total, 0);
   const vencidos = grupos.filter((g) => g.dias > 7);
 
@@ -95,25 +108,26 @@ export function Cobranzas() {
   return (
     <>
       <Encabezado titulo="Cobranzas" descripcion="Ventas pendientes de pago por cliente. Envía un recordatorio por WhatsApp con un clic."
-        acciones={<BotonPdf nombre="Cobranzas" generar={() => reporteCobranzas(grupos)} />} />
+        acciones={<BotonPdf nombre="Cobranzas" generar={() => reporteCobranzas(visibles)} />} />
       <div className="grid gap-4 sm:grid-cols-3">
         <KPI etiqueta="Por cobrar" valor={soles(total)} tono={total > 0 ? "alerta" : "exito"} detalle={`${numero(datos.pendientes.length)} venta(s) pendientes`} />
         <KPI etiqueta="Clientes con saldo" valor={grupos.length} />
         <KPI etiqueta="Con más de 7 días" valor={vencidos.length} tono={vencidos.length ? "peligro" : "exito"}
           detalle={vencidos.length ? soles(vencidos.reduce((a, g) => a + g.total, 0)) : "Todo al día"} />
       </div>
-      <Tarjeta className="mt-6" titulo={`Clientes con saldo (${grupos.length})`} sinPadding
+      <Tarjeta className="mt-6" titulo={`Clientes con saldo (${visibles.length})`} sinPadding
         accion={<select className="campo !w-44 !py-1.5" value={orden} onChange={(e) => setOrden(e.target.value as typeof orden)}>
           <option value="dias">Más antiguos primero</option><option value="monto">Mayor monto primero</option></select>}>
-        {grupos.length === 0 ? <div className="p-5"><Vacio>No hay cobranzas pendientes. 🎉</Vacio></div> : (
+        <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} detalles={montos} className="px-5 py-3" />
+        {visibles.length === 0 ? <div className="p-5"><Vacio>{marca ? "No hay cobranzas pendientes de esta marca." : "No hay cobranzas pendientes. 🎉"}</Vacio></div> : (
           <div className="overflow-x-auto">
             <table className="tabla">
               <thead><tr><th>Cliente</th><th className="num">Ventas</th><th className="num">Saldo</th><th className="num">Días</th><th>Último recordatorio</th><th /></tr></thead>
-              <tbody>{grupos.map((g) => (
+              <tbody>{visibles.map((g) => (
                 <tr key={g.clave}>
                   <td>
                     <p className="font-semibold">{g.cliente}</p>
-                    <p className="text-xs text-slate-500">{g.ventas.map((v) => `${fecha(v.fecha)} · ${soles(v.total)}`).join(" | ")}</p>
+                    <p className="text-xs text-slate-500">{g.ventas.map((v) => `${fecha(v.fecha)} · ${soles(v.total)}${varias && v.marca !== SIN_MARCA ? ` · ${v.marca}` : ""}`).join(" | ")}</p>
                   </td>
                   <td className="num">{g.ventas.length}</td>
                   <td className="num font-semibold">{soles(g.total)}</td>

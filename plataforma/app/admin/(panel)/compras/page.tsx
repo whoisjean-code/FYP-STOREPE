@@ -8,6 +8,8 @@ import { cargarConfig, cargarProductos, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, pct, soles, usd } from "@/lib/formato";
 import { exportarExcel } from "@/lib/exportar";
+import { EtiquetaMarca, FiltroMarca, useFiltroMarca, useMarcaContenido } from "@/components/admin/Marcas";
+import { indiceMarcas } from "@/lib/marcas";
 import { TIPOS_COSTO, type Gasto, type Lote, type LoteCosto, type LoteResumen } from "@/lib/tipos";
 
 const UMBRAL_ALERTA = 10; // % de variación que dispara alerta
@@ -30,16 +32,22 @@ export default function Compras() {
   const [borrarGasto, setBorrarGasto] = useState<Gasto | null>(null);
   const [filtroNivel, setFiltroNivel] = useState<string>("");
 
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(datos?.productos);
+  const marcaGasto = useMarcaContenido("gastos_operativos");
   if (cargando && !datos) return <Cargando />;
   if (!datos) return null;
-  const { lotes, costos, gastos, productos, config } = datos;
+  const { costos, gastos, productos, config } = datos;
+  const { deVenta: marcaCosto } = indiceMarcas(productos);
+  const marcasLote = (id: string) => [...new Set(costos.filter((c) => c.lote_id === id).map(marcaCosto))];
+  // Con una marca elegida: los lotes que la traen y, en el detalle, solo sus productos
+  const lotes = marca ? datos.lotes.filter((l) => marcasLote(l.id).some(pasa)) : datos.lotes;
   const loteSel = lotes.find((l) => l.id === (sel ?? lotes[0]?.id));
-  const detalle = costos.filter((c) => c.lote_id === loteSel?.id);
-  const codigoLote = new Map(lotes.map((l) => [l.id, l.codigo_lote]));
+  const detalle = costos.filter((c) => c.lote_id === loteSel?.id && pasa(marcaCosto(c)));
+  const codigoLote = new Map(datos.lotes.map((l) => [l.id, l.codigo_lote]));
   const nivel = (t: Gasto["tipo_costo"], campo: "monto_real" | "monto_presupuestado") =>
     gastos.filter((g) => g.tipo_costo === t).reduce((s, g) => s + Number(g[campo]), 0);
-  const totalA = lotes.reduce((s, l) => s + Number(l.nivel_a_pen), 0) + gastos.filter((g) => g.tipo_costo === "FISICO" && !g.lote_id).reduce((s, g) => s + Number(g.monto_real), 0);
-  const gastosFiltrados = filtroNivel ? gastos.filter((g) => g.tipo_costo === filtroNivel) : gastos;
+  const totalA = datos.lotes.reduce((s, l) => s + Number(l.nivel_a_pen), 0) + gastos.filter((g) => g.tipo_costo === "FISICO" && !g.lote_id).reduce((s, g) => s + Number(g.monto_real), 0);
+  const gastosFiltrados = gastos.filter((g) => (!filtroNivel || g.tipo_costo === filtroNivel) && marcaGasto.pasa(g));
 
   async function eliminarLote() {
     if (!borrarLote) return;
@@ -61,15 +69,15 @@ export default function Compras() {
 
   function exportar() {
     exportarExcel("Compras_Costos_FYP", [
-      { nombre: "Lotes", filas: lotes.map((l) => ({ Lote: l.codigo_lote, Fecha: l.fecha, Proveedor: l.proveedor, Factura: l.factura_ref,
+      { nombre: "Lotes", filas: lotes.map((l) => ({ Lote: l.codigo_lote, Fecha: l.fecha, Marcas: marcasLote(l.id).join(", "), Proveedor: l.proveedor, Factura: l.factura_ref,
         Cajas: l.cajas, Latas: l.latas, "Total US$": l.total_usd, "T.C.": l.tipo_cambio, "Mercadería S/": l.mercaderia_pen, "Flete S/": l.flete_total_pen,
         Transportista: l.transportista, "Nivel A (físico)": l.nivel_a_pen, "Nivel B (recurrente)": l.nivel_b_pen, "Nivel C (único)": l.nivel_c_pen,
         "Inversión integral": l.inversion_integral_pen, "Costo lata físico": l.costo_lata_fisico, "Costo lata integral": l.costo_lata_integral })) },
-      { nombre: "Costos por SKU", filas: costos.map((c) => ({ Lote: c.codigo_lote, SKU: c.sku, Producto: c.producto, Cajas: c.cajas, Latas: c.latas,
+      { nombre: "Costos por SKU", filas: costos.filter((c) => pasa(marcaCosto(c))).map((c) => ({ Lote: c.codigo_lote, Marca: marcaCosto(c), SKU: c.sku, Producto: c.producto, Cajas: c.cajas, Latas: c.latas,
         "US$ caja (c/IGV)": c.costo_caja_usd, "US$ caja base": c.costo_caja_usd_base, "Total US$": c.total_usd, "Mercadería S/": c.mercaderia_pen,
         "Flete prorrateado": c.flete_prorrateado_pen, "Costo físico": c.costo_fisico_pen, "Costo caja puesto Huancayo": c.costo_caja_puesto_pen,
         "Costo lata puesto Huancayo": c.costo_lata_puesto_pen })) },
-      { nombre: "Gastos", filas: gastos.map((g) => ({ Fecha: g.fecha, Concepto: g.concepto, Categoría: g.categoria, Nivel: TIPOS_COSTO[g.tipo_costo],
+      { nombre: "Gastos", filas: gastos.map((g) => ({ Fecha: g.fecha, Concepto: g.concepto, ...(marcaGasto.activa ? { Marca: g.marca ?? "General" } : {}), Categoría: g.categoria, Nivel: TIPOS_COSTO[g.tipo_costo],
         Lote: g.lote_id ? codigoLote.get(g.lote_id) : "", Presupuestado: g.monto_presupuestado, Real: g.monto_real, "Medio de pago": g.medio_pago,
         Comprobante: g.comprobante, Notas: g.notas })) },
     ]);
@@ -95,11 +103,12 @@ export default function Compras() {
         <KPI etiqueta="Nivel A · Costo físico" valor={soles(totalA)} detalle="Mercadería + flete terrestre + otros físicos" />
         <KPI etiqueta="Nivel B · Operativo recurrente" valor={soles(nivel("RECURRENTE", "monto_real"))} detalle={`Presupuestado ${soles(nivel("RECURRENTE", "monto_presupuestado"))}`} />
         <KPI etiqueta="Nivel C · Inversión única" valor={soles(nivel("UNICO", "monto_real"))} detalle={`Presupuestado ${soles(nivel("UNICO", "monto_presupuestado"))}`} />
-        <KPI etiqueta="Inversión integral (A+B+C)" tono="alerta" valor={soles(totalA + nivel("RECURRENTE", "monto_real") + nivel("UNICO", "monto_real"))} detalle={`${lotes.length} lote(s)`} />
+        <KPI etiqueta="Inversión integral (A+B+C)" tono="alerta" valor={soles(totalA + nivel("RECURRENTE", "monto_real") + nivel("UNICO", "monto_real"))} detalle={`${datos.lotes.length} lote(s)`} />
       </div>
 
-      <Tarjeta className="mt-6" titulo="Lotes de compra" sinPadding>
-        {lotes.length === 0 ? <div className="p-5"><Vacio>Aún no registras compras.</Vacio></div> : (
+      <FiltroMarca marcas={marcas} valor={marca} onChange={(m) => { setMarca(m); setSel(null); }} className="mt-6" />
+      <Tarjeta className={varias ? "mt-4" : "mt-6"} titulo="Lotes de compra" sinPadding>
+        {lotes.length === 0 ? <div className="p-5"><Vacio>{marca ? "Aún no registras compras de esta marca." : "Aún no registras compras."}</Vacio></div> : (
           <div className="overflow-x-auto">
             <table className="tabla">
               <thead><tr><th>Lote</th><th>Fecha</th><th>Proveedor / factura</th><th className="num">Cajas</th><th className="num">Total US$</th><th className="num">T.C.</th>
@@ -108,7 +117,7 @@ export default function Compras() {
               <tbody>
                 {lotes.map((l) => (
                   <tr key={l.id} className={l.id === loteSel?.id ? "bg-sky-50/60" : ""}>
-                    <td className="font-semibold">{l.codigo_lote}</td>
+                    <td className="font-semibold">{l.codigo_lote}{varias && <span className="block text-xs font-normal text-slate-500">{marcasLote(l.id).join(", ")}</span>}</td>
                     <td>{fecha(l.fecha)}</td>
                     <td><p className="max-w-[220px] truncate">{l.proveedor}</p><p className="text-xs text-slate-500">{l.factura_ref}{l.transportista ? ` · ${l.transportista}` : ""}</p></td>
                     <td className="num">{numero(l.cajas)}</td>
@@ -145,7 +154,7 @@ export default function Compras() {
               <tbody>
                 {detalle.map((c) => (
                   <tr key={c.detalle_id}>
-                    <td><span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color_hex }} />{c.sku} · {c.producto}</span></td>
+                    <td><span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color_hex }} /><span>{c.sku} · {c.producto}{varias && !marca && <span className="block text-xs text-slate-500">{marcaCosto(c)}</span>}</span></span></td>
                     <td className="num">{c.cajas}</td><td className="num">{c.latas}</td>
                     <td className="num">{usd(c.costo_caja_usd)}</td><td className="num text-slate-500">{usd(c.costo_caja_usd_base)}</td>
                     <td className="num">{usd(c.total_usd)}</td><td className="num">{soles(c.mercaderia_pen)}</td>
@@ -165,6 +174,7 @@ export default function Compras() {
             <option value="">Todos los niveles</option>
             {Object.entries(TIPOS_COSTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>}>
+          <FiltroMarca marcas={marcaGasto.marcas} valor={marcaGasto.marca} onChange={marcaGasto.setMarca} className="px-5 py-3" />
           {gastosFiltrados.length === 0 ? <div className="p-5"><Vacio>Sin gastos.</Vacio></div> : (
             <div className="max-h-[480px] overflow-auto">
               <table className="tabla">
@@ -173,7 +183,7 @@ export default function Compras() {
                   {gastosFiltrados.map((g) => (
                     <tr key={g.id}>
                       <td>{fecha(g.fecha)}</td>
-                      <td><p className="font-medium">{g.concepto}</p><p className="text-xs text-slate-500">{g.categoria}</p></td>
+                      <td><p className="font-medium">{g.concepto} <EtiquetaMarca control={marcaGasto} fila={g} /></p><p className="text-xs text-slate-500">{g.categoria}</p></td>
                       <td><Insignia color={g.tipo_costo === "FISICO" ? "azul" : g.tipo_costo === "RECURRENTE" ? "morado" : "ambar"}>{g.tipo_costo === "FISICO" ? "A" : g.tipo_costo === "RECURRENTE" ? "B" : "C"} · {g.tipo_costo.toLowerCase()}</Insignia></td>
                       <td className="text-xs">{g.lote_id ? codigoLote.get(g.lote_id) : "General"}</td>
                       <td className="num text-slate-500">{soles(g.monto_presupuestado)}</td>
@@ -214,7 +224,7 @@ export default function Compras() {
 
       <ModalLote abierto={modalLote.abierto} lote={modalLote.lote} productos={productos} tipoCambio={config.tipo_cambio_actual} igv={config.igv}
         onCerrar={() => setModalLote({ abierto: false, lote: null })} onGuardado={recargar} />
-      <ModalGasto abierto={modalGasto.abierto} gasto={modalGasto.gasto} lotes={lotes} onCerrar={() => setModalGasto({ abierto: false, gasto: null })} onGuardado={recargar} />
+      <ModalGasto abierto={modalGasto.abierto} gasto={modalGasto.gasto} lotes={datos.lotes} marca={marcaGasto} onCerrar={() => setModalGasto({ abierto: false, gasto: null })} onGuardado={recargar} />
       <Confirmar abierto={!!borrarLote} titulo="Eliminar lote" onCancelar={() => setBorrarLote(null)} onConfirmar={eliminarLote}
         mensaje={<>Se borrará <b>{borrarLote?.codigo_lote}</b> con su detalle; el stock bajará {numero(borrarLote?.latas)} latas. Las ventas ya registradas conservan su costo.</>} />
       <Confirmar abierto={!!borrarGasto} titulo="Eliminar gasto" onCancelar={() => setBorrarGasto(null)} onConfirmar={eliminarGasto}

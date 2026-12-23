@@ -11,6 +11,8 @@ import { fecha, linkWhatsApp, numero, soles } from "@/lib/formato";
 import { exportarExcel } from "@/lib/exportar";
 import { ClientesDirectos, CotizadorB2B } from "@/components/admin/ClientesExtra";
 import { Cobranzas } from "@/components/admin/Cobranzas";
+import { FiltroMarca, useFiltroMarca } from "@/components/admin/Marcas";
+import { indiceMarcas, type ProductoConMarca } from "@/lib/marcas";
 import { RUTAS } from "@/lib/permisos";
 import clsx from "clsx";
 import { ESTADOS_CRM, RUBROS, type CrmCliente, type CrmResumen } from "@/lib/tipos";
@@ -46,8 +48,27 @@ function CrmTiendas() {
   const puedeEditar = can("crm", "editar");
   const puedeEliminar = can("crm", "eliminar");
   const puedePublicar = rol === "ADMIN";
-  const { datos, cargando, recargar } = useDatos(async () =>
-    req(await sb().from("v_crm_resumen").select("*").order("nombre_negocio")) as CrmResumen[]);
+  const { datos: base, cargando, recargar } = useDatos(async () => {
+    // Qué marcas compra cada tienda. Solo el ADMIN ve las ventas de todos los vendedores.
+    const [clientes, productos, ventas] = await Promise.all([
+      sb().from("v_crm_resumen").select("*").order("nombre_negocio"),
+      sb().from("productos").select("id,nombre,nombre_corto,marca,fabricante").order("orden"),
+      rol === "ADMIN" ? sb().from("v_ventas_detalle").select("crm_cliente_id,cliente_nombre,producto_id,es_pack_4") : null,
+    ]);
+    const fichas = (productos.data ?? []) as ProductoConMarca[];
+    const { deVenta } = indiceMarcas(fichas);
+    const compra = new Map<string, Set<string>>();
+    for (const v of (ventas?.data ?? []) as { crm_cliente_id: string | null; cliente_nombre: string | null; producto_id: string | null; es_pack_4: boolean }[]) {
+      // Igual que v_crm_resumen: por cliente vinculado o, si no hay, por nombre
+      const k = v.crm_cliente_id ?? v.cliente_nombre?.trim().toLowerCase();
+      if (k) compra.set(k, (compra.get(k) ?? new Set<string>()).add(deVenta(v)));
+    }
+    const clientesConMarcas = (req(clientes) as CrmResumen[]).map((c) => ({ ...c,
+      marcas: [...new Set([...(compra.get(c.id) ?? []), ...(compra.get(c.nombre_negocio.trim().toLowerCase()) ?? [])])] }));
+    return { clientes: clientesConMarcas, productos: ventas && !ventas.error ? fichas : [] };
+  });
+  const datos = base?.clientes;
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(base?.productos);
   const [modal, setModal] = useState<{ abierto: boolean; c: CrmResumen | null }>({ abierto: false, c: null });
   const [f, setF] = useState<Partial<CrmCliente>>(vacio);
   const [guardando, setGuardando] = useState(false);
@@ -55,8 +76,9 @@ function CrmTiendas() {
   const [filtro, setFiltro] = useState({ estado: "", texto: "" });
   useEffect(() => { if (modal.abierto) setF(modal.c ?? vacio); }, [modal]);
 
-  const lista = useMemo(() => (datos ?? []).filter((c) => (!filtro.estado || c.estado === filtro.estado) &&
+  const filtrados = useMemo(() => (datos ?? []).filter((c) => (!filtro.estado || c.estado === filtro.estado) &&
     (!filtro.texto || `${c.nombre_negocio} ${c.distrito} ${c.rubro} ${c.contacto_nombre}`.toLowerCase().includes(filtro.texto.toLowerCase()))), [datos, filtro]);
+  const lista = marca ? filtrados.filter((c) => c.marcas.some(pasa)) : filtrados;
 
   if (cargando && !datos) return <Cargando />;
   if (!datos) return null;
@@ -106,7 +128,7 @@ function CrmTiendas() {
         acciones={<>
           <Boton variante="secundario" onClick={() => exportarExcel("CRM_Tiendas_FYP", [{ nombre: "CRM", filas: datos.map((c) => ({
             Negocio: c.nombre_negocio, Contacto: c.contacto_nombre, Rubro: c.rubro, Distrito: c.distrito, Dirección: c.direccion, WhatsApp: c.whatsapp,
-            Estado: c.estado, "Roll Screen": c.tiene_roll_screen ? "Sí" : "No", Volantes: c.cantidad_volantes, "Cajas compradas": c.cajas_compradas,
+            Estado: c.estado, ...(varias ? { "Marcas que compra": c.marcas.join(", ") } : {}), "Roll Screen": c.tiene_roll_screen ? "Sí" : "No", Volantes: c.cantidad_volantes, "Cajas compradas": c.cajas_compradas,
             "Total comprado S/": c.total_comprado, "Por cobrar S/": c.por_cobrar, "Última compra": c.ultima_compra, "Próximo seguimiento": c.proximo_seguimiento,
             "En la web": c.punto_venta_id ? (c.punto_venta_activo ? "Visible" : "Oculto") : "No", Notas: c.notas })) }])}>
             <Download className="h-4 w-4" /> Exportar</Boton>
@@ -124,11 +146,12 @@ function CrmTiendas() {
 
       <Tarjeta className="mt-6" titulo={`Directorio (${lista.length})`} sinPadding
         accion={<input className="campo !w-56 !py-1.5" placeholder="Buscar negocio, distrito…" value={filtro.texto} onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })} />}>
+        <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay negocios con ese filtro.</Vacio></div> : (
           <div className="overflow-x-auto">
             <table className="tabla">
               <thead><tr><th>Negocio</th><th>Rubro / distrito</th><th>Contacto</th><th>Estado</th><th>Material POP</th>
-                <th className="num">Cajas</th><th className="num">Total comprado</th><th className="num">Por cobrar</th><th>Última compra</th><th className="num">Días</th><th>Seguimiento</th>{puedePublicar && <th>Web</th>}{(puedeEditar || puedeEliminar) && <th />}</tr></thead>
+                {varias && <th>Marcas que compra</th>}<th className="num">Cajas</th><th className="num">Total comprado</th><th className="num">Por cobrar</th><th>Última compra</th><th className="num">Días</th><th>Seguimiento</th>{puedePublicar && <th>Web</th>}{(puedeEditar || puedeEliminar) && <th />}</tr></thead>
               <tbody>
                 {lista.map((c) => (
                   <tr key={c.id}>
@@ -145,6 +168,7 @@ function CrmTiendas() {
                       </select>
                     </td>
                     <td className="text-xs">{c.tiene_roll_screen ? "Roll Screen ✓" : "—"}{c.cantidad_volantes ? ` · ${numero(c.cantidad_volantes)} volantes` : ""}</td>
+                    {varias && <td className="text-xs">{c.marcas.join(", ") || "—"}</td>}
                     <td className="num">{numero(c.cajas_compradas, 2)}</td>
                     <td className="num font-semibold">{soles(c.total_comprado)}</td>
                     <td className={`num ${c.por_cobrar > 0 ? "font-semibold text-amber-700" : "text-slate-400"}`}>{soles(c.por_cobrar)}</td>

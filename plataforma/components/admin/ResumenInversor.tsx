@@ -6,6 +6,8 @@ import { AvisoSoloLectura, usePermissions } from "@/components/admin/Permisos";
 import { cargarConfig, sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, pct, soles } from "@/lib/formato";
+import { FiltroMarca, useFiltroMarca } from "@/components/admin/Marcas";
+import { indiceMarcas, type ProductoConMarca } from "@/lib/marcas";
 import type { LiquidacionLote } from "@/lib/tipos";
 import { BotonPdf } from "@/components/admin/BotonPdf";
 import { reporteInversor } from "@/lib/pdf/reportes";
@@ -19,24 +21,28 @@ type VentaLote = {
 export function ResumenInversor() {
   const { lotesAsignados } = usePermissions();
   const { datos, cargando, error } = useDatos(async () => {
-    const [liq, cobros, config, ventas] = await Promise.all([
+    const [liq, cobros, config, ventas, productos] = await Promise.all([
       sb().from("v_liquidacion_lotes").select("*").order("fecha"),
       sb().from("v_cobros_lote").select("lote_id,fecha,cobrado").order("fecha"),
       cargarConfig(),
       sb().rpc("ventas_de_mis_lotes"),
+      sb().from("productos").select("id,nombre,nombre_corto,marca,fabricante").order("orden"),
     ]);
     return {
       lotes: req(liq) as LiquidacionLote[],
       cobros: req(cobros) as { lote_id: string; fecha: string; cobrado: number }[],
-      config,
+      config, productos: (productos.data ?? []) as ProductoConMarca[],
       // Si la función aún no existe en la base, la sección simplemente no se muestra.
       ventas: ventas.error ? null : (ventas.data as VentaLote[]),
     };
   });
 
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(datos?.productos);
   if (cargando && !datos) return <Cargando />;
   if (error || !datos) return <p className="text-rose-600">No se pudo cargar el resumen: {error}</p>;
   const { lotes, cobros, config, ventas } = datos;
+  const { deNombre } = indiceMarcas(datos.productos);
+  const visibles = (ventas ?? []).filter((v) => pasa(deNombre(v.producto)));
   const total = (k: keyof LiquidacionLote) => lotes.reduce((a, l) => a + Number(l[k] ?? 0), 0);
   const inversion = total("inversion_integral_pen");
   const cobrado = total("cobrado");
@@ -103,18 +109,19 @@ export function ResumenInversor() {
           </div>
 
           {ventas && (
-            <Tarjeta className="mt-6" titulo={`Ventas de tus lotes (${ventas.length})`} sinPadding>
-              {ventas.length === 0 ? <div className="p-5"><Vacio>Todavía no hay ventas registradas en tus lotes.</Vacio></div> : (
+            <Tarjeta className="mt-6" titulo={`Ventas de tus lotes (${visibles.length})`} sinPadding>
+              <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
+              {visibles.length === 0 ? <div className="p-5"><Vacio>Todavía no hay ventas registradas en tus lotes.</Vacio></div> : (
                 <div className="max-h-[480px] overflow-auto">
                   <table className="tabla">
                     <thead><tr><th>Fecha</th><th>Lote</th><th>Producto</th><th>Canal</th><th className="num">Latas</th>
                       <th className="num">Cobrado</th><th>Pago</th></tr></thead>
                     <tbody>
-                      {ventas.map((v) => (
+                      {visibles.map((v) => (
                         <tr key={v.id}>
                           <td>{fecha(v.fecha)}</td>
                           <td className="font-semibold">{v.codigo_lote}</td>
-                          <td>{v.producto ?? "—"}</td>
+                          <td>{v.producto ?? "—"}{varias && <span className="block text-xs text-slate-500">{deNombre(v.producto)}</span>}</td>
                           <td className="text-xs">{v.canal}</td>
                           <td className="num">{numero(v.latas)}</td>
                           <td className="num font-semibold">{soles(v.total_cobrado)}</td>

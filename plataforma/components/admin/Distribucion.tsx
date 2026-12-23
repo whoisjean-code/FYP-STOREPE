@@ -13,6 +13,8 @@ import { ENTREGAS, MEDIOS_PAGO } from "@/lib/tipos";
 import { borrarArchivos, subirArchivo } from "@/lib/storage";
 import { generarPdfPedido, nombreArchivoPedido, type Pedido } from "@/lib/resumenPedido";
 import { AvisoAprobacion, PendienteAprobacion } from "./AprobacionWeb";
+import { CampoMarca, EtiquetaMarca, FiltroMarca, OpcionesProductos, useFiltroMarca, useMarcaContenido } from "./Marcas";
+import { agruparPorMarca, claveMarca, marcaCompleta, marcaDe, marcasDe, type ConMarca } from "@/lib/marcas";
 
 // ---------------------------------------------------------------------
 // Tipos y utilidades
@@ -30,21 +32,23 @@ export type PedidoDist = {
 };
 export type ItemPedidoDist = {
   id: string; producto_id: string; cajas: number; precio_caja: number; subtotal: number; venta_id: string | null;
-  productos?: { nombre: string; marca: string; unidades_por_caja: number } | null;
+  productos?: { nombre: string; marca: string; fabricante?: string | null; unidades_por_caja: number } | null;
 };
 export type ProductoCatalogo = {
-  id: string; sku: string; nombre: string; marca: string; presentacion: string | null; imagen_url: string | null; color_hex: string;
+  id: string; sku: string; nombre: string; marca: string; fabricante?: string | null; presentacion: string | null; imagen_url: string | null; color_hex: string;
   unidades_por_caja: number; precio_caja: number; precio_unidad: number; precio_sugerido_unidad: number | null;
   minimo_cajas: number; incluido_en_pack4: boolean;
 };
-export const SELECT_PEDIDO_DIST = "*, dist_pedido_items(id,producto_id,cajas,precio_caja,subtotal,venta_id,productos(nombre,marca,unidades_por_caja))";
+export const SELECT_PEDIDO_DIST = "*, dist_pedido_items(id,producto_id,cajas,precio_caja,subtotal,venta_id,productos(nombre,marca,fabricante,unidades_por_caja))";
 export type TiendaBasica = { id: string; nombre_negocio: string };
 type Mensaje = { id: string; distribuidor_id: string; de_admin: boolean; texto: string; leido: boolean; created_at: string };
 type Aviso = { id: string; titulo: string; texto: string | null; activo: boolean; created_at: string };
 type Material = {
   id: string; titulo: string; tipo: "IMAGEN" | "VIDEO" | "PDF" | "OTRO"; url: string; path: string | null;
-  texto_sugerido: string | null; orden: number; activo: boolean; aprobado?: boolean;
+  texto_sugerido: string | null; orden: number; activo: boolean; aprobado?: boolean; marca?: string | null;
 };
+/** El Pack Distribuidor es de Popping Jacky */
+const PACK_DIST: ConMarca = { marca: "POPPING JACKY", fabricante: "POSSMEI" };
 
 export const ESTADOS: Record<EstadoPedido, { txt: string; color: string }> = {
   RECIBIDO: { txt: "Recibido", color: "azul" },
@@ -58,6 +62,9 @@ const SELECT_PEDIDO = `${SELECT_PEDIDO_DIST}, perfiles_usuarios(nombre_completo,
 
 /** Cajas del Pack Distribuidor (las que no vienen de productos sueltos). */
 const cajasPack = (p: PedidoDist) => p.cajas - (p.dist_pedido_items ?? []).reduce((a, i) => a + i.cajas, 0);
+
+/** Marcas que trae un pedido */
+const marcasPedido = (p: PedidoDist) => marcasDe([...(p.packs > 0 ? [PACK_DIST] : []), ...(p.dist_pedido_items ?? []).flatMap((i) => (i.productos ? [i.productos] : []))]);
 
 /** "Pack Distribuidor ×1 · Producto 3 cajas" */
 export function detallePedido(p: PedidoDist): string {
@@ -101,7 +108,7 @@ export function BotonResumenPdf({ p, cliente }: { p: PedidoDist; cliente: string
         items: [
           ...(p.packs > 0 ? [{ descripcion: `Pack Distribuidor Popping Jacky (cajas de 24 latas)`, cantidad: cajasPack(p), precio: Number(p.precio_caja) }] : []),
           ...(p.dist_pedido_items ?? []).map((i) => ({
-            descripcion: `${i.productos?.marca ?? ""} ${i.productos?.nombre ?? "Producto"} (caja x${i.productos?.unidades_por_caja ?? ""})`.trim(),
+            descripcion: `${i.productos ? marcaCompleta(i.productos) : ""} ${i.productos?.nombre ?? "Producto"} (caja x${i.productos?.unidades_por_caja ?? ""})`.trim(),
             cantidad: i.cajas, precio: Number(i.precio_caja),
           })),
         ],
@@ -193,6 +200,10 @@ export function AvisosDistribuidor() {
   );
 }
 
+/** Para el filtro: las marcas que aparecen en una lista de pedidos */
+const marcasDePedidos = (pedidos: PedidoDist[]): ConMarca[] => pedidos.flatMap(marcasPedido);
+const textoMarcas = (p: PedidoDist) => marcasPedido(p).map((m) => m.marca).join(", ");
+
 export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist[]; tiendas: TiendaBasica[]; recargar: () => void }) {
   const avisar = useAvisos();
   const [cancelar, setCancelar] = useState<PedidoDist | null>(null);
@@ -200,7 +211,9 @@ export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist
   const [verCancelados, setVerCancelados] = useState(false);
   const nombre = new Map(tiendas.map((t) => [t.id, t.nombre_negocio]));
   const nCancelados = pedidos.filter((p) => p.estado === "CANCELADO").length;
-  const visibles = verCancelados ? pedidos : pedidos.filter((p) => p.estado !== "CANCELADO");
+  const delEstado = verCancelados ? pedidos : pedidos.filter((p) => p.estado !== "CANCELADO");
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(marcasDePedidos(delEstado));
+  const visibles = delEstado.filter((p) => !marca || marcasPedido(p).some((m) => pasa(m.marca)));
   async function confirmarCancelar() {
     if (!cancelar) return;
     setOcupado(true);
@@ -216,6 +229,7 @@ export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist
           {verCancelados ? "Ocultar cancelados" : `Ver cancelados (${nCancelados})`}
         </button>
       ) : undefined}>
+      <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
       {visibles.length === 0 ? <div className="p-5"><Vacio>{pedidos.length === 0 ? "Aún no has enviado pedidos. Usa “Nuevo pedido”." : "No tienes pedidos activos. Usa “Nuevo pedido”."}</Vacio></div> : (
         <div className="overflow-x-auto">
           <table className="tabla">
@@ -225,7 +239,7 @@ export function PedidosApp({ pedidos, tiendas, recargar }: { pedidos: PedidoDist
                 <td className="font-mono text-xs">D-{String(p.numero).padStart(5, "0")}</td>
                 <td>{fecha(p.created_at.slice(0, 10))}</td>
                 <td>{(p.crm_cliente_id && nombre.get(p.crm_cliente_id)) || "—"}</td>
-                <td className="text-xs">{detallePedido(p)}</td>
+                <td className="text-xs">{detallePedido(p)}{varias && <span className="block text-slate-500">{textoMarcas(p)}</span>}</td>
                 <td className="num font-semibold">{soles(Number(p.total) + Number(p.costo_envio ?? 0))}</td>
                 <td><Seguimiento estado={p.estado} /></td>
                 <td className="text-xs">{p.agencia || p.entrega || "—"}{p.codigo_seguimiento && <div className="font-mono text-slate-500">{p.codigo_seguimiento}</div>}</td>
@@ -252,7 +266,7 @@ export function NuevoPedido({ tiendas, catalogo, precioCaja, cajasPack: cajasPor
   const avisar = useAvisos();
   const hayPack = catalogo.length === 0 || catalogo.some((c) => c.incluido_en_pack4);
   const sueltos = catalogo.filter((c) => !c.incluido_en_pack4);
-  const marcas = [...new Set(sueltos.map((c) => c.marca))];
+  const grupos = agruparPorMarca(sueltos);
   const [f, setF] = useState({
     packs: hayPack ? 1 : 0, tienda: "", comprobante: "BOLETA" as "BOLETA" | "FACTURA", documento: "", razon: "",
     entrega: ENTREGAS[0] as string, destino: "", notas: "",
@@ -290,7 +304,7 @@ export function NuevoPedido({ tiendas, catalogo, precioCaja, cajasPack: cajasPor
   const texto = [
     "Hola FYP CORP 👋, acabo de enviar un pedido de distribuidor desde el panel:",
     ...(n > 0 ? [`• Pack Distribuidor ×${n} (${n * cajasPorPack} cajas)`] : []),
-    ...lineas.map((l) => `• ${l.c.marca} ${l.c.nombre}: ${l.cajas} caja(s)`),
+    ...lineas.map((l) => `• ${marcaCompleta(l.c)} ${l.c.nombre}: ${l.cajas} caja(s)`),
     `• Total: ${soles(total)}`,
   ].join("\n");
 
@@ -300,16 +314,16 @@ export function NuevoPedido({ tiendas, catalogo, precioCaja, cajasPack: cajasPor
       <form onSubmit={enviar} className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
           {hayPack && (
-            <Tarjeta titulo="Popping Jacky · Pack Distribuidor">
+            <Tarjeta titulo="POSSMEI · Popping Jacky · Pack Distribuidor">
               <Campo etiqueta="Cantidad de packs" ayuda={`Cada pack = ${cajasPorPack} cajas de 24 latas (sabores surtidos) · ${soles(precioCaja)} por caja · Roll Screen en préstamo`}>
                 <input className="campo" type="number" min={0} step={1} value={f.packs} onChange={(e) => setF({ ...f, packs: Math.max(0, Number(e.target.value) || 0) })} />
               </Campo>
             </Tarjeta>
           )}
-          {marcas.map((m) => (
-            <Tarjeta key={m} titulo={m}>
+          {grupos.flatMap((g) => g.lineas.map((l) => ({ titulo: [g.marca, l.nombre].filter(Boolean).join(" · "), productos: l.productos }))).map((g) => (
+            <Tarjeta key={g.titulo} titulo={g.titulo}>
               <div className="space-y-3">
-                {sueltos.filter((c) => c.marca === m).map((c) => (
+                {g.productos.map((c) => (
                   <div key={c.id} className="flex items-center gap-3">
                     {c.imagen_url ? <img src={c.imagen_url} alt="" className="h-12 w-12 rounded-lg object-contain" /> : <span className="h-12 w-12 rounded-lg" style={{ background: c.color_hex }} />}
                     <div className="flex-1">
@@ -385,6 +399,7 @@ export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPa
   const p = catalogo.find((c) => c.id === prodId) ?? catalogo[0];
   const [cajasSim, setCajasSim] = useState(cajasPorPack);
   const [precioVenta, setPrecioVenta] = useState<string>("");
+  const { marcas, marca, setMarca, pasa } = useFiltroMarca(catalogo);
   if (!p) return <Vacio>Aún no hay productos en el catálogo.</Vacio>;
   const costoUnidad = p.incluido_en_pack4 ? precioCaja / p.unidades_por_caja : Number(p.precio_unidad);
   const venta = precioVenta === "" ? Number(p.precio_sugerido_unidad ?? 0) : Number(precioVenta.replace(",", ".")) || 0;
@@ -400,7 +415,7 @@ export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPa
           <div className="space-y-4">
             <Campo etiqueta="Producto">
               <select className="campo" value={p.id} onChange={(e) => { setProdId(e.target.value); setPrecioVenta(""); }}>
-                {catalogo.map((c) => <option key={c.id} value={c.id}>{c.marca} · {c.nombre}</option>)}
+                <OpcionesProductos productos={catalogo} texto={(c) => c.nombre} />
               </select>
             </Campo>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -417,17 +432,18 @@ export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPa
             </div>
           </div>
         </Tarjeta>
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Tarjeta titulo="Margen por producto (precio sugerido)" sinPadding>
+            <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
             <div className="overflow-x-auto">
               <table className="tabla">
                 <thead><tr><th>Producto</th><th className="num">Tu costo c/u</th><th className="num">Sugerido c/u</th><th className="num">Ganas por caja</th></tr></thead>
-                <tbody>{catalogo.map((c) => {
+                <tbody>{catalogo.filter((c) => pasa(marcaDe(c))).map((c) => {
                   const costo = c.incluido_en_pack4 ? precioCaja / c.unidades_por_caja : Number(c.precio_unidad);
                   const sug = Number(c.precio_sugerido_unidad ?? 0);
                   return (
                     <tr key={c.id}>
-                      <td><span className="font-semibold">{c.nombre}</span> <span className="text-xs text-slate-500">{c.marca}</span></td>
+                      <td><span className="font-semibold">{c.nombre}</span> <span className="text-xs text-slate-500">{marcaDe(c)}</span></td>
                       <td className="num">{soles(costo)}</td>
                       <td className="num">{sug ? soles(sug) : "—"}</td>
                       <td className="num font-semibold text-emerald-700">{sug ? soles((sug - costo) * c.unidades_por_caja) : "—"}</td>
@@ -439,7 +455,7 @@ export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPa
           </Tarjeta>
           {catalogo.some((c) => c.incluido_en_pack4) && escalasPj.length > 1 && (
             <Tarjeta titulo="¿Cuánto te conviene pedir? (Popping Jacky)" sinPadding>
-              <table className="tabla">
+              <div className="overflow-x-auto"><table className="tabla">
                 <thead><tr><th>Compra</th><th className="num">Precio por caja</th><th className="num">Ahorro por caja</th></tr></thead>
                 <tbody>{escalasPj.map((e) => (
                   <tr key={e.id} className={e.id === "pack" ? "bg-emerald-50" : ""}>
@@ -448,7 +464,7 @@ export function MargenDistribuidor({ catalogo, precioCaja, cajasPack: cajasPorPa
                     <td className="num">{e.precioCaja < escalasPj[0].precioCaja ? soles(escalasPj[0].precioCaja - e.precioCaja) : "—"}</td>
                   </tr>
                 ))}</tbody>
-              </table>
+              </table></div>
             </Tarjeta>
           )}
         </div>
@@ -563,20 +579,22 @@ export function MaterialDistribuidor() {
     const r = await sb().from("dist_material").select("*").eq("activo", true).order("orden").order("created_at", { ascending: false });
     return r.error ? [] : (r.data as Material[]);
   });
+  const marca = useMarcaContenido("dist_material");
   if (cargando && !datos) return <Cargando />;
   return (
     <>
-      <Encabezado titulo="Material de venta" descripcion="Fotos, videos y flyers de la marca para compartir con tus tiendas, con el texto listo para copiar." />
-      {!datos?.length ? <Vacio>Pronto encontrarás aquí el material de la marca.</Vacio> : (
+      <Encabezado titulo="Material de venta" descripcion="Fotos, videos y flyers de nuestras marcas para compartir con tus tiendas, con el texto listo para copiar." />
+      <FiltroMarca marcas={marca.marcas} valor={marca.marca} onChange={marca.setMarca} />
+      {!datos?.some(marca.pasa) ? <Vacio>Pronto encontrarás aquí el material{marca.marca ? " de esta marca" : ""}.</Vacio> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {datos.map((m) => <TarjetaMaterial key={m.id} m={m} onCopiar={() => avisar("ok", "Texto copiado")} />)}
+          {datos.filter(marca.pasa).map((m) => <TarjetaMaterial key={m.id} m={m} etiqueta={<EtiquetaMarca control={marca} fila={m} />} onCopiar={() => avisar("ok", "Texto copiado")} />)}
         </div>
       )}
     </>
   );
 }
 
-function TarjetaMaterial({ m, onCopiar, acciones }: { m: Material; onCopiar?: () => void; acciones?: React.ReactNode }) {
+function TarjetaMaterial({ m, etiqueta, onCopiar, acciones }: { m: Material; etiqueta?: React.ReactNode; onCopiar?: () => void; acciones?: React.ReactNode }) {
   return (
     <div className={clsx("overflow-hidden rounded-xl border border-slate-200 bg-white", !m.activo && "opacity-60")}>
       <div className="flex aspect-video items-center justify-center bg-slate-100">
@@ -587,7 +605,7 @@ function TarjetaMaterial({ m, onCopiar, acciones }: { m: Material; onCopiar?: ()
       <div className="space-y-2 p-3">
         <div className="flex items-start justify-between gap-2">
           <p className="font-semibold">{m.titulo}</p>
-          <Insignia color="gris">{m.tipo}</Insignia>
+          <span className="flex flex-wrap justify-end gap-1">{etiqueta}<Insignia color="gris">{m.tipo}</Insignia></span>
         </div>
         {m.texto_sugerido && <p className="line-clamp-4 whitespace-pre-line rounded-lg bg-niebla p-2 text-xs text-slate-600">{m.texto_sugerido}</p>}
         <div className="flex flex-wrap gap-2">
@@ -618,9 +636,10 @@ export function AdminPedidosDist() {
     nSabores: (req(await sb().from("productos").select("id").eq("incluido_en_pack4", true).eq("activo", true)) as { id: string }[]).length,
   }));
   const [edit, setEdit] = useState<PedidoDist | null>(null);
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(marcasDePedidos(datos?.pedidos ?? []));
   if (cargando && !datos) return <Cargando />;
   if (error || !datos) return <p className="text-rose-600">No se pudieron cargar los pedidos: {error}. ¿Ya se aplicó la migración 10?</p>;
-  const lista = datos.pedidos.filter((p) => filtro === "todos" || !["ENTREGADO", "CANCELADO"].includes(p.estado));
+  const lista = datos.pedidos.filter((p) => (filtro === "todos" || !["ENTREGADO", "CANCELADO"].includes(p.estado)) && (!marca || marcasPedido(p).some((m) => pasa(m.marca))));
   const pendientes = datos.pedidos.filter((p) => p.estado === "RECIBIDO").length;
   const enCurso = datos.pedidos.filter((p) => ["PREPARACION", "ENVIADO"].includes(p.estado)).length;
   const sinVenta = datos.pedidos.filter((p) => p.estado !== "CANCELADO" && !((p.packs === 0 || p.venta_id) && (p.dist_pedido_items ?? []).every((i) => i.venta_id))).length;
@@ -635,6 +654,7 @@ export function AdminPedidosDist() {
       <Tarjeta className="mt-6" titulo={`Pedidos (${lista.length})`} sinPadding
         accion={<select className="campo !w-40 !py-1.5" value={filtro} onChange={(e) => setFiltro(e.target.value as typeof filtro)}>
           <option value="activos">En curso</option><option value="todos">Todos</option></select>}>
+        <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="px-5 py-3" />
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay pedidos {filtro === "activos" ? "en curso" : ""}.</Vacio></div> : (
           <div className="overflow-x-auto">
             <table className="tabla">
@@ -645,7 +665,7 @@ export function AdminPedidosDist() {
                   <td>{fecha(p.created_at.slice(0, 10))}</td>
                   <td className="font-semibold">{p.perfiles_usuarios?.nombre_completo ?? "—"}</td>
                   <td>{p.crm_clientes?.nombre_negocio ?? "—"}</td>
-                  <td className="text-xs">{detallePedido(p)}</td>
+                  <td className="text-xs">{detallePedido(p)}{varias && <span className="block text-slate-500">{textoMarcas(p)}</span>}</td>
                   <td className="num font-semibold">{soles(p.total)}</td>
                   <td className="text-xs">{p.comprobante_tipo === "FACTURA" ? `Factura ${p.documento ?? ""}` : "Boleta"}{p.comprobante_path ? " ✓" : ""}</td>
                   <td><Insignia color={ESTADOS[p.estado].color}>{ESTADOS[p.estado].txt}</Insignia></td>
@@ -908,7 +928,8 @@ export function AdminMaterialDist() {
   const avisar = useAvisos();
   const { datos, cargando, error, recargar } = useDatos(async () =>
     req(await sb().from("dist_material").select("*").order("orden").order("created_at", { ascending: false })) as Material[]);
-  const vacio = { titulo: "", tipo: "IMAGEN" as Material["tipo"], url: "", texto: "" };
+  const marca = useMarcaContenido("dist_material");
+  const vacio = { titulo: "", tipo: "IMAGEN" as Material["tipo"], url: "", texto: "", marca: "" };
   const [f, setF] = useState(vacio);
   const [archivo, setArchivo] = useState<File | null>(null);
   const [abierto, setAbierto] = useState(false);
@@ -923,11 +944,16 @@ export function AdminMaterialDist() {
       let url = f.url.trim(); let path: string | null = null;
       if (archivo) ({ url, path } = await subirArchivo(archivo, "material"));
       const tipo = archivo ? (archivo.type.startsWith("image/") ? "IMAGEN" : archivo.type.startsWith("video/") ? "VIDEO" : archivo.type === "application/pdf" ? "PDF" : "OTRO") : f.tipo;
-      const { error } = await sb().from("dist_material").insert({ titulo: f.titulo.trim(), tipo, url, path, texto_sugerido: f.texto.trim() || null });
+      const { error } = await sb().from("dist_material").insert({ titulo: f.titulo.trim(), tipo, url, path, texto_sugerido: f.texto.trim() || null, ...marca.fila(f.marca) });
       if (error) throw error;
       setF(vacio); setArchivo(null); setAbierto(false); avisar("ok", "Material agregado"); recargar();
     } catch (err) { avisar("error", mensajeError(err)); }
     finally { setGuardando(false); }
+  }
+  async function cambiarMarca(m: Material, valor: string) {
+    const { error } = await sb().from("dist_material").update({ marca: valor || null }).eq("id", m.id);
+    if (error) return avisar("error", error.message);
+    recargar();
   }
   async function alternar(m: Material, activo: boolean) {
     const { error } = await sb().from("dist_material").update({ activo }).eq("id", m.id);
@@ -947,12 +973,18 @@ export function AdminMaterialDist() {
   return (
     <>
       <Encabezado titulo="Material para distribuidores" descripcion="Lo que subas aquí lo ven y descargan los distribuidores para compartir con sus tiendas."
-        acciones={<Boton onClick={() => setAbierto(true)}><Plus className="h-4 w-4" /> Agregar material</Boton>} />
+        acciones={<Boton onClick={() => { setF({ ...f, marca: marca.inicial }); setAbierto(true); }}><Plus className="h-4 w-4" /> Agregar material</Boton>} />
       <AvisoAprobacion filas={datos} tabla="dist_material" onCambio={recargar} />
-      {datos.length === 0 ? <Vacio>Aún no hay material. Sube fotos, videos o el flyer.</Vacio> : (
+      <FiltroMarca marcas={marca.marcas} valor={marca.marca} onChange={marca.setMarca} />
+      {!datos.some(marca.pasa) ? <Vacio>{datos.length ? "No hay material de esta marca." : "Aún no hay material."} Sube fotos, videos o el flyer.</Vacio> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {datos.map((m) => (
-            <TarjetaMaterial key={m.id} m={m} acciones={<>
+          {datos.filter(marca.pasa).map((m) => (
+            <TarjetaMaterial key={m.id} m={m} etiqueta={<EtiquetaMarca control={marca} fila={m} />} acciones={<>
+              {marca.activa && (
+                <select className="campo !w-auto !py-1 !text-xs" aria-label={`Marca de ${m.titulo}`} value={marca.opciones.find((x) => x.clave === claveMarca(m.marca ?? ""))?.marca ?? ""} onChange={(e) => cambiarMarca(m, e.target.value)}>
+                  <option value="">General</option>{marca.opciones.map((x) => <option key={x.clave}>{x.marca}</option>)}
+                </select>
+              )}
               <PendienteAprobacion fila={m} tabla="dist_material" onCambio={recargar} />
               <Interruptor activo={m.activo} onChange={(v) => alternar(m, v)} etiqueta={m.activo ? "Visible" : "Oculto"} />
               <button onClick={() => setBorrar(m)} className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>
@@ -964,6 +996,7 @@ export function AdminMaterialDist() {
         pie={<><Boton variante="secundario" onClick={() => setAbierto(false)}>Cancelar</Boton><Boton type="submit" form="form-material" cargando={guardando}>Guardar</Boton></>}>
         <form id="form-material" onSubmit={guardar} className="space-y-4">
           <Campo etiqueta="Título *"><input required className="campo" value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} /></Campo>
+          <CampoMarca control={marca} valor={f.marca} onChange={(v) => setF({ ...f, marca: v })} />
           <Campo etiqueta="Archivo (foto, video o PDF)">
             <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">
               <Upload className="h-4 w-4" /> {archivo ? archivo.name : "Elegir archivo"}

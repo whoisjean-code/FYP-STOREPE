@@ -3,6 +3,7 @@
 // si en el evento se va la señal. Los id se crean aquí: reintentar nunca duplica una venta.
 import { esMarcaEscalas } from "./asistente.ts";
 import type { Escala } from "./tipos.ts";
+export { agruparPorMarca, marcaDe, type GrupoMarca } from "./marcas.ts";
 
 export const RUTA_VENTA_RAPIDA = "/admin/ventas/rapida";
 export const CANAL_EVENTO = "Feria / Evento";
@@ -66,31 +67,6 @@ export function porPrecio(lineas: { cantidad: number; precio: number }[]): { pre
   const m = new Map<number, number>();
   for (const l of lineas) m.set(l.precio, (m.get(l.precio) ?? 0) + l.cantidad);
   return [...m].map(([precio, cantidad]) => ({ precio, cantidad }));
-}
-
-// ---------- Marcas ----------
-
-/** Marca que se muestra: el fabricante sin el país ("POSSMEI (Taiwán)" → "POSSMEI"). Sin fabricante, la línea. */
-export const marcaDe = (p: Pick<ProductoRapido, "marca" | "fabricante">) =>
-  p.fabricante?.replace(/\s*\(.*$/, "").trim() || p.marca.trim() || "Sin marca";
-
-const clave = (t: string) => t.trim().toLowerCase();
-const legible = (t: string) => (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|\s)\S/g, (l) => l.toUpperCase()) : t);
-
-export type GrupoMarca<P> = { clave: string; marca: string; lineas: { nombre: string; productos: P[] }[] };
-
-/** Marca (POSSMEI) y, dentro, sus líneas (Popping Jacky). `nombre` queda vacío si la línea repite la marca. */
-export function agruparPorMarca<P extends ProductoRapido>(productos: P[]): GrupoMarca<P>[] {
-  const grupos = new Map<string, GrupoMarca<P>>();
-  for (const p of productos) {
-    const marca = marcaDe(p), k = clave(marca);
-    const g = grupos.get(k) ?? { clave: k, marca, lineas: [] };
-    grupos.set(k, g);
-    const nombre = clave(p.marca) === k ? "" : legible(p.marca.trim());
-    const l = g.lineas.find((x) => clave(x.nombre) === clave(nombre));
-    if (l) l.productos.push(p); else g.lineas.push({ nombre, productos: [p] });
-  }
-  return [...grupos.values()];
 }
 
 /** Billetes con los que podrían pagar, con su vuelto. El primero es el monto exacto. */

@@ -9,7 +9,9 @@ import { usePermissions } from "@/components/admin/Permisos";
 import { InsigniaCorreccion, ModalSolicitarCorreccion, PanelCorrecciones, ultimaPorVenta, useCorrecciones } from "@/components/admin/CorreccionesVentas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, hoyPeru, numero, pct, soles } from "@/lib/formato";
-import { calcularVenta, precioSugerido } from "@/lib/calculos";
+import { calcularVenta } from "@/lib/calculos";
+import { FiltroMarca, OpcionesProductos, useFiltroMarca } from "@/components/admin/Marcas";
+import { indiceMarcas, sugeridoDeProducto, sumarPorMarca } from "@/lib/marcas";
 import { exportarExcel } from "@/lib/exportar";
 import { BotonPdf } from "@/components/admin/BotonPdf";
 import { reporteVentas } from "@/lib/pdf/reportes";
@@ -100,7 +102,7 @@ export default function Ventas() {
     const cant = Math.max(0, parseInt(f.cantidad, 10) || 0);
     const upc = prod?.unidades_por_caja ?? config.unidades_por_caja;
     const latas = pack ? cant * packProd.length : f.presentacion === "CAJA" ? cant * upc : cant;
-    const sugerido = precioSugerido(f.canal, pack, latas, escalas, upc);
+    const sugerido = sugeridoDeProducto(prod, f.canal, pack, latas, escalas, upc);
     const precio = f.precioManual ? Number(f.precio) : sugerido ?? 0;
     const costoDe = (pid: string) => {
       const l = f.lote_id ? costosLote.find((c) => c.lote_id === f.lote_id && c.producto_id === pid) : null;
@@ -117,10 +119,14 @@ export default function Ventas() {
     return { pack, latas, precio, sugerido, costoLata, ...r, faltantes, packProd };
   }, [datos, f]);
 
-  const lista = useMemo(() => (datos?.ventas ?? []).filter((v) =>
+  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(datos?.stock);
+  const { deVenta } = useMemo(() => indiceMarcas(datos?.stock ?? []), [datos]);
+  const filtradas = useMemo(() => (datos?.ventas ?? []).filter((v) =>
     (!filtro.desde || v.fecha >= filtro.desde) && (!filtro.hasta || v.fecha <= filtro.hasta) &&
     (!filtro.canal || v.canal === filtro.canal) && (!filtro.medio || v.medio_pago === filtro.medio) &&
     (!filtro.texto || `${v.cliente_nombre} ${v.producto} ${v.notas}`.toLowerCase().includes(filtro.texto.toLowerCase()))), [datos, filtro]);
+  const lista = marca ? filtradas.filter((v) => pasa(deVenta(v))) : filtradas;
+  const montos = Object.fromEntries(sumarPorMarca(filtradas, deVenta, (v) => v.total_cobrado).map((m) => [m.clave, soles(m.total)]));
 
   if (cargando && !datos) return <Cargando />;
   if (!datos || !calc) return null;
@@ -133,6 +139,7 @@ export default function Ventas() {
     if (!calc) return;
     if (!f.producto) return avisar("error", "Elige el producto o el Pack 4 Sabores.");
     if (calc.latas <= 0) return avisar("error", "La cantidad debe ser mayor a 0.");
+    if (!f.precioManual && calc.sugerido == null) return avisar("error", "Este producto no tiene precio en el catálogo. Escribe el precio.");
     if (!(calc.precio >= 0)) return avisar("error", "Revisa el precio.");
     setGuardando(true);
     const cliente = f.cliente.trim();
@@ -199,7 +206,7 @@ export default function Ventas() {
           <Zap className="h-4 w-4 text-amber-300" /> Venta rápida
         </Link>
         <Boton variante="secundario" onClick={() => exportarExcel("Ventas_FYP", [{ nombre: "Ventas", filas: lista.map((v) => ({
-          Fecha: v.fecha, Cliente: v.cliente_nombre, Canal: v.canal, Producto: v.producto, Packs: v.cantidad_packs, Latas: v.cantidad_unidades,
+          Fecha: v.fecha, Cliente: v.cliente_nombre, Canal: v.canal, Marca: deVenta(v), Producto: v.producto, Packs: v.cantidad_packs, Latas: v.cantidad_unidades,
           "Precio unit.": v.precio_unitario, "Total cobrado": v.total_cobrado, "Medio de pago": v.medio_pago, Estado: v.estado_pago,
           ...(verCostos ? {
             "Costo unit.": v.costo_unitario, "Costo aplicado": v.costo_aplicado, "Ganancia libre": v.ganancia,
@@ -209,9 +216,9 @@ export default function Ventas() {
           <Download className="h-4 w-4" /> Excel
         </Boton>
         <BotonPdf nombre={verCostos ? "Reporte_ventas" : "Mis_ventas"} generar={() => reporteVentas(lista, {
-          verCostos, titulo: verCostos ? "Reporte de ventas" : "Mis ventas", arqueo: dash ? undefined : arqueo })} />
+          verCostos, marcaDe: deVenta, titulo: verCostos ? "Reporte de ventas" : "Mis ventas", arqueo: dash ? undefined : arqueo })} />
         {!dash && <BotonPdf nombre="Arqueo_del_dia" etiqueta="Arqueo del día" generar={() => reporteVentas(lista.filter((v) => v.fecha === hoyPeru()), {
-          verCostos: false, titulo: "Arqueo de caja del día", subtitulo: `Día ${fecha(hoyPeru())}`, arqueo })} />}
+          verCostos: false, marcaDe: deVenta, titulo: "Arqueo de caja del día", subtitulo: `Día ${fecha(hoyPeru())}`, arqueo })} />}
         </>} />
       {!can("resumen", "ver") && <CentroAlertas />}
 
@@ -254,7 +261,7 @@ export default function Ventas() {
             }}>
               <option value="">Elige…</option>
               <option value={PACK}>🎁 Pack 4 Sabores (1 de c/u)</option>
-              {stock.filter((s) => s.activo).map((s) => <option key={s.id} value={s.id}>{s.nombre} — {s.stock_actual} en stock</option>)}
+              <OpcionesProductos productos={stock.filter((s) => s.activo)} texto={(s) => `${s.nombre} — ${s.stock_actual} en stock`} />
             </select>
           </Campo>
           {!calc.pack && (
@@ -272,7 +279,7 @@ export default function Ventas() {
           <Campo etiqueta={calc.pack ? "Cantidad de packs" : f.presentacion === "CAJA" ? "Cantidad de cajas" : "Cantidad de latas"} ayuda={`= ${numero(calc.latas)} latas`}>
             <input type="number" min={1} required className="campo" value={f.cantidad} onChange={(e) => setF((x) => ({ ...x, cantidad: e.target.value, totalManual: false }))} />
           </Campo>
-          <Campo etiqueta="Precio por lata (S/)" ayuda={calc.sugerido != null ? <>Sugerido: {soles(calc.sugerido)} {f.precioManual && <button type="button" className="font-semibold text-sky-700 underline" onClick={() => setF((x) => ({ ...x, precioManual: false, totalManual: false }))}>usar</button>}</> : undefined}>
+          <Campo etiqueta="Precio por lata (S/)" ayuda={calc.sugerido != null ? <>Sugerido: {soles(calc.sugerido)} {f.precioManual && <button type="button" className="font-semibold text-sky-700 underline" onClick={() => setF((x) => ({ ...x, precioManual: false, totalManual: false }))}>usar</button>}</> : f.producto ? "Sin precio en el catálogo: escríbelo" : undefined}>
             <input type="number" step="0.01" min={0} className="campo" value={f.precioManual ? f.precio : calc.precio || ""}
               onChange={(e) => setF((x) => ({ ...x, precio: e.target.value, precioManual: true, totalManual: false }))} />
           </Campo>
@@ -346,6 +353,7 @@ export default function Ventas() {
           </select>
           <input className="campo !w-40 !py-1.5" placeholder="Buscar…" value={filtro.texto} onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })} />
         </div>}>
+        <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} detalles={montos} className="px-5 py-3" />
         {lista.length === 0 ? <div className="p-5"><Vacio>No hay ventas con esos filtros.</Vacio></div> : (
           <div className="max-h-[600px] overflow-auto">
             <table className="tabla">
@@ -363,7 +371,7 @@ export default function Ventas() {
                     <td>{fecha(v.fecha)}</td>
                     <td className="max-w-[160px] truncate">{v.cliente_nombre ?? "—"}</td>
                     <td className="text-xs">{v.canal}</td>
-                    <td><span className="inline-flex items-center gap-2">{v.color_hex && <span className="h-2.5 w-2.5 rounded-full" style={{ background: v.color_hex }} />}{v.es_pack_4 ? `🎁 Pack 4 × ${v.cantidad_packs}` : v.producto}</span></td>
+                    <td><span className="inline-flex items-center gap-2">{v.color_hex && <span className="h-2.5 w-2.5 rounded-full" style={{ background: v.color_hex }} />}<span>{v.es_pack_4 ? `🎁 Pack 4 × ${v.cantidad_packs}` : v.producto}{varias && !marca && <span className="block text-xs text-slate-500">{deVenta(v)}</span>}</span></span></td>
                     <td className="num">{numero(v.cantidad_unidades)}</td>
                     <td className="num">{soles(v.precio_unitario)}</td>
                     <td className="num font-semibold">{soles(v.total_cobrado)}</td>
