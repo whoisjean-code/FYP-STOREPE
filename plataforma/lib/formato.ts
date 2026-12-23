@@ -16,6 +16,10 @@ export const fecha = (iso: string | null | undefined) => {
   return `${d}/${m}/${a}`;
 };
 
+/** "31/12/2026, 9:40 p. m." en hora de Perú */
+export const fechaHora = (iso: string) =>
+  `${fecha(new Date(Date.parse(iso) - 5 * 3600 * 1000).toISOString())}, ${new Date(iso).toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit", timeZone: "America/Lima" })}`;
+
 /** Fecha de hoy en Perú (UTC-5) como YYYY-MM-DD */
 export const hoyPeru = () => {
   const ahora = new Date(Date.now() - 5 * 3600 * 1000);

@@ -1,8 +1,10 @@
 // Contenido de cada reporte PDF del panel (qué columnas y totales lleva). Son funciones
 // puras: reciben los datos ya cargados y devuelven el ReportePdf que dibuja reporte.ts.
 import { claveMarca, marcaDe, marcasDe, sumarPorMarca } from "../marcas.ts";
-import { fecha, numero, pct, soles } from "../formato.ts";
+import { diferenciaDe, efectivoDe, type CierreCaja } from "../cierreCaja.ts";
+import { fecha, fechaHora, numero, pct, soles } from "../formato.ts";
 import type { Dashboard, EventoWeb, LiquidacionLote, VentaDetalle } from "../tipos.ts";
+import { nombreMedio } from "../ventaRapida.ts";
 import type { ReportePdf, SeccionPdf } from "./reporte.ts";
 
 const sumar = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((a, x) => a + Number(f(x) ?? 0), 0);
@@ -71,6 +73,25 @@ export function reporteVentas(ventas: VentaDetalle[], o: { verCostos: boolean; m
     ],
     secciones,
   };
+}
+
+/** Cierre de caja de un evento: totales por medio, conteo del efectivo y el detalle de sus ventas. */
+export function reporteCierre(c: CierreCaja, ventas: VentaDetalle[], marcaDe?: (v: VentaDetalle) => string): ReportePdf {
+  const rep = reporteVentas(ventas, {
+    verCostos: false, marcaDe, titulo: "Cierre de caja",
+    subtitulo: `${c.evento ? `${c.evento} · ` : ""}Cerrada el ${fechaHora(c.cerrado_at)}${c.cerrado_nombre ? ` por ${c.cerrado_nombre}` : ""}`,
+    arqueo: c.por_medio.map((m) => ({ grupo_pago: nombreMedio(m.medio), monto: Number(m.monto), operaciones: m.operaciones })),
+  });
+  const dif = diferenciaDe(c), efectivo = efectivoDe(c.por_medio);
+  const conteo: SeccionPdf = {
+    titulo: "Conteo de efectivo",
+    columnas: [{ titulo: "Concepto", ancho: 3 }, { titulo: "Monto", alinear: "der" }],
+    filas: [["Sencillo inicial", soles(c.fondo)], ["Ventas en efectivo", soles(efectivo)], ["Debe haber", soles(Number(c.fondo) + efectivo)],
+      ["Efectivo contado", c.efectivo_contado === null ? "No se contó" : soles(c.efectivo_contado)]],
+    ...(dif === null ? {} : { total: [dif === 0 ? "Cuadra" : dif > 0 ? "Sobra" : "Falta", soles(Math.abs(dif))] }),
+  };
+  const i = c.por_medio.length ? 1 : 0;
+  return { ...rep, secciones: [...rep.secciones.slice(0, i), conteo, ...rep.secciones.slice(i)] };
 }
 
 /** Liquidación por lote para el inversor y el ADMIN. */
