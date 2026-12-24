@@ -32,7 +32,7 @@ rmSync(join(publico, "tarifas-envio.js"), { force: true });
 rmSync(join(publico, "anuncio.js"), { force: true });
 cpSync(join(repo, "assets"), join(publico, "assets"), { recursive: true });
 
-const VERSIONADOS = ["styles.css", "tailwind.css", "app.js", "callout-deck.js", "cookies.js", "ubigeo-peru.js"];
+const VERSIONADOS = ["styles.css", "tailwind.css", "app.js", "callout-deck.js", "cookies.js", "ubigeo-peru.js", "navidad.js"];
 const huella = {};
 for (const archivo of VERSIONADOS) {
   cpSync(join(repo, archivo), join(publico, archivo));
