@@ -44,7 +44,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin />
   <link rel="preload" as="image" href="assets/cine/portada-16x9.webp" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261224b" />
+  <link rel="stylesheet" href="styles.css?v=20261224c" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -355,49 +355,26 @@
       <p class="section-sub">Un proceso simple y seguro: eliges, confirmas por WhatsApp y recibes tu pedido con boleta o factura electrónica</p>
     </div>
     <div class="howto mt-12" id="howto">
-      <!-- Animación: teléfono con 3 escenas -->
-      <div class="phone reveal" aria-hidden="true">
-        <div class="phone-notch"></div>
-        <div class="phone-screen" id="phoneScreen" data-scene="1">
-          <!-- Escena 1 · elegir -->
-          <div class="scene scene-1">
-            <div class="ph-head"><img width="256" height="256" loading="lazy" decoding="async" src="assets/img/logo-fyp-icono.webp" alt="Logo FYP CORP" /><span>FYP CORP</span><span class="ph-cart">🛒<b id="phCart">0</b></span></div>
-            <div class="ph-grid">
-              <div class="ph-item" style="--c:#F97316"><img width="212" height="560" loading="lazy" decoding="async" src="assets/img/lata-mango.webp" alt="Lata Popping Boba sabor Mango Maracuyá" /><span>S/ 8.00</span></div>
-              <div class="ph-item ph-pick" style="--c:#E11D48"><img width="216" height="560" loading="lazy" decoding="async" src="assets/img/lata-fresa.webp" alt="Lata Popping Boba sabor Fresa Pitahaya" /><span>S/ 8.00</span><i class="ph-plus">+1</i></div>
-              <div class="ph-item ph-pick2" style="--c:#16A34A"><img width="213" height="560" loading="lazy" decoding="async" src="assets/img/lata-durazno.webp" alt="Lata Popping Boba sabor Durazno" /><span>S/ 8.00</span><i class="ph-plus">+1</i></div>
-              <div class="ph-item" style="--c:#0284C7"><img width="216" height="560" loading="lazy" decoding="async" src="assets/img/lata-lychee.webp" alt="Lata Popping Boba sabor Lychee" /><span>S/ 8.00</span></div>
-            </div>
-            <div class="ph-bar"><span><b id="phCount">0</b> latas</span><strong>Pedir por WhatsApp</strong></div>
-            <div class="ph-finger"></div>
+      <!-- Video interactivo dentro del teléfono: assets/cine/cine.js lo dibuja (fuente en herramientas/hero-cine/src/comprar.js) e initCompra en app.js lo controla; sin WebGL queda la portada -->
+      <div class="cine compra" id="compra">
+        <div class="phone reveal">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="cine-pantalla phone-screen" data-cine="pantalla" role="group" aria-label="Video interactivo de cómo comprar: elige tu sabor, la cantidad, el destino y la forma de pago, y mira cómo llega tu pedido">
+            <a class="btn btn-gold cine-cta" data-cine="cta" href="#" target="_blank" rel="noopener" hidden><span>Enviar mi pedido</span></a>
           </div>
-          <!-- Escena 2 · WhatsApp -->
-          <div class="scene scene-2">
-            <div class="ph-wa-head"><img width="256" height="256" loading="lazy" decoding="async" src="assets/img/logo-fyp-icono.webp" alt="Logo FYP CORP" /><div><strong>FYP CORP</strong><small>en línea</small></div></div>
-            <div class="ph-chat">
-              <p class="bub bub-me b1">Hola FYP CORP, quiero 1 caja de Popping Jacky 🧋</p>
-              <p class="bub bub-me b2">📍 Te paso mi dirección<br>💳 Pago con Yape</p>
-              <p class="bub bub-typing b3"><i></i><i></i><i></i></p>
-              <p class="bub bub-them b4">¡Listo! Tu pedido sale hoy 🚚</p>
-            </div>
-          </div>
-          <!-- Escena 3 · entrega -->
-          <div class="scene scene-3">
-            <div class="ph-map">
-              <span class="ph-road"></span>
-              <span class="ph-pin">🏠</span>
-              <span class="ph-truck">🚚</span>
-            </div>
-            <div class="ph-done"><span class="ph-check">✓</span><strong>¡Pedido entregado!</strong><small>Rápido, seguro y a tu puerta</small></div>
-          </div>
+        </div>
+        <div class="cine-mandos" data-cine="mandos" hidden>
+          <button type="button" class="cine-btn" data-cine="audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Reproducir con audio</span></button>
+          <button type="button" class="cine-btn cine-btn-ico" data-cine="pausa" aria-label="Pausar animación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+          <button type="button" class="cine-btn cine-btn-ico cine-cerrar" data-cine="cerrar" aria-label="Cerrar animación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg></button>
         </div>
       </div>
 
       <!-- Pasos -->
       <ol class="howto-steps" id="howtoSteps">
-        <li><button type="button" class="howto-step is-active" data-step="1"><span class="step-num">01</span><span><strong>Elige tus productos</strong><small>Por unidad, por caja o en pack distribuidor.</small></span><i class="howto-bar"></i></button></li>
-        <li><button type="button" class="howto-step" data-step="2"><span class="step-num">02</span><span><strong>Escríbenos por WhatsApp</strong><small>Tu pedido, tu dirección y tu forma de pago.</small></span><i class="howto-bar"></i></button></li>
-        <li><button type="button" class="howto-step" data-step="3"><span class="step-num">03</span><span><strong>Recibe tu pedido</strong><small>Entrega rápida en tu ciudad y envíos por agencia a provincias.</small></span><i class="howto-bar"></i></button></li>
+        <li><button type="button" class="howto-step is-active" data-step="1"><span class="step-num">01</span><span><strong>Elige tus productos</strong><small>Por unidad, por caja o en pack distribuidor</small></span><i class="howto-bar"></i></button></li>
+        <li><button type="button" class="howto-step" data-step="2"><span class="step-num">02</span><span><strong>Escríbenos por WhatsApp</strong><small>Tu pedido, tu dirección y tu forma de pago</small></span><i class="howto-bar"></i></button></li>
+        <li><button type="button" class="howto-step" data-step="3"><span class="step-num">03</span><span><strong>Recibe tu pedido</strong><small>Entrega rápida en tu ciudad y envíos por agencia a provincias</small></span><i class="howto-bar"></i></button></li>
         <li class="pt-2"><a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold"><span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span></a></li>
       </ol>
     </div>
@@ -805,6 +782,6 @@
 <script src="tarifas-envio.js?v=20261215a" defer></script>
 <script src="anuncio.js" defer></script>
 <script src="callout-deck.js?v=20261222b" defer></script>
-<script src="app.js?v=20261224b" defer></script>
+<script src="app.js?v=20261224c" defer></script>
 </body>
 </html>
