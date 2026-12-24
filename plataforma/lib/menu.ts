@@ -11,6 +11,8 @@ export type GrupoMenu = { id: string; titulo: string; icono: IconoMenu; color: s
 
 const INICIO_ROL: ItemMenu = { txt: "Mi inicio", href: "/admin/inicio", modulo: null };
 
+const RULETA: ItemMenu = { txt: "Ruleta de premios", href: "/admin/eventos/ruleta", modulo: "eventos", claves: "sorteo ganador regalo girar juego" };
+
 const VENTA_RAPIDA: GrupoMenu = {
   id: "rapida", titulo: "Venta rápida", icono: "rapida", color: "from-yellow-300 to-orange-500", directo: true,
   items: [{ txt: "Venta rápida", href: "/admin/ventas/rapida", modulo: "ventas", accion: "crear" }],
@@ -51,6 +53,7 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
     ] },
     { id: "eventos", titulo: "Eventos", icono: "eventos", color: "from-fuchsia-400 to-pink-600", items: [
       { txt: "Calendario", href: "/admin/eventos", modulo: "eventos" },
+      RULETA,
       { txt: "Videos de eventos", href: "/admin/videos?tab=eventos", modulo: "videos" },
     ] },
     { id: "finanzas", titulo: "Finanzas", icono: "finanzas", color: "from-emerald-400 to-emerald-600", zona: "Administrar", items: [
@@ -110,6 +113,7 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
     ] },
     { id: "web", titulo: "Web y eventos", icono: "web", color: "from-sky-400 to-sky-600", items: [
       { txt: "Eventos", href: "/admin/eventos", modulo: "eventos" },
+      RULETA,
       { txt: "Puntos de venta", href: "/admin/puntos-venta", modulo: "puntos_venta" },
     ] },
     { id: "distribucion", titulo: "Ventas y marca", icono: "negocio", color: "from-rose-400 to-rose-600", items: [
