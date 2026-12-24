@@ -5,12 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Maximize, Minimize, Plus, Users, Volume2, VolumeX, X } from "lucide-react";
 import clsx from "clsx";
 import { useAvisos } from "../ui";
-import { Aro, Disco, Sorbete } from "./Disco";
+import { Aro, Centro, Disco, Sorbete } from "./Disco";
 import { Decorado } from "./Decorado";
 import { Resultado } from "./Resultado";
 import { activarSonido, sonar } from "./sonido";
 import { useGiro } from "./useGiro";
-import { armarCasillas, azar, codigoCanje, estadoOpciones, temaDe, type Giro, type OpcionViva, type Ruleta } from "@/lib/ruleta";
+import { armarCasillas, azar, casillaEn, codigoCanje, estadoOpciones, temaDe, type Giro, type OpcionViva, type Ruleta } from "@/lib/ruleta";
 
 type Fase = "listo" | "cuenta" | "girando" | "resultado";
 const CLAVE_SONIDO = "fyp:ruleta-sonido";
@@ -42,7 +42,11 @@ export function Escenario({ ruleta, giros, evento, onGiro, onEditar }: { ruleta:
   const casillas = congeladas ?? actuales;
 
   const paso = useCallback(() => { if (conSonido.current) sonar.tic(); }, []);
-  const { disco, flecha, girar, tomar, arrastrar, soltar } = useGiro(casillas.length, paso);
+  const { disco, flecha, angulo, girar, tomar, arrastrar, soltar } = useGiro(casillas.length, paso);
+
+  // Ángulo en que descansa la ruleta: con él, los nombres del lado izquierdo se escriben al revés y nada queda de cabeza
+  const [reposo, setReposo] = useState(0);
+  const acomodar = (indice: number) => setReposo((-indice * 360) / Math.max(1, casillas.length));
 
   const lleno = modo === "GRUPO" && turno.length >= ruleta.grupo;
   const faltan = modo === "GRUPO" ? Math.max(0, ruleta.grupo - turno.length) : 0;
@@ -67,6 +71,8 @@ export function Escenario({ ruleta, giros, evento, onGiro, onEditar }: { ruleta:
     const quien = modo === "GRUPO" ? azar(turno.length) : 0;
     setCongeladas(actuales);
     setFase("girando");
+    // Se voltean a toda velocidad, cuando no se nota
+    setTimeout(() => acomodar(indice), 500);
     girar(indice, impulso, (resta) => { if (modo === "GRUPO") setEncendido((quien + resta) % turno.length); }, () => {
       const persona = modo === "NOMBRES" ? opcion.nombre : modo === "GRUPO" && opcion.tipo === "OTRA" ? null : turno[quien] ?? null;
       const premio = opcion.tipo === "PREMIO";
@@ -180,7 +186,7 @@ export function Escenario({ ruleta, giros, evento, onGiro, onEditar }: { ruleta:
   return (
     <section aria-label={`Ruleta ${ruleta.nombre}`} style={{ background: tema.fondo, "--acento": tema.acento, ...(completa ? { paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" } : {}) } as React.CSSProperties}
       className={clsx("text-white", completa ? "fixed inset-0 z-50 overflow-y-auto overflow-x-hidden overscroll-contain" : "relative -mx-4 overflow-hidden md:mx-0 md:rounded-[2rem]")}>
-      <Decorado tema={ruleta.tema} />
+      <Decorado tema={ruleta.tema} fijo={completa} />
       <div className={clsx("relative mx-auto flex w-full flex-col p-4 md:p-7", completa && "min-h-full max-w-[100rem]", (ruleta.tema === "fiesta" || ruleta.tema === "navidad") && "!pt-12")}>
         {/* En laptop el título va sobre los participantes, para que la ruleta entre completa en la pantalla */}
         <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr] lg:gap-x-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-x-10">
@@ -200,21 +206,23 @@ export function Escenario({ ruleta, giros, evento, onGiro, onEditar }: { ruleta:
         </div>
 
           <div className="flex flex-col items-center lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:justify-center">
-            <div className={clsx("relative mt-10 aspect-square lg:mt-8", completa ? "w-[min(94vw,58dvh)] lg:w-[min(58vw,76dvh)]" : "w-[min(92vw,56dvh)] max-w-full md:w-[min(100%,62dvh)]")}>
+            <div className={clsx("relative mt-14 aspect-square lg:mt-[4.5rem]", completa ? "w-[min(94vw,58dvh)] lg:w-[min(58vw,76dvh)]" : "w-[min(92vw,56dvh)] max-w-full md:w-[min(100%,62dvh)]")}>
+              <div aria-hidden className="pointer-events-none absolute -inset-[14%]" style={{ background: `radial-gradient(closest-side, ${tema.acento}66 74%, ${tema.acento}1f 86%, transparent)` }} />
               <div onPointerDown={(e) => { if (quieta && casillas.length) { activarSonido(); tomar(e); } }} onPointerMove={arrastrar}
-                onPointerUp={(e) => { const v = soltar(e); if (Math.abs(v) > IMPULSO) lanzar(v); }} onPointerCancel={soltar}
+                onPointerUp={(e) => { const v = soltar(e); if (Math.abs(v) > IMPULSO) lanzar(v); if (quieta) acomodar(casillaEn(angulo.current, Math.max(1, casillas.length))); }} onPointerCancel={soltar}
                 className={clsx("absolute inset-0 select-none rounded-full", completa ? "touch-none" : "touch-pan-y", quieta && "cursor-grab active:cursor-grabbing")}>
-                <div ref={disco} className="h-full w-full will-change-transform"><Disco casillas={casillas} ganadora={final?.indice ?? null} /></div>
+                <div ref={disco} className="h-full w-full will-change-transform"><Disco casillas={casillas} ganadora={final?.indice ?? null} reposo={reposo} /></div>
               </div>
               <Aro tema={ruleta.tema} girando={fase === "girando"} />
-              <div ref={flecha} className="pointer-events-none absolute left-1/2 top-[-8%] h-[17.5%] w-[7%] origin-top drop-shadow-lg" style={{ transform: "translateX(-50%)" }}><Sorbete color={tema.perlas[0]} /></div>
+              <div ref={flecha} className="pointer-events-none absolute left-1/2 top-[-13%] w-[10.5%] origin-[50%_18%] drop-shadow-[0_6px_6px_rgb(0_0_0/.45)]" style={{ transform: "translateX(-50%)" }}><Sorbete tema={ruleta.tema} /></div>
               <button type="button" onClick={() => lanzar()} aria-disabled={!quieta}
-                className={clsx("absolute left-1/2 top-1/2 flex h-[25%] w-[25%] -translate-x-1/2 -translate-y-1/2 touch-manipulation flex-col items-center justify-center rounded-full border-[clamp(3px,.8vmin,7px)] border-white font-display text-[clamp(1.05rem,4.4vmin,2.4rem)] font-extrabold leading-none transition-transform duration-150 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white",
+                className={clsx("absolute left-1/2 top-1/2 flex h-[25%] w-[25%] -translate-x-1/2 -translate-y-1/2 touch-manipulation flex-col items-center justify-center rounded-full font-display text-[clamp(1.05rem,4.2vmin,2.3rem)] font-extrabold leading-none transition-transform duration-150 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white",
                   listaParaGirar ? "hover:scale-105 active:scale-95" : "")}
-                style={{ background: listaParaGirar || fase === "girando" ? "var(--acento)" : "#d9d4e4", color: "#1b0d33" }}>
+                style={{ color: "#1b0d33" }}>
+                <Centro tema={ruleta.tema} className={clsx("absolute inset-0 -z-10 h-full w-full transition-[filter] duration-300", !(listaParaGirar || fase !== "listo") && "saturate-[.55]")} />
                 {fase === "cuenta" ? <span key={segundos} className="sumar-lata text-[1.9em] tabular-nums">{segundos || "¡Ya!"}</span>
                   : faltan ? <span className="tabular-nums" aria-label={`${turno.length} de ${ruleta.grupo} participantes`}>{turno.length}/{ruleta.grupo}</span>
-                  : <span>{fase === "girando" ? "Suerte" : "Girar"}</span>}
+                  : <span className={fase === "girando" ? "text-[.8em]" : ""}>{fase === "girando" ? "Suerte" : "Girar"}</span>}
               </button>
             </div>
             <p role="status" className="mt-4 text-center font-display text-lg font-bold md:text-xl">{estado}</p>
@@ -233,6 +241,11 @@ export function Escenario({ ruleta, giros, evento, onGiro, onEditar }: { ruleta:
                 <h3 className="font-display text-xl font-extrabold">{modo === "GRUPO" ? "Participantes" : "En la fila"}</h3>
                 <span className="font-display text-xl font-extrabold tabular-nums" style={{ color: tema.acento }}>{modo === "GRUPO" ? `${turno.length} de ${ruleta.grupo}` : turno.length}</span>
               </div>
+              {!lleno && <form onSubmit={agregar} className="mt-3 flex gap-1.5">
+                <input ref={entrada} value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} autoComplete="off" enterKeyHint="done" placeholder="Nombre o @usuario" aria-label="Nombre o usuario del participante"
+                  className="h-12 min-w-0 flex-1 rounded-xl bg-white px-3.5 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-4 focus:ring-[var(--acento)]" />
+                <button type="submit" aria-label="Agregar participante" className="flex h-12 w-14 shrink-0 touch-manipulation items-center justify-center rounded-xl text-tinta transition active:scale-95" style={{ background: tema.acento }}><Plus className="h-6 w-6" strokeWidth={3} /></button>
+              </form>}
               {(modo === "GRUPO" || turno.length > 0) && (
                 <ol className={clsx("mt-3 gap-1.5", modo === "GRUPO" ? "grid grid-cols-2 lg:grid-cols-1" : "flex max-h-56 flex-col overflow-y-auto")}>
                   {Array.from({ length: modo === "GRUPO" ? Math.max(ruleta.grupo, turno.length) : turno.length }, (_, i) => {
@@ -248,11 +261,6 @@ export function Escenario({ ruleta, giros, evento, onGiro, onEditar }: { ruleta:
                   })}
                 </ol>
               )}
-              {!lleno && <form onSubmit={agregar} className="mt-3 flex gap-1.5">
-                <input ref={entrada} value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} autoComplete="off" enterKeyHint="done" placeholder="Nombre o @usuario" aria-label="Nombre o usuario del participante"
-                  className="h-12 min-w-0 flex-1 rounded-xl bg-white px-3.5 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-4 focus:ring-[var(--acento)]" />
-                <button type="submit" aria-label="Agregar participante" className="flex h-12 w-14 shrink-0 touch-manipulation items-center justify-center rounded-xl text-tinta transition active:scale-95" style={{ background: tema.acento }}><Plus className="h-6 w-6" strokeWidth={3} /></button>
-              </form>}
               {modo === "GRUPO" && faltan > 0 && quieta && <button type="button" onClick={completar} className="mt-1 min-h-11 text-sm font-semibold text-white/85 underline underline-offset-4 hover:text-white">Completar el grupo sin nombres</button>}
               {ruleta.requisitos.length > 0 && (
                 <div className="mt-3 border-t border-white/20 pt-3">

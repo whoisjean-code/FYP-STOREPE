@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Check, RotateCw } from "lucide-react";
 import { Perlas } from "./Perlas";
+import { figuraDe } from "./Disco";
 import { temaDe, tintaPara, type Giro, type ModoRuleta, type Opcion, type TemaRuleta } from "@/lib/ruleta";
 
 /** En automático pasa sola al siguiente turno */
@@ -25,14 +26,14 @@ export function Resultado({ giro, opcion, modo, tema, automatico, onCerrar }: {
     return () => { window.removeEventListener("keydown", f, true); clearTimeout(t); };
   }, [automatico]);
 
-  const tinta = tintaPara(opcion.color), gano = giro.tipo === "PREMIO", clara = tinta === "#ffffff";
+  const figura = figuraDe(opcion), tinta = tintaPara(opcion.color), gano = giro.tipo === "PREMIO", clara = tinta === "#ffffff";
   const persona = modo === "NOMBRES" ? null : giro.participante;
   const titulo = giro.tipo === "OTRA" ? opcion.nombre : giro.premio;
   return (
     <div role="dialog" aria-modal="true" aria-label={gano ? "Tenemos ganador" : opcion.nombre} className="revelar-premio fixed inset-0 z-[55] overflow-y-auto" style={{ background: opcion.color, color: tinta }}>
       {gano && <Perlas colores={[...temaDe(tema).perlas, "#ffffff"]} />}
       <div className="relative mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center gap-5 px-5 py-8 text-center" style={{ paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}>
-        {opcion.imagen ? <img src={opcion.imagen} alt="" className="saltar-premio h-[min(38vh,20rem)] object-contain drop-shadow-2xl" />
+        {figura ? <img src={figura} alt="" className="saltar-premio h-[min(38vh,20rem)] object-contain drop-shadow-2xl" />
           : <span className="saltar-premio text-[clamp(5rem,20vh,9rem)] leading-none" aria-hidden>{opcion.emoji || "🏆"}</span>}
         <div aria-live="assertive">
           {modo === "NOMBRES" ? <>

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Copy, Minus, Plus, Trash2, X } from "lucide-react";
 import clsx from "clsx";
 import { Boton, Campo, Confirmar, Interruptor, Modal, useAvisos } from "../ui";
-import { Aro, Disco } from "./Disco";
+import { Aro, Centro, Disco } from "./Disco";
 import {
   armarCasillas, COLORES, estadoOpciones, GRUPO_MAX, GRUPO_MIN, leerNombres, MAX_CASILLAS, MAX_NOMBRES, MODOS, probabilidad, revisar, temaDe, TEMAS, TIPOS_OPCION,
   type Opcion, type Ruleta, type TipoOpcion,
@@ -52,7 +52,7 @@ export function EditorRuleta({ ruleta, nueva, unica, eventos, productos, onGuard
             <div className="rounded-3xl p-4" style={{ background: temaDe(r.tema).fondo }}>
               <div className="relative mx-auto aspect-square w-44 lg:w-full">
                 <Disco casillas={casillas} ganadora={null} /><Aro tema={r.tema} girando={false} />
-                <span className="absolute left-1/2 top-1/2 h-[24%] w-[24%] -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white" style={{ background: temaDe(r.tema).acento }} />
+                <Centro tema={r.tema} className="absolute left-1/2 top-1/2 w-1/4 -translate-x-1/2 -translate-y-1/2" />
               </div>
             </div>
             <p className="mt-2 text-center text-sm text-slate-600">{conNombres ? `${lista.length} de ${MAX_NOMBRES} participantes` : `${casillas.length} de ${MAX_CASILLAS} casillas`}</p>

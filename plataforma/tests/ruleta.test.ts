@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  armarCasillas, azar, casillaEn, codigoCanje, enLineas, estadoOpciones, frenado, gradosFinales, leerNombres, opcionesDe, PLANTILLAS,
+  armarCasillas, azar, casillaEn, ajustarTexto, codigoCanje, estadoOpciones, frenado, gradosFinales, leerNombres, opcionesDe, PLANTILLAS,
   probabilidad, revisar, ruletaInicial, textoGanadores, tintaPara, vueltasPorImpulso, desdePlantilla, type Giro, type Ruleta,
 } from "../lib/ruleta.ts";
 import { aFila, conGiro, conInicial, conRuleta, deFila, mezclar, sinRuleta, type Guardado } from "../lib/ruletaGuardado.ts";
@@ -84,8 +84,15 @@ test("impulso, frenado, código, letra y líneas", () => {
   assert.equal(codigoCanje(new Set(["FYP-AAAA"]), () => n.shift()!), "FYP-BBBB");
   assert.equal(tintaPara("#ffffff"), "#1b0d33");
   assert.equal(tintaPara("#e11d48"), "#ffffff");
-  assert.deepEqual(enLineas("Lata Mango Maracuyá", 11), ["Lata Mango", "Maracuyá"]);
-  assert.deepEqual(enLineas("Ana", 11), ["Ana"]);
+  const arco = (n: number) => (2 * Math.PI) / n;
+  assert.deepEqual(ajustarTexto("Lata Mango Maracuyá", arco(16), 230, 418).lineas, ["Lata Mango", "Maracuyá"]);
+  assert.deepEqual(ajustarTexto("Ana", arco(16), 136, 418).lineas, ["Ana"]);
+  assert.ok(ajustarTexto("S/ 1 de descuento", arco(10), 236, 414).lineas[0].startsWith("S/\u00a01"));
+  // En la ruleta original la letra mide al menos 30 de 1000 (antes, 24 o menos)
+  for (const o of PLANTILLAS[0].ruleta.opciones) assert.ok(ajustarTexto(o.nombre, arco(17), 230, 418).letra >= 30, o.nombre);
+  // Con 300 nombres sigue cabiendo y uno larguísimo se corta
+  assert.ok(ajustarTexto("Ana", arco(300), 136, 418).letra > 5);
+  assert.match(ajustarTexto("Maximiliano-Bartolomé_de_la_Fuente_99", arco(150), 136, 418).lineas[0], /…$/);
 });
 
 test("guardado: se sube en orden, eliminar borra sus tareas y siempre queda una ruleta", () => {
