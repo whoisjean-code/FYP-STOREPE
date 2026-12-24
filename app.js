@@ -746,14 +746,14 @@
      Cine del inicio · animación 3D de 44 s (assets/cine/cine.js)
      Se ve sola y sin sonido en el recuadro; "Reproducir con audio" la abre a pantalla completa con la voz
      --------------------------------------------------------------- */
-  const CINE_V = '20261224b'; // cambiarla cada vez que se reconstruya cine.js o cambie un audio de assets/cine
-  let cineJs = null; // el inicio y la red de distribución usan el mismo archivo: se descarga una sola vez
+  const CINE_V = '20261224c'; // cambiarla cada vez que se reconstruya cine.js o cambie un audio de assets/cine
+  let cineJs = null; // los tres videos de la portada usan el mismo archivo: se descarga una sola vez
   const cargarCineJs = () => cineJs || (cineJs = new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'assets/cine/cine.js?v=' + CINE_V; s.onload = ok; s.onerror = mal; document.head.append(s); }));
   // Con ahorro de datos o señal muy lenta quedan las versiones simples
   const sinCine = () => { const d = navigator.connection || {}; return !window.ResizeObserver || d.saveData || /2g/.test(d.effectiveType || ''); };
   const trasIntro = (f) => { const i = $('#intro'); if (i && !i.classList.contains('is-out') && !document.documentElement.classList.contains('no-intro')) document.addEventListener('fyp:intro-fin', f, { once: true }); else f(); };
   const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Mandos comunes de los videos 3D (inicio y "Para negocios"): silencio en la página, pantalla completa con audio
+  // Mandos comunes de los videos 3D (inicio, "Cómo comprar" y "Para negocios"): silencio en la página, pantalla completa con audio
   function videoCine(caja, { crear, titulo, alFin = () => false, cuando = trasIntro }) {
     if (!caja || sinCine()) return null; // queda la portada
     const parte = (n) => $(`[data-cine="${n}"]`, caja);
@@ -874,43 +874,47 @@
   }
 
   /* ---------------------------------------------------------------
-     Cómo comprar · animación de 3 escenas en el teléfono
+     Cómo comprar · video interactivo dentro del teléfono
+     El visitante arma un pedido (sabor, cantidad, destino y pago) y al final lo envía por WhatsApp. La lista de 3 pasos avanza con el video
      --------------------------------------------------------------- */
-  function initHowto() {
-    const screen = $('#phoneScreen'), list = $('#howtoSteps');
-    if (!screen || !list) return;
-    const DUR = { 1: 4200, 2: 4600, 3: 4200 };
-    const steps = $$('.howto-step', list);
-    const cart = $('#phCart');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let cur = 1, timer = null, cartT = [], visible = false;
-    const go = (n, auto) => {
-      cur = n; clearTimeout(timer); cartT.forEach(clearTimeout); cartT = [];
-      screen.dataset.scene = String(n);
-      screen.classList.remove('is-play'); void screen.offsetWidth;
-      if (!reduced) screen.classList.add('is-play');
-      steps.forEach((b) => {
-        const on = Number(b.dataset.step) === n;
-        b.classList.toggle('is-active', on); b.classList.remove('is-timing');
-        b.style.setProperty('--dur', DUR[n] + 'ms');
-        b.setAttribute('aria-current', on ? 'step' : 'false');
-      });
-      if (n === 1 && cart) {
-        const cnt = $('#phCount');
-        cart.textContent = reduced ? '2' : '0'; if (cnt) cnt.textContent = cart.textContent;
-        if (!reduced) [1300, 2400].forEach((ms, i) => cartT.push(setTimeout(() => { cart.textContent = String(i + 1); if (cnt) cnt.textContent = cart.textContent; cart.classList.remove('bump'); void cart.offsetWidth; cart.classList.add('bump'); }, ms)));
-      }
-      if (auto && visible && !reduced) {
-        const b = steps[n - 1]; void b.offsetWidth; b.classList.add('is-timing');
-        timer = setTimeout(() => go(n % 3 + 1, true), DUR[n]);
-      }
+  function initCompra() {
+    const caja = $('#compra'), pasos = $$('#howtoSteps .howto-step'); if (!caja || !pasos.length) return;
+    let mio = {}, actual = -1; // mio: solo lo que eligió el visitante, no lo que el video eligió por él
+    const mensaje = () => {
+      const { SABORES, CANTIDADES, DESTINOS, PAGOS } = window.FypCine, l = [];
+      if (mio.sabor != null) l.push('Sabor: ' + SABORES[mio.sabor].n);
+      if (mio.cantidad != null) l.push(`Cantidad: ${CANTIDADES[mio.cantidad].n}${mio.cantidad ? ` (${CANTIDADES[mio.cantidad].d})` : ', [número de latas]'}`);
+      if (mio.destino != null) l.push('Destino: ' + (mio.destino === 2 ? 'provincia, [ciudad y agencia]' : `${DESTINOS[mio.destino].n}, [dirección]`));
+      if (mio.pago != null) l.push('Pago: ' + PAGOS[mio.pago].n);
+      return l.length ? ['Hola FYP CORP, quiero hacer un pedido de POPPING JACKY', ...l].join('\n') : WA_MSG.b2c;
     };
-    steps.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.step), true)));
-    new IntersectionObserver((en) => en.forEach((e) => {
-      visible = e.isIntersecting;
-      if (visible) go(cur, true); else clearTimeout(timer);
-    }), { threshold: 0.35 }).observe(screen);
-    go(1, false);
+    const marcar = (t) => {
+      const { PASOS_COMPRA: p } = window.FypCine, n = t < p[1] ? 0 : t < p[2] ? 1 : 2, ini = n ? p[n] : 0, fin = p[n + 1] || video.cine?.duracion || 50;
+      if (n !== actual) { actual = n; pasos.forEach((b, i) => { b.classList.toggle('is-active', i === n); b.setAttribute('aria-current', i === n ? 'step' : 'false'); }); }
+      pasos[n].lastElementChild.style.transform = `scaleX(${Math.min(1, (t - ini) / (fin - ini)).toFixed(3)})`;
+    };
+    const video = videoCine(caja, {
+      titulo: 'Video interactivo de cómo comprar',
+      crear: (p) => window.FypCine.montarCompra(p, {
+        base: 'assets/', v: CINE_V, alAvanzar: (t) => marcar(t),
+        alElegir(cual, i, visitante) {
+          if (cual === 'sabor') mio = {}; // empieza otro pedido
+          if (visitante) mio[cual] = i; else delete mio[cual];
+          video.cta.href = waLink(mensaje());
+          if (visitante && !video.cine.activo) video.seguir();
+        }
+      }),
+      alFin: () => Object.keys(mio).length > 0,
+      cuando: (cargar) => { const cerca = new IntersectionObserver(([e]) => { if (e.isIntersecting) { cerca.disconnect(); trasIntro(cargar); } }, { rootMargin: '900px 0px' }); cerca.observe(caja); }
+    });
+    if (!video) return;
+    video.cta.href = waLink(WA_MSG.b2c);
+    video.cta.addEventListener('click', () => video.cerrar());
+    pasos.forEach((b, i) => b.addEventListener('click', () => {
+      if (!video.cine) return;
+      video.cine.irA(window.FypCine.PASOS_COMPRA[i]); video.seguir();
+      const c = caja.getBoundingClientRect(); if (c.top < 60 || c.bottom > innerHeight) $('.phone', caja).scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'center' });
+    }));
   }
 
   /* ---------------------------------------------------------------
@@ -2120,7 +2124,7 @@
     initCalendario();
     initCine();
     initRed();
-    initHowto();
+    initCompra();
     renderFlavors();
     Calc.render();
     initPoints();
