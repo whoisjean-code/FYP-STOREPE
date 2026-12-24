@@ -19,40 +19,13 @@ type Form = {
 const vacio: Form = { titulo: "", enlace: "", desde: "", hasta: "", frecuencia: "VISITA", activo: true, imagen_url: "", video_url: "", archivo: null, formato: "AUTO", marca: "" };
 
 const FORMATOS: { valor: FormatoAnuncio; etiqueta: string }[] = [
-  { valor: "AUTO", etiqueta: "Tamaño original" },
+  { valor: "AUTO", etiqueta: "Automático (se adapta al archivo)" },
   { valor: "9:16", etiqueta: "9:16 vertical (historia)" },
   { valor: "4:3", etiqueta: "4:3 horizontal" },
   { valor: "1:1", etiqueta: "1:1 cuadrado" },
 ];
 const ASPECTO: Record<FormatoAnuncio, string> = { AUTO: "", "9:16": "aspect-[9/16] object-cover", "4:3": "aspect-[4/3] object-cover", "1:1": "aspect-square object-cover" };
 const esVideoArchivo = (f: File | null) => !!f && f.type.startsWith("video/");
-
-/** Formato más parecido a las medidas del archivo (si no se parece a ninguno, tamaño original). */
-function formatoSugerido(ancho: number, alto: number): FormatoAnuncio {
-  if (!ancho || !alto) return "AUTO";
-  const r = ancho / alto;
-  const opciones: [FormatoAnuncio, number][] = [["9:16", 9 / 16], ["4:3", 4 / 3], ["1:1", 1]];
-  const [mejor, valor] = opciones.reduce((a, b) => (Math.abs(Math.log(r / b[1])) < Math.abs(Math.log(r / a[1])) ? b : a));
-  return Math.abs(Math.log(r / valor)) < 0.12 ? mejor : "AUTO";
-}
-function medirArchivo(f: File): Promise<{ ancho: number; alto: number }> {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(f);
-    const fin = (ancho: number, alto: number) => { URL.revokeObjectURL(url); resolve({ ancho, alto }); };
-    if (esVideoArchivo(f)) {
-      const v = document.createElement("video");
-      v.preload = "metadata"; v.muted = true;
-      v.onloadedmetadata = () => fin(v.videoWidth, v.videoHeight);
-      v.onerror = () => fin(0, 0);
-      v.src = url;
-    } else {
-      const i = new Image();
-      i.onload = () => fin(i.naturalWidth, i.naturalHeight);
-      i.onerror = () => fin(0, 0);
-      i.src = url;
-    }
-  });
-}
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const fechaCorta = (s: string) => { const [y, m, d] = s.split("-").map(Number); return `${d} ${MESES[m - 1]} ${y}`; };
@@ -199,7 +172,7 @@ export default function AnunciosAdmin() {
                       <EtiquetaMarca control={marca} fila={a} />
                       <PendienteAprobacion fila={a} tabla="anuncios_web" onCambio={recargar} />
                     </div>
-                    <p className="text-sm text-slate-600">{a.tipo === "VIDEO" ? "Video" : "Imagen"} · {a.formato && a.formato !== "AUTO" ? a.formato : "Tamaño original"} · {textoFechas(a)} · {a.frecuencia === "UNA_VEZ" ? "Una sola vez por persona" : "Una vez por visita"}</p>
+                    <p className="text-sm text-slate-600">{a.tipo === "VIDEO" ? "Video" : "Imagen"} · {a.formato && a.formato !== "AUTO" ? a.formato : "Automático"} · {textoFechas(a)} · {a.frecuencia === "UNA_VEZ" ? "Una sola vez por persona" : "Una vez por visita"}</p>
                     {a.enlace && (
                       <a href={a.enlace} target="_blank" rel="noopener" className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-xs text-sky-700 hover:underline">
                         <ExternalLink className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{a.enlace}</span>
@@ -230,17 +203,17 @@ export default function AnunciosAdmin() {
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-50">
                   <ImagePlus className="h-4 w-4" /> {f.archivo || f.imagen_url ? "Cambiar archivo" : "Subir imagen o video"}
-                  <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" className="hidden" onChange={async (e) => {
+                  <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" className="hidden" onChange={(e) => {
                     const archivo = e.target.files?.[0] ?? null;
                     if (!archivo) return;
-                    const { ancho, alto } = await medirArchivo(archivo);
-                    setF((x) => ({ ...x, archivo, formato: formatoSugerido(ancho, alto) }));
+                    // Automático: en la web la ventana toma la forma exacta del archivo, sin franjas negras
+                    setF((x) => ({ ...x, archivo, formato: "AUTO" }));
                   }} />
                 </label>
                 {f.archivo && <span className="truncate text-xs text-slate-500">{f.archivo.name}</span>}
               </div>
             </Campo>
-            <Campo etiqueta="Formato" ayuda="Elige la forma del anuncio. Al subir un archivo se elige solo el formato más parecido; si no coincide, se recorta para llenar el recuadro.">
+            <Campo etiqueta="Formato" ayuda="Automático: la ventana toma la forma de tu video o imagen (vertical, cuadrado u horizontal) y en los videos se quitan solas las franjas negras de los bordes. Si eliges 9:16, 4:3 o 1:1, se recorta para llenar ese recuadro.">
               <div className="flex flex-wrap gap-2">
                 {FORMATOS.map((o) => (
                   <button key={o.valor} type="button" onClick={() => setF({ ...f, formato: o.valor })}

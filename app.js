@@ -1808,7 +1808,7 @@
     d.dataset.formato = ['9:16', '4:3', '1:1'].includes(A.formato) ? A.formato : 'AUTO';
     d.setAttribute('aria-label', A.titulo || 'Anuncio');
     d.innerHTML = `<div class="ad-pop-card">
-        ${seguro ? `<a class="ad-pop-link" href="${esc(seguro)}"${externo ? ' target="_blank" rel="noopener"' : ''}>${img}</a>` : img}
+        <div class="ad-pop-marco">${seguro ? `<a class="ad-pop-link" href="${esc(seguro)}"${externo ? ' target="_blank" rel="noopener"' : ''}>${img}</a>` : img}</div>
         ${esVideo ? `<button type="button" class="ad-pop-sonido" aria-pressed="false" aria-label="Activar sonido del video"><svg class="s-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="s-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>` : ''}
         <button type="button" class="ad-pop-x" aria-label="Cerrar anuncio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>
       </div>`;
@@ -1828,13 +1828,62 @@
 
     let listo = false, mostrado = false;
     const vid = d.querySelector('video');
+
+    /* Proporción real del archivo: en "Automático" la ventana toma la forma exacta
+       del video o la imagen, sin franjas. En un video también se quitan las franjas
+       negras que traiga grabadas (se miden en la portada, que es un cuadro del video) */
+    let ancho = 0, alto = 0, recorte = null;
+    const aplicarForma = () => {
+      if (!ancho || !alto) return;
+      const r = recorte || { l: 0, r: 0, t: 0, b: 0 };
+      const vw = 1 - r.l - r.r, vh = 1 - r.t - r.b;
+      if (d.dataset.formato === 'AUTO') {
+        const ar = (ancho * vw) / (alto * vh);
+        d.style.setProperty('--ar', ar.toFixed(4));
+        d.style.setProperty('--ad-max', ar < 0.8 ? '400px' : ar < 1.25 ? '480px' : '640px');
+        d.classList.add('ad-pop--medido');
+      }
+      if (recorte) {
+        const m = d.querySelector('.ad-pop-media');
+        m.style.setProperty('--rw', (100 / vw).toFixed(3) + '%');
+        m.style.setProperty('--rh', (100 / vh).toFixed(3) + '%');
+        m.style.setProperty('--rl', (-100 * r.l / vw).toFixed(3) + '%');
+        m.style.setProperty('--rt', (-100 * r.t / vh).toFixed(3) + '%');
+        d.classList.add('ad-pop--recorte');
+      }
+    };
+    const medir = (w, h) => { if (w && h) { ancho = w; alto = h; aplicarForma(); } };
+    // Busca franjas casi negras en los bordes de un cuadro (máximo 15 % por lado)
+    const franjas = (fuente, w, h) => {
+      try {
+        const S = 160, cw = S, ch = Math.max(1, Math.round(S * h / w));
+        const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(fuente, 0, 0, cw, ch);
+        const px = g.getImageData(0, 0, cw, ch).data;
+        const oscuro = (x, y) => { const i = (y * cw + x) * 4; return px[i] < 30 && px[i + 1] < 30 && px[i + 2] < 30; };
+        const col = (x) => { for (let y = 0; y < ch; y++) if (!oscuro(x, y)) return false; return true; };
+        const fila = (y) => { for (let x = 0; x < cw; x++) if (!oscuro(x, y)) return false; return true; };
+        const medirLado = (n, prueba, desde, paso) => { let k = 0; while (k < n * 0.15 && prueba(desde + paso * k)) k++; return k ? (k + 1) / n : 0; };
+        const r = { l: medirLado(cw, col, 0, 1), r: medirLado(cw, col, cw - 1, -1), t: medirLado(ch, fila, 0, 1), b: medirLado(ch, fila, ch - 1, -1) };
+        if (r.l + r.r + r.t + r.b < 0.01) return null;     // nada que recortar
+        if (r.l + r.r > 0.5 || r.t + r.b > 0.5) return null; // casi todo oscuro: es el diseño, no una franja
+        return r;
+      } catch (_) { return null; }                         // sin permiso para leer el cuadro: se deja igual
+    };
     const alCargar = () => { if (listo) return; listo = true; revisar(); };
     if (vid) {
       // Listo cuando carga la portada o el primer cuadro del video (lo que llegue antes)
       const portada = new Image();
-      portada.onload = alCargar;
+      portada.onload = () => { if (!ancho) medir(portada.naturalWidth, portada.naturalHeight); alCargar(); };
       portada.src = A.imagen;
+      vid.addEventListener('loadedmetadata', () => medir(vid.videoWidth, vid.videoHeight), { once: true });
       vid.addEventListener('loadeddata', alCargar, { once: true });
+      // Copia aparte de la portada solo para buscar franjas negras (si falla, no afecta al anuncio)
+      const sonda = new Image();
+      sonda.crossOrigin = 'anonymous';
+      sonda.onload = () => { const f = franjas(sonda, sonda.naturalWidth, sonda.naturalHeight); if (f) { recorte = f; aplicarForma(); } };
+      sonda.src = A.imagen;
       const btnSonido = d.querySelector('.ad-pop-sonido');
       btnSonido.addEventListener('click', () => {
         vid.muted = !vid.muted;
@@ -1845,7 +1894,8 @@
       d.addEventListener('close', () => { vid.pause(); vid.muted = true; btnSonido.setAttribute('aria-pressed', 'false'); });
     } else {
       const pic = d.querySelector('img');
-      if (pic.complete && pic.naturalWidth) listo = true; else pic.addEventListener('load', alCargar, { once: true });
+      if (pic.complete && pic.naturalWidth) { listo = true; medir(pic.naturalWidth, pic.naturalHeight); }
+      else pic.addEventListener('load', () => { medir(pic.naturalWidth, pic.naturalHeight); alCargar(); }, { once: true });
     }
 
     function revisar() {
