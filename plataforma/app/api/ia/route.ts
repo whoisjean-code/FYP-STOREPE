@@ -3,6 +3,7 @@ import { obtenerSesion } from "@/lib/supabase/sesion";
 import { puede, NOMBRES_ROL } from "@/lib/permisos";
 import { ErrorIA, generarTexto, iaConfigurada, proveedoresActivos, type MensajeIA } from "@/lib/ia/proveedores";
 import { esTipoRedaccion, limpiarTexto, recortarHistorial, sistemaAnalisis, sistemaAsistente, sistemaRedactor, sistemaRespuestaChat, TIPOS_REDACCION } from "@/lib/ia/prompts";
+import { leerTematica, pedidoTematica } from "@/lib/tematica";
 import { contextoNegocio } from "@/lib/ia/contexto";
 import { demasiadosIntentos, limitador, REGLAS } from "@/lib/seguridad/limite";
 
@@ -11,6 +12,7 @@ import { demasiadosIntentos, limitador, REGLAS } from "@/lib/seguridad/limite";
 //   POST { tarea: "asistente", mensajes }       → chat con los datos del negocio (según el rol)
 //   POST { tarea: "redactar", tipo, pedido }    → textos para la web, TikTok o WhatsApp
 //   POST { tarea: "responder_chat", conversacion_id } → borrador de respuesta de WhatsApp
+//   POST { tarea: "tematica", tematica, opciones } → colores, decorado y textos de la ruleta para un evento
 //   POST { tarea: "analisis" }                  → resumen del negocio con acciones (ADMIN)
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -77,6 +79,17 @@ export async function POST(req: NextRequest) {
         }
         const r = await generarTexto([{ role: "system", content: sistemaRespuestaChat() }, ...recortarHistorial(historial, 16)], { temperatura: 0.6, maxTokens: 300 });
         return json({ texto: limpiarTexto(r.texto, { whatsapp: true }), proveedor: r.proveedor });
+      }
+
+      case "tematica": {
+        if (!puede(rol, "eventos", "editar")) return json({ error: "Tu rol no personaliza la ruleta." }, 403);
+        const tematica = texto(cuerpo.tematica, 120);
+        if (!tematica) return json({ error: "Escribe la temática del evento." }, 400);
+        const opciones = (Array.isArray(cuerpo.opciones) ? cuerpo.opciones : []).slice(0, 60).map((o) => texto(o, 40));
+        const { sistema, usuario } = pedidoTematica(tematica, opciones);
+        const r = await generarTexto([{ role: "system", content: sistema }, { role: "user", content: usuario }], { temperatura: 0.9, maxTokens: 4000, json: true });
+        const lista = leerTematica(r.texto, tematica, opciones.length);
+        return lista ? json({ tematica: lista, proveedor: r.proveedor }) : json({ error: "La IA respondió algo que no se pudo usar." }, 502);
       }
 
       case "analisis": {

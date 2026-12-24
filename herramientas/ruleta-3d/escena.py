@@ -15,6 +15,8 @@ TEMAS = {
     "dorado": dict(canal="#101016", centro="#e8b931", perlas=["#e8b931", "#fff1c2", "#b98512"]),
     "fiesta": dict(canal="#07394d", centro="#ffd03a", perlas=["#ff5d8f", "#ffd84d", "#4fe0c0", "#ffffff"]),
     "navidad": dict(canal="#0a3324", centro="#ffc94a", perlas=["#e23a45", "#fff6dc", "#ffd56b"]),
+    # Para las temáticas de la IA: verde puro = perlas, centro y franjas; azul puro = canal. PiezaTenida.tsx los cambia por los colores de cada una
+    "neutro": dict(canal="#0000ff", centro="#00ff00", perlas=["#00ff00"]),
 }
 PERLAS = 36
 
@@ -217,5 +219,5 @@ for n in pedidas or TODAS:
     f, t = TODAS[n]; f(t)
     png = os.path.join(tempfile.gettempdir(), f"ruleta-{n}.png")
     bpy.context.scene.render.filepath = png; bpy.ops.render.render(write_still=True)
-    Image.open(png).save(os.path.join(tempfile.gettempdir() if PRUEBA else SALIDA, f"{n}.webp"), quality=86, alpha_quality=95, method=6)
+    Image.open(png).save(os.path.join(tempfile.gettempdir() if PRUEBA else SALIDA, f"{n}.webp"), quality=95 if n.endswith("neutro") else 86, alpha_quality=95, method=6)
     print("LISTA", n, flush=True)

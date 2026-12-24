@@ -1,8 +1,8 @@
 "use client";
-// Perlas que revientan desde el centro al ganar, con los colores de la ruleta.
+// Perlas y emojis de la temática que revientan al ganar, en dos oleadas.
 import { useEffect, useRef } from "react";
 
-export function Perlas({ colores }: { colores: string[] }) {
+export function Perlas({ colores, adornos }: { colores: string[]; adornos: string[] }) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = lienzo.current, g = c?.getContext("2d");
@@ -19,10 +19,19 @@ export function Perlas({ colores }: { colores: string[] }) {
       x.fillStyle = d; x.beginPath(); x.arc(32, 32, 31, 0, 7); x.fill();
       return s;
     });
+    for (const e of adornos) {
+      const s = document.createElement("canvas");
+      s.width = s.height = 96;
+      const x = s.getContext("2d")!;
+      x.font = "72px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(e, 48, 52);
+      sellos.push(s);
+    }
     const fuerza = Math.min(w, h) * 1.5;
-    const perlas = Array.from({ length: 110 }, (_, i) => {
+    const perlas = Array.from({ length: 150 }, (_, i) => {
       const a = Math.random() * Math.PI * 2, v = fuerza * (0.25 + Math.random());
-      return { x: w / 2, y: h * 0.4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - fuerza * 0.55, r: 5 + Math.random() * 13, s: sellos[i % sellos.length] };
+      const emoji = i % sellos.length >= colores.length;
+      return { espera: i < 100 ? 0 : 0.9, x: i < 100 ? w / 2 : i % 2 ? 0 : w, y: h * (i < 100 ? 0.4 : 0.75), vx: Math.cos(a) * v, vy: Math.sin(a) * v - fuerza * 0.55, r: emoji ? 13 + Math.random() * 12 : 5 + Math.random() * 13, s: sellos[i % sellos.length] };
     });
     let antes = performance.now(), cuadro = 0;
     const pintar = (t: number) => {
@@ -31,6 +40,7 @@ export function Perlas({ colores }: { colores: string[] }) {
       g.clearRect(0, 0, w, h);
       let vivas = 0;
       for (const p of perlas) {
+        if ((p.espera -= dt) > 0) { vivas++; continue; }
         p.vy += h * 1.5 * dt; p.vx *= 1 - 0.7 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
         // Rebotan una vez contra el piso, como perlas de verdad
         if (p.y > h - p.r && p.vy > h * 0.35) { p.y = h - p.r; p.vy *= -0.42; }

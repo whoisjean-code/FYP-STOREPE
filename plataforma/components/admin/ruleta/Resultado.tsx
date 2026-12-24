@@ -4,13 +4,13 @@ import { useEffect, useRef } from "react";
 import { Check, RotateCw } from "lucide-react";
 import { Perlas } from "./Perlas";
 import { figuraDe } from "./Disco";
-import { temaDe, tintaPara, type Giro, type ModoRuleta, type Opcion, type TemaRuleta } from "@/lib/ruleta";
+import { sinCortar, tintaPara, type Aspecto, type Giro, type ModoRuleta, type Opcion } from "@/lib/ruleta";
 
 /** En automático pasa sola al siguiente turno */
 const SEGUNDOS_AUTO = 15;
 
-export function Resultado({ giro, opcion, modo, tema, automatico, onCerrar }: {
-  giro: Giro; opcion: Opcion; modo: ModoRuleta; tema: TemaRuleta; automatico: boolean;
+export function Resultado({ giro, opcion, modo, aspecto, automatico, onCerrar }: {
+  giro: Giro; opcion: Opcion; modo: ModoRuleta; aspecto: Aspecto; automatico: boolean;
   /** entregado: se dio el premio ahora mismo */
   onCerrar: (entregado: boolean) => void;
 }) {
@@ -31,17 +31,19 @@ export function Resultado({ giro, opcion, modo, tema, automatico, onCerrar }: {
   const titulo = giro.tipo === "OTRA" ? opcion.nombre : giro.premio;
   return (
     <div role="dialog" aria-modal="true" aria-label={gano ? "Tenemos ganador" : opcion.nombre} className="revelar-premio fixed inset-0 z-[55] overflow-y-auto" style={{ background: opcion.color, color: tinta }}>
-      {gano && <Perlas colores={[...temaDe(tema).perlas, "#ffffff"]} />}
+      {gano && <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden"><div className="rayos" /></div>}
+      {gano && <Perlas colores={[...aspecto.perlas, "#ffffff"]} adornos={aspecto.propio?.adornos ?? []} />}
       <div className="relative mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center gap-5 px-5 py-8 text-center" style={{ paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}>
         {figura ? <img src={figura} alt="" className="saltar-premio h-[min(38vh,20rem)] object-contain drop-shadow-2xl" />
           : <span className="saltar-premio text-[clamp(5rem,20vh,9rem)] leading-none" aria-hidden>{opcion.emoji || "🏆"}</span>}
         <div aria-live="assertive">
+          {gano && aspecto.propio?.frase && <p className="mb-2 font-display text-xl font-extrabold md:text-2xl">{aspecto.propio.frase}</p>}
           {modo === "NOMBRES" ? <>
             <p className="break-words font-display text-[clamp(2.5rem,10vw,6rem)] font-extrabold leading-[1] tracking-tight">{giro.participante}</p>
             <p className="mt-3 text-xl md:text-2xl">Ganó {giro.premio}</p>
           </> : <>
             {persona && <p className="break-words font-display text-[clamp(1.75rem,6vw,3.25rem)] font-extrabold leading-tight">{persona}{gano && " ganó"}</p>}
-            <p className="font-display text-[clamp(2.25rem,8.5vw,5rem)] font-extrabold leading-[1.02] tracking-tight">{titulo}</p>
+            <p className="font-display text-[clamp(2.25rem,8.5vw,5rem)] font-extrabold leading-[1.02] tracking-tight text-balance">{sinCortar(titulo)}</p>
             {giro.tipo === "OTRA" && <p className="mt-3 text-lg">{modo === "GRUPO" ? "Este grupo tiene un giro más" : "Tienes un giro más"}</p>}
           </>}
         </div>
