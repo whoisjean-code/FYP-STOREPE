@@ -120,7 +120,7 @@ function planoRedondo(w, h, r) {
   s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5);
   return s;
 }
-function lamina(w, h, r) {
+export function lamina(w, h, r) {
   const g = new THREE.ShapeGeometry(planoRedondo(w, h, r), 10), p = g.attributes.position, u = g.attributes.uv;
   for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5);
   return g;
