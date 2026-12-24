@@ -4,7 +4,7 @@ import {
   armarCasillas, azar, casillaEn, ajustarTexto, codigoCanje, estadoOpciones, frenado, gradosFinales, leerNombres, opcionesDe, PLANTILLAS,
   probabilidad, revisar, ruletaInicial, textoGanadores, tintaPara, vueltasPorImpulso, desdePlantilla, type Giro, type Ruleta,
 } from "../lib/ruleta.ts";
-import { aFila, conGiro, conInicial, conRuleta, deFila, mezclar, sinRuleta, type Guardado } from "../lib/ruletaGuardado.ts";
+import { aFila, conGiro, conInicial, conRuleta, deFila, mezclar, sinGiros, sinRuleta, type Guardado } from "../lib/ruletaGuardado.ts";
 
 const T = "2026-12-24T15:00:00.000Z";
 const giro = (r: Ruleta, opcion_id: string, extra: Partial<Giro> = {}): Giro => ({
@@ -103,6 +103,18 @@ test("guardado: se sube en orden, eliminar borra sus tareas y siempre queda una 
   const sin = sinRuleta(con, r.id);
   assert.deepEqual(sin, { ruletas: [], giros: [], porSubir: [`x:${r.id}`] });
   assert.deepEqual(conInicial(sin).porSubir, [`r:${r.id}`]);
+});
+
+test("borrar pruebas: no vuelven al sincronizar y el premio limitado se recupera", () => {
+  const r: Ruleta = { ...ruletaInicial(), id: "a", desde: "2026-01-01T00:00:00Z" };
+  r.opciones = r.opciones.map((o) => (o.id === "mango" ? { ...o, stock: 1 } : o));
+  const g1 = giro(r, "mango", { id: "g1" }), g2 = giro(r, "fresa", { id: "g2" });
+  const g: Guardado = { ruletas: [r], giros: [g1, g2], porSubir: ["g:g1"] };
+  const restan = (x: Guardado) => estadoOpciones(r, x.giros).find((o) => o.id === "mango")!.restan;
+  assert.equal(restan(g), 0);
+  const sin = sinGiros(g, ["g1"]);
+  assert.deepEqual([sin.giros.map((x) => x.id), sin.porSubir, restan(sin)], [["g2"], ["b:g1"], 1]);
+  assert.deepEqual(mezclar(sin, [r], [g1, g2]).giros.map((x) => x.id), ["g2"]);
 });
 
 test("mezclar: manda la base, salvo lo que falta subir", () => {
