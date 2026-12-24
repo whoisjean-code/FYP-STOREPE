@@ -3,6 +3,8 @@
 Animación 3D de 44 s que se ve en el inicio de la web. Se dibuja en el navegador (Three.js + GSAP), no es un video.
 
 - `src/cine.js`: escenas, línea de tiempo, subtítulos (`SUBTITULOS`) y frases de respaldo (`VOZ`)
+- `src/red.js`: red de distribución 3D interactiva de "Para negocios" (va en el mismo `cine.js` para no descargar Three.js dos veces). La controla `initRed` en `app.js`, donde están los negocios y sus textos (`RED`)
+- `src/index.js`: lo que se exporta como `FypCine`
 - `mapa.mjs` crea `src/mapa.json` (Perú en hexágonos, contorno de Natural Earth)
 - `mundo.mjs` crea `src/mundo.json` (tierra firme del globo en puntos)
 - `datos.py` crea `src/letras.json` (letras 3D del logo; `pip install fonttools`)

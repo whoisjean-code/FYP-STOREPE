@@ -1869,6 +1869,36 @@ main > section + section { border-top: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { .rd-ring, .rd-halo, .rd-node i { animation: none !important; } }
 
+/* Red de distribución en 3D (herramientas/hero-cine/src/red.js); el plano de arriba queda de respaldo */
+.rd-map { min-height: 420px; isolation: isolate; }
+.rd-plano { position: absolute; inset: 0; transition: opacity .4s ease; }
+.rd-map.is-3d .rd-plano { opacity: 0; visibility: hidden; }
+.rd-map.is-3d .rd-plano, .rd-map.is-3d .rd-plano * { animation-play-state: paused !important; }
+.rd-live { transition: color .2s ease; }
+.rd-live:disabled { cursor: default; }
+button.rd-live:not(:disabled) { position: relative; cursor: pointer; }
+button.rd-live::before { content: ""; position: absolute; inset: -.9rem -.7rem; } /* zona de toque cómoda */
+.rd-live.is-pausa i { background: #E8C766; }
+.rd-live.is-pausa i::after { animation: none; opacity: 0; }
+.rd-live:focus-visible, .red-cta:focus-visible, .red-tag:focus-visible { outline: 2px solid #F1D27A; outline-offset: 3px; }
+.red-3d { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; }
+.rd-map:not(.is-3d) .red-3d { pointer-events: none; visibility: hidden; }
+.rd-map.is-3d .red-3d { opacity: 1; }
+.red-lienzo { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+.red-capa { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.red-capa.is-toca { cursor: pointer; }
+.red-capa.is-gira, .red-capa.is-gira .red-tag { cursor: grabbing; }
+.red-tag { position: absolute; left: 0; top: 0; max-width: 10.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; touch-action: pan-y; padding: .28rem .7rem; border-radius: 999px; background: rgba(12,11,9,.86); border: 1px solid rgba(212,175,55,.45); color: #FAF6EC; font-size: .78rem; font-weight: 700; line-height: 1.3; will-change: transform; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+.red-tag-tu { background: var(--gold-grad); border-color: #F1D27A; color: #1A1A1A; }
+@media (hover: hover) and (pointer: fine) { .red-tag:not(.red-tag-tu):hover { background: #F1D27A; border-color: #F1D27A; color: #1A1A1A; } .red-cta:hover { filter: brightness(1.08); } }
+.red-pie { position: absolute; z-index: 3; left: .75rem; right: .75rem; bottom: .8rem; display: flex; flex-direction: column; align-items: center; gap: .55rem; pointer-events: none; }
+.red-pie[hidden] { display: none; }
+.red-sub { margin: 0; font-size: .86rem; font-weight: 600; line-height: 1.35; text-align: center; color: #FAF6EC; }
+.red-cta { pointer-events: auto; min-height: 2.75rem; padding: .55rem 1.3rem; border-radius: 999px; background: var(--gold-grad); color: #1A1A1A; font-size: .88rem; font-weight: 800; transition: transform .16s cubic-bezier(.23,1,.32,1), filter .2s ease; }
+.red-cta:active { transform: scale(.97); }
+@media (max-width: 480px) { .rd-map { min-height: 430px; } .red-tag { font-size: .74rem; padding: .24rem .6rem; } }
+@media (prefers-reduced-motion: reduce) { .red-3d, .rd-plano, .red-cta { transition: none; } }
+
 /* Cobertura y horario · panel de horario ordenado (v2) */
 .cv-clock { display: flex; flex-direction: column; gap: 1rem; padding: 1.1rem 1.15rem 1.15rem; }
 .cv-sec { position: relative; }

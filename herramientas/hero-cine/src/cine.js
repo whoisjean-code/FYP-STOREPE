@@ -52,24 +52,24 @@ const CONTINENTES = [['Asia', 100, 34], ['Europa', 12, 50], ['África', 20, 5], 
 const CIUDADES = [['Huancayo', -75.2, -12.07], ['Lima', -76.9, -12.0], ['Trujillo', -78.9, -8.1], ['Tarapoto', -76.4, -6.5], ['Cusco', -72, -13.5], ['Arequipa', -71.5, -16.3]];
 
 /* ---------- Dibujo 2D para texturas ---------- */
-function lienzo(w, h, dibujar) {
+export function lienzo(w, h, dibujar) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d'); dibujar(x, w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
-const degradado = (x, w, h) => {
+export const degradado = (x, w, h) => {
   const g = x.createLinearGradient(0, 0, w, h);
   [[0, '#9C7A23'], [.35, ORO], [.55, CLARO], [.78, '#C9A13B'], [1, '#9C7A23']].forEach(([p, c]) => g.addColorStop(p, c));
   return g;
 };
-const caja = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
-const letra = (x, peso, px, color, alin = 'left') => { x.font = `${peso} ${px}px ${FUENTE}`; x.fillStyle = color; x.textAlign = alin; x.textBaseline = 'middle'; };
-const cabe = (x, img, a, b, w, h) => { const k = Math.min(w / img.width, h / img.height); x.drawImage(img, a + (w - img.width * k) / 2, b + (h - img.height * k) / 2, img.width * k, img.height * k); };
+export const caja = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
+export const letra = (x, peso, px, color, alin = 'left') => { x.font = `${peso} ${px}px ${FUENTE}`; x.fillStyle = color; x.textAlign = alin; x.textBaseline = 'middle'; };
+export const cabe = (x, img, a, b, w, h) => { const k = Math.min(w / img.width, h / img.height); x.drawImage(img, a + (w - img.width * k) / 2, b + (h - img.height * k) / 2, img.width * k, img.height * k); };
 
 /* El ícono de la tienda del logo, en coordenadas de logo-fyp-tienda.png */
 const ondas = () => { let d = 'M98 80L42 160Q36 186 58 187'; for (let i = 0; i < 10; i++) { const a = 80 + i * 36.4; d += `Q${a - 2} 187 ${a} 172Q${a + 3} 188 ${a + 18.2} 188Q${a + 33} 188 ${a + 36.4} 172`; } return d + 'Q446 187 466 187Q488 186 482 160L426 80'; };
-const TIENDA = [
+export const TIENDA = [
   { p: [[87, 58], [87, 41], [437, 41], [437, 75], [87, 75], [87, 58]], r: 16.9 },
   { d: ondas() },
   { p: [[83, 186], [83, 409], [439, 409], [439, 186]], r: 6 },
@@ -78,7 +78,7 @@ const TIENDA = [
   { p: [[340, 251], [367, 251], [367, 319], [311, 319], [311, 251], [340, 251]], r: 6 }
 ];
 /* Cada trazo como curva 3D (centro en 262,225 y 1 unidad = 100 px) */
-function curvaTrazo({ p, r, d }) {
+export function curvaTrazo({ p, r, d }) {
   const v = (x, y) => new THREE.Vector3((x - 262) / 100, (225 - y) / 100, 0);
   const c = new THREE.CurvePath();
   if (d) {
@@ -101,7 +101,7 @@ function curvaTrazo({ p, r, d }) {
   }
   return c;
 }
-function tienda2D(x, cx, cy, k, color) {
+export function tienda2D(x, cx, cy, k, color) {
   x.save(); x.translate(cx - 262 * k, cy - 225 * k); x.scale(k, k);
   x.strokeStyle = color; x.lineWidth = 14; x.lineJoin = x.lineCap = 'round';
   TIENDA.forEach((t) => {
@@ -125,9 +125,9 @@ function lamina(w, h, r) {
   for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5);
   return g;
 }
-const bloque = (w, h, r, d, b = .03) => new THREE.ExtrudeGeometry(planoRedondo(w - 2 * b, h - 2 * b, r - b), { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 12 }).translate(0, 0, -d);
+export const bloque = (w, h, r, d, b = .03) => new THREE.ExtrudeGeometry(planoRedondo(w - 2 * b, h - 2 * b, r - b), { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 12 }).translate(0, 0, -d);
 
-function texto3D(txt) {
+export function texto3D(txt) {
   const formas = []; let x = 0;
   for (const c of txt) {
     if (c === ' ') { x += .24; continue; }
@@ -142,7 +142,7 @@ function texto3D(txt) {
 }
 
 /* Reflejos: un estudio oscuro con paneles de luz cálida, para que el oro brille como metal */
-function entorno(renderer) {
+export function entorno(renderer) {
   const e = new THREE.Scene(), luz = (w, h, p, c, i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }));
     m.position.set(...p); m.lookAt(0, 0, 0); e.add(m);
@@ -154,7 +154,7 @@ function entorno(renderer) {
   return t;
 }
 
-const cargar = (url) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
+export const cargar = (url) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
 
 export async function montar(raiz, op = {}) {
   const base = op.base || 'assets/';
