@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
 import { obtenerSesion } from "@/lib/supabase/sesion";
 import { soloDigitos, telefonoWhatsApp } from "@/lib/kapso";
+import { motivoClaro } from "@/lib/retomarChat";
 import { puede } from "@/lib/permisos";
 import { generarPdfPedido, nombreArchivoPedido, numeroPedido, subtotalPedido, totalPedido, validarPedido, type Pedido } from "@/lib/resumenPedido";
 import { validarComprobante } from "@/lib/pedidosClientes";
@@ -100,8 +101,7 @@ export async function POST(req: NextRequest) {
   });
   const re = (await envio.json().catch(() => ({}))) as { messages?: { id?: string }[] };
   if (!envio.ok) {
-    const d = detalle(re);
-    return json({ error: `Kapso rechazó el envío${d ? `: ${d}` : ""}. Si pasaron más de 24 h desde el último mensaje del cliente, WhatsApp solo permite plantillas.` }, 502);
+    return json({ error: motivoClaro(detalle(re)) }, 502);
   }
 
   // Guardar el pedido para que el equipo actualice su estado y el asistente pueda consultarlo.

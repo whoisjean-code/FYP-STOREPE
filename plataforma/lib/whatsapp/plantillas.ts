@@ -42,7 +42,8 @@ export async function crearPlantilla(sb: SupabaseClient, d: DefinicionPlantilla)
     name: d.nombre, language: d.idioma, category: d.categoria, parameter_format: "NAMED",
     components: [{
       type: "BODY", text: d.cuerpo,
-      example: { body_text_named_params: Object.entries(d.ejemplos).map(([param_name, example]) => ({ param_name, example })) },
+      // Sin variables no se manda "example"
+      ...(Object.keys(d.ejemplos).length ? { example: { body_text_named_params: Object.entries(d.ejemplos).map(([param_name, example]) => ({ param_name, example })) } } : {}),
     }],
   });
   return r.ok ? { ok: true, estado: r.datos.status ?? "PENDING" } : { ok: false, motivo: r.motivo };
