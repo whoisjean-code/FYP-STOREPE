@@ -22,7 +22,7 @@ const ahora = () => new Date().toISOString();
 export default function RuletaPagina() {
   const avisar = useAvisos();
   const { perfil, rol } = usePermissions();
-  const { ruletas, giros, pendientes, estado, detalle, guardarRuleta, guardarGiro, eliminarRuleta } = useRuletas(perfil?.id ?? "");
+  const { ruletas, giros, pendientes, estado, detalle, guardarRuleta, guardarGiro, borrarGiros, eliminarRuleta } = useRuletas(perfil?.id ?? "");
   // Solo ayudan a personalizar: si no cargan, la ruleta igual funciona
   const eventos = useDatos(async () => req(await sb().from("eventos_web").select("*").order("fecha")) as EventoWeb[]).datos ?? [];
   const productos = useDatos(async () => req(await sb().from("productos").select("id,nombre,nombre_corto,color_hex,imagen_url").eq("activo", true).order("orden")) as ProductoRuleta[]).datos ?? [];
@@ -52,6 +52,10 @@ export default function RuletaPagina() {
     avisar("ok", aviso);
   }
   const marcar = (g: Giro) => { try { guardarGiro(g); } catch { avisar("error", "Este navegador no deja guardar el cambio."); } };
+  function borrar(ids: string[]) {
+    try { borrarGiros(ids); } catch { return avisar("error", "Este navegador no deja guardar el cambio."); }
+    avisar("ok", "Borrado de la ruleta");
+  }
   const evento = eventos.find((e) => e.id === ruleta.evento_id)?.nombre ?? "";
   // El evento de hoy o el más cercano de la semana, si todavía no tiene su ruleta
   const semana = new Date(Date.parse(hoy) + 7 * 86_400_000).toISOString().slice(0, 10);
@@ -98,7 +102,7 @@ export default function RuletaPagina() {
       {(estado === "sin-senal" || estado === "error") && pendientes > 0 && <p role="status" className="mt-3 text-sm font-medium text-amber-900">
         {estado === "sin-senal" ? "Sin señal. Sigue jugando: lo guardado en este equipo se sube solo al volver." : `Guardado en este equipo; no se pudo subir: ${detalle}`}</p>}
 
-      <Ganadores ruleta={ruleta} giros={giros} onEntregar={marcar} onReiniciar={() => guardar({ ...ruleta, desde: ahora() }, "Listo, la ruleta empieza de nuevo")} />
+      <Ganadores ruleta={ruleta} giros={giros} onEntregar={marcar} onBorrar={borrar} onReiniciar={() => guardar({ ...ruleta, desde: ahora() }, "Listo, la ruleta empieza de nuevo")} />
 
       <Modal abierto={tematica !== null} onCerrar={() => setTematica(null)} titulo="Temática con IA">
         <CampoTematica valor={tematica ?? ""} onCambiar={setTematica} creando={creando} onCrear={ponerTematica} foco />

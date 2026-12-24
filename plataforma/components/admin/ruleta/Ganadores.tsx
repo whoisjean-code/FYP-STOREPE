@@ -1,7 +1,7 @@
 "use client";
 // Debajo de la ruleta: cuánto queda de cada premio y quién ganó qué.
 import { useState } from "react";
-import { Check, RotateCcw, Send } from "lucide-react";
+import { Check, RotateCcw, Send, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import { Boton, Confirmar, useAvisos } from "../ui";
 import { enviar } from "../pagos/piezas";
@@ -11,10 +11,11 @@ import { estadoOpciones, probabilidad, textoGanadores, type Giro, type Ruleta } 
 const PRIMEROS = 12;
 const porciento = (p: number) => `${(p * 100).toLocaleString("es-PE", { maximumFractionDigits: p < 0.1 ? 1 : 0 })} %`;
 
-export function Ganadores({ ruleta, giros, onEntregar, onReiniciar }: { ruleta: Ruleta; giros: Giro[]; onEntregar: (g: Giro) => void; onReiniciar: () => void }) {
+export function Ganadores({ ruleta, giros, onEntregar, onBorrar, onReiniciar }: { ruleta: Ruleta; giros: Giro[]; onEntregar: (g: Giro) => void; onBorrar: (ids: string[]) => void; onReiniciar: () => void }) {
   const avisar = useAvisos();
   const [todos, setTodos] = useState(false);
   const [reiniciar, setReiniciar] = useState(false);
+  const [borrar, setBorrar] = useState<Giro | "todos" | null>(null);
   const opciones = ruleta.modo === "NOMBRES" ? [] : estadoOpciones(ruleta, giros);
   const suyos = giros.filter((g) => g.ruleta_id === ruleta.id);
   const ganadores = suyos.filter((g) => g.tipo === "PREMIO");
@@ -55,19 +56,25 @@ export function Ganadores({ ruleta, giros, onEntregar, onReiniciar }: { ruleta: 
               <li key={g.id} className="flex min-h-14 items-center gap-3 py-2">
                 <span className="h-9 w-1.5 shrink-0 rounded-full border border-black/10" style={{ background: g.color }} aria-hidden />
                 <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{g.participante ?? "Participante"}
-                  <span className="block text-sm font-normal text-slate-600">{g.premio}, {g.codigo}</span>
+                  <span className="block text-sm font-normal text-slate-600">{g.premio}, <span className="whitespace-nowrap">{g.codigo}</span></span>
                   <span className="block text-sm font-normal text-slate-500">{fechaHora(g.girado_at)}</span>
                 </span>
                 <button type="button" aria-pressed={!!g.entregado_at} onClick={() => onEntregar({ ...g, entregado_at: g.entregado_at ? null : new Date().toISOString() })}
                   className={clsx("flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition active:scale-95", g.entregado_at ? "text-emerald-700 hover:bg-emerald-50" : "bg-amber-200 text-amber-950 hover:bg-amber-300")}>
                   {g.entregado_at ? <><Check className="h-4 w-4" /> Entregado</> : "Entregar"}
                 </button>
+                <button type="button" onClick={() => setBorrar(g)} aria-label={`Borrar a ${g.participante ?? "Participante"}, ${g.premio}`}
+                  className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-rose-50 hover:text-rose-700 active:scale-95"><Trash2 className="h-5 w-5" /></button>
               </li>
             ))}
           </ul>
         )}
         {ganadores.length > PRIMEROS && <button type="button" onClick={() => setTodos(!todos)} className="mt-2 min-h-11 text-sm font-semibold text-slate-700 underline underline-offset-4">{todos ? "Ver menos" : `Ver los ${ganadores.length}`}</button>}
+        {ganadores.length > 1 && <Boton type="button" variante="fantasma" className="mt-2 min-h-11" onClick={() => setBorrar("todos")}><Trash2 className="h-4 w-4" /> Borrar todos</Boton>}
       </section>
+      <Confirmar abierto={borrar !== null} titulo={borrar === "todos" ? `¿Borrar los ${ganadores.length} ganadores?` : "¿Borrar este ganador?"} textoConfirmar="Borrar" onCancelar={() => setBorrar(null)}
+        onConfirmar={() => { onBorrar(borrar === "todos" ? suyos.map((g) => g.id) : [borrar!.id]); setBorrar(null); }}
+        mensaje={<>{borrar && borrar !== "todos" && <b className="block text-slate-900">{borrar.participante ?? "Participante"}, {borrar.premio}</b>}Úsalo para quitar pruebas. {borrar === "todos" ? "Sus códigos dejan" : "Su código deja"} de aparecer en la lista y no se puede deshacer. Tu inventario no cambia.</>} />
       <Confirmar abierto={reiniciar} titulo="¿Empezar de nuevo?" textoConfirmar="Empezar de nuevo" onCancelar={() => setReiniciar(false)} onConfirmar={() => { setReiniciar(false); onReiniciar(); }}
         mensaje={ruleta.modo === "NOMBRES" ? "Todos los participantes vuelven a la ruleta. La lista de ganadores se conserva." : "Las cantidades de premios vuelven a su número inicial. La lista de ganadores se conserva."} />
     </div>

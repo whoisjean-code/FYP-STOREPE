@@ -5,7 +5,7 @@ import { faltaMigracion } from "@/lib/cierreCaja";
 import { sb } from "@/lib/consultas";
 import { ID_INICIAL, ruletaInicial, type Giro, type Ruleta } from "@/lib/ruleta";
 import {
-  aFila, cambiarGuardado, clave, conGiro, conInicial, conRuleta, deFila, EVENTO_RULETAS, leerGuardado, mezclar, sinRuleta,
+  aFila, cambiarGuardado, clave, conGiro, conInicial, conRuleta, deFila, EVENTO_RULETAS, leerGuardado, mezclar, sinGiros, sinRuleta,
   type FilaRuleta, type Guardado, type Tarea,
 } from "@/lib/ruletaGuardado";
 
@@ -31,6 +31,7 @@ async function subir(usuario: string, t: Tarea): Promise<Fallo | null> {
   const g = leerGuardado(usuario);
   const tipo = t[0], id = t.slice(2);
   if (tipo === "x") return (await sb().from("ruletas").delete().eq("id", id)).error;
+  if (tipo === "b") return (await sb().from("ruleta_giros").delete().eq("id", id)).error;
   if (tipo === "g") {
     const giro = g?.giros.find((x) => x.id === id);
     const error = giro ? (await sb().from("ruleta_giros").upsert(giro)).error : null;
@@ -127,6 +128,7 @@ export function useRuletas(usuario: string) {
     ruletas: guardado?.ruletas.length ? guardado.ruletas : null, giros: guardado?.giros ?? [], pendientes, estado, detalle,
     guardarRuleta: useCallback((r: Ruleta) => cambiar((g) => conRuleta(g, r)), [cambiar]),
     guardarGiro: useCallback((x: Giro) => cambiar((g) => conGiro(g, x)), [cambiar]),
+    borrarGiros: useCallback((ids: string[]) => cambiar((g) => sinGiros(g, ids)), [cambiar]),
     eliminarRuleta: useCallback((id: string) => cambiar((g) => conInicial(sinRuleta(g, id))), [cambiar]),
   };
 }
