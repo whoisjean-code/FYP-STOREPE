@@ -71,3 +71,10 @@ test("devuelve el motivo del fallo sin lanzar", async () => {
   assert.equal((await enviarWhatsApp(base(), { telefono: "12", plantilla, autor: "Auto" }) as any).codigo, "TELEFONO");
   assert.equal((await enviarWhatsApp(base({ conv: false }), { telefono: "989072351", plantilla, autor: "Auto" }) as any).codigo, "CONFIG");
 });
+
+test("una plantilla sin variables va sin components y se guarda con su texto", async () => {
+  const r = await enviarWhatsApp(base(), { telefono: "989072351", plantilla: { nombre: "retomar", idioma: "es", parametros: {} }, contenido: "¿Sigues ahí?", autor: "Ana" });
+  assert.equal(r.ok && r.via, "PLANTILLA");
+  assert.deepEqual(pedidos[0].cuerpo.template, { name: "retomar", language: { code: "es" } });
+  assert.equal(guardados.find((g) => g.tabla === "kapso_mensajes")?.fila.contenido, "¿Sigues ahí?");
+});

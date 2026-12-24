@@ -176,6 +176,9 @@ y **Analizar con IA** en el Centro de alertas del Resumen.
   por Kapso un recordatorio a los clientes con deuda vencida, de lunes a viernes y sin feriados. Empieza apagada. Necesita
   `CRON_SECRET`, `KAPSO_API_KEY` y la plantilla `recordatorio_pago` aprobada por Meta (se envía a revisión desde esa pantalla).
   Meta cobra cada mensaje. Todo envío desde el servidor pasa por `lib/whatsapp/enviar.ts`.
+- **Retomar conversación** (Chats de WhatsApp, ADMIN y VENDEDOR, sin migración): si pasaron 24 h desde el último mensaje del cliente,
+  la caja de texto cambia por un botón que envía la plantilla `retomar_conversacion` (`/api/kapso/retomar`), máximo una vez cada 24 h
+  por chat. El ADMIN la manda a revisión de Meta desde el mismo chat. El texto está en `lib/retomarChat.ts`.
 
 ## App instalable (PWA)
 

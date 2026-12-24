@@ -11,6 +11,8 @@ import { RUBROS } from "@/lib/tipos";
 import { ultimos9 } from "@/lib/kapso";
 import { ModalResumenPdf } from "@/components/admin/ResumenPedidoPdf";
 import { ModalPedidosChat } from "@/components/admin/PedidosChat";
+import { RetomarChat } from "@/components/admin/RetomarChat";
+import { ventanaAbierta, yaRetomado } from "@/lib/retomarChat";
 
 type Conversacion = {
   id: string; telefono: string; nombre_contacto: string | null; crm_cliente_id: string | null;
@@ -41,6 +43,8 @@ function hora(iso: string | null) {
   const hoy = new Date().toDateString() === d.toDateString();
   return d.toLocaleString("es-PE", hoy ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "short" });
 }
+/** Agrega un mensaje o reemplaza el que ya estaba (el aviso en vivo puede llegar antes que la respuesta). */
+const conMensaje = (xs: Mensaje[], m: Mensaje) => (xs.some((x) => x.id === m.id) ? xs.map((x) => (x.id === m.id ? m : x)) : [...xs, m]);
 const nombreDe = (c: Conversacion) => c.crm_clientes?.nombre_negocio ?? c.nombre_contacto ?? `+${c.telefono}`;
 
 // Cada uso del contador abre su propio canal: si dos componentes pedían "kapso_badge" a la vez
@@ -68,7 +72,7 @@ export function useChatsNoLeidos(activo: boolean) {
 
 export function ChatsWhatsApp() {
   const avisar = useAvisos();
-  const { can } = usePermissions();
+  const { can, rol } = usePermissions();
   const [convs, setConvs] = useState<Conversacion[] | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
   const iaEstado = useIAEstado();
@@ -86,8 +90,11 @@ export function ChatsWhatsApp() {
     }
   }
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
-  const [cargandoMsgs, setCargandoMsgs] = useState(false);
+  const [cargadoDe, setCargadoDe] = useState<string | null>(null); // chat al que pertenecen los mensajes en pantalla
+  const cargandoMsgs = cargadoDe !== selId;
   const [texto, setTexto] = useState("");
+  const [ahora, setAhora] = useState(() => Date.now());
+  const [rechazado, setRechazado] = useState<string | null>(null); // chat que WhatsApp rechazó por la ventana de 24 h
   const [enviando, setEnviando] = useState(false);
   const [busca, setBusca] = useState("");
   const [modalCrm, setModalCrm] = useState(false);
@@ -116,6 +123,7 @@ export function ChatsWhatsApp() {
         const m = p.new as Mensaje;
         if (m.conversacion_id !== selRef.current) return;
         setMensajes((xs) => (xs.some((x) => x.id === m.id) ? xs : [...xs, m]));
+        if (m.direccion === "ENTRANTE") { setAhora(Date.now()); setRechazado(null); }
         if (m.direccion === "ENTRANTE" && document.visibilityState === "visible") marcarLeido(m.conversacion_id);
       })
       .subscribe();
@@ -125,13 +133,20 @@ export function ChatsWhatsApp() {
   useEffect(() => {
     if (!selId) return;
     let vigente = true;
-    setCargandoMsgs(true);
+    setCargadoDe(null);
+    setAhora(Date.now());
     sb().from("kapso_mensajes").select("id,conversacion_id,direccion,origen,contenido,enviado_por,created_at")
-      .eq("conversacion_id", selId).order("created_at").limit(500)
-      .then(({ data }) => { if (vigente) { setMensajes((data ?? []) as Mensaje[]); setCargandoMsgs(false); } });
+      .eq("conversacion_id", selId).order("created_at", { ascending: false }).limit(500) // los 500 más recientes
+      .then(({ data }) => { if (vigente) { setMensajes(((data ?? []) as Mensaje[]).reverse()); setCargadoDe(selId); } });
     marcarLeido(selId);
     return () => { vigente = false; };
   }, [selId, marcarLeido]);
+
+  // La ventana de 24 h puede cerrarse con el chat abierto
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => { fondo.current?.scrollIntoView({ block: "end" }); }, [mensajes]);
 
@@ -140,6 +155,7 @@ export function ChatsWhatsApp() {
     return (convs ?? []).filter((c) => !q || `${nombreDe(c)} ${c.telefono} ${c.nombre_contacto ?? ""}`.toLowerCase().includes(q));
   }, [convs, busca]);
   const sel = convs?.find((c) => c.id === selId) ?? null;
+  const cerrada = !cargandoMsgs && (rechazado === selId || !ventanaAbierta(mensajes, ahora));
 
   async function enviar(e?: React.FormEvent) {
     e?.preventDefault();
@@ -149,11 +165,12 @@ export function ChatsWhatsApp() {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ conversacion_id: sel.id, texto }),
     });
-    const res = (await r.json().catch(() => ({}))) as { error?: string; mensaje?: Mensaje };
+    const res = (await r.json().catch(() => ({}))) as { error?: string; ventanaCerrada?: boolean; mensaje?: Mensaje };
     setEnviando(false);
+    if (res.ventanaCerrada) setRechazado(sel.id);
     if (!r.ok) return avisar("error", res.error ?? "No se pudo enviar el mensaje.");
     setTexto("");
-    if (res.mensaje) setMensajes((xs) => (xs.some((x) => x.id === res.mensaje!.id) ? xs : [...xs, res.mensaje!]));
+    if (res.mensaje) setMensajes((xs) => conMensaje(xs, res.mensaje!));
   }
 
   if (!convs) return <Cargando />;
@@ -257,7 +274,11 @@ export function ChatsWhatsApp() {
               <div ref={fondo} />
             </div>
 
-            {can("chats", "crear") && <form onSubmit={enviar} className="border-t border-slate-100 p-2 md:p-3">
+            {can("chats", "crear") && cerrada && (
+              <RetomarChat<Mensaje> key={sel.id} conversacionId={sel.id} esAdmin={rol === "ADMIN"} enviado={yaRetomado(mensajes, ahora)}
+                onEnviado={(m) => { setAhora(Date.now()); if (m) setMensajes((xs) => conMensaje(xs, m)); }} />
+            )}
+            {can("chats", "crear") && !cerrada && <form onSubmit={enviar} className="border-t border-slate-100 p-2 md:p-3">
               <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
                 {iaEstado?.configurada && (
                   <button type="button" onClick={sugerirRespuesta} disabled={sugiriendo} title="La IA lee el chat y propone una respuesta (la revisas antes de enviar)"

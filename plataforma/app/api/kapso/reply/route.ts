@@ -3,6 +3,7 @@ import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
 import { obtenerSesion } from "@/lib/supabase/sesion";
 import { telefonoWhatsApp } from "@/lib/kapso";
 import { puede } from "@/lib/permisos";
+import { esErrorVentana, motivoClaro } from "@/lib/retomarChat";
 
 // Envía una respuesta de WhatsApp por Kapso desde la bandeja del panel (solo ADMIN y VENDEDOR).
 export const dynamic = "force-dynamic";
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
   const resp = (await r.json().catch(() => ({}))) as { messages?: { id?: string }[]; error?: { message?: string } | string };
   if (!r.ok) {
     const detalle = typeof resp.error === "string" ? resp.error : resp.error?.message;
-    return json({ error: `Kapso rechazó el envío${detalle ? `: ${detalle}` : ""}. Si pasaron más de 24 h desde el último mensaje del cliente, WhatsApp solo permite plantillas.` }, 502);
+    return json({ error: motivoClaro(detalle), ventanaCerrada: esErrorVentana(detalle ?? "") }, 502);
   }
 
   const ahora = new Date().toISOString();

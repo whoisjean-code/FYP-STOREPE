@@ -5,6 +5,7 @@
 // esa ventana exige una plantilla aprobada por Meta.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { telefonoWhatsApp } from "../kapso.ts";
+import { VENTANA_MS } from "../retomarChat.ts";
 
 export type PlantillaWhatsApp = { nombre: string; idioma: string; parametros: Record<string, string> };
 export type EnvioWhatsApp = {
@@ -13,6 +14,8 @@ export type EnvioWhatsApp = {
   texto?: string;
   /** Se usa si la ventana está cerrada o no hay texto. Parámetros con nombre (NAMED) */
   plantilla?: PlantillaWhatsApp;
+  /** Cómo se guarda la plantilla en Chats si no hay `texto` */
+  contenido?: string;
   /** Quién envía, como se verá en Chats */
   autor: string;
   /** true: no se guarda en Chats (los vendedores leen esa bandeja) */
@@ -21,9 +24,6 @@ export type EnvioWhatsApp = {
 export type ResultadoEnvio =
   | { ok: true; via: "TEXTO" | "PLANTILLA"; mensajeId: string | null } // aceptado por WhatsApp, no necesariamente entregado
   | { ok: false; codigo: "CONFIG" | "TELEFONO" | "SIN_VENTANA" | "RECHAZADO" | "RED"; motivo: string };
-
-// Diez minutos de margen para que la ventana no se cierre mientras se envía
-const VENTANA_MS = 24 * 3600_000 - 10 * 60_000;
 
 export const urlKapso = () => (process.env.KAPSO_API_URL || "https://api.kapso.ai").replace(/\/+$/, "");
 
@@ -93,7 +93,7 @@ export async function enviarWhatsApp(sb: SupabaseClient, envio: EnvioWhatsApp): 
     if (!envio.interno) {
       // Ya salió: si no se puede guardar en Chats, el envío sigue siendo válido
       try {
-        await guardarEnChats(sb, { telefono, emisor, mensajeId, autor: envio.autor, contenido: envio.texto ?? `Plantilla ${p!.nombre}: ${Object.values(p!.parametros).join(" · ")}` });
+        await guardarEnChats(sb, { telefono, emisor, mensajeId, autor: envio.autor, contenido: envio.texto ?? envio.contenido ?? `Plantilla ${p!.nombre}: ${Object.values(p!.parametros).join(" · ")}` });
       } catch (e) { console.error("[whatsapp] enviado, pero no se guardó en Chats", e); }
     }
     return { ok: true, via, mensajeId };
