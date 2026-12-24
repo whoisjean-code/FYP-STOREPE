@@ -44,7 +44,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin />
   <link rel="preload" as="image" href="assets/cine/portada-16x9.webp" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261224a" />
+  <link rel="stylesheet" href="styles.css?v=20261224b" />
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -149,12 +149,12 @@
     <div class="hero-in hero-cine">
       <!-- Cine 3D de 44 s: assets/cine/cine.js lo dibuja (fuente en herramientas/hero-cine) e initCine en app.js lo controla -->
       <div class="cine" id="cine">
-        <div class="cine-pantalla" id="cinePantalla" role="img" aria-label="Animación de FYP CORP: productos internacionales en tendencia, 100% originales, con registro sanitario y boleta o factura, enviados a todo el Perú"></div>
-        <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold cine-cta" id="cineCta" hidden><span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span></a>
-        <div class="cine-mandos" id="cineMandos" hidden>
-          <button type="button" class="cine-btn" id="cineAudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Reproducir con audio</span></button>
-          <button type="button" class="cine-btn cine-btn-ico" id="cinePausa" aria-label="Pausar animación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-          <button type="button" class="cine-btn cine-btn-ico cine-cerrar" id="cineCerrar" aria-label="Cerrar animación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg></button>
+        <div class="cine-pantalla" data-cine="pantalla" role="img" aria-label="Animación de FYP CORP: productos internacionales en tendencia, 100% originales, con registro sanitario y boleta o factura, enviados a todo el Perú"></div>
+        <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold cine-cta" data-cine="cta" hidden><span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span></a>
+        <div class="cine-mandos" data-cine="mandos" hidden>
+          <button type="button" class="cine-btn" data-cine="audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Reproducir con audio</span></button>
+          <button type="button" class="cine-btn cine-btn-ico" data-cine="pausa" aria-label="Pausar animación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+          <button type="button" class="cine-btn cine-btn-ico cine-cerrar" data-cine="cerrar" aria-label="Cerrar animación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg></button>
         </div>
       </div>
     </div>
@@ -517,24 +517,16 @@
       <p class="eyebrow-line">Para negocios</p>
       <h2 class="section-title !text-left">Conviértete en punto de venta oficial</h2>
       <p class="mt-4 text-lg text-neutral-600">Accede a precios de distribuidor y material publicitario para tu bodega, cafetería, minimarket o restobar en todo el Perú</p>
-      <!-- Red en 3D: assets/cine/cine.js la dibuja (fuente en herramientas/hero-cine/src/red.js) e initRed en app.js la controla; sin WebGL queda el plano .rd-plano -->
-      <div class="b2b-stage rd" id="red">
-        <div class="rd-top"><span class="rd-title">Red de distribución <span class="notranslate" translate="no">FYP</span></span><button type="button" class="rd-live" id="redPausa" disabled><i></i><span>En operación</span></button></div>
-        <div class="rd-map" id="redMapa">
-          <div class="rd-plano" aria-hidden="true">
-          <span class="rd-halo"></span><span class="rd-halo rd-halo2"></span>
-          <svg class="rd-lines" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="rd-ring" points="50,13 84,32 84,68 50,87 16,68 16,32"/><line class="rd-base" x1="50" y1="50" x2="50" y2="13"/><line class="rd-flow" x1="50" y1="50" x2="50" y2="13" style="--d:0.0s"/><line class="rd-base" x1="50" y1="50" x2="84" y2="32"/><line class="rd-flow" x1="50" y1="50" x2="84" y2="32" style="--d:0.5s"/><line class="rd-base" x1="50" y1="50" x2="84" y2="68"/><line class="rd-flow" x1="50" y1="50" x2="84" y2="68" style="--d:1.0s"/><line class="rd-base" x1="50" y1="50" x2="50" y2="87"/><line class="rd-flow" x1="50" y1="50" x2="50" y2="87" style="--d:1.5s"/><line class="rd-base" x1="50" y1="50" x2="16" y2="68"/><line class="rd-flow" x1="50" y1="50" x2="16" y2="68" style="--d:2.0s"/><line class="rd-base" x1="50" y1="50" x2="16" y2="32"/><line class="rd-flow" x1="50" y1="50" x2="16" y2="32" style="--d:2.5s"/></svg>
-          <div class="rd-trucks"><span class="rd-truck" style="--x:50%;--y:13%;--d:0.0s;--f:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:84%;--y:32%;--d:0.5s;--f:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:84%;--y:68%;--d:1.0s;--f:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:50%;--y:87%;--d:1.5s;--f:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:16%;--y:68%;--d:2.0s;--f:-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span><span class="rd-truck" style="--x:16%;--y:32%;--d:2.5s;--f:-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span></div>
-          <div class="rd-core" style="--cx:50%;--cy:50%"><span class="rd-orbit"></span><span class="rd-wave"></span><span class="rd-wave rd-wave2"></span><img width="520" height="448" loading="lazy" decoding="async" src="assets/img/logo-fyp-tienda.webp" alt="Logo FYP CORP"></div>
-          <span class="rd-node" style="--x:50%;--y:13%;--d:0.0s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-6h4v6"/></svg></i><b>Bodega</b></span><span class="rd-node" style="--x:84%;--y:32%;--d:0.5s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/></svg></i><b>Minimarket</b></span><span class="rd-node" style="--x:84%;--y:68%;--d:1.0s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1 7a4 4 0 0 1-8 0L7 3z"/><path d="M12 14v7M8.5 21h7"/></svg></i><b>Restobar</b></span><span class="rd-node rd-node-you" style="--x:50%;--y:87%;--d:1.5s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></i><b>Tu negocio</b></span><span class="rd-node" style="--x:16%;--y:68%;--d:2.0s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 14H5L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></i><b>Tienda</b></span><span class="rd-node" style="--x:16%;--y:32%;--d:2.5s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></svg></i><b>Cafetería</b></span>
-          </div>
-          <div class="red-3d" id="red3d" role="group" aria-label="Maqueta interactiva: elige un negocio y envíale su pedido"></div>
-          <div class="red-pie" id="redPie" hidden>
-            <p class="red-sub" aria-live="polite"><span id="redTexto">Toca un negocio y envíale su pedido</span></p>
-            <button type="button" class="red-cta" id="redCta"><span>Enviar a todos</span></button>
-          </div>
+      <!-- Video interactivo: assets/cine/cine.js lo dibuja (fuente en herramientas/hero-cine/src/red.js) e initRed en app.js lo controla; sin WebGL queda la portada -->
+      <div class="cine red" id="red">
+        <div class="cine-pantalla" data-cine="pantalla" role="group" aria-label="Video interactivo de la red de distribución de FYP CORP: elige tu negocio y tu sabor, y mira cómo llega tu pedido">
+          <button type="button" class="btn btn-gold cine-cta" data-cine="cta" hidden><span>Registrar mi negocio</span></button>
         </div>
-        <div class="rd-foot"><span><b>6</b> rubros atendidos</span><span><b>Huancayo</b> centro de despacho</span><span><b>Perú</b> cobertura nacional</span></div>
+        <div class="cine-mandos" data-cine="mandos" hidden>
+          <button type="button" class="cine-btn" data-cine="audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Reproducir con audio</span></button>
+          <button type="button" class="cine-btn cine-btn-ico" data-cine="pausa" aria-label="Pausar animación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+          <button type="button" class="cine-btn cine-btn-ico cine-cerrar" data-cine="cerrar" aria-label="Cerrar animación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg></button>
+        </div>
       </div>
     </div>
     <form id="b2bForm" class="form-card b2b-form rf reveal" novalidate>
@@ -813,6 +805,6 @@
 <script src="tarifas-envio.js?v=20261215a" defer></script>
 <script src="anuncio.js" defer></script>
 <script src="callout-deck.js?v=20261222b" defer></script>
-<script src="app.js?v=20261224a" defer></script>
+<script src="app.js?v=20261224b" defer></script>
 </body>
 </html>
