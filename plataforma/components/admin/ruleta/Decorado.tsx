@@ -1,12 +1,15 @@
 // Fondo de cada tema. El mercado de Taiwán (linternas y Taipei 101) viene de la ruleta original de FYP CORP.
-import type { TemaRuleta } from "@/lib/ruleta";
+import type { Aspecto, TemaPropio } from "@/lib/ruleta";
 
 const LINTERNAS = [{ x: 4, y: 44, l: "福" }, { x: 12, y: 18, l: "吉" }, { x: 49, y: 18, l: "茶" }, { x: 57, y: 44, l: "發" }];
 const GUIRNALDA = Array.from({ length: 17 }, (_, i) => ({ x: (i + 0.5) * (100 / 17), y: 5 + 16 * (1 - ((i - 8) / 8.5) ** 2) }));
 
 /** `fijo`: a pantalla completa se queda quieto mientras el contenido se desplaza */
-export function Decorado({ tema, fijo }: { tema: TemaRuleta; fijo: boolean }) {
+export function Decorado({ aspecto: { tema, propio }, fijo }: { aspecto: Aspecto; fijo: boolean }) {
   const lugar = `pointer-events-none inset-0 ${fijo ? "fixed" : "absolute"}`;
+  if (propio) return (
+    <div aria-hidden className={`${lugar} overflow-hidden`} style={{ background: `radial-gradient(75% 50% at 50% 0%, ${propio.brillo}4d, transparent), radial-gradient(70% 45% at 85% 100%, ${propio.brillo}33, transparent)` }}><Adornos {...propio} /></div>
+  );
   if (tema === "dorado") return <div aria-hidden className={lugar} style={{ background: "radial-gradient(60% 55% at 38% 45%, rgb(232 185 49 / .2), transparent)" }} />;
   return (
     <div aria-hidden className={`${lugar} overflow-hidden`}>
@@ -24,6 +27,7 @@ export function Decorado({ tema, fijo }: { tema: TemaRuleta; fijo: boolean }) {
           </span>
         ))}
       </> : <>
+        {tema === "navidad" && <Adornos adornos={["❄️"]} efecto="caen" />}
         <svg viewBox="0 0 100 60" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-[60px] w-full"><path d="M0 4 Q50 40 100 4" fill="none" stroke="#fff" strokeOpacity=".45" vectorEffect="non-scaling-stroke" /></svg>
         {GUIRNALDA.map((p, i) => (
           <span key={i} className="absolute -translate-x-1/2" style={{
@@ -34,4 +38,12 @@ export function Decorado({ tema, fijo }: { tema: TemaRuleta; fijo: boolean }) {
       </>}
     </div>
   );
+}
+
+/** Emojis de la temática moviéndose detrás de todo. Repartidos por la proporción áurea: parejos sin verse en fila. */
+function Adornos({ adornos, efecto }: Pick<TemaPropio, "adornos" | "efecto">) {
+  return Array.from({ length: 16 }, (_, i) => {
+    const a = (i * 0.618) % 1, b = (i * 0.383) % 1, dura = efecto === "flotan" ? 6 + b * 5 : 13 + b * 12;
+    return <span key={i} className={`adorno adorno-${efecto}`} style={{ left: `${a * 96}%`, ...(efecto === "flotan" ? { top: `${b * 92}%` } : {}), fontSize: `${1.3 + ((i * 7) % 5) * 0.35}rem`, animationDuration: `${dura}s`, animationDelay: `${-a * dura}s` }}>{adornos[i % adornos.length]}</span>;
+  });
 }

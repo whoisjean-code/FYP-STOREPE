@@ -150,10 +150,23 @@ body { @apply bg-white text-marino antialiased; }
 /* Las perlas del aro se encienden en fila mientras gira */
 @keyframes encender-perla { 0%, 55%, 100% { opacity: 0; } 20% { opacity: 1; } }
 .perla { animation: encender-perla .9s linear infinite; }
+.aro-en-calma .perla { animation-duration: 4.5s; }
+@keyframes latido { 50% { opacity: .25; } }
+.latido { animation: latido .42s ease-in-out infinite; }
+.rayos { position: absolute; inset: -60vmax; background: repeating-conic-gradient(#fff 0 9deg, transparent 9deg 20deg); opacity: .13; animation: girar-rayos 50s linear infinite; }
+@keyframes girar-rayos { to { transform: rotate(1turn); } }
+/* Adornos de la temática del evento */
+.adorno { position: absolute; line-height: 1; opacity: .34; will-change: transform; animation: linear infinite; }
+.adorno-caen { top: -3rem; animation-name: adorno-cae; }
+.adorno-suben { bottom: -3rem; animation-name: adorno-sube; }
+.adorno-flotan { animation-name: adorno-flota; animation-timing-function: ease-in-out; }
+@keyframes adorno-cae { 50% { transform: translate(1.6rem, 55vh) rotate(150deg); } to { transform: translate(-.6rem, 112vh) rotate(320deg); } }
+@keyframes adorno-sube { 50% { transform: translate(-1.4rem, -55vh) rotate(-14deg); } to { transform: translate(.8rem, -112vh) rotate(12deg); } }
+@keyframes adorno-flota { 50% { transform: translate(.9rem, -1.6rem) rotate(12deg) scale(1.15); } }
 @keyframes revelar-premio { from { clip-path: circle(0 at 50% 42%); } to { clip-path: circle(150% at 50% 42%); } }
 .revelar-premio { animation: revelar-premio .5s cubic-bezier(.3,.7,.2,1) both; }
 @keyframes saltar-premio { 0% { transform: scale(.3) rotate(-14deg); } 60% { transform: scale(1.1) rotate(4deg); } 100% { transform: none; } }
 .saltar-premio { animation: saltar-premio .6s cubic-bezier(.2,.8,.2,1) .15s both; }
 @keyframes barra-auto { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .barra-auto { animation: barra-auto linear both; }
-@media (prefers-reduced-motion: reduce) { .perla { animation: none; opacity: 0; } .revelar-premio, .saltar-premio { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .perla { animation: none; opacity: 0; } .latido, .rayos, .adorno { animation: none; } .adorno-caen, .adorno-suben { display: none; } .revelar-premio, .saltar-premio { animation: none; } }

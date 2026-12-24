@@ -3,7 +3,8 @@
 // el aro, el centro, el sorbete y las figuras son piezas 3D hechas en Blender (herramientas/ruleta-3d).
 import { memo, useId } from "react";
 import { Bricolage_Grotesque } from "next/font/google";
-import { ajustarTexto, tintaPara, type Opcion, type TemaRuleta } from "@/lib/ruleta";
+import { PiezaTenida } from "./PiezaTenida";
+import { ajustarTexto, tintaPara, type Aspecto, type Opcion } from "@/lib/ruleta";
 
 // La letra del panel en su versión angosta: en una casilla entra casi un 50 % más grande
 const angosta = Bricolage_Grotesque({ subsets: ["latin"], axes: ["wdth"] });
@@ -48,13 +49,20 @@ export const Disco = memo(function Disco({ casillas, ganadora, reposo = 0 }: { c
           </g>
         );
       })}
+      {/* Encima de todas, para que las vecinas no tapen el borde */}
+      {ganadora !== null && n > 1 && <path className="latido" transform={`rotate(${ganadora * paso})`} d={`M0 0 L${punto(-paso / 2, R)} A${R} ${R} 0 ${paso > 180 ? 1 : 0} 1 ${punto(paso / 2, R)} Z`} fill="none" stroke="#fff" strokeWidth={n > 60 ? 4 : 12} strokeLinejoin="round" />}
     </svg>
   );
 });
 
+/** Pieza 3D: ya hecha para los diseños fijos, teñida al momento para una temática propia */
+const Pieza = ({ nombre, aspecto: a, className }: { nombre: "aro" | "centro" | "flecha"; aspecto: Aspecto; className: string }) => a.propio
+  ? <PiezaTenida src={`${PIEZAS}/${nombre}-neutro.webp`} verdes={nombre === "centro" ? [a.acento] : nombre === "flecha" ? [a.perlas[0]] : a.perlas} azul={a.fondo} className={className} />
+  : <img src={`${PIEZAS}/${nombre}-${a.tema}.webp`} alt="" draggable={false} className={className} />;
+
 const PERLAS = 36;
 /** Aro fijo de perlas, con la sombra que deja sobre el disco. Al girar, las perlas se encienden en fila. */
-export const Aro = memo(function Aro({ tema, girando }: { tema: TemaRuleta; girando: boolean }) {
+export const Aro = memo(function Aro({ aspecto, girando }: { aspecto: Aspecto; girando: boolean }) {
   const id = useId();
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden>
@@ -65,19 +73,21 @@ export const Aro = memo(function Aro({ tema, girando }: { tema: TemaRuleta; gira
         </defs>
         <circle r={R} fill={`url(#${id}s)`} /><circle cy="6" r="150" fill={`url(#${id}c)`} />
       </svg>
-      <img src={`${PIEZAS}/aro-${tema}.webp`} alt="" className="absolute inset-0 h-full w-full" />
-      {girando && <svg viewBox="-500 -500 1000 1000" className="absolute inset-0 h-full w-full">
+      <Pieza nombre="aro" aspecto={aspecto} className="absolute inset-0 h-full w-full" />
+      <svg viewBox="-500 -500 1000 1000" className={`absolute inset-0 h-full w-full ${girando ? "" : "aro-en-calma"}`}>
         <defs><radialGradient id={id}><stop offset="0" stopColor="#fff" /><stop offset=".45" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient></defs>
-        {Array.from({ length: PERLAS }, (_, i) => {
+        {Array.from({ length: girando ? PERLAS : PERLAS / 4 }, (_, k) => {
+          // En calma solo titilan algunas
+          const i = girando ? k : k * 4 + (k % 3);
           const [x, y] = punto((i * 360) / PERLAS, 465.5).split(" ");
-          return <circle key={i} className="perla" cx={x} cy={y} r="31" fill={`url(#${id})`} style={{ animationDelay: `${(-i * 0.9) / PERLAS}s` }} />;
+          return <circle key={i} className="perla" cx={x} cy={y} r="31" fill={`url(#${id})`} style={{ animationDelay: girando ? `${(-i * 0.9) / PERLAS}s` : `${-((k * 5) % 9) * 0.5}s` }} />;
         })}
-      </svg>}
+      </svg>
     </div>
   );
 });
 
 /** Botón del centro, sin su palabra */
-export const Centro = ({ tema, className }: { tema: TemaRuleta; className: string }) => <img src={`${PIEZAS}/centro-${tema}.webp`} alt="" draggable={false} className={className} />;
+export const Centro = ({ aspecto, className }: { aspecto: Aspecto; className: string }) => <Pieza nombre="centro" aspecto={aspecto} className={className} />;
 /** Sorbete de bubble tea: la punta marca la casilla */
-export const Sorbete = ({ tema }: { tema: TemaRuleta }) => <img src={`${PIEZAS}/flecha-${tema}.webp`} alt="" className="block w-full" />;
+export const Sorbete = ({ aspecto }: { aspecto: Aspecto }) => <Pieza nombre="flecha" aspecto={aspecto} className="block w-full" />;

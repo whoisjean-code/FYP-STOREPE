@@ -5,7 +5,16 @@
 export type ModoRuleta = "GRUPO" | "INDIVIDUAL" | "NOMBRES";
 /** PREMIO: se entrega · OTRA: vuelve a girar · NADA: sin premio esta vez */
 export type TipoOpcion = "PREMIO" | "OTRA" | "NADA";
-export type TemaRuleta = "mercado" | "dorado" | "fiesta" | "navidad";
+export type TemaRuleta = "mercado" | "dorado" | "fiesta" | "navidad" | "propio";
+/** Temática hecha para un evento (lib/tematica.ts). Se usa cuando `tema` es "propio". */
+export type TemaPropio = {
+  tematica: string; fondo: string; brillo: string; acento: string; perlas: string[];
+  /** Colores de las casillas en un sorteo de nombres */
+  paleta: string[];
+  /** Emojis que se mueven en el fondo y saltan al ganar */
+  adornos: string[]; efecto: "caen" | "suben" | "flotan";
+  lema: string; frase: string; conIA: boolean;
+};
 
 export type Opcion = {
   id: string; nombre: string; emoji: string; color: string;
@@ -17,7 +26,7 @@ export type Opcion = {
   imagen?: string | null;
 };
 export type Ruleta = {
-  id: string; nombre: string; evento_id: string | null; modo: ModoRuleta; tema: TemaRuleta;
+  id: string; nombre: string; evento_id: string | null; modo: ModoRuleta; tema: TemaRuleta; propio?: TemaPropio | null;
   /** Personas por turno en modo GRUPO */
   grupo: number;
   requisitos: string[];
@@ -55,6 +64,13 @@ export const TEMAS: { id: TemaRuleta; titulo: string; fondo: string; acento: str
   { id: "navidad", titulo: "Navidad", fondo: "#0c3b2a", acento: "#ffd56b", perlas: ["#e23a45", "#fff6dc", "#ffd56b"] },
 ];
 export const temaDe = (id: TemaRuleta) => TEMAS.find((t) => t.id === id) ?? TEMAS[0];
+export type Aspecto = { tema: TemaRuleta; fondo: string; acento: string; perlas: string[]; propio: TemaPropio | null };
+/** Colores y decorado con que se ve una ruleta */
+export function aspectoDe(r: Pick<Ruleta, "tema" | "propio">): Aspecto {
+  if (r.tema === "propio" && r.propio) return { tema: "propio", fondo: r.propio.fondo, acento: r.propio.acento, perlas: r.propio.perlas, propio: r.propio };
+  const t = temaDe(r.tema);
+  return { tema: t.id, fondo: t.fondo, acento: t.acento, perlas: t.perlas, propio: null };
+}
 /** Colores para opciones y nombres nuevos: contrastan entre vecinos y con letra blanca u oscura */
 export const COLORES = ["#ff6200", "#1a8f42", "#0077e6", "#e11d48", "#7c3aed", "#ffc93c", "#0f9f98", "#d63384"];
 
@@ -106,10 +122,11 @@ export function leerNombres(texto: string): string[] {
 }
 
 /** Dos nombres seguidos nunca comparten color, tampoco el último con el primero */
-const colorNombre = (i: number, total: number) => COLORES[i === total - 1 && total > 2 && i % COLORES.length === 0 ? 1 + (COLORES.length >> 1) : i % COLORES.length];
+const colorNombre = (i: number, total: number, c: string[]) => c[i === total - 1 && total > 2 && i % c.length === 0 ? 1 + (c.length >> 1) : i % c.length];
 export function opcionesDe(r: Ruleta): Opcion[] {
   if (r.modo !== "NOMBRES") return r.opciones;
-  return r.nombres.map((nombre, i) => opcion(`n:${nombre.toLowerCase()}`, nombre, "", colorNombre(i, r.nombres.length), 1, { stock: r.quitarGanador ? 1 : null }));
+  const colores = (r.tema === "propio" && r.propio?.paleta) || COLORES;
+  return r.nombres.map((nombre, i) => opcion(`n:${nombre.toLowerCase()}`, nombre, "", colorNombre(i, r.nombres.length, colores), 1, { stock: r.quitarGanador ? 1 : null }));
 }
 
 const cuentan = (r: Ruleta, giros: Giro[]) => giros.filter((g) => g.ruleta_id === r.id && Date.parse(g.girado_at) >= Date.parse(r.desde));
@@ -189,20 +206,25 @@ export function codigoCanje(usados: Set<string>, leer?: () => number): string {
   }
 }
 
-/** Letra oscura sobre colores claros y blanca sobre oscuros (contraste WCAG) */
-export function tintaPara(hex: string): string {
+/** Luminancia WCAG, 0 a 1 */
+export function luz(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? "#1b0d33" : "#ffffff";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
+export const contraste = (a: string, b: string) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+/** Letra oscura sobre colores claros y blanca sobre oscuros */
+export const tintaPara = (hex: string) => (luz(hex) > 0.26 ? "#1b0d33" : "#ffffff");
 
 /** Ancho aproximado de un texto, en veces el alto de la letra (Bricolage 800 al 75 % de ancho) */
 export const anchoTexto = (t: string) => [...t].reduce((a, c) => a + (/[iljI.,:;'|!]/.test(c) ? 0.24 : /[ \u00a0ftr()/-]/.test(c) ? 0.33 : /[mwMW@]/.test(c) ? 0.72 : /[A-ZÁÉÍÓÚÑ]/.test(c) ? 0.52 : 0.47), 0);
 
+/** "S/ 1" y "FYP CORP" van siempre en la misma línea */
+export const sinCortar = (t: string) => t.replace(/S\/ (?=\d)/g, "S/\u00a0").replace(/FYP CORP/g, "FYP\u00a0CORP");
+
 /** Letra más grande con la que un nombre entra en su casilla, en 1 a 3 líneas.
  *  El texto se apoya en el borde (`hasta`), donde la casilla es más ancha, y no pasa de `desde` hacia el centro. */
 export function ajustarTexto(nombre: string, arco: number, desde: number, hasta: number, tope = 44): { lineas: string[]; letra: number } {
-  // "S/ 1" no se separa: va con espacio duro
-  const p = nombre.trim().replace(/\s+/g, " ").replace(/S\/ (?=\d)/g, "S/\u00a0").split(" "), formas: string[][] = [[p.join(" ")]];
+  const p = sinCortar(nombre.trim().replace(/\s+/g, " ")).split(" "), formas: string[][] = [[p.join(" ")]];
   for (let a = 1; a < p.length; a++) {
     formas.push([p.slice(0, a).join(" "), p.slice(a).join(" ")]);
     for (let b = a + 1; b < p.length; b++) formas.push([p.slice(0, a).join(" "), p.slice(a, b).join(" "), p.slice(b).join(" ")]);

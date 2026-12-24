@@ -5,8 +5,10 @@ import { Copy, Minus, Plus, Trash2, X } from "lucide-react";
 import clsx from "clsx";
 import { Boton, Campo, Confirmar, Interruptor, Modal, useAvisos } from "../ui";
 import { Aro, Centro, Disco } from "./Disco";
+import { CampoTematica, useTematica } from "./TematicaIA";
+import { conColores } from "@/lib/tematica";
 import {
-  armarCasillas, COLORES, estadoOpciones, GRUPO_MAX, GRUPO_MIN, leerNombres, MAX_CASILLAS, MAX_NOMBRES, MODOS, probabilidad, revisar, temaDe, TEMAS, TIPOS_OPCION,
+  armarCasillas, aspectoDe, COLORES, estadoOpciones, GRUPO_MAX, GRUPO_MIN, leerNombres, MAX_CASILLAS, MAX_NOMBRES, MODOS, probabilidad, revisar, TEMAS, TIPOS_OPCION,
   type Opcion, type Ruleta, type TipoOpcion,
 } from "@/lib/ruleta";
 import type { EventoWeb, Producto } from "@/lib/tipos";
@@ -23,6 +25,10 @@ export function EditorRuleta({ ruleta, nueva, unica, eventos, productos, onGuard
   const [requisitos, setRequisitos] = useState(ruleta.requisitos.join("\n"));
   const [nombres, setNombres] = useState(ruleta.nombres.join("\n"));
   const [borrar, setBorrar] = useState(false);
+  const [tematica, setTematica] = useState(ruleta.propio?.tematica ?? "");
+  const { crear, creando } = useTematica();
+  const crearTematica = (t: string) => crear(t, r, (aplicar) => setR(aplicar));
+  const aspecto = useMemo(() => aspectoDe(r), [r]);
   const poner = (x: Partial<Ruleta>) => setR((a) => ({ ...a, ...x }));
   const ponerOpcion = (id: string, x: Partial<Opcion>) => setR((a) => ({ ...a, opciones: a.opciones.map((o) => (o.id === id ? { ...o, ...x } : o)) }));
   const agregar = (x: Partial<Opcion>) => setR((a) => ({ ...a, opciones: [...a.opciones, {
@@ -49,20 +55,26 @@ export function EditorRuleta({ ruleta, nueva, unica, eventos, productos, onGuard
         </>}>
         <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
           <div className="lg:sticky lg:top-0 lg:self-start">
-            <div className="rounded-3xl p-4" style={{ background: temaDe(r.tema).fondo }}>
+            <div className="rounded-3xl p-4" style={{ background: aspecto.fondo }}>
               <div className="relative mx-auto aspect-square w-44 lg:w-full">
-                <Disco casillas={casillas} ganadora={null} /><Aro tema={r.tema} girando={false} />
-                <Centro tema={r.tema} className="absolute left-1/2 top-1/2 w-1/4 -translate-x-1/2 -translate-y-1/2" />
+                <Disco casillas={casillas} ganadora={null} /><Aro aspecto={aspecto} girando={false} />
+                <Centro aspecto={aspecto} className="absolute left-1/2 top-1/2 w-1/4 -translate-x-1/2 -translate-y-1/2" />
               </div>
             </div>
             <p className="mt-2 text-center text-sm text-slate-600">{conNombres ? `${lista.length} de ${MAX_NOMBRES} participantes` : `${casillas.length} de ${MAX_CASILLAS} casillas`}</p>
           </div>
 
           <form id="form-ruleta" noValidate onSubmit={(e) => { e.preventDefault(); listo(onGuardar); }} className="min-w-0 space-y-7">
+            <CampoTematica valor={tematica} onCambiar={setTematica} creando={creando} onCrear={crearTematica} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Campo etiqueta="Nombre"><input className="campo" maxLength={60} value={r.nombre} onChange={(e) => poner({ nombre: e.target.value })} placeholder="Ej. Feria universitaria" /></Campo>
-              <Campo etiqueta="Evento" ayuda="El día del evento, esta ruleta se abre sola.">
-                <select className="campo" value={r.evento_id ?? ""} onChange={(e) => poner({ evento_id: e.target.value || null })}>
+              <Campo etiqueta="Evento" ayuda="Se abre sola ese día y toma la temática del evento.">
+                <select className="campo" value={r.evento_id ?? ""} onChange={(e) => {
+                  poner({ evento_id: e.target.value || null });
+                  // Con un evento elegido y sin temática escrita, se crea sola con su nombre
+                  const evento = eventos.find((x) => x.id === e.target.value)?.nombre;
+                  if (evento && !tematica.trim()) { setTematica(evento); void crearTematica(evento); }
+                }}>
                   <option value="">Cualquier evento</option>
                   {eventos.map((e) => <option key={e.id} value={e.id}>{e.nombre} ({e.fecha.split("-").reverse().join("/")})</option>)}
                 </select>
@@ -141,7 +153,15 @@ export function EditorRuleta({ ruleta, nueva, unica, eventos, productos, onGuard
                   <Eleccion key={t.id} nombre="tema" activa={r.tema === t.id} onElegir={() => poner({ tema: t.id })} titulo={t.titulo}
                     adorno={<span className="mb-2 flex h-12 items-center justify-center gap-1 rounded-xl" style={{ background: t.fondo }}>{t.perlas.map((c) => <span key={c} className="h-3.5 w-3.5 rounded-full" style={{ background: c }} />)}</span>} />
                 ))}
+                {r.propio && <Eleccion nombre="tema" activa={r.tema === "propio"} onElegir={() => poner({ tema: "propio" })} titulo={r.propio.tematica}
+                  adorno={<span className="mb-2 flex h-12 items-center justify-center gap-1 rounded-xl text-xl" style={{ background: r.propio.fondo }}>{r.propio.adornos.slice(0, 4).join("")}</span>} />}
               </div>
+              {r.tema === "propio" && r.propio && <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+                {([["fondo", "Fondo"], ["brillo", "Luz"], ["acento", "Destacado"]] as const).map(([k, titulo]) => (
+                  <label key={k} className="flex items-center gap-2">{titulo}
+                    <input type="color" value={r.propio![k]} onChange={(e) => setR((a) => (a.propio ? { ...a, propio: conColores(a.propio, { [k]: e.target.value }) } : a))} className="h-11 w-11 cursor-pointer rounded-lg border border-slate-300 bg-white p-1" /></label>
+                ))}
+              </div>}
             </fieldset>
           </form>
         </div>

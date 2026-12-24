@@ -1,13 +1,13 @@
 "use client";
 // Movimiento de la ruleta: mueve el disco y la flecha cuadro a cuadro, sin volver a dibujar React.
 import { useCallback, useEffect, useRef } from "react";
-import { frenado, gradosFinales, vueltasPorImpulso } from "@/lib/ruleta";
+import { casillaEn, frenado, gradosFinales, vueltasPorImpulso } from "@/lib/ruleta";
 
-const SEGUNDOS = 6;
+const SEGUNDOS = 6, TOMA = 0.45;
 /** Casillas recorridas desde el ángulo 0; su diferencia es cuántas pasaron por la flecha */
 const recorridas = (grados: number, total: number) => Math.floor((-grados + 180 / total) / (360 / total));
 
-export function useGiro(total: number, onPaso: () => void) {
+export function useGiro(total: number, onPaso: (casilla: number) => void) {
   const disco = useRef<HTMLDivElement>(null), flecha = useRef<HTMLDivElement>(null);
   const angulo = useRef(0), cuadro = useRef(0), golpe = useRef(0), regreso = useRef(0);
   const paso = useRef(onPaso);
@@ -18,7 +18,7 @@ export function useGiro(total: number, onPaso: () => void) {
     const n = Math.max(1, total), cambio = recorridas(a, n) - recorridas(angulo.current, n);
     angulo.current = a;
     if (disco.current) disco.current.style.transform = `rotate(${a}deg)`;
-    if (cambio) { golpe.current = cambio < 0 ? -24 : 24; paso.current(); }
+    if (cambio) { golpe.current = cambio < 0 ? -24 : 24; paso.current(casillaEn(a, n)); }
   }, [total]);
 
   /** La flecha se dobla con cada casilla y vuelve sola */
@@ -35,12 +35,20 @@ export function useGiro(total: number, onPaso: () => void) {
     const suave = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dura = suave ? 1.2 : SEGUNDOS;
     const vueltas = suave ? 1 : vueltasPorImpulso(impulso, dura);
-    const desde = angulo.current, hasta = gradosFinales(desde, indice, total, vueltas, Math.random() * 2 - 1);
+    const quieta = angulo.current, hasta = gradosFinales(quieta, indice, total, vueltas, Math.random() * 2 - 1);
+    // Con el botón toma impulso hacia atrás, como una mano; arrastrando, el impulso ya lo dio la persona
+    const toma = suave || impulso ? 0 : TOMA, desde = quieta - (toma ? 16 : 0);
     const meta = recorridas(hasta, total);
     let inicio = 0, ultima = -1;
     const mover = (t: number) => {
       inicio ||= t;
-      const p = Math.min(1, (t - inicio) / 1000 / dura);
+      const s = (t - inicio) / 1000;
+      if (s < toma) {
+        poner(quieta + (desde - quieta) * Math.sin((s / toma) * (Math.PI / 2)));
+        cuadro.current = requestAnimationFrame(mover);
+        return;
+      }
+      const p = Math.min(1, (s - toma) / dura);
       poner(desde + (hasta - desde) * frenado(p));
       const faltan = Math.abs(meta - recorridas(angulo.current, total));
       if (faltan !== ultima) { ultima = faltan; alAvanzar(faltan); }

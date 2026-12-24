@@ -53,7 +53,7 @@ export class ErrorIA extends Error {
   }
 }
 
-type Opciones = { temperatura?: number; maxTokens?: number; timeoutMs?: number; fetcher?: typeof fetch; lista?: Proveedor[] };
+type Opciones = { temperatura?: number; maxTokens?: number; timeoutMs?: number; /** La respuesta debe ser un objeto JSON */ json?: boolean; fetcher?: typeof fetch; lista?: Proveedor[] };
 
 /** Pide una respuesta de texto. Prueba cada proveedor configurado hasta que uno responda. */
 export async function generarTexto(mensajes: MensajeIA[], opciones: Opciones = {}): Promise<{ texto: string; proveedor: string }> {
@@ -77,6 +77,7 @@ export async function generarTexto(mensajes: MensajeIA[], opciones: Opciones = {
           messages: mensajes,
           temperature: opciones.temperatura ?? 0.6,
           max_tokens: opciones.maxTokens ?? 900,
+          ...(opciones.json ? { response_format: { type: "json_object" } } : {}),
         }),
       });
       let r = await pedir();

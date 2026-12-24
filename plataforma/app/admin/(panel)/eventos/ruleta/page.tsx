@@ -2,17 +2,18 @@
 // Ruleta de premios para eventos: elegir la ruleta, jugarla y personalizarla.
 import { useMemo, useState } from "react";
 import clsx from "clsx";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Sparkles } from "lucide-react";
 import { Boton, Cargando, Encabezado, Modal, useAvisos } from "@/components/admin/ui";
 import { usePermissions } from "@/components/admin/Permisos";
 import { EditorRuleta, type ProductoRuleta } from "@/components/admin/ruleta/EditorRuleta";
 import { Escenario } from "@/components/admin/ruleta/Escenario";
 import { Ganadores } from "@/components/admin/ruleta/Ganadores";
+import { CampoTematica, useTematica } from "@/components/admin/ruleta/TematicaIA";
 import { useRuletas } from "@/components/admin/ruleta/useRuletas";
 import { sb } from "@/lib/consultas";
 import { hoyPeru } from "@/lib/formato";
 import { req, useDatos } from "@/lib/useDatos";
-import { desdePlantilla, PLANTILLAS, temaDe, type Giro, type Ruleta } from "@/lib/ruleta";
+import { desdePlantilla, PLANTILLAS, ruletaInicial, temaDe, type Giro, type Ruleta } from "@/lib/ruleta";
 import type { EventoWeb } from "@/lib/tipos";
 
 const CLAVE_ULTIMA = "fyp:ruleta-ultima";
@@ -29,6 +30,10 @@ export default function RuletaPagina() {
   const [ultima] = useState(() => { try { return localStorage.getItem(CLAVE_ULTIMA); } catch { return null; } });
   const [editor, setEditor] = useState<{ ruleta: Ruleta; nueva: boolean } | null>(null);
   const [plantillas, setPlantillas] = useState(false);
+  const [tematica, setTematica] = useState<string | null>(null);
+  /** Cómo estaba la ruleta antes de cambiarle la temática, para volver */
+  const [anterior, setAnterior] = useState<Ruleta | null>(null);
+  const { crear, creando } = useTematica();
 
   const hoy = hoyPeru();
   const deHoy = eventos.filter((e) => e.fecha <= hoy && (e.fecha_fin ?? e.fecha) >= hoy);
@@ -40,6 +45,7 @@ export default function RuletaPagina() {
 
   const elegir = (id: string) => { setElegida(id); try { localStorage.setItem(CLAVE_ULTIMA, id); } catch { /* sin recordar */ } };
   function guardar(r: Ruleta, aviso: string) {
+    if (editor) setAnterior(null);
     try { guardarRuleta(r); } catch { return avisar("error", "Este navegador no deja guardar la ruleta."); }
     elegir(r.id);
     setEditor(null);
@@ -47,14 +53,34 @@ export default function RuletaPagina() {
   }
   const marcar = (g: Giro) => { try { guardarGiro(g); } catch { avisar("error", "Este navegador no deja guardar el cambio."); } };
   const evento = eventos.find((e) => e.id === ruleta.evento_id)?.nombre ?? "";
+  // El evento de hoy o el más cercano de la semana, si todavía no tiene su ruleta
+  const semana = new Date(Date.parse(hoy) + 7 * 86_400_000).toISOString().slice(0, 10);
+  const proximo = eventos.find((e) => e.activo && (e.fecha_fin ?? e.fecha) >= hoy && e.fecha <= semana && !ruletas.some((r) => r.evento_id === e.id));
+  function ponerTematica(t: string) {
+    void crear(t, ruleta!, (aplicar) => { setAnterior(ruleta!); setTematica(null); guardar(aplicar(ruleta!), "Temática lista"); });
+  }
+  function crearParaEvento(e: EventoWeb) {
+    // Mismos premios de la ruleta actual, con su propia cuenta y su propia lista de ganadores
+    const base: Ruleta = { ...(ruleta!.modo === "NOMBRES" ? ruletaInicial() : ruleta!), id: crypto.randomUUID(), evento_id: e.id, desde: ahora() };
+    void crear(e.nombre, base, (aplicar) => { setAnterior(null); guardar(aplicar(base), `Ruleta lista para ${e.nombre}`); });
+  }
   const vigentes = eventos.filter((e) => (e.fecha_fin ?? e.fecha) >= hoy || e.id === editor?.ruleta.evento_id);
 
   return (
     <div className="mx-auto max-w-7xl">
       <Encabezado titulo="Ruleta de premios" acciones={<>
         <Boton variante="secundario" onClick={() => setPlantillas(true)}><Plus className="h-4 w-4" /> Nueva ruleta</Boton>
+        <Boton variante="secundario" onClick={() => setTematica(ruleta.propio?.tematica ?? evento)}><Sparkles className="h-4 w-4" /> Temática con IA</Boton>
         <Boton onClick={() => setEditor({ ruleta, nueva: false })}><Pencil className="h-4 w-4" /> Personalizar</Boton>
       </>} />
+
+      {proximo && (
+        <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-tinta p-4 text-white sm:flex-row sm:items-center sm:justify-between">
+          <p><b className="font-display text-lg">{proximo.nombre}</b> <span className="text-white/80">{proximo.fecha <= hoy ? "es hoy" : `es el ${proximo.fecha.split("-").reverse().slice(0, 2).join("/")}`} y no tiene su ruleta. La IA la prepara con tus premios actuales.</span></p>
+          <Boton className="min-h-11 shrink-0 !bg-oro !text-tinta" cargando={creando} disabled={creando} onClick={() => crearParaEvento(proximo)}><Sparkles className="h-4 w-4" /> {creando ? "Creando…" : "Crear su ruleta"}</Boton>
+        </div>
+      )}
+      {anterior?.id === ruleta.id && <p className="mb-3 text-sm text-slate-600">Temática aplicada. <button type="button" className="min-h-11 font-semibold text-tinta underline underline-offset-4" onClick={() => { guardar({ ...anterior, desde: ruleta.desde }, "Volvió el diseño anterior"); setAnterior(null); }}>Volver al diseño anterior</button></p>}
 
       {ruletas.length > 1 && (
         <div role="group" aria-label="Elegir ruleta" className="sin-barra -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:px-0">
@@ -73,6 +99,10 @@ export default function RuletaPagina() {
         {estado === "sin-senal" ? "Sin señal. Sigue jugando: lo guardado en este equipo se sube solo al volver." : `Guardado en este equipo; no se pudo subir: ${detalle}`}</p>}
 
       <Ganadores ruleta={ruleta} giros={giros} onEntregar={marcar} onReiniciar={() => guardar({ ...ruleta, desde: ahora() }, "Listo, la ruleta empieza de nuevo")} />
+
+      <Modal abierto={tematica !== null} onCerrar={() => setTematica(null)} titulo="Temática con IA">
+        <CampoTematica valor={tematica ?? ""} onCambiar={setTematica} creando={creando} onCrear={ponerTematica} foco />
+      </Modal>
 
       <Modal abierto={plantillas} onCerrar={() => setPlantillas(false)} titulo="¿Para qué es la ruleta?">
         <ul className="grid gap-3 sm:grid-cols-2">
