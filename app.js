@@ -746,11 +746,15 @@
      Cine del inicio · animación 3D de 44 s (assets/cine/cine.js)
      Se ve sola y sin sonido en el recuadro; "Reproducir con audio" la abre a pantalla completa con la voz
      --------------------------------------------------------------- */
-  const CINE_V = '20261222c'; // cambiarla cada vez que se reconstruya cine.js o voz.mp3
+  const CINE_V = '20261224a'; // cambiarla cada vez que se reconstruya cine.js o voz.mp3
+  let cineJs = null; // el inicio y la red de distribución usan el mismo archivo: se descarga una sola vez
+  const cargarCineJs = () => cineJs || (cineJs = new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'assets/cine/cine.js?v=' + CINE_V; s.onload = ok; s.onerror = mal; document.head.append(s); }));
+  // Con ahorro de datos o señal muy lenta quedan las versiones simples
+  const sinCine = () => { const d = navigator.connection || {}; return !window.ResizeObserver || d.saveData || /2g/.test(d.effectiveType || ''); };
+  const trasIntro = (f) => { const i = $('#intro'); if (i && !i.classList.contains('is-out') && !document.documentElement.classList.contains('no-intro')) document.addEventListener('fyp:intro-fin', f, { once: true }); else f(); };
   function initCine() {
     const caja = $('#cine'), pantalla = $('#cinePantalla'), mandos = $('#cineMandos');
-    const datos = navigator.connection || {};
-    if (!caja || !window.ResizeObserver || datos.saveData || /2g/.test(datos.effectiveType || '')) return; // queda la portada
+    if (!caja || sinCine()) return; // queda la portada
     const btnAudio = $('#cineAudio'), btnPausa = $('#cinePausa'), cta = $('#cineCta');
     const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const PAUSA = btnPausa.innerHTML, PLAY = btnAudio.querySelector('svg').outerHTML;
@@ -770,7 +774,7 @@
     };
     async function cargar() {
       try {
-        await new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'assets/cine/cine.js?v=' + CINE_V; s.onload = ok; s.onerror = mal; document.head.append(s); });
+        await cargarCineJs();
         cine = await window.FypCine.montar(pantalla, { base: 'assets/', voz: 'assets/cine/voz.mp3?v=' + CINE_V });
       } catch (e) { return; } // sin WebGL queda la portada
       cine.alTerminar = (conVoz) => {
@@ -821,8 +825,70 @@
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; segunVista(); }, { threshold: .35 }).observe(pantalla);
     // Espera a que termine la intro para no competir con su video
     const listo = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(cargar, { timeout: 1500 });
-    const intro = $('#intro');
-    if (intro && !intro.classList.contains('is-out') && !document.documentElement.classList.contains('no-intro')) document.addEventListener('fyp:intro-fin', listo, { once: true }); else listo();
+    trasIntro(listo);
+  }
+
+  /* ---------------------------------------------------------------
+     Para negocios · red de distribución en 3D e interactiva
+     Tocar un negocio le envía su pedido; arrastrar gira la maqueta. El nombre y el rubro del formulario aparecen en "Tu negocio"
+     --------------------------------------------------------------- */
+  const RED = [
+    { id: 'tuyo', nombre: 'Tu negocio', a: 'a tu negocio', en: 'en tu negocio', mi: 'mi negocio', adorno: 'mas', tuyo: true },
+    { id: 'restobar', nombre: 'Restobar', a: 'al restobar', en: 'en el restobar', mi: 'mi restobar', adorno: 'copa', rubro: 'Restobar o discoteca' },
+    { id: 'minimarket', nombre: 'Minimarket', a: 'al minimarket', en: 'en el minimarket', mi: 'mi minimarket', adorno: 'carrito', rubro: 'Bodega o minimarket' },
+    { id: 'bodega', nombre: 'Bodega', a: 'a la bodega', en: 'en la bodega', mi: 'mi bodega', adorno: 'cajas', rubro: 'Bodega o minimarket' },
+    { id: 'cafeteria', nombre: 'Cafetería', a: 'a la cafetería', en: 'en la cafetería', mi: 'mi cafetería', adorno: 'taza', rubro: 'Cafetería o heladería' },
+    { id: 'tienda', nombre: 'Tienda', a: 'a la tienda', en: 'en la tienda', mi: 'mi tienda', adorno: 'bolsa', rubro: 'Tienda de conveniencia' }
+  ];
+  const RED_ADORNO = { 'Bodega o minimarket': 'carrito', 'Supermercado o autoservicio': 'carrito', 'Cafetería o heladería': 'taza', 'Restaurante': 'copa', 'Restobar o discoteca': 'copa', 'Tienda de conveniencia': 'bolsa' };
+  function initRed() {
+    const caja = $('#red'), mapa = $('#redMapa'), lienzo = $('#red3d'), pie = $('#redPie'), f = $('#b2bForm');
+    if (!caja || !f || sinCine()) return; // queda el plano
+    const texto = $('#redTexto'), cta = $('#redCta'), pausa = $('#redPausa'), el = f.elements;
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let red = null, visible = false, elegido = null, pedida = false;
+    const decir = (t, boton) => { texto.textContent = t; cta.firstElementChild.textContent = boton; };
+    const inicio = () => { elegido = null; decir('Toca un negocio y envíale su pedido', 'Enviar a todos'); };
+    const estado = () => {
+      pausa.classList.toggle('is-pausa', !red.enMarcha); pausa.lastElementChild.textContent = red.enMarcha ? 'En operación' : 'En pausa';
+      pausa.setAttribute('aria-label', red.enMarcha ? 'En operación: pausar animación' : 'En pausa: reanudar animación');
+    };
+    const segunVista = () => { if (red) red.ver(visible && !document.hidden); };
+    function alCambiar({ tipo, i, elegido: es }) {
+      const n = RED[i];
+      if (tipo === 'camino') { elegido = n; decir(n.tuyo ? 'Preparamos tu local y sale tu pedido' : `Pedido en camino ${n.a}`, `Registrar ${n.mi}`); }
+      else if (tipo === 'elegido') { elegido = n; decir(n.nombre === 'Tu negocio' ? 'Este es tu lugar en la red' : `Así abastecemos ${n.a}`, `Registrar ${n.mi}`); }
+      else if (tipo === 'llega' && es) texto.textContent = `¡Pedido entregado ${n.en}!`;
+      else if (tipo === 'todos') { elegido = null; decir('Pedidos en camino a toda la red', 'Enviar a todos'); }
+      else if (tipo === 'completa') texto.textContent = '¡Toda la red abastecida!';
+      else if (tipo === 'libre' || tipo === 'gira') inicio();
+    }
+    async function cargar() {
+      if (pedida) return; pedida = true;
+      try {
+        await cargarCineJs();
+        pie.hidden = false; // se mide antes de encuadrar la maqueta
+        red = await window.FypCine.montarRed(lienzo, { base: 'assets/', negocios: RED, quieto, alCambiar, pie: () => pie.offsetHeight + 10 });
+      } catch (e) { pie.hidden = true; lienzo.replaceChildren(); return; } // sin WebGL queda el plano
+      mapa.classList.add('is-3d'); pausa.disabled = false; red.marchar(!quieto); estado();
+      if (el.negocio.value || el.rubro.value) local();
+      segunVista();
+    }
+    const local = () => red && red.negocio({ nombre: el.negocio.value.trim().slice(0, 22), adorno: el.rubro.value ? RED_ADORNO[el.rubro.value] || 'cajas' : undefined });
+    el.negocio.addEventListener('input', () => red && red.negocio({ nombre: el.negocio.value.trim().slice(0, 22) }));
+    el.rubro.addEventListener('change', local);
+    pausa.addEventListener('click', () => { red.marchar(!red.enMarcha); estado(); });
+    cta.addEventListener('click', () => {
+      if (!elegido) { red.enviarATodos(); return; }
+      if (elegido.rubro) { el.rubro.value = elegido.rubro; el.rubro.dispatchEvent(new Event('change', { bubbles: true })); }
+      f.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
+      // En celular no se abre el teclado de golpe
+      if (window.matchMedia('(hover: hover)').matches) el.negocio.focus({ preventScroll: true });
+      else { const t = $('.b2b-form-title', f); t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    });
+    document.addEventListener('visibilitychange', segunVista);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; segunVista(); }, { threshold: .2 }).observe(mapa);
+    const cerca = new IntersectionObserver(([e]) => { if (e.isIntersecting) { cerca.disconnect(); trasIntro(cargar); } }, { rootMargin: '900px 0px' }); cerca.observe(mapa);
   }
 
   /* ---------------------------------------------------------------
@@ -2071,6 +2137,7 @@
     initEventos();
     initCalendario();
     initCine();
+    initRed();
     initHowto();
     renderFlavors();
     Calc.render();
