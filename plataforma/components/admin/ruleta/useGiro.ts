@@ -85,5 +85,5 @@ export function useGiro(total: number, onPaso: () => void) {
     const dt = viejo ? e.timeStamp - viejo.t : 0;
     return viejo && dt > 0 ? ((angulo.current - viejo.a) / dt) * 1000 : 0;
   };
-  return { disco, flecha, girar, tomar, arrastrar, soltar };
+  return { disco, flecha, angulo, girar, tomar, arrastrar, soltar };
 }

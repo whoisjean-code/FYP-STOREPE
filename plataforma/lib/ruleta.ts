@@ -195,17 +195,36 @@ export function tintaPara(hex: string): string {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? "#1b0d33" : "#ffffff";
 }
 
-/** Parte un nombre en una o dos líneas parejas para que entre en su casilla */
-export function enLineas(texto: string, largo: number): string[] {
-  if (texto.length <= largo) return [texto];
-  const p = texto.split(" ");
-  let mejor = [texto];
-  for (let i = 1; i < p.length; i++) {
-    const l = [p.slice(0, i).join(" "), p.slice(i).join(" ")];
-    if (Math.max(...l.map((x) => x.length)) < Math.max(...mejor.map((x) => x.length))) mejor = l;
+/** Ancho aproximado de un texto, en veces el alto de la letra (Bricolage 800 al 75 % de ancho) */
+export const anchoTexto = (t: string) => [...t].reduce((a, c) => a + (/[iljI.,:;'|!]/.test(c) ? 0.24 : /[ \u00a0ftr()/-]/.test(c) ? 0.33 : /[mwMW@]/.test(c) ? 0.72 : /[A-ZÁÉÍÓÚÑ]/.test(c) ? 0.52 : 0.47), 0);
+
+/** Letra más grande con la que un nombre entra en su casilla, en 1 a 3 líneas.
+ *  El texto se apoya en el borde (`hasta`), donde la casilla es más ancha, y no pasa de `desde` hacia el centro. */
+export function ajustarTexto(nombre: string, arco: number, desde: number, hasta: number, tope = 44): { lineas: string[]; letra: number } {
+  // "S/ 1" no se separa: va con espacio duro
+  const p = nombre.trim().replace(/\s+/g, " ").replace(/S\/ (?=\d)/g, "S/\u00a0").split(" "), formas: string[][] = [[p.join(" ")]];
+  for (let a = 1; a < p.length; a++) {
+    formas.push([p.slice(0, a).join(" "), p.slice(a).join(" ")]);
+    for (let b = a + 1; b < p.length; b++) formas.push([p.slice(0, a).join(" "), p.slice(a, b).join(" "), p.slice(b).join(" ")]);
   }
-  const corta = Math.ceil(largo * 1.6);
-  return mejor.map((l) => (l.length > corta ? `${l.slice(0, corta - 1).trimEnd()}…` : l));
+  const mitad = Math.tan(Math.min(arco, 2) / 2) * 0.86;
+  let mejor = { lineas: formas[0], letra: 0 };
+  for (const lineas of formas) {
+    const anchos = lineas.map(anchoTexto);
+    let letra = Math.min(tope, (hasta - desde) / Math.max(...anchos));
+    // Cada línea debe caber en el ancho que tiene la casilla donde esa línea empieza
+    anchos.forEach((w, k) => {
+      const lejos = Math.abs(k - (lineas.length - 1) / 2) + 0.42;
+      letra = Math.min(letra, (hasta * mitad) / (lejos + w * mitad));
+    });
+    if (letra > mejor.letra * 1.04) mejor = { lineas, letra };
+  }
+  // Un nombre larguísimo se corta antes que quedar ilegible
+  if (mejor.letra < 15 && nombre.length > 18) {
+    const corto = ajustarTexto(`${nombre.slice(0, 16).trimEnd()}…`, arco, desde, hasta, tope);
+    if (corto.letra > mejor.letra * 1.15) return corto;
+  }
+  return mejor;
 }
 
 // ---------- Validación y textos ----------
