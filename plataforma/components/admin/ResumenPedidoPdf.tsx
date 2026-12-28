@@ -75,7 +75,7 @@ export function ModalResumenPdf({ abierto, conversacionId, cliente, destino, onC
       if (vista) {
         const url = URL.createObjectURL(await r.blob());
         if (ventana) ventana.location.href = url; else window.open(url, "_blank");
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000);
         return;
       }
       const res = (await r.json()) as { numero?: string; aviso?: string; mensaje?: MensajeEnviado };
