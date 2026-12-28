@@ -1,8 +1,11 @@
 # Cine del inicio (hero-cine)
 
-Animación 3D de 44 s que se ve en el inicio de la web. Se dibuja en el navegador (Three.js + GSAP), no es un video.
+Animación 3D de 46 s que se ve en el inicio de la web. Se dibuja en el navegador (Three.js + GSAP), no es un video.
 
-- `src/cine.js`: escenas, línea de tiempo, subtítulos (`SUBTITULOS`) y frases de respaldo (`VOZ`)
+- `assets/cine/contenido.js`: lo que se edita sin reconstruir. `REAL_MEDIA` (videos y fotos reales de `video-assets/`) y `SUBTITLES_I18N` (subtítulos por idioma)
+- `src/cine.js`: escenas y línea de tiempo. `TIEMPOS` reparte las escenas en los segundos de los subtítulos (también está en `audio.py`)
+- `src/medios.js`: pone los videos y fotos reales detrás o delante del 3D, y pasa al respaldo si uno falla
+- `src/idiomas.js`: idioma del menú a subtítulos (los que no están se ven en inglés) y voz del navegador
 - `src/red.js`: video interactivo de "Para negocios" (37 s; va en el mismo `cine.js` para no descargar Three.js dos veces). Se detiene en dos preguntas, `negocio` y `sabor` (`PREGUNTAS`), y sigue con lo que elija el visitante; si nadie toca, elige solo. Los negocios y sus textos están en `RED` (`initRed`, en `app.js`), en el mismo orden que las frases 3 a 8 de la voz
 - `src/comprar.js`: video interactivo de "Cómo comprar" (50 s, siempre vertical, dentro del teléfono). Cuatro preguntas (`P`): sabor, cantidad, destino y pago; contra entrega solo se puede elegir en El Tambo. `initCompra` (en `app.js`) mueve la lista de 3 pasos con `PASOS_COMPRA` y arma el mensaje de WhatsApp con lo elegido
 - `src/comun.js`: lo que comparten `red.js` y `comprar.js` (escenario, sonido, preguntas, reloj, camión). Un cambio aquí afecta a los dos: revisar ambos
@@ -13,8 +16,8 @@ Animación 3D de 44 s que se ve en el inicio de la web. Se dibuja en el navegado
 - `mapa.mjs` crea `src/mapa.json` (Perú en hexágonos, contorno de Natural Earth)
 - `mundo.mjs` crea `src/mundo.json` (tierra firme del globo en puntos)
 - `datos.py` crea `src/letras.json` (letras 3D del logo; `pip install fonttools`)
-- `audio.py` mezcla la voz con música original y crea `assets/cine/voz.mp3` (`pip install numpy`, usa ffmpeg)
+- `audio.py` mezcla la voz con música original y crea `assets/cine/voz-es.mp3`; con `musica` crea `musica.mp3`, sin voz (`pip install numpy`, usa ffmpeg)
 
 Reconstruir: `npm install && npm run build`. La versión (`CINE_V`) la pone sola `copiar-assets.mjs` al publicar.
 
-Cambiar la voz: reemplazar `assets/cine/voz.mp3` por otro MP3 con las 9 frases en los segundos de `VOZ` (`src/cine.js`). Si el MP3 no carga, habla la voz del navegador (Web Speech).
+Grabar la voz de otro idioma: una frase por archivo (`l0.mp3` a `l10.mp3`, en el orden de `SUBTITLES_I18N`), `python3 audio.py <carpeta> en`, y agregar `en` a `voces` en `initCine` (`app.js`). Sin grabación habla la voz del navegador (Web Speech) sobre la música. FYP CORP se escribe "F-Y-P Corp," para la voz: con punto ("Corp.") lo lee como "Corporación".

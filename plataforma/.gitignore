@@ -9,6 +9,7 @@ next-env.d.ts
 # copiados desde la web estática (../) por scripts/copiar-assets.mjs
 public/media/
 public/assets/
+public/video-assets/
 public/_plantillas/
 lib/plantillas.generado.ts
 public/styles.css

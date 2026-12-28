@@ -1,42 +1,28 @@
-/* Animación cinemática del hero de FYP CORP · 44 s, Three.js + GSAP.
+/* Animación cinemática del hero de FYP CORP · 46 s, Three.js + GSAP.
    Todo depende de un solo reloj (segundos), así imagen, voz y subtítulos no se separan.
-   Uso: FypCine.montar(contenedor, { base: 'assets/' })  ->  { reproducir, pausar, irA, medir, destruir } */
+   Los subtítulos por idioma y los videos o fotos reales vienen de assets/cine/contenido.js.
+   Uso: FypCine.montar(contenedor, { base: 'assets/', contenido, idioma })  ->  { reproducir, pausar, irA, idioma, medir, destruir } */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import gsap from 'gsap';
 import LETRAS from './letras.json';
 import MAPA from './mapa.json';
 import MUNDO from './mundo.json';
+import { montarMedios } from './medios.js';
+import { idiomaVideo, crearLocutor } from './idiomas.js';
 
-export const DURACION = 44;
+export const DURACION = 46;
 const ORO = '#D4AF37', CLARO = '#F1D27A', CREMA = '#FAF6EC', NEGRO = '#0A0A0A';
 const FUENTE = '"Plus Jakarta Sans", Arial, sans-serif';
 const { lerp, clamp, smoothstep } = THREE.MathUtils;
 
-/* Voz en off: [inicio, texto]. voz.mp3 ya trae estas frases en estos segundos (audio.py);
-   si el MP3 no carga, las dice el navegador con Web Speech */
-const VOZ = [
-  [.8, 'Somos Efe ye pe Corp, una empresa peruana que importa y distribuye marcas internacionales.'],
-  [6.4, 'Buscamos lo que es tendencia en cualquier parte del mundo y lo traemos hasta ti.'],
-  [11, 'Hoy disfrutas Popping Jacky, con perlas de jugo que explotan en tu boca, y pronto llegarán más marcas.'],
-  [17.5, 'Todo es cien por ciento original, con registro sanitario y boleta o factura.'],
-  [22.5, 'Comprar es fácil: elige tus productos, escríbenos por WhatsApp y recibe tu pedido.'],
-  [28.05, 'Nuestra sede central está en Huancayo, Junín, y estamos en constante expansión con más sedes.'],
-  [33.6, 'Enviamos a todo el Perú.'],
-  [36.6, 'Al por mayor para tu negocio, o por unidad para ti.'],
-  [39.95, 'Efe ye pe Corp. Cotiza hoy por WhatsApp.']
-];
-const SUBTITULOS = [
-  [.8, 3.4, 'Somos FYP CORP, una empresa peruana'], [3.45, 6.2, 'que importa y distribuye marcas internacionales'],
-  [6.4, 7.75, 'Buscamos lo que es tendencia'], [7.8, 9.25, 'en cualquier parte del mundo'], [9.3, 10.75, 'y lo traemos hasta ti'],
-  [11, 12.7, 'Hoy disfrutas Popping Jacky'], [12.8, 15.2, 'con perlas de jugo que explotan en tu boca'], [15.35, 17.25, 'y pronto llegarán más marcas'],
-  [17.5, 19.15, 'Todo es 100% original'], [19.2, 22.25, 'con registro sanitario y boleta o factura'],
-  [22.5, 23.75, 'Comprar es fácil'], [23.9, 25.2, 'elige tus productos'], [25.25, 26.5, 'escríbenos por WhatsApp'], [26.55, 27.8, 'y recibe tu pedido'],
-  [28.05, 30.75, 'Nuestra sede central está en Huancayo, Junín'], [30.8, 33.5, 'y estamos en constante expansión con más sedes'],
-  [33.6, 36.3, 'Enviamos a todo el Perú'],
-  [36.6, 38.25, 'Al por mayor para tu negocio'], [38.3, 39.75, 'o por unidad para ti'],
-  [39.95, 41.6, 'FYP CORP'], [41.75, 44.45, 'Cotiza hoy por WhatsApp']
-];
+/* [segundo del video, segundo de la animación]. La línea de tiempo se escribió para 44 s; aquí cada escena
+   se estira o se acorta para caer en los segundos de SUBTITLES_I18N (los mismos de audio.py) */
+const TIEMPOS = [[0, 0], [2, 2.1], [7, 6.3], [12, 10.5], [16, 15.25], [19, 17.4], [24, 22.2], [29, 27.75], [32, 30.8], [35, 33.4], [37, 36.41], [41, 39.7], [46, 44.6]];
+const aAnimacion = (t) => {
+  const i = Math.max(1, TIEMPOS.findIndex(([x]) => x >= t)); if (t >= DURACION) return 44.6 + t - DURACION;
+  const [x0, y0] = TIEMPOS[i - 1], [x1, y1] = TIEMPOS[i]; return y0 + (y1 - y0) * (t - x0) / (x1 - x0);
+};
 const PRODUCTOS = [
   { n: 'Mango Maracuyá', s: 'Popping Jacky', img: 'img/lata-mango.webp', c: '#F6B24A' },
   { n: 'Lychee', s: 'Popping Jacky', img: 'img/lata-lychee.webp', c: '#6FC4EE' },
@@ -163,8 +149,9 @@ export async function montar(raiz, op = {}) {
     Promise.all(['300', '500', '700', '800'].map((w) => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`))).catch(() => {})
   ]);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!op.captura });
-  renderer.setClearColor(NEGRO); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.localClippingEnabled = true;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!op.captura });
+  renderer.setClearColor(NEGRO, 0); // transparente: detrás van los videos reales (medios.js) sobre #0A0A0A
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.localClippingEnabled = true;
   const canvas = renderer.domElement; canvas.className = 'cine-lienzo'; canvas.setAttribute('aria-hidden', 'true');
   const capa = document.createElement('div'); capa.className = 'cine-capa notranslate'; capa.setAttribute('aria-hidden', 'true');
   const linea = (n, html, c = '') => `<span class="cine-m"><span class="cine-l ${c}" data-l="${n}">${html}</span></span>`;
@@ -176,9 +163,11 @@ export async function montar(raiz, op = {}) {
     <div class="cine-rot cine-rot-f">${linea('f1', 'Sede central')}${linea('f2', 'Huancayo, Junín', 'cine-oro')}</div>
     <div class="cine-rot cine-rot-f">${linea('g1', 'En constante')}${linea('g2', 'expansión')}${linea('g3', 'con más sedes', 'cine-oro')}</div>
     <div class="cine-rot cine-rot-f">${linea('h1', 'Enviamos')}${linea('h2', 'a todo el Perú', 'cine-oro')}</div>
+    <div class="cine-noche"></div>
     <div class="cine-duo"><div data-duo="0"><img src="${base}${PRODUCTOS[5].img}" alt=""><b class="cine-oro">Al por mayor</b><i>para tu negocio</i></div><div data-duo="1"><img src="${base}${PRODUCTOS[0].img}" alt=""><b class="cine-oro">Por unidad</b><i>para ti</i></div></div>
     <div class="cine-destello"></div><p class="cine-sub"><span></span></p>`;
-  raiz.append(canvas, capa);
+  const medios = montarMedios(op.contenido);
+  raiz.append(medios.fondo, canvas, medios.frente, capa);
   const $ = (s) => capa.querySelector(s);
 
   const escena = new THREE.Scene(); escena.environment = entorno(renderer);
@@ -440,26 +429,31 @@ export async function montar(raiz, op = {}) {
   texto('g1', 31, 33.2); texto('g2', 31.15, 33.24); texto('g3', 32.2, 33.28); a({ ola: 6.5 }, 30.9, 2.7, 'sine.inOut');
   texto('h1', 33.55, 35.2); texto('h2', 33.85, 35.24); a({ ruta: 1 }, 33.45, 1.75, 'sine.inOut');
   a({ zoom: 1 }, 34.95, .9, 'power3.inOut'); a({ sede: 0 }, 34.95, .3, 'power2.in'); a({ caja: 1 }, 35.15, .5, 'bounce.out'); a({ aro: 1 }, 35.32, .8, 'power2.out');
-  a({ destello: 1 }, 36.25, .16, 'power2.in'); a({ mapa: 2 }, 36.41, .01, 'none'); a({ destello: 0 }, 36.42, .55); a({ zoom: 1.35 }, 35.95, .46, 'power2.in');
-  // 7 · para quién: por mayor y por unidad
-  D('[data-duo="0"]', { opacity: 0, yPercent: 30, scale: .8 }, { opacity: 1, yPercent: 0, scale: 1 }, 36.5, .7); D('[data-duo="1"]', { opacity: 0, yPercent: 30, scale: .8 }, { opacity: 1, yPercent: 0, scale: 1 }, 38.2, .7);
+  a({ mapa: 2 }, 36.41, .01, 'none'); a({ zoom: 1.35 }, 35.95, .46, 'power2.in');
+  // 7 · para quién: por mayor y por unidad, sobre fondo oscuro con marco dorado
+  tl.fromTo($('.cine-noche'), { opacity: 0 }, { opacity: 1, duration: .32, ease: 'power2.inOut' }, 36.09); tl.to($('.cine-noche'), { opacity: 0, duration: .32, ease: 'power2.in' }, 39.4);
+  ['0', '1'].forEach((n, i) => D(`[data-duo="${n}"]`, { opacity: 0, yPercent: 8, scale: .94 }, { opacity: 1, yPercent: 0, scale: 1 }, 36.12 + i * .1, .4, 'power3.out')); // los dos se leen desde que aparece el fondo
   tl.fromTo($('.cine-duo'), { scale: 1, opacity: 1 }, { scale: 1.25, opacity: 0, duration: .32, ease: 'power2.in' }, 39.55);
   // 8 · cierre
   a({ trazo: 0, letras: 0, barrido: -9, logoZ: 0, sube: 0 }, 39.45, .01, 'none'); a({ fin: 1 }, 39.7, .05, 'none'); a({ trazo: 1 }, 39.7, .75, 'power2.inOut'); a({ letras: 1 }, 39.75, .75, 'expo.out'); a({ finZ: 1 }, 39.7, 1.5, 'expo.out');
   a({ barrido: 6 }, 40.5, 1.15, 'power2.inOut'); a({ barrido: -9 }, 41.75, .01, 'none'); a({ barrido: 6 }, 41.85, 1.4, 'power2.inOut'); a({ flareX: 1 }, 41.85, 1.1, 'power2.inOut'); a({ flare: 1 }, 42, .6, 'power2.out'); a({ flare: 0 }, 42.7, .7, 'power2.inOut');
-  tl.to({}, { duration: .01 }, DURACION);
+  tl.to({}, { duration: .01 }, 44);
 
   /* ---------- Pintar un instante ---------- */
-  let P = false, asp = 16 / 9, tAct = 0; const v = new THREE.Vector3(), foc = new THREE.Vector3(), CENTRO = new THREE.Vector3(), EJE_Y = new THREE.Vector3(0, 1, 0);
+  let activo = false, P = false, asp = 16 / 9, tAct = 0; const v = new THREE.Vector3(), foc = new THREE.Vector3(), CENTRO = new THREE.Vector3(), EJE_Y = new THREE.Vector3(0, 1, 0);
   const L = (l, p) => (P ? p : l);
   // En vertical el alto visible cambia con la barra del navegador: las escenas se colocan por franjas de la pantalla
   // (0 = arriba, 1 = abajo), las mismas que usan los textos en CSS, para que nunca se encimen
   let U = 3.75; const en = (f, z = 0) => U * (1 - 2 * f) * (14 - z) / 14;
   const SLOTS = [[[-3, 1.7, -1], [-1.55, 2.05, -.4]], [[3, 1.6, .3], [1.55, 2.0, .3]], [[-2.95, -1.3, 1], [-1.5, -1.55, 1]], [[5.3, .1, -.8], [1.7, .2, -.5]], [[-5.1, .1, .2], [-1.75, .25, .2]], [[2.95, -1.35, .8], [1.5, -1.6, .9]]];
-  const subs = $('.cine-sub'), subT = $('.cine-sub span'), dest = $('.cine-destello'); let subI = -2;
+  const subs = $('.cine-sub'), subT = $('.cine-sub span'), dest = $('.cine-destello'); let subI = null;
+  const textos = op.contenido?.SUBTITLES_I18N || {}; let idioma = '', subtitulos = [];
+  const ponerIdioma = (l) => { idioma = idiomaVideo(l, textos); subtitulos = textos[idioma] || []; subs.lang = idioma; };
+  ponerIdioma(op.idioma);
 
-  function pintar(t) {
-    tAct = t; tl.time(Math.min(t, DURACION), true);
+  function pintar(seg) {
+    tAct = seg; const t = aAnimacion(seg); tl.time(Math.min(t, tl.duration()), true);
+    const hayFoto = medios.pintar(seg, activo, S.nueva); // cuánto se ve cada video o foto real (0 si no hay archivo)
     const deriva = Math.sin(t * .55);
     camara.position.set(deriva * .35, Math.sin(t * .4) * .15, 14); camara.lookAt(0, 0, 0);
     fondo.material.opacity = S.fondo * (S.mapa > 0 && S.mapa < 2 ? .55 : 1) * .85; fondo.position.set(0, S.mapa === 1 ? 2 : -1.5, -11);
@@ -502,7 +496,7 @@ export async function montar(raiz, op = {}) {
       let rx = Math.sin(t * .9 + i) * .06, ry = lerp(1.4 * Math.sign(s[0]), -Math.sign(s[0]) * .3, k) + Math.sin(t * .8 + i * 2) * .08, rz = Math.sin(t * .7 + i * 1.3) * .04, sc = lerp(.15, 1, o) * e;
       if (est) {
         const q = S.acerca; v.lerp(new THREE.Vector3(L(-2.75 - S.nueva * .95, -S.nueva * .7), L(.15, en(.4, 1.2)), 1.2), q); sc = lerp(sc, L(2, Math.min(1.2, U * .285)), q); rx = lerp(rx, .02, q); ry = lerp(ry, L(.3, .16) + deriva * .1, q) + Math.sin(q * Math.PI) * .5; rz = lerp(rz, -.03, q);
-        v.x -= S.fin3 * L(7, 5); ry += S.fin3 * 1.2;
+        v.x -= S.fin3 * L(7, 5); ry += S.fin3 * 1.2; sc *= Math.max(.0001, 1 - Math.max(hayFoto.productoHero, hayFoto.garantiaFormal)); // la foto real toma su lugar
         const la = g.userData.lata; if (la) { la.position.z = .04 + S.lata * .32; la.scale.setScalar(1 + S.lata * .2); la.position.y = .2 + S.lata * .1; la.rotation.z = S.lata * -.09; }
       } else { v.x += Math.sign(s[0]) * S.sale * 5; v.z += S.sale * 5; ry += S.sale * Math.sign(s[0]) * -.8; }
       if (i === SECRETA && S.sale > .999) { // vuelve detrás de la lata: las marcas que vienen
@@ -561,8 +555,10 @@ export async function montar(raiz, op = {}) {
 
     flare.visible = S.flare > .004; const fx = (S.flareX - .5) * L(8.6, 4); flare.position.set(fx, L(.75, -.7) + .1, 1); flare.scale.setScalar(.5 + S.flare * .7); [flareA, flareB, flareC].forEach((f) => { f.material.opacity = S.flare; });
     dest.style.opacity = S.destello.toFixed(3);
-    const i = SUBTITULOS.findIndex(([x, y]) => t >= x && t < y);
-    if (i !== subI) { subI = i; if (i >= 0) subT.textContent = SUBTITULOS[i][2]; subs.classList.toggle('is-on', i >= 0); }
+    $('.cine-noche').classList.toggle('con-video', hayFoto.mayoristaB2B > 0);
+    const i = subtitulos.findIndex((x) => seg >= x.start && seg < x.end), clave = i < 0 ? '' : idioma + i;
+    if (clave !== subI) { subI = clave; if (i >= 0) subT.textContent = subtitulos[i].text; subs.classList.toggle('is-on', i >= 0); }
+    subs.classList.toggle('is-limpio', seg < 2); // al repetir, el último subtítulo no se queda sobre el arranque en negro
     renderer.render(escena, camara);
   }
 
@@ -570,41 +566,46 @@ export async function montar(raiz, op = {}) {
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   function medir() {
     const w = raiz.clientWidth, h = raiz.clientHeight; if (!w || !h) return;
-    asp = w / h; P = asp < 1; capa.classList.toggle('is-vertical', P);
+    asp = w / h; P = asp < 1; capa.classList.toggle('is-vertical', P); medios.frente.classList.toggle('is-vertical-medios', P);
     const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix();
     renderer.setPixelRatio(op.dpr || dpr); renderer.setSize(w, h, false); pintar(tAct);
   }
-  let raf = 0, antes = 0, pedido = 0, activo = false, conVoz = false, reloj = 0, lentos = 0, hablo = -1, alFin = null;
+  let raf = 0, antes = 0, pedido = 0, conVoz = false, reloj = 0, lentos = 0, alFin = null;
+  // Con voz grabada (op.voces) suena ese MP3; en los demás idiomas, la música y la voz del navegador
   const audio = new Audio(); audio.preload = 'none'; let audioMal = false; audio.addEventListener('error', () => { audioMal = true; });
-  audio.src = op.voz || base + 'cine/voz.mp3';
-  const FIN = DURACION + .6; // la voz termina de apagarse con el logo quieto
-  function hablar(t) { // respaldo sin MP3
-    if (!('speechSynthesis' in window)) return;
-    const i = VOZ.findLastIndex(([s]) => t >= s); if (i <= hablo) return; hablo = i;
-    const u = new SpeechSynthesisUtterance(VOZ[i][1]); u.lang = 'es-PE'; u.rate = 1.2; u.pitch = 1.05;
-    const vs = speechSynthesis.getVoices().filter((x) => /^es/i.test(x.lang)); u.voice = vs.find((x) => /paulina|sabina|dalia|camila|monica|mónica|elena|female|google español/i.test(x.name)) || vs[0] || null;
-    speechSynthesis.speak(u);
+  const locutor = crearLocutor(); let grabada = false;
+  function ponerAudio() {
+    const voz = op.voces?.[idioma]; grabada = !!voz; audioMal = false; audio.src = voz || op.musica || '';
   }
+  ponerAudio();
+  const FIN = DURACION + .6; // la voz termina de apagarse con el logo quieto
   function paso(ahora) {
     if (!activo) return; const dt = Math.min(.1, (ahora - antes) / 1000); antes = ahora; reloj += dt;
-    if (conVoz && !audioMal) { const e = audio.currentTime - reloj; if (!audio.ended && Math.abs(e) > .12) reloj = audio.currentTime; else if (!audio.ended) reloj += e * .1; } else if (conVoz) hablar(reloj);
+    if (conVoz && !audioMal) { const e = audio.currentTime - reloj; if (!audio.ended && Math.abs(e) > .12) reloj = audio.currentTime; else if (!audio.ended) reloj += e * .1; }
+    if (conVoz && (!grabada || audioMal)) locutor.hablar(reloj, subtitulos, idioma);
     if (dt > .03 && dt < .1) { if (++lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr * .75); lentos = 0; medir(); } } else lentos = Math.max(0, lentos - 1);
     pintar(Math.min(reloj, FIN));
-    if (reloj >= FIN) { activo = false; if (alFin) alFin(conVoz); return; }
+    if (reloj >= FIN) { activo = false; medios.pausar(); if (alFin) alFin(conVoz); return; }
     raf = requestAnimationFrame(paso);
   }
   const api = {
     get tiempo() { return tAct; }, duracion: DURACION, get activo() { return activo; }, get conVoz() { return conVoz; },
     set alTerminar(f) { alFin = f; }, medir, irA: (t) => { reloj = t; pintar(t); },
+    /** Cambia subtítulos y voz en el momento, sin reiniciar el video. */
+    idioma(l) {
+      const antes = idioma; ponerIdioma(l); if (idioma === antes) return;
+      const sigue = activo && conVoz; if (sigue) api.pausar();
+      ponerAudio(); if (sigue) api.reproducir({ voz: true }); else pintar(tAct);
+    },
     async reproducir({ voz = false, desde } = {}) {
       if (desde !== undefined) reloj = desde; else if (reloj >= FIN) reloj = 0;
-      const yo = ++pedido; conVoz = voz; hablo = VOZ.findLastIndex(([s]) => reloj > s + .5);
+      const yo = ++pedido; conVoz = voz; if (voz) locutor.preparar(reloj, subtitulos, !grabada); // dentro del toque: el iPhone solo deja hablar así
       if (voz && !audioMal) { audio.currentTime = reloj; try { await audio.play(); } catch (e) { if (e.name !== 'AbortError') audioMal = true; } } else audio.pause();
       if (yo !== pedido) return; // se pausó o se reinició mientras cargaba el audio
       cancelAnimationFrame(raf); activo = true; antes = performance.now(); raf = requestAnimationFrame(paso);
     },
-    pausar() { pedido++; activo = false; cancelAnimationFrame(raf); audio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); },
-    destruir() { api.pausar(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); capa.remove(); }
+    pausar() { pedido++; activo = false; cancelAnimationFrame(raf); audio.pause(); locutor.callar(); medios.pausar(); },
+    destruir() { api.pausar(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); capa.remove(); medios.fondo.remove(); medios.frente.remove(); }
   };
   const ro = new ResizeObserver(medir); ro.observe(raiz); medir();
   await renderer.compileAsync(escena, camara).catch(() => {});
