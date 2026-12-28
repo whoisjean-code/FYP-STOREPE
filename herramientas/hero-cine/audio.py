@@ -8,7 +8,7 @@ N = int(SR * DUR); T = np.arange(N) / SR
 # Los mismos CORTES de src/tiempos.js: cada frase empieza con su subtítulo. TEMPO la acelera un poco para que entre antes de la siguiente
 CORTES, TEMPO = [2, 8.5, 14, 19.5, 24, 28.5, 35, 40, 46, 50.5, 54.5, 60.5, 64.5, 70], 1.1
 INICIOS = [s + .05 for s in CORTES[:-1]]
-# V: el segundo de cada palabra, el mismo de src/tiempos.js. Cada tarjeta que choca y empuja tiene su golpe
+# V: el segundo de cada palabra, el mismo de src/tiempos.js. Cada fila que se abre tiene un toque discreto
 V = {k: float(v) for k, v in re.findall(r"(\w+): ([\d.]+)", re.search(r"export const V = \{(.*?)\};", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src/tiempos.js")).read(), re.S)[1])}
 CHOQUES = [V[k] for k in "distribuidora sede mision importar distribuir calidad directo conMarcas permiso todo exploramos tendencias ferias feria1 feria2 feria3 marcaHoy anio venta factura abastecemos bodegas minimarkets cafeterias precios material desdeHuancayo despachamos universidades enFerias eventos vision lideres solidez cobertura integridad valorCalidad compromiso cercania cotiza".split()]
 rng = np.random.default_rng(7)
@@ -50,9 +50,9 @@ for s, g in [(.7, .5), (V['cajas'], .5), (64.6, .7)] + [(c, .35) for c in CORTES
     pone(m[0], s, b); pone(m[1], s, b)
     d = .7; w = filtro(rng.standard_normal(int(d*SR)), 500, 5000); w *= np.linspace(0, 1, len(w))**2.5 * g * .35; w[-600:] *= np.linspace(1, 0, 600)
     pan = np.linspace(.2, .8, len(w)); pone(m[0], max(0, s-d), w*(1-pan)); pone(m[1], max(0, s-d), w*pan)
-# Choque de cada tarjeta: un toque corto de vidrio con cuerpo grave
+# Toque de cada fila: corto y suave, casi sin cuerpo grave
 for j, s in enumerate(CHOQUES):
-    t = np.arange(int(.35*SR))/SR; x = (np.sin(2*np.pi*(120*t + 2*(1-np.exp(-t*40)))) * np.exp(-t*26) * .2 + np.sin(2*np.pi*1760*t) * np.exp(-t*34) * .035 + np.sin(2*np.pi*2637*t) * np.exp(-t*42) * .02) * np.clip(t/.002, 0, 1)
+    t = np.arange(int(.35*SR))/SR; x = (np.sin(2*np.pi*(120*t + 2*(1-np.exp(-t*40)))) * np.exp(-t*26) * .05 + np.sin(2*np.pi*1760*t) * np.exp(-t*34) * .022 + np.sin(2*np.pi*2637*t) * np.exp(-t*42) * .012) * np.clip(t/.002, 0, 1)
     q = .5 + .22 * (-1) ** j; pone(m[0], s, x*(1-q)*1.6); pone(m[1], s, x*q*1.6)
 # La cifra 2027 y el 100% suenan como un contador; la cinta de la caja, como un barrido corto
 for ini, d in ((V["anio"], .9), (V["todo"], 1.05)):
