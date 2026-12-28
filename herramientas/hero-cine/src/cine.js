@@ -1,6 +1,6 @@
-/* Animación cinemática del hero de FYP CORP · 46 s, Three.js + GSAP.
+/* Animación cinemática del hero de FYP CORP · 70 s, Three.js + GSAP.
    Todo depende de un solo reloj (segundos), así imagen, voz y subtítulos no se separan.
-   Los subtítulos por idioma y los videos o fotos reales vienen de assets/cine/contenido.js.
+   Los títulos y subtítulos por idioma y los videos o fotos reales vienen de assets/cine/contenido.js.
    Uso: FypCine.montar(contenedor, { base: 'assets/', contenido, idioma })  ->  { reproducir, pausar, irA, idioma, medir, destruir } */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -8,33 +8,27 @@ import gsap from 'gsap';
 import LETRAS from './letras.json';
 import MAPA from './mapa.json';
 import MUNDO from './mundo.json';
+import { CORTES, DURACION, aAnimacion } from './tiempos.js';
 import { montarMedios } from './medios.js';
 import { idiomaVideo, crearLocutor } from './idiomas.js';
 
-export const DURACION = 46;
+export { DURACION };
 const ORO = '#D4AF37', CLARO = '#F1D27A', CREMA = '#FAF6EC', NEGRO = '#0A0A0A';
 const FUENTE = '"Plus Jakarta Sans", Arial, sans-serif';
 const { lerp, clamp, smoothstep } = THREE.MathUtils;
 
-/* [segundo del video, segundo de la animación]. La línea de tiempo se escribió para 44 s; aquí cada escena
-   se estira o se acorta para caer en los segundos de SUBTITLES_I18N (los mismos de audio.py) */
-const TIEMPOS = [[0, 0], [2, 2.1], [7, 6.3], [12, 10.5], [16, 15.25], [19, 17.4], [24, 22.2], [29, 27.75], [32, 30.8], [35, 33.4], [37, 36.41], [41, 39.7], [46, 44.6]];
-const aAnimacion = (t) => {
-  const i = Math.max(1, TIEMPOS.findIndex(([x]) => x >= t)); if (t >= DURACION) return 44.6 + t - DURACION;
-  const [x0, y0] = TIEMPOS[i - 1], [x1, y1] = TIEMPOS[i]; return y0 + (y1 - y0) * (t - x0) / (x1 - x0);
-};
 const PRODUCTOS = [
   { n: 'Mango Maracuyá', s: 'Popping Jacky', img: 'img/lata-mango.webp', c: '#F6B24A' },
   { n: 'Lychee', s: 'Popping Jacky', img: 'img/lata-lychee.webp', c: '#6FC4EE' },
   { n: 'Fresa Pitahaya', s: 'Popping Jacky', img: 'img/lata-fresa.webp', c: '#F08A92' },
   { n: 'Durazno', s: 'Popping Jacky', img: 'img/lata-durazno.webp', c: '#B5DC63' },
-  { n: 'Marca secreta', s: 'Llega en 2027', secreta: true },
+  { n: '2027', s: '', secreta: true }, // la marca que viene: solo el año, a la derecha porque la lata tapa el otro lado
   { n: 'Caja x 24', s: 'Popping Jacky', img: 'img/caja-mango.png', c: '#F3C98A', caja: true }
 ];
 const SECRETA = 4, ESTRELLA = 2; // la tarjeta que se acerca en la escena 3
 // Rutas del globo: salen de todos los continentes y llegan al Perú
 const ORIGENES = [[139.7, 35.7], [100.5, 13.7], [77.2, 28.6], [28.9, 41], [12.5, 41.9], [-3.7, 40.4], [18.4, -33.9], [-46.6, -23.5], [-74, 40.7], [-99.1, 19.4], [-118, 34]];
-const CONTINENTES = [['Asia', 100, 34], ['Europa', 12, 50], ['África', 20, 5], ['América', -98, 42], ['Perú', -75.5, -10]];
+const CONTINENTES = [[100, 34], [12, 50], [20, 5], [-98, 42], [-75.5, -10]]; // Asia, Europa, África, América y Perú
 const CIUDADES = [['Huancayo', -75.2, -12.07], ['Lima', -76.9, -12.0], ['Trujillo', -78.9, -8.1], ['Tarapoto', -76.4, -6.5], ['Cusco', -72, -13.5], ['Arequipa', -71.5, -16.3]];
 
 /* ---------- Dibujo 2D para texturas ---------- */
@@ -154,18 +148,22 @@ export async function montar(raiz, op = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.localClippingEnabled = true;
   const canvas = renderer.domElement; canvas.className = 'cine-lienzo'; canvas.setAttribute('aria-hidden', 'true');
   const capa = document.createElement('div'); capa.className = 'cine-capa notranslate'; capa.setAttribute('aria-hidden', 'true');
-  const linea = (n, html, c = '') => `<span class="cine-m"><span class="cine-l ${c}" data-l="${n}">${html}</span></span>`;
-  capa.innerHTML = `<div class="cine-rot cine-rot-a">${linea('a1', `<img src="${base}img/banderas/pe.svg" alt="">Empresa peruana`, 'cine-fina')}${linea('a2', 'Importamos y distribuimos')}${linea('a3', 'marcas internacionales', 'cine-oro')}</div>
-    <div class="cine-rot cine-rot-b">${linea('b1', 'Lo que es tendencia')}${linea('b2', 'en todo el mundo')}${linea('b3', 'llega hasta ti', 'cine-oro')}</div>
-    <div class="cine-rot cine-rot-c">${linea('c1', 'Popping Jacky', 'cine-oro')}${linea('c2', 'Perlas de jugo', 'cine-fina')}${linea('c3', 'que explotan en tu boca', 'cine-fina')}${linea('c4', 'Pronto, más marcas')}</div>
-    <div class="cine-rot cine-rot-d">${linea('d1', 'Compra con confianza')}</div>
-    <div class="cine-rot cine-rot-e">${linea('e1', 'Comprar es fácil', 'cine-oro')}<div class="cine-pasos">${['Elige tus productos', 'Escríbenos por WhatsApp', 'Recibe tu pedido'].map((x, i) => `<span class="cine-paso" data-paso="${i}"><b>${i + 1}</b>${x}</span>`).join('')}</div></div>
-    <div class="cine-rot cine-rot-f">${linea('f1', 'Sede central')}${linea('f2', 'Huancayo, Junín', 'cine-oro')}</div>
-    <div class="cine-rot cine-rot-f">${linea('g1', 'En constante')}${linea('g2', 'expansión')}${linea('g3', 'con más sedes', 'cine-oro')}</div>
-    <div class="cine-rot cine-rot-f">${linea('h1', 'Enviamos')}${linea('h2', 'a todo el Perú', 'cine-oro')}</div>
-    <div class="cine-noche"></div>
-    <div class="cine-duo"><div data-duo="0"><img src="${base}${PRODUCTOS[5].img}" alt=""><b class="cine-oro">Al por mayor</b><i>para tu negocio</i></div><div data-duo="1"><img src="${base}${PRODUCTOS[0].img}" alt=""><b class="cine-oro">Por unidad</b><i>para ti</i></div></div>
-    <div class="cine-destello"></div><p class="cine-sub"><span></span></p>`;
+  // Los textos se escriben en ponerIdioma(); aquí solo van sus lugares: data-l="escena.línea"
+  const linea = (n, c = '', antes = '') => `<span class="cine-m"><span class="cine-l ${c}" data-l="${n}">${antes}<span></span></span></span>`;
+  const toma = (n, resto = '') => `<div class="cine-rot cine-rot-toma" data-ancho=".88">${linea(n + '.0', 'cine-fina cine-oro')}${linea(n + '.1')}${resto}</div>`;
+  const fichas = (n) => `<div class="cine-fichas" data-fichas="${n}"></div>`;
+  capa.innerHTML = `<div class="cine-rot cine-rot-a" data-ancho=".88">${linea('somos.0', 'cine-fina', `<img src="${base}img/banderas/pe.svg" alt="">`)}${linea('somos.1')}${linea('somos.2', 'cine-oro')}</div>
+    ${toma('mision', linea('mision.2'))}${toma('directo', linea('directo.2'))}${toma('ferias', fichas('ferias'))}
+    <div class="cine-rot cine-rot-b" data-ancho=".46">${linea('paises.0')}${linea('paises.1', 'cine-oro')}${linea('paises.2')}</div>
+    <div class="cine-rot cine-rot-c" data-ancho=".44">${linea('marca', 'cine-oro')}${linea('producto.0', 'cine-fina')}${linea('producto.1', 'cine-fina')}${linea('producto.2')}</div>
+    <div class="cine-rot cine-rot-d" data-ancho=".46">${linea('garantia.0')}</div>
+    <div class="cine-rot cine-rot-toma" data-ancho=".88">${linea('clientes.0')}${fichas('clientes')}</div>
+    <div class="cine-rot cine-rot-f" data-ancho=".5">${linea('sede.0')}${linea('sede.1', 'cine-oro')}</div>
+    <div class="cine-rot cine-rot-f" data-ancho=".5">${linea('envios.0')}${linea('envios.1', 'cine-oro')}</div>
+    <div class="cine-rot cine-rot-eventos" data-ancho=".36">${linea('eventos.0', 'cine-fina cine-oro')}${linea('eventos.1')}${linea('eventos.2')}</div>
+    ${toma('vision', linea('vision.2'))}
+    <div class="cine-noche"><div class="cine-valores">${[0, 1, 2, 3].map((i) => `<b class="cine-oro" data-valor="${i}"></b>`).join('')}</div></div>
+    <small class="cine-ref"></small><p class="cine-sub"><span></span></p>`;
   const medios = montarMedios(op.contenido);
   raiz.append(medios.fondo, canvas, medios.frente, capa);
   const $ = (s) => capa.querySelector(s);
@@ -207,79 +205,22 @@ export async function montar(raiz, op = {}) {
   oroLogo.clippingPlanes = [corteA, corteB]; oroLogo.transparent = true;
   const linea1 = brillo(raya, 13, .16), linea2 = brillo(raya, 13, .16), nucleo = brillo(halo, 3, 3); escena.add(linea1, linea2, nucleo);
 
-  /* ---- Teléfono (escena 2) ---- */
-  const tel = new THREE.Group(); escena.add(tel);
-  tel.add(new THREE.Mesh(bloque(2.3, 4.7, .36, .2, .05), oro), new THREE.Mesh(bloque(2.24, 4.64, .33, .02, .03).translate(0, 0, .065), oscuro));
-  const pant = document.createElement('canvas'); pant.width = 640; pant.height = 1340; const px = pant.getContext('2d');
-  const pantT = new THREE.CanvasTexture(pant); pantT.colorSpace = THREE.SRGBColorSpace; pantT.anisotropy = 8;
-  const pantalla = new THREE.Mesh(lamina(2.14, 4.5, .28), plano(pantT)); pantalla.position.z = .1; tel.add(pantalla);
-  const FRASE = 'Productos en tendencia'; let pantClave = '';
-  function dibujarPantalla(nLetras, mosaicos, cursor) {
-    const clave = `${nLetras}|${mosaicos.toFixed(2)}|${cursor}`; if (clave === pantClave) return; pantClave = clave;
-    const g = px.createLinearGradient(0, 0, 0, 1340); g.addColorStop(0, '#2a2010'); g.addColorStop(.4, '#141009'); g.addColorStop(1, NEGRO);
-    px.fillStyle = g; px.fillRect(0, 0, 640, 1340);
-    px.fillStyle = '#000'; caja(px, 230, 26, 180, 46, 23); px.fill();
-    tienda2D(px, 92, 150, .16, CLARO); letra(px, 800, 38, CREMA); px.fillText('FYP CORP', 150, 152);
-    caja(px, 40, 215, 560, 96, 48); px.fillStyle = 'rgba(250,246,236,.08)'; px.fill(); px.lineWidth = 3; px.strokeStyle = ORO; px.stroke();
-    px.lineWidth = 6; px.strokeStyle = CLARO; px.beginPath(); px.arc(90, 260, 15, 0, 7); px.moveTo(101, 271); px.lineTo(113, 283); px.stroke();
-    const t = FRASE.slice(0, nLetras); letra(px, 700, 35, CREMA); px.fillText(t, 134, 264);
-    if (cursor) { px.fillStyle = CLARO; px.fillRect(138 + px.measureText(t).width, 242, 4, 44); }
-    [0, 1, 3, 5].forEach((k, i) => {
-      const a = clamp(mosaicos * 2.2 - i * .3, 0, 1); if (a <= 0) return;
-      const x = 40 + (i % 2) * 290, y = 360 + Math.floor(i / 2) * 460 + (1 - a) * 60; px.globalAlpha = a;
-      px.fillStyle = CREMA; caja(px, x, y, 270, 430, 34); px.fill();
-      px.fillStyle = PRODUCTOS[k].c; caja(px, x + 14, y + 14, 242, 310, 24); px.fill();
-      if (imgs[k]) cabe(px, imgs[k], x + 34, y + 34, 202, 270);
-      letra(px, 800, 27, '#1A1A1A'); px.fillText(PRODUCTOS[k].n, x + 20, y + 362); letra(px, 500, 22, '#6B5310'); px.fillText(PRODUCTOS[k].s, x + 20, y + 397); px.globalAlpha = 1;
-    });
-    pantT.needsUpdate = true;
-  }
-
-  /* Los 3 pasos para comprar, en la misma pantalla: 1 elegir, 2 escribir por WhatsApp, 3 recibir */
-  const visto = (x, a, b, r, fondoC, trazoC) => { x.fillStyle = fondoC; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.strokeStyle = trazoC; x.lineWidth = r * .24; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(a - r * .42, b + r * .04); x.lineTo(a - r * .1, b + r * .36); x.lineTo(a + r * .46, b - r * .32); x.stroke(); };
-  function dibujarPasos(marcas, viva, chat, llega) {
-    const clave = `p|${marcas.toFixed(2)}|${viva.toFixed(2)}|${chat.toFixed(2)}|${llega.toFixed(2)}`; if (clave === pantClave) return; pantClave = clave;
-    const g = px.createLinearGradient(0, 0, 0, 1340); g.addColorStop(0, '#2a2010'); g.addColorStop(.4, '#141009'); g.addColorStop(1, NEGRO);
-    px.fillStyle = g; px.fillRect(0, 0, 640, 1340); px.fillStyle = '#000'; caja(px, 230, 26, 180, 46, 23); px.fill();
-    tienda2D(px, 92, 150, .16, CLARO); letra(px, 800, 38, CREMA); px.fillText('FYP CORP', 150, 152);
-    if (chat <= 0) {
-      [0, 1, 2, 3].forEach((k, i) => {
-        const x = 40 + (i % 2) * 290, y = 225 + Math.floor(i / 2) * 440, m = clamp(marcas - (i === 0 ? 0 : i === 3 ? 1 : 9), 0, 1);
-        px.fillStyle = CREMA; caja(px, x, y, 270, 415, 34); px.fill(); px.fillStyle = PRODUCTOS[k].c; caja(px, x + 14, y + 14, 242, 300, 24); px.fill();
-        if (imgs[k]) cabe(px, imgs[k], x + 34, y + 30, 202, 268);
-        letra(px, 800, 27, '#1A1A1A'); px.fillText(PRODUCTOS[k].n, x + 20, y + 349); letra(px, 500, 22, '#6B5310'); px.fillText(PRODUCTOS[k].s, x + 20, y + 384);
-        if (m > 0) { px.lineWidth = 10; px.strokeStyle = ORO; caja(px, x, y, 270, 415, 34); px.stroke(); visto(px, x + 222, y + 48, 36 * m + 2, ORO, '#1A1A1A'); }
-      });
-      caja(px, 40, 1140, 560, 116, 58); px.fillStyle = viva > .5 ? degradado(px, 640, 1256) : '#1b160c'; px.fill(); px.lineWidth = 5; px.strokeStyle = viva > .5 ? '#FFF1C4' : ORO; px.stroke();
-      letra(px, 800, 34, viva > .5 ? '#1A1A1A' : CLARO, 'center'); px.fillText('COTIZAR POR WHATSAPP', 320, 1200);
-    } else {
-      const globo = (txt, y, mio, k) => { if (k <= 0) return; px.globalAlpha = k; letra(px, 700, 33, '#1A1A1A'); const w = Math.max(...txt.map((q) => px.measureText(q).width)) + 60, h = 42 + txt.length * 44, x = mio ? 600 - w : 40; px.fillStyle = mio ? '#E9CF7D' : CREMA; caja(px, x, y + (1 - k) * 40, w, h, 32); px.fill(); px.fillStyle = '#1A1A1A'; txt.forEach((q, i) => px.fillText(q, x + 30, y + (1 - k) * 40 + 44 + i * 44)); px.globalAlpha = 1; };
-      px.fillStyle = 'rgba(212,175,55,.5)'; px.fillRect(0, 214, 640, 3);
-      globo(['Hola, quiero cotizar', 'estos productos'], 262, true, clamp(chat * 2, 0, 1)); globo(['¡Claro! Te ayudamos', 'con tu pedido'], 424, false, clamp(chat * 2 - 1, 0, 1));
-      if (llega > 0) {
-        px.globalAlpha = clamp(llega * 1.5, 0, 1); const y = 610 + (1 - llega) * 120;
-        px.fillStyle = CREMA; caja(px, 40, y, 560, 640, 44); px.fill(); px.fillStyle = PRODUCTOS[5].c; caja(px, 62, y + 22, 516, 400, 30); px.fill(); if (imgs[5]) cabe(px, imgs[5], 100, y + 40, 440, 364);
-        visto(px, 320, y + 440, 62 * clamp(llega, .01, 1), ORO, '#1A1A1A'); letra(px, 800, 46, '#1A1A1A', 'center'); px.fillText('Pedido entregado', 320, y + 568); px.globalAlpha = 1;
-      }
-    }
-    pantT.needsUpdate = true;
-  }
-
-  /* ---- Tarjetas (escenas 2 y 3) ---- */
+  /* ---- Tarjetas de producto ---- */
   const CW = 1.5, CH = 2.06, marcoG = bloque(CW + .05, CH + .05, .17, .05, .02), frenteG = lamina(CW, CH, .15);
+  const caraTarjeta = (p, i) => lienzo(720, 990, (x, W, H) => {
+    x.fillStyle = p.secreta ? '#120f09' : CREMA; x.fillRect(0, 0, W, H);
+    if (p.secreta) {
+      const r = x.createRadialGradient(W / 2, 380, 10, W / 2, 380, 420); r.addColorStop(0, 'rgba(212,175,55,.5)'); r.addColorStop(1, 'rgba(212,175,55,0)'); x.fillStyle = r; x.fillRect(0, 0, W, 790);
+      letra(x, 800, 430, degradado(x, W, 600), 'center'); x.fillText('?', W / 2, 400);
+    } else {
+      const r = x.createRadialGradient(W / 2, 330, 20, W / 2, 380, 560); r.addColorStop(0, '#fff'); r.addColorStop(.25, p.c); r.addColorStop(1, p.c); x.fillStyle = r; caja(x, 30, 30, W - 60, 740, 52); x.fill();
+      if (imgs[i] && i !== ESTRELLA) { x.save(); x.shadowColor = 'rgba(60,30,0,.45)'; x.shadowBlur = 40; x.shadowOffsetY = 24; cabe(x, imgs[i], p.caja ? 60 : 120, 70, p.caja ? W - 120 : W - 240, 660); x.restore(); }
+    }
+    if (p.secreta) { letra(x, 800, 120, CLARO, 'right'); x.fillText(p.n, W - 46, 850); return; }
+    letra(x, 800, 62, '#1A1A1A'); x.fillText(p.n, 46, 842, W - 92); letra(x, 500, 44, '#6B5310'); x.fillText(p.s, 46, 912, W - 92);
+  });
   const tarjetas = PRODUCTOS.map((p, i) => {
-    const g = new THREE.Group(), W = 720, H = 990;
-    const tex = lienzo(W, H, (x) => {
-      x.fillStyle = p.secreta ? '#120f09' : CREMA; x.fillRect(0, 0, W, H);
-      if (p.secreta) {
-        const r = x.createRadialGradient(W / 2, 380, 10, W / 2, 380, 420); r.addColorStop(0, 'rgba(212,175,55,.5)'); r.addColorStop(1, 'rgba(212,175,55,0)'); x.fillStyle = r; x.fillRect(0, 0, W, 790);
-        letra(x, 800, 430, degradado(x, W, 600), 'center'); x.fillText('?', W / 2, 400);
-      } else {
-        const r = x.createRadialGradient(W / 2, 330, 20, W / 2, 380, 560); r.addColorStop(0, '#fff'); r.addColorStop(.25, p.c); r.addColorStop(1, p.c); x.fillStyle = r; caja(x, 30, 30, W - 60, 740, 52); x.fill();
-        if (imgs[i] && i !== ESTRELLA) { x.save(); x.shadowColor = 'rgba(60,30,0,.45)'; x.shadowBlur = 40; x.shadowOffsetY = 24; cabe(x, imgs[i], p.caja ? 60 : 120, 70, p.caja ? W - 120 : W - 240, 660); x.restore(); }
-      }
-      letra(x, 800, 62, p.secreta ? CLARO : '#1A1A1A'); x.fillText(p.n, 46, 842, W - 92); letra(x, 500, 44, p.secreta ? CREMA : '#6B5310'); x.fillText(p.s, 46, 912);
-    });
+    const g = new THREE.Group(), tex = caraTarjeta(p, i);
     const frente = new THREE.Mesh(frenteG, plano(tex)); frente.position.z = .025; g.add(new THREE.Mesh(marcoG, oro), frente);
     if (i === ESTRELLA && imgs[i]) { // la lata de la tarjeta estrella es otra capa: sale del marco al acercarse
       const t = new THREE.Texture(imgs[i]); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
@@ -288,24 +229,22 @@ export async function montar(raiz, op = {}) {
     escena.add(g); return g;
   });
 
-  /* ---- Pastillas de garantía y toque en la pantalla ---- */
-  const pastilla = (txt) => {
-    const med = document.createElement('canvas').getContext('2d'); letra(med, 800, 64, '#000'); const w = Math.ceil(med.measureText(txt).width) + 170, h = 136;
-    const t = lienzo(w, h, (x) => {
+  /* ---- Pastillas de garantía ---- */
+  const caraPastilla = (txt) => {
+    const med = document.createElement('canvas').getContext('2d'); letra(med, 800, 64, '#000'); const w = Math.ceil(med.measureText(txt).width) + 170;
+    return lienzo(w, 136, (x, _, h) => {
       caja(x, 3, 3, w - 6, h - 6, 65); x.fillStyle = degradado(x, w, h); x.fill(); x.lineWidth = 3; x.strokeStyle = '#FCEBB4'; x.stroke();
       x.fillStyle = '#1A1A1A'; x.beginPath(); x.arc(72, h / 2, 27, 0, 7); x.fill(); x.strokeStyle = CLARO; x.lineWidth = 8; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(60, 69); x.lineTo(69, 78); x.lineTo(85, 58); x.stroke();
       letra(x, 800, 64, '#1A1A1A'); x.fillText(txt, 118, h / 2 + 3);
     });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w / h, 1), plano(t)); m.userData.w = w / h; m.renderOrder = 6; escena.add(m); return m;
   };
-  const pastillas = ['100% originales', 'Registro sanitario', 'Boleta o factura'].map(pastilla);
-  const dedo = new THREE.Mesh(new THREE.CircleGeometry(.2, 40), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .8, depthTest: false, toneMapped: false })); dedo.renderOrder = 22;
-  const onda = new THREE.Mesh(new THREE.RingGeometry(.965, 1, 80), new THREE.MeshBasicMaterial({ color: CLARO, transparent: true, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending })); onda.renderOrder = 21; escena.add(dedo, onda);
+  const pastillas = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), plano(null)); m.renderOrder = 6; escena.add(m); return m; });
+  const anilloG = new THREE.RingGeometry(.965, 1, 80), anilloM = new THREE.MeshBasicMaterial({ color: CLARO, transparent: true, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending });
 
   /* ---- Perlas de jugo: salen de la lata y explotan ---- */
   const perlaG = new THREE.SphereGeometry(1, 28, 20), perlas = Array.from({ length: 13 }, (_, i) => {
     const m = new THREE.Mesh(perlaG, new THREE.MeshStandardMaterial({ color: ['#F2707E', '#F6A04A', '#F08A92'][i % 3], roughness: .12, metalness: .15, transparent: true, emissive: '#5a1520', emissiveIntensity: .5 }));
-    const o = new THREE.Mesh(onda.geometry, onda.material.clone()); o.renderOrder = 21; escena.add(m, o); const g = i / 13 * Math.PI * 2 + .4;
+    const o = new THREE.Mesh(anilloG, anilloM.clone()); o.renderOrder = 21; escena.add(m, o); const g = i / 13 * Math.PI * 2 + .4;
     return { m, o, g, r: 1.75 + (i * 7 % 5) * .17, tam: .13 + (i * 5 % 4) * .035, cuando: (i * 5 % 13) / 13 };
   });
 
@@ -326,9 +265,9 @@ export async function montar(raiz, op = {}) {
     const u = { value: 0 }, punta = brillo(halo, .5, .5); punta.material.depthTest = true; esfera.add(punta); return { c, u, punta, i };
   });
   const marca = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, blending: THREE.AdditiveBlending, transparent: true, toneMapped: false, depthTest: false })); marca.position.copy(enGlobo(...PERU, RG * 1.01)); esfera.add(marca);
-  const rotGlobo = CONTINENTES.map(([n, lon, lat]) => {
-    const t = lienzo(420, 130, (x, w) => { letra(x, 800, 78, CREMA, 'center'); x.shadowColor = '#000'; x.shadowBlur = 16; x.fillText(n, w / 2, 66); x.fillText(n, w / 2, 66); });
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, toneMapped: false })); m.renderOrder = 24; m.position.copy(enGlobo(lon, lat, RG * 1.03)); if (n === 'Perú') m.position.y += .32; m.scale.set(1.5, .464, 1); esfera.add(m); return m;
+  const caraContinente = (n) => lienzo(420, 130, (x, w) => { letra(x, 800, 78, CREMA, 'center'); x.shadowColor = '#000'; x.shadowBlur = 16; x.fillText(n, w / 2, 66, w - 20); x.fillText(n, w / 2, 66, w - 20); });
+  const rotGlobo = CONTINENTES.map(([lon, lat], i) => {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, toneMapped: false })); m.renderOrder = 24; m.position.copy(enGlobo(lon, lat, RG * 1.03)); if (i === CONTINENTES.length - 1) m.position.y += .32; m.scale.set(1.5, .464, 1); esfera.add(m); return m;
   });
 
   /* ---- Mapa del Perú ---- */
@@ -387,57 +326,61 @@ export async function montar(raiz, op = {}) {
   cuerpo.add(new THREE.Mesh(new RoundedBoxGeometry(LADO * 1.15, LADO, LADO, 4, .022), oroCaja), new THREE.Mesh(new THREE.BoxGeometry(LADO * 1.154, .004, LADO * .16).translate(0, LADO / 2 + .001, 0), cinta));
   [-1, 1].forEach((k) => cuerpo.add(new THREE.Mesh(new THREE.BoxGeometry(.004, LADO * .3, LADO * .16).translate(k * (LADO * .575 + .001), LADO * .35, 0), cinta)));
   const frenteCaja = new THREE.Mesh(new THREE.PlaneGeometry(LADO * .86, LADO * .86), sello); frenteCaja.position.z = LADO / 2 + .003; cuerpo.add(frenteCaja);
-  const aro = new THREE.Mesh(new THREE.RingGeometry(.975, 1, 90).rotateX(-Math.PI / 2), onda.material.clone()); aro.material.depthTest = true; aro.position.copy(cajaG.position).y += .03; suelo.add(aro);
+  const aro = new THREE.Mesh(new THREE.RingGeometry(.975, 1, 90).rotateX(-Math.PI / 2), anilloM.clone()); aro.material.depthTest = true; aro.position.copy(cajaG.position).y += .03; suelo.add(aro);
 
   /* ---- Destello final ---- */
   const flareA = brillo(raya, 9, .3), flareB = brillo(raya, 4, .22), flareC = brillo(halo, 2.6, 2.6); flareB.rotation.z = Math.PI / 2; const flare = new THREE.Group(); flare.add(flareA, flareB, flareC); escena.add(flare);
 
   /* ---------- Línea de tiempo: solo cambia números; pintar() los convierte en imagen ---------- */
-  const S = { fondo: 0, linea: 0, lineaA: 0, abre: 0, trazo: 0, letras: 0, logoA: 0, logoZ: 0, barrido: -9, tel: 0, telA: 1, telGiro: 0, letrasBusca: 0, mosaicos: 0, out: PRODUCTOS.map(() => 0), sale: 0, acerca: 0, lata: 0, past: [0, 0, 0], dedo: 0, toca: 0, vivo: 0, onda: 0, fin3: 0, sube: 0, globo: 0, rutas: 0, perlas: 0, pop: 0, tel2: 0, marcas: 0, chat: 0, llega: 0, mapa: 0, sede: 0, ola: 0, nueva: 0, ruta: 0, caja: 0, aro: 0, zoom: 0, destello: 0, fin: 0, finZ: 0, flare: 0, flareX: 0 };
+  const S = { fondo: 0, linea: 0, lineaA: 0, abre: 0, trazo: 0, letras: 0, logoA: 0, logoZ: 0, barrido: -9, out: PRODUCTOS.map(() => 0), sale: 0, acerca: 0, lata: 0, past: [0, 0, 0], fin3: 0, sube: 0, globo: 0, rutas: 0, perlas: 0, pop: 0, mapa: 0, sede: 0, ola: 0, nueva: 0, ruta: 0, caja: 0, aro: 0, zoom: 0, fin: 0, finZ: 0, flare: 0, flareX: 0 };
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   const a = (v, t, d, ease, extra) => tl.to(S, { ...v, duration: d, ease: ease || 'power3.out', ...extra }, t);
-  const D = (s, de, hasta, t, d, ease) => tl.fromTo($(s), de, { ...hasta, duration: d, ease: ease || 'expo.out', immediateRender: true }, t);
-  // Cada línea de texto sube desde su máscara y se va por arriba
-  const texto = (n, entra, sale) => { D(`[data-l="${n}"]`, { yPercent: 125 }, { yPercent: 0 }, entra, .6); tl.to($(`[data-l="${n}"]`), { yPercent: -125, duration: .32, ease: 'power3.in' }, sale); };
   // 1 · quiénes somos: línea de luz, logo y a qué nos dedicamos
   a({ linea: 1 }, .05, .8, 'power4.inOut'); a({ lineaA: 1 }, .05, .3); a({ fondo: .7 }, .3, 1.2);
   a({ logoA: 1 }, .6, .05, 'none'); a({ abre: 1 }, .62, .75, 'expo.out'); a({ trazo: 1 }, .55, .9, 'power2.inOut'); a({ letras: 1 }, .62, .8); a({ lineaA: 0 }, .95, .5, 'power2.in'); a({ barrido: 6 }, .85, 1.2, 'power2.inOut');
-  a({ sube: 1 }, 2.15, .8, 'power3.inOut'); texto('a1', 2.45, 6); texto('a2', 3.45, 6.04); texto('a3', 4.4, 6.08);
+  a({ sube: 1 }, 2.15, .8, 'power3.inOut');
   a({ logoZ: 1 }, 5.95, .6, 'power2.in'); a({ logoA: 0 }, 6.05, .4, 'power1.in');
   // 2 · qué hacemos: rutas de todos los continentes al Perú
-  a({ globo: 1 }, 6.42, 1, 'expo.out'); a({ rutas: 1 }, 6.7, 3.3, 'sine.inOut'); texto('b1', 6.6, 10.35); texto('b2', 7.8, 10.39); texto('b3', 9.3, 10.43);
+  a({ globo: 1 }, 6.42, 1, 'expo.out'); a({ rutas: 1 }, 6.7, 3.3, 'sine.inOut');
   a({ globo: 2 }, 10.3, .6, 'power3.in');
-  // 3 · un ejemplo de hoy (teléfono, tarjetas, la lata y sus perlas) y las marcas que vienen
-  a({ tel: 1 }, 10.5, .95, 'expo.out'); a({ telGiro: 1 }, 10.5, 2.3, 'power1.inOut'); a({ fondo: 1 }, 10.55, .8);
-  a({ letrasBusca: 22 }, 10.8, .5, 'none'); a({ mosaicos: 1 }, 11.2, .45, 'none');
+  // 3 · lo que distribuimos hoy (la lata y sus perlas) y la marca que viene
+  a({ fondo: 1 }, 10.55, .8);
   PRODUCTOS.forEach((_, i) => tl.to(S.out, { [i]: 1, duration: .9, ease: 'back.out(1.25)' }, 11.25 + [0, .1, .22, .06, .16, .28][i]));
   a({ sale: 1 }, 12.3, .7, 'power3.in'); a({ acerca: 1 }, 12.3, .85, 'power3.inOut'); a({ lata: 1 }, 12.8, .7, 'back.out(1.8)');
-  texto('c1', 12.6, 17.2); texto('c2', 13, 17.23); texto('c3', 14.1, 17.26); a({ perlas: 1 }, 13.1, 1, 'back.out(1.3)'); a({ pop: 1 }, 14.2, 1.1, 'none');
-  a({ nueva: 1 }, 15.3, .8, 'back.out(1.2)'); texto('c4', 15.45, 17.29); a({ nueva: 0 }, 17.15, .55, 'power3.inOut');
+  a({ perlas: 1 }, 13.1, 1, 'back.out(1.3)'); a({ pop: 1 }, 14.2, 1.1, 'none');
+  a({ nueva: 1 }, 15.3, .8, 'back.out(1.2)'); a({ nueva: 0 }, 17.15, .55, 'power3.inOut');
   // 4 · garantías, cada una cuando se nombra
-  texto('d1', 17.55, 22.05); [18.1, 19.35, 20.65].forEach((t, i) => tl.to(S.past, { [i]: 1, duration: .6, ease: 'back.out(1.5)' }, t));
+  [18.1, 19.35, 20.65].forEach((t, i) => tl.to(S.past, { [i]: 1, duration: .6, ease: 'back.out(1.5)' }, t));
   a({ fin3: 1 }, 22, .5, 'power3.in');
-  // 5 · cómo comprar, en 3 pasos
-  a({ tel2: 1 }, 22.25, 1, 'expo.out'); texto('e1', 22.55, 27.6);
-  [0, 1, 2].forEach((i) => { const p = `[data-paso="${i}"]`, t = [23.8, 25.15, 26.45][i]; D(p, { opacity: 0, xPercent: 12 }, { opacity: 1, xPercent: 0 }, t, .5, 'power3.out'); if (i < 2) tl.to($(p), { opacity: .5, duration: .3 }, [25.15, 26.45][i]); tl.to($(p), { opacity: 0, duration: .25 }, 27.6); });
-  a({ marcas: 1 }, 24, .3, 'back.out(2)'); a({ marcas: 2 }, 24.45, .3, 'back.out(2)');
-  a({ dedo: 1 }, 24.75, .5, 'power2.inOut'); a({ toca: 1 }, 25.22, .1, 'power2.in'); a({ toca: 0 }, 25.34, .3); a({ vivo: 1 }, 25.28, .12, 'none'); a({ onda: 1 }, 25.28, .8, 'power2.out'); a({ dedo: 2 }, 25.45, .3, 'power2.in');
-  a({ chat: 1 }, 25.65, .75, 'none'); a({ llega: 1 }, 26.5, .55, 'back.out(1.4)'); a({ tel2: 2 }, 27.5, .45, 'power3.in');
-  a({ destello: .85 }, 27.62, .2, 'power2.in'); a({ destello: 0 }, 27.82, .5);
-  // 6 · sede central en Huancayo, expansión y envíos
-  a({ mapa: 1 }, 27.75, .9, 'expo.out'); texto('f1', 28.2, 30.7); texto('f2', 29.4, 30.74); a({ sede: 1 }, 28.8, .7, 'back.out(1.8)');
-  texto('g1', 31, 33.2); texto('g2', 31.15, 33.24); texto('g3', 32.2, 33.28); a({ ola: 6.5 }, 30.9, 2.7, 'sine.inOut');
-  texto('h1', 33.55, 35.2); texto('h2', 33.85, 35.24); a({ ruta: 1 }, 33.45, 1.75, 'sine.inOut');
+  // 5 · sede central en Huancayo y envíos
+  a({ mapa: 1 }, 27.75, .9, 'expo.out'); a({ sede: 1 }, 28.8, .7, 'back.out(1.8)');
+  a({ ola: 6.5 }, 30.9, 2.7, 'sine.inOut');
+  a({ ruta: 1 }, 33.45, 1.75, 'sine.inOut');
   a({ zoom: 1 }, 34.95, .9, 'power3.inOut'); a({ sede: 0 }, 34.95, .3, 'power2.in'); a({ caja: 1 }, 35.15, .5, 'bounce.out'); a({ aro: 1 }, 35.32, .8, 'power2.out');
   a({ mapa: 2 }, 36.41, .01, 'none'); a({ zoom: 1.35 }, 35.95, .46, 'power2.in');
-  // 7 · para quién: por mayor y por unidad, sobre fondo oscuro con marco dorado
-  tl.fromTo($('.cine-noche'), { opacity: 0 }, { opacity: 1, duration: .32, ease: 'power2.inOut' }, 36.09); tl.to($('.cine-noche'), { opacity: 0, duration: .32, ease: 'power2.in' }, 39.4);
-  ['0', '1'].forEach((n, i) => D(`[data-duo="${n}"]`, { opacity: 0, yPercent: 8, scale: .94 }, { opacity: 1, yPercent: 0, scale: 1 }, 36.12 + i * .1, .4, 'power3.out')); // los dos se leen desde que aparece el fondo
-  tl.fromTo($('.cine-duo'), { scale: 1, opacity: 1 }, { scale: 1.25, opacity: 0, duration: .32, ease: 'power2.in' }, 39.55);
-  // 8 · cierre
+  // 6 · cierre
   a({ trazo: 0, letras: 0, barrido: -9, logoZ: 0, sube: 0 }, 39.45, .01, 'none'); a({ fin: 1 }, 39.7, .05, 'none'); a({ trazo: 1 }, 39.7, .75, 'power2.inOut'); a({ letras: 1 }, 39.75, .75, 'expo.out'); a({ finZ: 1 }, 39.7, 1.5, 'expo.out');
   a({ barrido: 6 }, 40.5, 1.15, 'power2.inOut'); a({ barrido: -9 }, 41.75, .01, 'none'); a({ barrido: 6 }, 41.85, 1.4, 'power2.inOut'); a({ flareX: 1 }, 41.85, 1.1, 'power2.inOut'); a({ flare: 1 }, 42, .6, 'power2.out'); a({ flare: 0 }, 42.7, .7, 'power2.inOut');
   tl.to({}, { duration: .01 }, 44);
+
+  /* ---------- Títulos: su línea de tiempo va en segundos del video ---------- */
+  const tv = gsap.timeline({ paused: true });
+  const D = (s, de, hasta, t, d, ease) => tv.fromTo(capa.querySelectorAll(s), de, { ...hasta, duration: d, ease: ease || 'expo.out', immediateRender: true }, t);
+  // Cada línea sube desde su máscara, una tras otra, y se va por arriba al terminar su frase
+  const titulo = (lineas, i, entra = .25, paso = .45, hasta = CORTES[i + 1]) => lineas.forEach((n, j) => {
+    D(`[data-l="${n}"]`, { yPercent: 125 }, { yPercent: 0 }, CORTES[i] + entra + j * paso, .6);
+    tv.to($(`[data-l="${n}"]`), { yPercent: -125, duration: .3, ease: 'power3.in' }, hasta - .38 + j * .03);
+  });
+  const lista = (n, i, tiempos) => { tiempos.forEach((t, j) => D(`[data-fichas="${n}"] > :nth-child(${j + 1})`, { opacity: 0, y: 14 }, { opacity: 1, y: 0 }, CORTES[i] + t, .45, 'power3.out')); tv.to($(`[data-fichas="${n}"]`), { opacity: 0, duration: .25 }, CORTES[i + 1] - .3); };
+  const tres = (n) => [n + '.0', n + '.1', n + '.2'];
+  const ponerTitulos = () => {
+    titulo(tres('somos'), 0, .6, .9); titulo(tres('mision'), 1); titulo(tres('directo'), 2); titulo(tres('paises'), 3, .3, .6); titulo(['ferias.0', 'ferias.1'], 4); lista('ferias', 4, [1.3, 2.3, 3]);
+    titulo(['marca', 'producto.0', 'producto.1'], 5, .7, .5); titulo(['producto.2'], 5, 4.1); titulo(['garantia.0'], 6); titulo(['clientes.0'], 7); lista('clientes', 7, [.8, 1.3, 1.9, 3, 4]);
+    titulo(['sede.0', 'sede.1'], 8, .3, .35, CORTES[8] + 2.4); titulo(['envios.0', 'envios.1'], 8, 2.35, .3, CORTES[9] - .7); titulo(tres('eventos'), 9, .2, .3); titulo(tres('vision'), 10);
+    tv.fromTo($('.cine-noche'), { opacity: 0 }, { opacity: 1, duration: .35 }, CORTES[11] - .1); tv.to($('.cine-noche'), { opacity: 0, duration: .35 }, CORTES[12] - .35);
+    [0, 1, 2, 3].forEach((j) => D(`[data-valor="${j}"]`, { opacity: 0, scale: .86 }, { opacity: 1, scale: 1 }, CORTES[11] + .15 + j * .65, .5, 'power3.out'));
+    tv.to({}, { duration: .01 }, DURACION);
+  };
 
   /* ---------- Pintar un instante ---------- */
   let activo = false, P = false, asp = 16 / 9, tAct = 0; const v = new THREE.Vector3(), foc = new THREE.Vector3(), CENTRO = new THREE.Vector3(), EJE_Y = new THREE.Vector3(0, 1, 0);
@@ -446,19 +389,37 @@ export async function montar(raiz, op = {}) {
   // (0 = arriba, 1 = abajo), las mismas que usan los textos en CSS, para que nunca se encimen
   let U = 3.75; const en = (f, z = 0) => U * (1 - 2 * f) * (14 - z) / 14;
   const SLOTS = [[[-3, 1.7, -1], [-1.55, 2.05, -.4]], [[3, 1.6, .3], [1.55, 2.0, .3]], [[-2.95, -1.3, 1], [-1.5, -1.55, 1]], [[5.3, .1, -.8], [1.7, .2, -.5]], [[-5.1, .1, .2], [-1.75, .25, .2]], [[2.95, -1.35, .8], [1.5, -1.6, .9]]];
-  const subs = $('.cine-sub'), subT = $('.cine-sub span'), dest = $('.cine-destello'); let subI = null;
-  const textos = op.contenido?.SUBTITLES_I18N || {}; let idioma = '', subtitulos = [];
-  const ponerIdioma = (l) => { idioma = idiomaVideo(l, textos); subtitulos = textos[idioma] || []; subs.lang = idioma; };
-  ponerIdioma(op.idioma);
+  const subs = $('.cine-sub'), subT = $('.cine-sub span'), ref = $('.cine-ref'); let subI = null;
+  const textos = op.contenido?.SUBTITLES_I18N || {}, titulos = op.contenido?.TITULOS_I18N || {}; let idioma = '', subtitulos = [];
+  const cambiarCara = (m, t) => { m.map?.dispose(); m.map = t; m.needsUpdate = true; };
+  /** Subtítulos, títulos y rótulos 3D, todo en el idioma elegido */
+  function ponerIdioma(l) {
+    const nuevo = idiomaVideo(l, textos); if (nuevo === idioma) return; idioma = nuevo; subtitulos = textos[idioma] || []; capa.lang = subs.lang = idioma;
+    const t = titulos[idioma] || titulos.es; if (!t) return; // sin contenido.js queda la animación sin textos
+    capa.querySelectorAll('[data-l]').forEach((e) => { const [n, i] = e.dataset.l.split('.'); e.lastElementChild.textContent = n === 'marca' ? 'Popping Jacky' : t[n][i]; });
+    const poner = (n, lista) => { const c = $(`[data-fichas="${n}"]`); if (!c.children.length) c.innerHTML = lista.map(() => '<span></span>').join(''); lista.forEach((x, i) => { if (c.children[i]) c.children[i].textContent = x; }); };
+    poner('ferias', op.contenido.FERIAS || []); poner('clientes', t.clientes[1]);
+    capa.querySelectorAll('[data-valor]').forEach((e, i) => { e.textContent = t.valores[i]; }); ref.textContent = t.referencial;
+    pastillas.forEach((m, i) => { const c = caraPastilla(t.sellos[i]); cambiarCara(m.material, c); m.userData.w = c.image.width / c.image.height; });
+    rotGlobo.forEach((m, i) => cambiarCara(m.material, caraContinente(t.continentes[i])));
+  }
+  // Un idioma puede necesitar más espacio que otro: si una línea no entra, su bloque se achica
+  function ajustar() {
+    const W = raiz.clientWidth; capa.querySelectorAll('[data-ancho]').forEach((b) => {
+      b.style.fontSize = ''; const cabeEn = W * (P ? .9 : +b.dataset.ancho), w = Math.max(...[...b.querySelectorAll('.cine-l')].map((e) => e.offsetWidth));
+      if (w > cabeEn) b.style.fontSize = `${parseFloat(getComputedStyle(b).fontSize) * cabeEn / w}px`;
+    });
+  }
+  ponerIdioma(op.idioma); if (subtitulos.length) ponerTitulos();
 
   function pintar(seg) {
-    tAct = seg; const t = aAnimacion(seg); tl.time(Math.min(t, tl.duration()), true);
+    tAct = seg; const t = aAnimacion(seg); tl.time(Math.min(t, tl.duration()), true); tv.time(Math.min(seg, tv.duration()), true);
     const hayFoto = medios.pintar(seg, activo, S.nueva); // cuánto se ve cada video o foto real (0 si no hay archivo)
-    const deriva = Math.sin(t * .55);
-    camara.position.set(deriva * .35, Math.sin(t * .4) * .15, 14); camara.lookAt(0, 0, 0);
-    fondo.material.opacity = S.fondo * (S.mapa > 0 && S.mapa < 2 ? .55 : 1) * .85; fondo.position.set(0, S.mapa === 1 ? 2 : -1.5, -11);
+    const deriva = Math.sin(seg * .55);
+    camara.position.set(deriva * .35, Math.sin(seg * .4) * .15, 14); camara.lookAt(0, 0, 0);
+    fondo.material.opacity = S.fondo * (S.mapa > 0 && S.mapa < 2 ? .55 : 1) * .85 * (1 - hayFoto.film * .75); fondo.position.set(0, S.mapa === 1 ? 2 : -1.5, -11);
     const pp = polvoG.attributes.position;
-    for (let i = 0; i < NP; i++) { const q = semilla[i * 3], r = semilla[i * 3 + 1], z = semilla[i * 3 + 2]; pp.setXYZ(i, (q - .5) * 20 + Math.sin(t * .3 + i) * .3, ((r + t * (.012 + z * .03)) % 1 - .5) * 11, -6 + z * 13); }
+    for (let i = 0; i < NP; i++) { const q = semilla[i * 3], r = semilla[i * 3 + 1], z = semilla[i * 3 + 2]; pp.setXYZ(i, (q - .5) * 20 + Math.sin(seg * .3 + i) * .3, ((r + seg * (.012 + z * .03)) % 1 - .5) * 11, -6 + z * 13); }
     pp.needsUpdate = true; polvo.material.opacity = .12 + S.fondo * .4;
 
     // Logo
@@ -477,17 +438,6 @@ export async function montar(raiz, op = {}) {
     [linea1, linea2].forEach((l, i) => { l.visible = S.lineaA > .01; l.scale.set(Math.max(.001, S.linea * L(1, .55)), 1 + S.linea * .3, 1); l.position.set(0, .15 + (i ? -1 : 1) * S.abre * 2, .6); l.material.opacity = S.lineaA; });
     nucleo.visible = S.lineaA > .01 && t < 1.4; nucleo.position.set(0, .15, .5); nucleo.scale.set(1 + S.linea, .6, 1); nucleo.material.opacity = S.lineaA * (1 - S.abre) * .9;
 
-    // Teléfono
-    const eTel = L(1.16, .8); const paso2 = S.tel2 > .001; tel.visible = (S.tel > .001 && S.sale < .999) || (paso2 && S.tel2 < 1.999);
-    if (paso2 && tel.visible) {
-      const k = Math.min(1, S.tel2), s = Math.max(0, S.tel2 - 1); tel.scale.setScalar(L(1.3, Math.min(.9, U * .172)));
-      tel.position.set(L(-3, 0) - s * L(5, 0), lerp(-8, L(.05, en(.41)), k) + Math.sin(t * 1.3) * .05 - s * L(0, 9), 0); tel.rotation.set(lerp(-.6, -.03, k), lerp(-.9, L(.2, .08), k) + deriva * .06 - s, 0);
-      dibujarPasos(S.marcas, S.vivo, S.chat, S.llega);
-    } else if (tel.visible) {
-      tel.scale.setScalar(eTel); tel.position.set(S.sale * L(3, 1.5), lerp(-8, .2, S.tel) + Math.sin(t * 1.3) * .06 - S.sale * 9, -S.sale * 3);
-      tel.rotation.set(lerp(-.7, -.04, S.tel) + S.sale * .8, lerp(-.75, .32, S.telGiro) * (1 - .25 * S.tel), lerp(.2, 0, S.tel));
-      dibujarPantalla(Math.round(S.letrasBusca), S.mosaicos, S.letrasBusca < 22 || Math.floor(t * 3) % 2 === 0);
-    }
     // Tarjetas
     tarjetas.forEach((g, i) => {
       const o = S.out[i], est = i === ESTRELLA; g.visible = o > .001 && (est ? S.fin3 < .999 : S.sale < .999 || (i === SECRETA && S.nueva > .001)); if (!g.visible) return;
@@ -496,26 +446,20 @@ export async function montar(raiz, op = {}) {
       let rx = Math.sin(t * .9 + i) * .06, ry = lerp(1.4 * Math.sign(s[0]), -Math.sign(s[0]) * .3, k) + Math.sin(t * .8 + i * 2) * .08, rz = Math.sin(t * .7 + i * 1.3) * .04, sc = lerp(.15, 1, o) * e;
       if (est) {
         const q = S.acerca; v.lerp(new THREE.Vector3(L(-2.75 - S.nueva * .95, -S.nueva * .7), L(.15, en(.4, 1.2)), 1.2), q); sc = lerp(sc, L(2, Math.min(1.2, U * .285)), q); rx = lerp(rx, .02, q); ry = lerp(ry, L(.3, .16) + deriva * .1, q) + Math.sin(q * Math.PI) * .5; rz = lerp(rz, -.03, q);
-        v.x -= S.fin3 * L(7, 5); ry += S.fin3 * 1.2; sc *= Math.max(.0001, 1 - Math.max(hayFoto.productoHero, hayFoto.garantiaFormal)); // la foto real toma su lugar
+        v.x -= S.fin3 * L(7, 5); ry += S.fin3 * 1.2; sc *= Math.max(.0001, 1 - (hayFoto.producto || 0)); // la foto real toma su lugar
         const la = g.userData.lata; if (la) { la.position.z = .04 + S.lata * .32; la.scale.setScalar(1 + S.lata * .2); la.position.y = .2 + S.lata * .1; la.rotation.z = S.lata * -.09; }
       } else { v.x += Math.sign(s[0]) * S.sale * 5; v.z += S.sale * 5; ry += S.sale * Math.sign(s[0]) * -.8; }
       if (i === SECRETA && S.sale > .999) { // vuelve detrás de la lata: las marcas que vienen
-        const q = S.nueva; v.set(lerp(L(-3.6, 0), L(-1.95, .85), q), L(.25, en(.4, 0)), -.2 + deriva * .05); rx = 0; ry = L(-.22, -.18) + (1 - q) * .8; rz = -.07 * q; sc = L(1.75, Math.min(1.1, U * .265)) * clamp(q, .001, 1.1);
+        const q = S.nueva; v.set(lerp(L(-3.6, 0), L(-1.75, .85), q), L(.25, en(.4, 0)), -.2 + deriva * .05); rx = 0; ry = L(-.22, -.18) + (1 - q) * .8; rz = -.07 * q; sc = L(1.75, Math.min(1.1, U * .265)) * clamp(q, .001, 1.1);
       }
       g.position.copy(v); g.rotation.set(rx, ry, rz); g.scale.setScalar(sc);
     });
-    // Pastillas, botón y toque
+    // Pastillas
     const e3 = S.fin3; pastillas.forEach((m, i) => {
       const k = S.past[i]; m.visible = k > .001 && e3 < .999; if (!m.visible) return;
-      const h = L(.82, Math.min(.5, U * .11)), x = L(2.55 + [-.35, .3, -.1][i], [-.35, .3, -.15][i]), y = L([1.3, .25, -.8][i], en([.645, .725, .805][i], 1.6));
-      m.scale.setScalar(h * lerp(.4, 1, k)); m.position.set(x + (1 - k) * L(3, 0) + e3 * 6, y + Math.sin(t * 1.5 + i * 1.4) * .05 - (1 - k) * L(0, 2), 1.4 + [.3, .1, .25][i]); m.rotation.set(0, L(-.16, -.05) + Math.sin(t + i) * .04, 0); m.material.opacity = clamp(k * 1.5, 0, 1);
+      const h = L(.82, Math.min(.5, U * .11)), x = L(2.55 + [-.35, .3, -.1][i], [-.35, .3, -.15][i]), y = L([1.3, .25, -.8][i], en([.635, .71, .785][i], 1.6));
+      const cabeEn = Math.min(1, L(5.4, 4.1) / (m.userData.w * h)); m.scale.set(m.userData.w, 1, 1).multiplyScalar(h * cabeEn * lerp(.4, 1, k)); m.position.set(x + (1 - k) * L(3, 0) + e3 * 6, y + Math.sin(t * 1.5 + i * 1.4) * .05 - (1 - k) * L(0, 2), 1.4 + [.3, .1, .25][i]); m.rotation.set(0, L(-.16, -.05) + Math.sin(t + i) * .04, 0); m.material.opacity = clamp(k * 1.5, 0, 1);
     });
-    dedo.visible = S.dedo > .01 && S.dedo < 1.99; onda.visible = S.onda > .001 && S.onda < .999;
-    if (dedo.visible || onda.visible) { // toca el botón de WhatsApp dibujado en la pantalla
-      const f = Math.min(1, S.dedo), sal = Math.max(0, S.dedo - 1), e = tel.scale.x; v.set(.35, -1.77, .15).multiplyScalar(e).applyEuler(tel.rotation).add(tel.position);
-      dedo.position.set(v.x + (1 - f) * 2 + sal * .8, v.y - (1 - f) * 2.2 - sal, v.z + .1); dedo.scale.setScalar(1.15 - S.toca * .4); dedo.material.opacity = .75 * f * (1 - sal);
-      onda.position.copy(v); onda.scale.setScalar(.2 + S.onda * 1.5); onda.material.opacity = 1 - S.onda;
-    }
     // Perlas de jugo alrededor de la lata
     perlas.forEach(({ m, o, g, r, tam, cuando }) => {
       const k = S.perlas, b = clamp((S.pop - cuando * .72) / .28, 0, 1); m.visible = k > .01 && b < .999; o.visible = b > .01 && b < .99;
@@ -554,8 +498,7 @@ export async function montar(raiz, op = {}) {
     }
 
     flare.visible = S.flare > .004; const fx = (S.flareX - .5) * L(8.6, 4); flare.position.set(fx, L(.75, -.7) + .1, 1); flare.scale.setScalar(.5 + S.flare * .7); [flareA, flareB, flareC].forEach((f) => { f.material.opacity = S.flare; });
-    dest.style.opacity = S.destello.toFixed(3);
-    $('.cine-noche').classList.toggle('con-video', hayFoto.mayoristaB2B > 0);
+    ref.style.opacity = hayFoto.referencial.toFixed(2);
     const i = subtitulos.findIndex((x) => seg >= x.start && seg < x.end), clave = i < 0 ? '' : idioma + i;
     if (clave !== subI) { subI = clave; if (i >= 0) subT.textContent = subtitulos[i].text; subs.classList.toggle('is-on', i >= 0); }
     subs.classList.toggle('is-limpio', seg < 2); // al repetir, el último subtítulo no se queda sobre el arranque en negro
@@ -566,8 +509,8 @@ export async function montar(raiz, op = {}) {
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   function medir() {
     const w = raiz.clientWidth, h = raiz.clientHeight; if (!w || !h) return;
-    asp = w / h; P = asp < 1; capa.classList.toggle('is-vertical', P); medios.frente.classList.toggle('is-vertical-medios', P);
-    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix();
+    asp = w / h; P = asp < 1; capa.classList.toggle('is-vertical', P); [medios.fondo, medios.frente].forEach((m) => m.classList.toggle('is-vertical-medios', P));
+    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix(); ajustar();
     renderer.setPixelRatio(op.dpr || dpr); renderer.setSize(w, h, false); pintar(tAct);
   }
   let raf = 0, antes = 0, pedido = 0, conVoz = false, reloj = 0, lentos = 0, alFin = null;
@@ -589,11 +532,11 @@ export async function montar(raiz, op = {}) {
     raf = requestAnimationFrame(paso);
   }
   const api = {
-    get tiempo() { return tAct; }, duracion: DURACION, get activo() { return activo; }, get conVoz() { return conVoz; },
+    get tiempo() { return tAct; }, duracion: DURACION, get activo() { return activo; }, get conVoz() { return conVoz; }, get lengua() { return idioma; },
     set alTerminar(f) { alFin = f; }, medir, irA: (t) => { reloj = t; pintar(t); },
     /** Cambia subtítulos y voz en el momento, sin reiniciar el video. */
     idioma(l) {
-      const antes = idioma; ponerIdioma(l); if (idioma === antes) return;
+      const antes = idioma; ponerIdioma(l); if (idioma === antes) return; ajustar();
       const sigue = activo && conVoz; if (sigue) api.pausar();
       ponerAudio(); if (sigue) api.reproducir({ voz: true }); else pintar(tAct);
     },

@@ -851,7 +851,9 @@
     return { cta, cerrar, seguir, get cine() { return cine; } };
   }
   function initCine() {
-    const video = videoCine($('#cine'), {
+    const caja = $('#cine'), selector = $('[data-cine="idioma"]', caja || document);
+    if (!selector) return;
+    const video = videoCine(caja, {
       titulo: 'Animación de FYP CORP',
       crear: async (p) => {
         await cargarScript('assets/cine/contenido.js?v=' + CINE_V).catch(() => {}); // sin él, el video sale sin subtítulos
@@ -861,12 +863,29 @@
           musica: 'assets/cine/musica.mp3?v=' + CINE_V
         });
         cine.idioma(idiomaWeb); // por si cambió mientras cargaba
+        pintarIdioma(cine);
         return cine;
       },
       // Espera a que termine la intro para no competir con su video
       cuando: (cargar) => trasIntro(() => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(cargar, { timeout: 1500 }))
     });
-    document.addEventListener('fyp:idioma', () => { video?.cine?.idioma(idiomaWeb); });
+    // Idioma del video: sigue al menú de la página, y aquí se cambia solo el video, sin recargar ni perder el segundo en que va.
+    // Son botones y no un <select> porque el iPhone solo deja hablar a su voz después de un toque
+    const btn = $('button', selector), lista = $('ul', selector);
+    const IDIOMAS_VIDEO = { es: 'Español', en: 'English', pt: 'Português', 'zh-CN': '中文', ja: '日本語', ko: '한국어', fr: 'Français', de: 'Deutsch' };
+    lista.innerHTML = Object.entries(IDIOMAS_VIDEO).map(([c, n]) => `<li><button type="button" lang="${c}" data-lang="${c}">${n}</button></li>`).join('');
+    const abrirLista = (si) => { lista.hidden = !si; btn.setAttribute('aria-expanded', String(si)); };
+    function pintarIdioma(cine) {
+      const l = cine.lengua; $('span', btn).textContent = l.slice(0, 2).toUpperCase();
+      btn.setAttribute('aria-label', `Idioma del video: ${IDIOMAS_VIDEO[l]}`);
+      $$('[data-lang]', lista).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+    }
+    const poner = (l) => { if (video?.cine) { video.cine.idioma(l); pintarIdioma(video.cine); } };
+    btn.addEventListener('click', () => { abrirLista(lista.hidden); if (!lista.hidden) $('[aria-pressed="true"]', lista)?.focus({ preventScroll: true }); });
+    lista.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { poner(b.dataset.lang); abrirLista(false); btn.focus({ preventScroll: true }); } });
+    selector.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lista.hidden) { e.stopPropagation(); abrirLista(false); btn.focus(); } });
+    document.addEventListener('click', (e) => { if (!lista.hidden && !selector.contains(e.target)) abrirLista(false); });
+    document.addEventListener('fyp:idioma', () => poner(idiomaWeb));
   }
 
   /* ---------------------------------------------------------------
