@@ -12,6 +12,7 @@ import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, soles } from "@/lib/formato";
 import { ENTREGAS, MEDIOS_PAGO } from "@/lib/tipos";
 import { borrarArchivos, subirArchivo } from "@/lib/storage";
+import { entregarPdf } from "@/lib/entregarPdf";
 import { generarPdfPedido, nombreArchivoPedido, type Pedido } from "@/lib/resumenPedido";
 import { AvisoAprobacion, PendienteAprobacion } from "./AprobacionWeb";
 import { CampoMarca, EtiquetaMarca, FiltroMarca, OpcionesProductos, useFiltroMarca, useMarcaContenido } from "./Marcas";
@@ -76,13 +77,6 @@ export function detallePedido(p: PedidoDist): string {
 
 const hora = (iso: string) => new Date(iso).toLocaleString("es-PE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
-function descargar(bytes: Uint8Array, nombre: string) {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
-  const a = document.createElement("a");
-  a.href = url; a.download = nombre; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
-
 /** Descarga el resumen del pedido en PDF (mismo formato que el de WhatsApp). */
 /** Filas del PDF "Historial de pedidos" (sin cancelados). */
 export function pedidosParaPdf(pedidos: PedidoDist[], tiendas: TiendaBasica[]): PedidoDistPdf[] {
@@ -123,7 +117,7 @@ export function BotonResumenPdf({ p, cliente }: { p: PedidoDist; cliente: string
         notas: [p.comprobante_tipo === "FACTURA" ? "Comprobante: factura" : "Comprobante: boleta", p.notas].filter(Boolean).join(" · "),
         atendidoPor: null,
       };
-      descargar(await generarPdfPedido(pedido), nombreArchivoPedido(pedido.numero));
+      await entregarPdf(await generarPdfPedido(pedido), nombreArchivoPedido(pedido.numero));
     } catch (e) { avisar("error", mensajeError(e)); }
     finally { setOcupado(false); }
   }

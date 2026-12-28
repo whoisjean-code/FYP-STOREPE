@@ -3,23 +3,17 @@ import { useState } from "react";
 import { FileDown } from "lucide-react";
 import { Boton, useAvisos } from "./ui";
 import { usePermissions } from "./Permisos";
+import { entregarPdf } from "@/lib/entregarPdf";
 import type { ReportePdf } from "@/lib/pdf/reporte";
 
 let logo: Promise<Uint8Array | null> | null = null;
 const cargarLogo = () => (logo ??= fetch("/media/img/logo-fyp-icono.png").then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? new Uint8Array(b) : null)).catch(() => null));
 
-/** Arma el PDF en el navegador y lo descarga. */
+/** Arma el PDF en el navegador y lo entrega (en iPhone, con el menú de compartir). */
 export async function descargarPdf(rep: ReportePdf, nombreArchivo: string) {
   const { generarPdfReporte } = await import("@/lib/pdf/reporte");
   const bytes = await generarPdfReporte(rep, await cargarLogo());
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${nombreArchivo.replace(/[^\w\-áéíóúñÁÉÍÓÚÑ]+/g, "_")}.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  await entregarPdf(bytes, `${nombreArchivo.replace(/[^\w\-áéíóúñÁÉÍÓÚÑ]+/g, "_")}.pdf`);
 }
 
 /** Botón "PDF": `generar` devuelve el reporte (puede consultar datos antes). */
