@@ -366,7 +366,7 @@ export async function montar(raiz, op = {}) {
     canvas.style.opacity = (hay3D * (1 - clamp((g + .35) / .4, 0, 1) * (g < 1 ? 1 : 0))).toFixed(3); canvas.style.visibility = hay3D > 0 ? 'visible' : 'hidden';
     fotoLata = hayFoto.producto || 0; filmA = Math.max(hayFoto.somos || 0, hayFoto.paises || 0);
     const i = subtitulos.findIndex((x) => seg >= x.start && seg < x.end), clave = i < 0 ? '' : idioma + i;
-    if (clave !== subI) { subI = clave; if (i >= 0) subT.textContent = subtitulos[i].text; subs.classList.toggle('is-on', i >= 0); }
+    if (clave !== subI) { subI = clave; if (i >= 0) subT.textContent = subtitulos[i].text; subs.classList.toggle('is-on', i >= 0); subs.classList.toggle('bajo-toma', i >= 0 && i < subtitulos.length - 1); } // en el celular va debajo de la toma; en el cierre, al pie
     subs.classList.toggle('is-limpio', seg < 2); // al repetir, el último subtítulo no se queda sobre el arranque en negro
   }
   const GLOBO = .8; // qué parte del espacio de la toma ocupa el globo
@@ -455,8 +455,9 @@ export async function montar(raiz, op = {}) {
   function medir() {
     const w = raiz.clientWidth, h = raiz.clientHeight; if (!w || !h) return;
     asp = w / h; P = asp < 1; capa.classList.toggle('is-vertical', P); [medios.fondo, medios.frente].forEach((m) => m.classList.toggle('is-vertical-medios', P));
-    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix(); M = marco(w, h); A.w = U * asp * M.objeto.w / w; A.h = U * M.objeto.h / h; A.min = Math.min(A.w, A.h);
-    sombra.classList.toggle('is-vertical', P); sombra.style.setProperty('--toma', `${P ? M.toma.h : M.toma.x}px`); medios.medir(w, h); interfaz.medir(w, h);
+    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix(); M = marco(w, h, parseFloat(getComputedStyle(interfaz.raiz).paddingTop) || 0); A.w = U * asp * M.objeto.w / w; A.h = U * M.objeto.h / h; A.min = Math.min(A.w, A.h);
+    sombra.classList.toggle('is-vertical', P); sombra.style.setProperty('--toma', `${M.toma.x}px`); Object.assign(sombra.style, P ? { left: `${M.toma.x}px`, top: `${M.toma.y}px`, width: `${M.toma.w}px`, height: `${M.toma.h}px`, borderRadius: `${M.radio}px` } : { left: '', top: '', width: '', height: '', borderRadius: '' });
+    subs.style.setProperty('--sub', `${M.sub || 0}px`); medios.medir(w, h, M); interfaz.medir(w, h, M);
     renderer.setPixelRatio(op.dpr || dpr); renderer.setSize(w, h, false); pintar(tAct);
   }
   let raf = 0, antes = 0, pedido = 0, conVoz = false, reloj = 0, lentos = 0, alFin = null;
@@ -483,7 +484,7 @@ export async function montar(raiz, op = {}) {
     set alTerminar(f) { alFin = f; }, medir, irA: (t) => { reloj = t; pintar(t); },
     /** Cambia subtítulos y voz en el momento, sin reiniciar el video. */
     idioma(l) {
-      const antes = idioma; ponerIdioma(l); if (idioma === antes) return; interfaz.medir(raiz.clientWidth, raiz.clientHeight);
+      const antes = idioma; ponerIdioma(l); if (idioma === antes) return; interfaz.medir(raiz.clientWidth, raiz.clientHeight, M);
       const sigue = activo && conVoz; if (sigue) api.pausar();
       ponerAudio(); if (sigue) api.reproducir({ voz: true }); else pintar(tAct);
     },

@@ -72,8 +72,8 @@ test("video del inicio: cada texto que pide el panel existe en los títulos", ()
 
 test("video del inicio: el panel de texto nunca pisa la toma, en ningún tamaño de pantalla", () => {
   for (const [w, h] of [[393, 681], [393, 670], [320, 568], [430, 932], [820, 1180], [361, 203], [844, 390], [1366, 768], [1920, 1080]]) {
-    const { P, toma, hoja } = marco(w, h), nombre = `${w}x${h}`;
-    if (P) assert.ok(hoja.y >= toma.y + toma.h, nombre); else assert.ok(hoja.x + hoja.w <= toma.x, nombre);
-    assert.ok(hoja.x >= 0 && hoja.x + hoja.w <= w && hoja.fin - hoja.y > h * 0.25 && hoja.fin < h, nombre);
+    const { P, toma, hoja, sub } = marco(w, h, w < h ? 68 : 0), nombre = `${w}x${h}`;
+    if (P) assert.ok(hoja.fin <= toma.y && sub! >= toma.y + toma.h && Math.abs(toma.y + toma.h / 2 - h / 2) < h * 0.13, nombre); else assert.ok(hoja.x + hoja.w <= toma.x, nombre);
+    assert.ok(hoja.x >= 0 && hoja.x + hoja.w <= w && hoja.fin - hoja.y > h * 0.2 && hoja.fin < h, nombre);
   }
 });

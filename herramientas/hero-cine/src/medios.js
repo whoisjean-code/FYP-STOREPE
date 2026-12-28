@@ -75,7 +75,7 @@ export function montarMedios(contenido) {
   const sitio = (e) => { if (e.modo !== 'producto' || !e.caja) return; const T = M.toma; Object.assign(e.caja.style, { left: `${T.x + T.w * .14}px`, top: `${T.y + T.h * .12}px`, width: `${T.w * .72}px`, height: `${T.h * .76}px` }); };
   return {
     fondo, frente,
-    medir(w, h) { W = w; H = h; M = marco(w, h); escenas.forEach(sitio); },
+    medir(w, h, m) { W = w; H = h; M = m; escenas.forEach(sitio); },
     /** ventana: { film, x, y, w, h, r, k }: la toma solo se ve dentro de ese objeto, hasta que el objeto llena su espacio */
     pintar(t, activo, ventana = null) {
       for (const e of escenas) {
