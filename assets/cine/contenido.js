@@ -5,12 +5,12 @@
      Para cambiar uno, sube el archivo de Canva con el mismo nombre (o cambia
      el nombre aquí). Si falta src se usa fallbackSrc, y si faltan los dos la
      escena sale sobre fondo oscuro. Medidas: video-assets/LEEME.md
-     overlayOpacity: qué tan oscura se ve la toma (0 a 1). Las tarjetas van a un
+     overlayOpacity: qué tan oscura se ve la toma (0 a 1). El texto va a un
        lado de la toma, así que casi no hace falta oscurecerla
    SUBTITLES_I18N: subtítulos por idioma. tts es lo que lee la voz cuando se
      dice distinto de como se escribe. En español la voz está grabada: si cambias
      el texto hay que grabarla de nuevo
-   TITULOS_I18N: los textos de las tarjetas de cada escena, por idioma. accion son las
+   TITULOS_I18N: los textos del panel en cada escena, por idioma. accion son las
      palabras que aparecen justo cuando la voz las dice
    FERIAS: las ferias que se nombran en pantalla (también están en el subtítulo)
    No hace falta reconstruir cine.js después de editar este archivo.
@@ -18,7 +18,7 @@
 {
   const REAL_MEDIA = {
     // 0:02 | Quiénes somos
-    somos: { src: "/video-assets/clip01_importacion.mp4", fallbackSrc: "/video-assets/clip01_importacion.jpg", overlayOpacity: 0.5 },
+    somos: { src: "/video-assets/clip01_importacion.mp4", fallbackSrc: "/video-assets/clip01_importacion.jpg", overlayOpacity: 0 },
     // 0:08 | Misión
     mision: { src: "/video-assets/clip02_mision_almacen.mp4", fallbackSrc: "/video-assets/clip02_mision_almacen.jpg", overlayOpacity: 0.05 },
     // 0:14 | Trato directo y permiso de las marcas
@@ -187,7 +187,7 @@
       valores: ["Integridad", "Calidad", "Compromiso", "Cercanía"],
       sellos: ["100% originales", "Registro sanitario", "Boleta o factura"],
       continentes: ["Asia", "Europa", "África", "América", "Perú"],
-      accion: { importar: "Importar", distribuir: "Distribuir", marca: "La marca", permiso: "Permiso de la marca", tendencias: "Tendencias del mundo", nueva: "Marca nueva", solidez: "Solidez", cobertura: "Cobertura nacional", whatsapp: "Cotiza por WhatsApp", universidades: "Universidades", ferias: "Ferias", eventos: "Eventos" },
+      accion: { importar: "Importar", distribuir: "Distribuir", marca: "La marca", permiso: "Permiso de la marca", tendencias: "Tendencias del mundo", nueva: "Marca nueva", solidez: "Solidez", cobertura: "Cobertura nacional", whatsapp: "Cotiza por WhatsApp", universidades: "Universidades", ferias: "Ferias", eventos: "Eventos", selladas: "Cajas selladas", valores: "Nuestros valores" },
     },
     en: {
       somos: ["Peruvian company", "Regional distributor", "of international brands"],
@@ -205,7 +205,7 @@
       valores: ["Integrity", "Quality", "Commitment", "Closeness"],
       sellos: ["100% original", "Health registration", "Receipt or invoice"],
       continentes: ["Asia", "Europe", "Africa", "America", "Peru"],
-      accion: { importar: "Import", distribuir: "Distribute", marca: "The brand", permiso: "Brand permission", tendencias: "World trends", nueva: "New brand", solidez: "Strength", cobertura: "Nationwide coverage", whatsapp: "Get a quote on WhatsApp", universidades: "Universities", ferias: "Fairs", eventos: "Events" },
+      accion: { importar: "Import", distribuir: "Distribute", marca: "The brand", permiso: "Brand permission", tendencias: "World trends", nueva: "New brand", solidez: "Strength", cobertura: "Nationwide coverage", whatsapp: "Get a quote on WhatsApp", universidades: "Universities", ferias: "Fairs", eventos: "Events", selladas: "Sealed boxes", valores: "Our values" },
     },
     pt: {
       somos: ["Empresa peruana", "Distribuidora regional", "de marcas internacionais"],
@@ -223,7 +223,7 @@
       valores: ["Integridade", "Qualidade", "Compromisso", "Proximidade"],
       sellos: ["100% originais", "Registro sanitário", "Nota fiscal"],
       continentes: ["Ásia", "Europa", "África", "América", "Peru"],
-      accion: { importar: "Importar", distribuir: "Distribuir", marca: "A marca", permiso: "Permissão da marca", tendencias: "Tendências do mundo", nueva: "Nova marca", solidez: "Solidez", cobertura: "Cobertura nacional", whatsapp: "Cote pelo WhatsApp", universidades: "Universidades", ferias: "Feiras", eventos: "Eventos" },
+      accion: { importar: "Importar", distribuir: "Distribuir", marca: "A marca", permiso: "Permissão da marca", tendencias: "Tendências do mundo", nueva: "Nova marca", solidez: "Solidez", cobertura: "Cobertura nacional", whatsapp: "Cote pelo WhatsApp", universidades: "Universidades", ferias: "Feiras", eventos: "Eventos", selladas: "Caixas lacradas", valores: "Nossos valores" },
     },
     "zh-CN": {
       somos: ["秘鲁企业", "区域经销商", "专营国际品牌"],
@@ -241,7 +241,7 @@
       valores: ["诚信", "品质", "承诺", "贴心"],
       sellos: ["100% 正品", "卫生注册", "收据或发票"],
       continentes: ["亚洲", "欧洲", "非洲", "美洲", "秘鲁"],
-      accion: { importar: "进口", distribuir: "分销", marca: "品牌方", permiso: "品牌许可", tendencias: "全球趋势", nueva: "新品牌", solidez: "稳健", cobertura: "覆盖全国", whatsapp: "WhatsApp 询价", universidades: "大学", ferias: "展会", eventos: "活动" },
+      accion: { importar: "进口", distribuir: "分销", marca: "品牌方", permiso: "品牌许可", tendencias: "全球趋势", nueva: "新品牌", solidez: "稳健", cobertura: "覆盖全国", whatsapp: "WhatsApp 询价", universidades: "大学", ferias: "展会", eventos: "活动", selladas: "整箱密封", valores: "我们的价值观" },
     },
     ja: {
       somos: ["ペルーの企業", "地域販売代理店", "国際ブランドを専門に"],
@@ -259,7 +259,7 @@
       valores: ["誠実", "品質", "責任", "親しみ"],
       sellos: ["100% 正規品", "衛生登録", "領収書・請求書"],
       continentes: ["アジア", "ヨーロッパ", "アフリカ", "アメリカ", "ペルー"],
-      accion: { importar: "輸入", distribuir: "流通", marca: "ブランド", permiso: "ブランドの許可", tendencias: "世界のトレンド", nueva: "新ブランド", solidez: "堅実さ", cobertura: "全国対応", whatsapp: "WhatsAppで見積もり", universidades: "大学", ferias: "展示会", eventos: "イベント" },
+      accion: { importar: "輸入", distribuir: "流通", marca: "ブランド", permiso: "ブランドの許可", tendencias: "世界のトレンド", nueva: "新ブランド", solidez: "堅実さ", cobertura: "全国対応", whatsapp: "WhatsAppで見積もり", universidades: "大学", ferias: "展示会", eventos: "イベント", selladas: "密封した箱", valores: "私たちの価値観" },
     },
     ko: {
       somos: ["페루 기업", "지역 유통사", "국제 브랜드 전문"],
@@ -277,7 +277,7 @@
       valores: ["정직", "품질", "책임", "친근함"],
       sellos: ["100% 정품", "위생 등록", "영수증·계산서"],
       continentes: ["아시아", "유럽", "아프리카", "아메리카", "페루"],
-      accion: { importar: "수입", distribuir: "유통", marca: "브랜드", permiso: "브랜드 허가", tendencias: "세계 트렌드", nueva: "새 브랜드", solidez: "탄탄함", cobertura: "전국 유통망", whatsapp: "WhatsApp으로 견적 받기", universidades: "대학교", ferias: "박람회", eventos: "행사" },
+      accion: { importar: "수입", distribuir: "유통", marca: "브랜드", permiso: "브랜드 허가", tendencias: "세계 트렌드", nueva: "새 브랜드", solidez: "탄탄함", cobertura: "전국 유통망", whatsapp: "WhatsApp으로 견적 받기", universidades: "대학교", ferias: "박람회", eventos: "행사", selladas: "밀봉된 상자", valores: "우리의 가치" },
     },
     fr: {
       somos: ["Entreprise péruvienne", "Distributeur régional", "de marques internationales"],
@@ -295,7 +295,7 @@
       valores: ["Intégrité", "Qualité", "Engagement", "Proximité"],
       sellos: ["100 % originaux", "Contrôle sanitaire", "Reçu ou facture"],
       continentes: ["Asie", "Europe", "Afrique", "Amérique", "Pérou"],
-      accion: { importar: "Importer", distribuir: "Distribuer", marca: "La marque", permiso: "Accord de la marque", tendencias: "Tendances du monde", nueva: "Nouvelle marque", solidez: "Solidité", cobertura: "Couverture nationale", whatsapp: "Devis par WhatsApp", universidades: "Universités", ferias: "Salons", eventos: "Événements" },
+      accion: { importar: "Importer", distribuir: "Distribuer", marca: "La marque", permiso: "Accord de la marque", tendencias: "Tendances du monde", nueva: "Nouvelle marque", solidez: "Solidité", cobertura: "Couverture nationale", whatsapp: "Devis par WhatsApp", universidades: "Universités", ferias: "Salons", eventos: "Événements", selladas: "Cartons scellés", valores: "Nos valeurs" },
     },
     de: {
       somos: ["Peruanisches Unternehmen", "Regionaler Distributor", "internationaler Marken"],
@@ -313,7 +313,7 @@
       valores: ["Integrität", "Qualität", "Engagement", "Nähe"],
       sellos: ["100 % original", "Registriert", "Beleg oder Rechnung"],
       continentes: ["Asien", "Europa", "Afrika", "Amerika", "Peru"],
-      accion: { importar: "Importieren", distribuir: "Vertreiben", marca: "Die Marke", permiso: "Erlaubnis der Marke", tendencias: "Trends der Welt", nueva: "Neue Marke", solidez: "Stärke", cobertura: "Landesweite Abdeckung", whatsapp: "Angebot per WhatsApp", universidades: "Universitäten", ferias: "Messen", eventos: "Events" },
+      accion: { importar: "Importieren", distribuir: "Vertreiben", marca: "Die Marke", permiso: "Erlaubnis der Marke", tendencias: "Trends der Welt", nueva: "Neue Marke", solidez: "Stärke", cobertura: "Landesweite Abdeckung", whatsapp: "Angebot per WhatsApp", universidades: "Universitäten", ferias: "Messen", eventos: "Events", selladas: "Versiegelte Kartons", valores: "Unsere Werte" },
     },
   };
 

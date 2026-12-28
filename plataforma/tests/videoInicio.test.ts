@@ -6,6 +6,8 @@ import vm from "node:vm";
 import { idiomaVideo } from "../../herramientas/hero-cine/src/idiomas.js";
 // @ts-expect-error: módulo .js sin tipos (código del navegador)
 import { CORTES, DURACION, ESCENAS, V, ver3D } from "../../herramientas/hero-cine/src/tiempos.js";
+// @ts-expect-error: módulo .js sin tipos (código del navegador)
+import { marco } from "../../herramientas/hero-cine/src/marco.js";
 
 type Linea = { start: number; end: number; text: string; tts?: string };
 const raiz = new URL("../../", import.meta.url);
@@ -51,19 +53,27 @@ test("video del inicio: cada escena tiene su lugar, sus archivos existen, y la v
 });
 
 test("video del inicio: el 3D se ve al empezar y al terminar, y descansa cuando solo se ve un video real", () => {
-  for (const t of [0, 5, 21, 31, 48, 66, DURACION]) assert.equal(ver3D(t), 1, String(t));
-  for (const t of [10, 16, 26, 38, 42, 52, 57, 62]) assert.equal(ver3D(t), 0, String(t));
+  for (const t of [0, 3, 21, 31, 48, 66, DURACION]) assert.equal(ver3D(t), 1, String(t));
+  for (const t of [6, 10, 16, 23, 26, 38, 42, 52, 57, 62]) assert.equal(ver3D(t), 0, String(t));
 });
 
-test("video del inicio: cada palabra que mueve una tarjeta va en orden y dentro del video", () => {
+test("video del inicio: cada palabra que abre una fila va en orden y dentro del video", () => {
   const tiempos = Object.values(V) as number[];
   assert.deepEqual(tiempos, [...tiempos].sort((a, b) => a - b));
   assert.ok(tiempos[0] > CORTES[0] && tiempos.at(-1)! < DURACION);
 });
 
-test("video del inicio: cada texto que piden las tarjetas existe en los títulos", () => {
+test("video del inicio: cada texto que pide el panel existe en los títulos", () => {
   const fuente = readFileSync(new URL("herramientas/hero-cine/src/interfaz.js", raiz), "utf8");
   const rutas = [...fuente.matchAll(/'((?:accion|somos|sede|mision|directo|paises|ferias|producto|garantia|clientes|envios|eventos|vision|valores|sellos)(?:\.\w+)+)'/g)].map((m) => m[1]);
   assert.ok(rutas.length > 40);
   for (const r of rutas) assert.equal(typeof r.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], TITULOS_I18N.es), "string", r);
+});
+
+test("video del inicio: el panel de texto nunca pisa la toma, en ningún tamaño de pantalla", () => {
+  for (const [w, h] of [[393, 681], [393, 670], [320, 568], [430, 932], [820, 1180], [361, 203], [844, 390], [1366, 768], [1920, 1080]]) {
+    const { P, toma, hoja } = marco(w, h), nombre = `${w}x${h}`;
+    if (P) assert.ok(hoja.y >= toma.y + toma.h, nombre); else assert.ok(hoja.x + hoja.w <= toma.x, nombre);
+    assert.ok(hoja.x >= 0 && hoja.x + hoja.w <= w && hoja.fin - hoja.y > h * 0.25 && hoja.fin < h, nombre);
+  }
 });

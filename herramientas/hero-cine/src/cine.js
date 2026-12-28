@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import gsap from 'gsap';
 import LETRAS from './letras.json';
+import { marco } from './marco.js';
 import MAPA from './mapa.json';
 import MUNDO from './mundo.json';
 import { CORTES, DURACION, V, ANTES, DESPUES, ver3D } from './tiempos.js';
@@ -152,8 +153,8 @@ export async function montar(raiz, op = {}) {
   const interfaz = montarInterfaz(base);
   capa.innerHTML = '<p class="cine-sub"><span></span></p>'; capa.prepend(interfaz.raiz);
   const medios = montarMedios(op.contenido);
-  ['A', 'B', 'C'].forEach((l) => medios.ubicar('evento' + l, interfaz.toma(l)));
-  raiz.append(medios.fondo, canvas, medios.frente, capa);
+  const sombra = document.createElement('div'); sombra.className = 'cine-marco'; sombra.setAttribute('aria-hidden', 'true'); // el lado del texto queda limpio
+  raiz.append(medios.fondo, canvas, sombra, medios.frente, capa);
   const $ = (s) => capa.querySelector(s);
 
   const escena = new THREE.Scene(); escena.environment = entorno(renderer);
@@ -305,37 +306,38 @@ export async function montar(raiz, op = {}) {
   const flareA = brillo(raya, 9, .3), flareB = brillo(raya, 4, .22), flareC = brillo(halo, 2.6, 2.6); flareB.rotation.z = Math.PI / 2; const flare = new THREE.Group(); flare.add(flareA, flareB, flareC); escena.add(flare);
 
   /* ---------- Línea de tiempo del 3D, en segundos del video: solo cambia números; pintar() los convierte en imagen ---------- */
-  const S = { fondo: 0, linea: 0, lineaA: 0, abre: 0, trazo: 0, letras: 0, logoA: 0, logoZ: 0, barrido: -9, out: PRODUCTOS.map(() => 0), sale: 0, acerca: 0, lata: 0, fin3: 0, globo: 0, rutas: 0, perlas: 0, pop: 0, mapa: 0, sede: 0, ola: 0, ruta: 0, sigue: 0, caja: 0, cinta: 0, aro: 0, zoom: 0, fin: 0, finZ: 0, flare: 0, flareX: 0 };
+  const S = { sube: 0, fondo: 0, linea: 0, lineaA: 0, abre: 0, trazo: 0, letras: 0, logoA: 0, logoZ: 0, barrido: -9, out: PRODUCTOS.map(() => 0), sale: 0, acerca: 0, lata: 0, globo: 0, rutas: 0, perlas: 0, pop: 0, mapa: 0, sede: 0, ola: 0, ruta: 0, sigue: 0, caja: 0, cinta: 0, aro: 0, zoom: 0, fin: 0, finZ: 0, flare: 0, flareX: 0 };
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   const a = (v, t, d, ease, extra) => tl.to(S, { ...v, duration: d, ease: ease || 'power3.out', ...extra }, t);
-  // Logo: una línea de luz se abre y sale la tienda. Después lo empuja hacia arriba la primera tarjeta (interfaz.choque)
+  // Logo: una línea de luz se abre y sale la tienda. Después se achica y es la cabecera del panel
   a({ linea: 1 }, .05, .8, 'power4.inOut'); a({ lineaA: 1 }, .05, .3); a({ fondo: .7 }, .3, 1.2);
   a({ logoA: 1 }, .6, .05, 'none'); a({ abre: 1 }, .62, .75, 'expo.out'); a({ trazo: 1 }, .55, .9, 'power2.inOut'); a({ letras: 1 }, .62, .8); a({ lineaA: 0 }, .95, .5, 'power2.in'); a({ barrido: 6 }, .85, 1.2, 'power2.inOut');
-  a({ logoZ: 1 }, CORTES[1] - .55, .6, 'power2.in'); a({ logoA: 0 }, CORTES[1] - .45, .4, 'power1.in');
-  // Globo: nace del sello del 100%, las rutas llegan al Perú y la cámara entra por ahí a la feria
-  a({ globo: 1 }, CORTES[3] - .25, 1.1, 'expo.out'); a({ rutas: 1 }, V.exploramos - .3, 3.3, 'sine.inOut'); a({ globo: 2 }, CORTES[4] - .6, .75, 'power3.in');
+  a({ logoZ: 1 }, V.distribuidora - .75, .8, 'power3.inOut'); a({ logoA: 0 }, V.distribuidora - .2, .25, 'none');
+  // Globo: nace del sello del 100%, las rutas llegan al Perú y el globo se abre a la toma
+  a({ globo: 1 }, CORTES[3] + .05, .9, 'power3.out'); a({ rutas: 1 }, V.exploramos - .3, 2.5, 'sine.inOut'); a({ globo: 2 }, V.tendencias - .6, .75, 'power3.in');
   // Lo que distribuimos hoy: los sabores, la lata y sus perlas, que explotan cuando se dice
   a({ fondo: 1 }, CORTES[5], .5);
-  PRODUCTOS.forEach((_, i) => tl.to(S.out, { [i]: 1, duration: .8, ease: 'back.out(1.25)' }, CORTES[5] + .1 + [0, .08, .16, .05, .2][i]));
-  a({ sale: 1 }, V.marcaHoy - .25, .6, 'power3.in'); a({ acerca: 1 }, V.marcaHoy - .25, .8, 'power3.inOut'); a({ lata: 1 }, V.marcaHoy + .35, .7, 'back.out(1.8)');
-  a({ perlas: 1 }, V.perlas - .1, .8, 'back.out(1.3)'); a({ pop: 1 }, V.jugo + .15, 1.2, 'none'); a({ fin3: 1 }, CORTES[6] - .5, .5, 'power3.in');
-  // Mapa: Huancayo, la ruta con la cámara detrás, todas las provincias, y la caja que cae y se sella
-  a({ mapa: 1 }, CORTES[8] - .15, .8, 'expo.out'); a({ sede: 1 }, V.desdeHuancayo, .6, 'back.out(1.8)');
+  PRODUCTOS.forEach((_, i) => tl.to(S.out, { [i]: 1, duration: .8, ease: 'power3.out' }, CORTES[5] + .1 + [0, .08, .16, .05, .2][i]));
+  a({ sale: 1 }, V.marcaHoy - .25, .6, 'power3.in'); a({ acerca: 1 }, V.marcaHoy - .25, .8, 'power3.inOut'); a({ lata: 1 }, V.marcaHoy + .35, .7, 'power3.out');
+  a({ perlas: 1 }, V.perlas - .1, .8, 'power3.out'); a({ pop: 1 }, V.jugo + .15, 1.2, 'none');
+  // Mapa: Huancayo, la ruta con la cámara detrás, todas las provincias, y la caja que se sella
+  a({ mapa: 1 }, CORTES[8] - .15, .8, 'expo.out'); a({ sede: 1 }, V.desdeHuancayo, .6, 'power3.out');
   a({ ruta: 1 }, V.despachamos, 1.85, 'sine.inOut'); a({ sigue: 1 }, V.despachamos, .7, 'sine.inOut'); a({ ola: 6.5 }, V.provincias, 1.5, 'sine.inOut');
-  a({ zoom: 1 }, V.cajas - .55, .7, 'power3.inOut'); a({ sede: 0 }, V.cajas - .55, .3, 'power2.in'); a({ caja: 1 }, V.cajas - .32, .5, 'bounce.out'); a({ aro: 1 }, V.cajas - .12, .8, 'power2.out');
-  a({ cinta: 1 }, V.selladas, .4, 'power3.inOut'); a({ zoom: 1.35 }, CORTES[9] - .55, .5, 'power2.in'); a({ mapa: 2 }, CORTES[9] + .05, .01, 'none');
+  a({ zoom: 1 }, V.cajas - .55, .7, 'power3.inOut'); a({ sede: 0 }, V.cajas - .55, .3, 'power2.in'); a({ caja: 1 }, V.cajas - .32, .6, 'power3.out'); a({ aro: 1 }, V.cajas - .12, .8, 'power2.out');
+  a({ cinta: 1 }, V.selladas, .4, 'power3.inOut'); a({ mapa: 2 }, CORTES[9] + .1, .01, 'none');
   // Cierre
   const c = CORTES[12]; a({ trazo: 0, letras: 0, barrido: -9, logoZ: 0 }, c - .5, .01, 'none'); a({ fin: 1 }, c - .1, .05, 'none'); a({ trazo: 1 }, c - .1, .75, 'power2.inOut'); a({ letras: 1 }, c - .05, .75, 'expo.out'); a({ finZ: 1 }, c - .1, 1.4, 'expo.out');
   a({ barrido: 6 }, c + .7, 1.15, 'power2.inOut'); a({ barrido: -9 }, c + 2.5, .01, 'none'); a({ barrido: 6 }, c + 2.6, 1.6, 'power2.inOut'); a({ flareX: 1 }, c + 2.7, 1.3, 'power2.inOut'); a({ flare: 1 }, c + 2.8, .7, 'power2.out'); a({ flare: 0 }, c + 3.6, .9, 'power2.inOut');
+  a({ sube: 1 }, V.cotiza - .35, .8, 'power3.inOut');
   tl.to({}, { duration: .01 }, DURACION);
 
   /* ---------- Pintar un instante ---------- */
   let activo = false, P = false, asp = 16 / 9, tAct = 0; const v = new THREE.Vector3(), foc = new THREE.Vector3(), CENTRO = new THREE.Vector3(), EJE_Y = new THREE.Vector3(0, 1, 0);
   const L = (l, p) => (P ? p : l);
-  // En vertical el alto visible cambia con la barra del navegador: las escenas se colocan por franjas de la pantalla
-  // (0 = arriba, 1 = abajo), las mismas que usan los textos en CSS, para que nunca se encimen
-  let U = 3.75; const en = (f, z = 0) => U * (1 - 2 * f) * (14 - z) / 14;
-  const SLOTS = [[[-3, 1.7, -1], [-1.55, 2.05, -.4]], [[3, 1.6, .3], [1.55, 2.0, .3]], [[-2.95, -1.3, 1], [-1.5, -1.55, 1]], [[5.3, .1, -.8], [1.7, .2, -.5]], [[2.95, -1.35, .8], [1.5, -1.6, .9]]];
+  // U: la mitad del alto visible, en unidades 3D. A: la mitad del ancho y del alto del espacio de la toma (marco.js), donde van centrados
+  // el globo, la lata, el mapa y la caja. El logo del inicio y del cierre va al centro de toda la pantalla
+  let U = 3.75, M = marco(16, 9); const A = { w: 3.9, h: 3.75, min: 3.75 };
+  const SLOTS = [[-.6, .46, 0], [.6, .46, 0], [-.6, -.46, 0], [.6, -.46, 0]]; // en partes de A; la marca de hoy va al medio
   const subs = $('.cine-sub'), subT = $('.cine-sub span'); let subI = null;
   const textos = op.contenido?.SUBTITLES_I18N || {}, titulos = op.contenido?.TITULOS_I18N || {}; let idioma = '', subtitulos = [];
   const cambiarCara = (m, t) => { m.map?.dispose(); m.map = t; m.needsUpdate = true; };
@@ -350,27 +352,31 @@ export async function montar(raiz, op = {}) {
 
   function pintar(seg) {
     tAct = seg; const t = seg; tl.time(Math.min(t, tl.duration()), true);
-    const hay3D = ver3D(t), enLogo = interfaz.choque(t, V.distribuidora), enSede = interfaz.choque(t, V.sede), enLata = interfaz.choque(t, V.marcaHoy), enAnio = interfaz.choque(t, V.anio), enCotiza = interfaz.choque(t, V.cotiza);
-    const deriva = Math.sin(seg * .55);
-    camara.position.set(deriva * .35, Math.sin(seg * .4) * .15, 14); camara.lookAt(0, 0, 0); camara.updateMatrixWorld();
-    if (hay3D > 0) pintar3D(t, deriva, enLogo, enSede, enLata, enAnio, enCotiza);
-    // Interfaz y tomas reales. El globo hace de portal: la feria aparece dentro de él
-    const ui = interfaz.pintar(t, t > CORTES[8] - .6 && t < CORTES[8] + 1 ? pinEnPantalla() : null), g = t - CORTES[4];
-    const portal = g >= -ANTES && g < DESPUES ? { film: 'ferias', ...globoEnPantalla(), k: clamp((g + ANTES) / .55, .002, 1) } : ui.ventana;
-    const hayFoto = medios.pintar(t, activo, P ? [0, (1 - enLata) * 9 - enAnio * 2] : [(1 - enLata) * 24 - enAnio * 3, 0], portal, ui.camara);
+    const hay3D = ver3D(t), centrado = t > CORTES[1] && t < CORTES[12] - .5;
+    const deriva = Math.sin(seg * .55), W = raiz.clientWidth, H = raiz.clientHeight, T = M.objeto;
+    camara.position.set(deriva * .2, Math.sin(seg * .4) * .1, 14); camara.lookAt(0, 0, 0);
+    if (centrado) camara.setViewOffset(W, H, W / 2 - T.x - T.w / 2, H / 2 - T.y - T.h / 2, W, H); else camara.clearViewOffset();
+    camara.updateMatrixWorld();
+    if (hay3D > 0) pintar3D(t, deriva);
+    // Interfaz y tomas reales. El globo hace de portal: la toma de otros países aparece dentro de él
+    const ui = interfaz.pintar(t, { pin: t > CORTES[8] - .6 && t < CORTES[8] + 1 ? pinEnPantalla() : null, globo: { x: T.x + T.w / 2, y: T.y + T.h / 2, r: GLOBO * Math.min(T.w, T.h) / 2 } }), g = t - V.tendencias;
+    const portal = g >= -ANTES && g < DESPUES ? { film: 'paises', ...globoEnPantalla(), k: clamp((g + ANTES) / .55, .002, 1) } : ui.ventana;
+    const hayFoto = medios.pintar(t, activo, portal);
+    sombra.style.opacity = (clamp((t - V.distribuidora + .7) / .5, 0, 1) * clamp((CORTES[12] + .1 - t) / .4, 0, 1)).toFixed(3); sombra.style.zIndex = centrado ? 1 : 0; canvas.style.zIndex = centrado ? 0 : 1; // el logo pasa por encima
     canvas.style.opacity = (hay3D * (1 - clamp((g + .35) / .4, 0, 1) * (g < 1 ? 1 : 0))).toFixed(3); canvas.style.visibility = hay3D > 0 ? 'visible' : 'hidden';
     fotoLata = hayFoto.producto || 0; filmA = Math.max(hayFoto.somos || 0, hayFoto.paises || 0);
     const i = subtitulos.findIndex((x) => seg >= x.start && seg < x.end), clave = i < 0 ? '' : idioma + i;
     if (clave !== subI) { subI = clave; if (i >= 0) subT.textContent = subtitulos[i].text; subs.classList.toggle('is-on', i >= 0); }
     subs.classList.toggle('is-limpio', seg < 2); // al repetir, el último subtítulo no se queda sobre el arranque en negro
   }
+  const GLOBO = .8; // qué parte del espacio de la toma ocupa el globo
   let fotoLata = 0, filmA = 0; // cuánto se ve la foto del producto (toma el lugar de la lata 3D) y la toma de atrás
   const aPantalla = (p) => { p.project(camara); return { x: (p.x + 1) / 2 * raiz.clientWidth, y: (1 - p.y) / 2 * raiz.clientHeight }; };
   const aMundo = ({ x, y }) => [(x / raiz.clientWidth * 2 - 1) * U * asp, (1 - y / raiz.clientHeight * 2) * U];
   const pinEnPantalla = () => { mapa.updateMatrixWorld(true); const c = aPantalla(sede.getWorldPosition(new THREE.Vector3())), r = Math.min(raiz.clientWidth, raiz.clientHeight) * .035; return { ...c, y: c.y - r * 1.4, r }; };
-  const globoEnPantalla = () => { const c = aPantalla(globo.position.clone()), b = aPantalla(globo.position.clone().add(v.set(0, RG * globo.scale.x * .97, 0))), r = c.y - b.y, k = clamp((tAct - CORTES[4] + .1) / .35, 0, 1), W = raiz.clientWidth, H = raiz.clientHeight, m = 1 + k * k * 3; return { ...c, w: Math.min(W * 3, r * 2 * m), h: Math.min(H * 3, r * 2 * m), r: r * m }; };
+  const globoEnPantalla = () => { const c = aPantalla(globo.position.clone()), b = aPantalla(globo.position.clone().add(v.set(0, RG * globo.scale.x * .97, 0))), r = c.y - b.y, k = clamp((tAct - V.tendencias + .1) / .35, 0, 1), W = raiz.clientWidth, H = raiz.clientHeight, m = 1 + k * k * 3; return { ...c, w: Math.min(W * 3, r * 2 * m), h: Math.min(H * 3, r * 2 * m), r: r * m }; };
 
-  function pintar3D(t, deriva, enLogo, enSede, enLata, enAnio, enCotiza) {
+  function pintar3D(t, deriva) {
     const seg = t; fondo.material.opacity = S.fondo * (S.mapa > 0 && S.mapa < 2 ? .55 : 1) * .85 * (1 - filmA * .75); fondo.position.set(0, S.mapa === 1 ? 2 : -1.5, -11);
     const pp = polvoG.attributes.position;
     for (let i = 0; i < NP; i++) { const q = semilla[i * 3], r = semilla[i * 3 + 1], z = semilla[i * 3 + 2]; pp.setXYZ(i, (q - .5) * 20 + Math.sin(seg * .3 + i) * .3, ((r + seg * (.012 + z * .03)) % 1 - .5) * 11, -6 + z * 13); }
@@ -386,37 +392,34 @@ export async function montar(raiz, op = {}) {
       palabra.position.y += (1 - S.letras) * -1.6;
       trazos.forEach((m, i) => { const k = clamp(S.trazo * 1.5 - i * .1, 0, 1); m.geometry.setDrawRange(0, Math.floor(m.userData.n * k / 48) * 48); }); pomo.scale.setScalar(clamp(S.trazo * 4 - 3, .001, 1));
       const ent = fin ? 1 - S.finZ : 0;
-      logo.scale.setScalar(esc * (fin ? 1 + ent * .5 : 1)); const arriba = fin ? enCotiza * .45 : enLogo; logo.scale.multiplyScalar(lerp(1, L(.6, .74), fin ? enCotiza * .3 : enLogo)); logo.position.set(0, .15 + arriba * L(1.85, en(.27) - .15) + (fin ? 0 : (enLogo > .5 ? enSede : 0) * L(.25, .3) + S.logoZ * 1.1), (fin ? 0 : -S.logoZ * 7)); logo.rotation.set(ent * -.25, fin ? ent * -.9 + deriva * .05 : Math.sin(t * 1.2) * .05, 0);
-      const h = fin ? 9 : S.abre * 3.2 + enLogo * 6; corteA.constant = .15 + h; corteB.constant = -.15 + h; oroLogo.opacity = fin ? 1 : S.logoA; uBarrido.value = S.barrido * L(1, .55);
+      const z = S.logoZ, [cx, cy] = aMundo(interfaz.cabecera()), sube = S.sube; // al empezar se achica hasta la cabecera del panel; al cerrar sube y deja sitio al botón
+      logo.scale.setScalar(esc * (fin ? (1 + ent * .12) * (1 - sube * L(.1, .06)) : lerp(1, .12, z))); logo.position.set(fin ? 0 : cx * z, fin ? .15 + sube * U * .16 : lerp(.15, cy, z), 0); logo.rotation.set(0, fin ? ent * -.35 + deriva * .04 : Math.sin(t * 1.2) * .04 * (1 - z), 0);
+      const h = fin ? 9 : S.abre * 3.2 + S.logoZ * 6; corteA.constant = .15 + h; corteB.constant = -.15 + h; oroLogo.opacity = fin ? 1 : S.logoA; uBarrido.value = S.barrido * L(1, .55);
     }
     [linea1, linea2].forEach((l, i) => { l.visible = S.lineaA > .01; l.scale.set(Math.max(.001, S.linea * L(1, .55)), 1 + S.linea * .3, 1); l.position.set(0, .15 + (i ? -1 : 1) * S.abre * 2, .6); l.material.opacity = S.lineaA; });
     nucleo.visible = S.lineaA > .01 && t < 1.4; nucleo.position.set(0, .15, .5); nucleo.scale.set(1 + S.linea, .6, 1); nucleo.material.opacity = S.lineaA * (1 - S.abre) * .9;
 
     // Tarjetas
     tarjetas.forEach((g, i) => {
-      const o = S.out[i], est = i === ESTRELLA; g.visible = o > .001 && (est ? S.fin3 : S.sale) < .999; if (!g.visible) return;
-      const s = SLOTS[i][P ? 1 : 0], e = L(1.14, .8), k = clamp(o, 0, 1);
-      v.set(lerp(0, s[0], o), lerp(.1, s[1], o) + Math.sin(t * 1.1 + i * 1.7) * .09 * k, lerp(-.3, s[2], o) + Math.sin(Math.PI * k) * 1.6);
-      let rx = Math.sin(t * .9 + i) * .06, ry = lerp(1.4 * Math.sign(s[0]), -Math.sign(s[0]) * .3, k) + Math.sin(t * .8 + i * 2) * .08, rz = Math.sin(t * .7 + i * 1.3) * .04, sc = lerp(.15, 1, o) * e;
-      if (est) {
-        const q = S.acerca; v.lerp(new THREE.Vector3(L(lerp(0, -2.6, enLata) - enAnio * .35, 0), L(.15, en(lerp(.45, .31, enLata) - enAnio * .015, 1.2)), 1.2), q); sc = lerp(sc, L(2, Math.min(1.2, U * .285)), q); rx = lerp(rx, .02, q); ry = lerp(ry, L(.3, .16) + deriva * .1, q) + Math.sin(q * Math.PI) * .5; rz = lerp(rz, -.03, q);
-        v.x -= S.fin3 * L(7, 5); ry += S.fin3 * 1.2; sc *= Math.max(.0001, 1 - fotoLata); // la foto real toma su lugar
-        const la = g.userData.lata; if (la) { la.position.z = .04 + S.lata * .32; la.scale.setScalar(1 + S.lata * .2); la.position.y = .2 + S.lata * .1; la.rotation.z = S.lata * -.09; }
-      } else { v.x += Math.sign(s[0]) * S.sale * 5; v.z += S.sale * 5; ry += S.sale * Math.sign(s[0]) * -.8; }
-      g.position.copy(v); g.rotation.set(rx, ry, rz); g.scale.setScalar(sc);
+      const o = S.out[i], est = i === ESTRELLA; g.visible = o > .001 && t < CORTES[7] && (est || S.sale < .999); if (!g.visible) return;
+      const s = est ? [0, 0, .6] : SLOTS[i - (i > ESTRELLA ? 1 : 0)], q = est ? S.acerca : 0, la = g.userData.lata;
+      g.position.set(s[0] * A.w, s[1] * A.h - (1 - o) * A.h * .12 + Math.sin(t * 1.1 + i * 1.7) * .05, s[2]);
+      g.rotation.set(Math.sin(t * .9 + i) * .03, Math.sin(t * .8 + i * 2) * .06 + (1 - o) * .5 + q * L(.18, .14), 0);
+      g.scale.setScalar(Math.max(.0001, lerp(.82, 1, o) * o ** .3 * lerp(A.min * L(.26, .27), Math.min(A.h * .6, A.w * .62), q) * (est ? 1 - fotoLata : 1 - S.sale))); // la foto real toma el lugar de la lata
+      if (la) { la.position.z = .04 + S.lata * .32; la.scale.setScalar(1 + S.lata * .2); la.position.y = .2 + S.lata * .1; la.rotation.z = S.lata * -.05; }
     });
     // Perlas de jugo alrededor de la lata
     perlas.forEach(({ m, o, g, r, tam, cuando }) => {
       const k = S.perlas, b = clamp((S.pop - cuando * .72) / .28, 0, 1); m.visible = k > .01 && b < .999; o.visible = b > .01 && b < .99;
-      if (!m.visible && !o.visible) return; const e = L(1, Math.min(.62, U * .14)), an = g + t * .35;
-      m.position.set(L(-2.75, 0) + Math.cos(an) * r * k * e * 1.05, L(.4, en(.295, 2.4)) + Math.sin(an) * r * k * e, 2.4 + Math.sin(g * 3) * .4); m.scale.setScalar(Math.max(.001, tam * k * e * (1.1 + b * .9))); m.material.opacity = 1 - b * b;
+      if (!m.visible && !o.visible) return; const e = A.min / 3.75, an = g + t * .35;
+      m.position.set(Math.cos(an) * r * k * e * 1.05, Math.sin(an) * r * k * e, 2.4 + Math.sin(g * 3) * .4); m.scale.setScalar(Math.max(.001, tam * k * e * (1.1 + b * .9))); m.material.opacity = 1 - b * b;
       o.position.copy(m.position); o.scale.setScalar(tam * (1 + b * 3.4) * e); o.material.opacity = 1 - b;
     });
     // Globo
     globo.visible = S.globo > .001 && S.globo < 1.999;
     if (globo.visible) {
       const k = Math.min(1, S.globo), s = Math.max(0, S.globo - 1), q = clamp(S.rutas, 0, 1);
-      const nace = (1 - k) ** 2, [selloX, selloY] = aMundo(interfaz.sello()); globo.position.set(lerp(L(-.46 * U * asp, 0), selloX, nace), lerp(en(L(.622, .665)), selloY, nace), 0); globo.scale.setScalar(L(.56, Math.min(.62, U * .118)) * (.12 + .88 * k) * (1 + s * 1.6)); globo.position.x += s * L(1.6, 0); globo.position.y -= s * RG * globo.scale.x * .1;
+      globo.position.set(0, 0, 0); globo.scale.setScalar(A.min * GLOBO / RG * (.94 + .06 * k) * (1 + s * 1.6));
       esfera.rotation.y = -lerp(118, -72, q) * Math.PI / 180; globo.rotation.x = .12;
       rutas.forEach(({ c, u, punta, i }) => { const w = clamp((q - i * .035) / .62, 0, 1); u.value = w; punta.visible = w > .01 && w < .99; c.getPointAt(w, punta.position); punta.quaternion.copy(esfera.quaternion).invert(); });
       const fijo = clamp((q - .72) * 6, 0, 1); marca.scale.setScalar(.01 + fijo * (.8 + Math.sin(t * 7) * .12)); rotGlobo.forEach((m, i) => { // cada continente se nombra cuando mira a la cámara
@@ -428,18 +431,18 @@ export async function montar(raiz, op = {}) {
     // Mapa
     mapa.visible = S.mapa > .001 && S.mapa < 2;
     if (mapa.visible) {
-      const m = S.mapa, z = Math.min(1, S.zoom), ex = Math.max(0, S.zoom - 1), pc = cajaG.position;
+      const m = S.mapa, z = S.zoom, pc = cajaG.position;
       uCabeza.value = S.ruta; uOla.value = S.ola; uVelo.value = lerp(1, .5, z) * clamp(m * 1.4, 0, 1);
       // la cámara va detrás del envío y termina en la caja
       ruta.getPointAt(clamp(S.ruta, 0, 1), cabeza.position); foc.copy(CENTRO).lerp(cabeza.position, S.sigue * .62).lerp(v.set(pc.x, pc.y + LADO * .5, pc.z), z); suelo.position.copy(foc).negate();
-      giro.rotation.y = lerp(L(.62, .1), .5, z) + (1 - m) * -.7 + (t - 48) * .03; mapa.rotation.x = lerp(L(.98, .85), .36, z);
-      const esc = lerp(L(.92, Math.min(.7, U * .137)) * (1 + S.sigue * .32), L(5.6, asp < .7 ? 3.9 : 4.7), z) * (1 + ex * 4); mapa.scale.setScalar(esc); mapa.position.set(lerp(L(1.75, -.3), 0, z), lerp(L(-.1, en(.545)), .3, z) - (1 - m) * 3, 0);
+      giro.rotation.y = lerp(L(.62, .1), .5, z) + (1 - m) * -.25 + (t - 48) * .02; mapa.rotation.x = lerp(L(.98, .85), .36, z);
+      mapa.scale.setScalar(lerp(A.min * .23 * (1 + S.sigue * .32), A.min * 1.45, z)); mapa.position.set(0, lerp(-.02, -.06, z) * A.h - (1 - m) * A.h * .25, 0);
       cabeza.visible = S.ruta > .001 && S.ruta < .999; cabeza.scale.setScalar(.95 + Math.sin(t * 30) * .06);
       rotulos.forEach(({ s, p, u }, i) => { const k = clamp((S.ruta - u + .015) * 16, 0, 1) * clamp(1 - z * 3, 0, 1) * m; p.visible = k > .01; s.visible = i > 0 && k > .01; const w = L(1.5, 1.9) * (.7 + .3 * k); s.scale.set(w, w * .262, 1); s.material.opacity = k; s.position.y = pies[i].y + L(.3, .36); p.scale.setScalar(.42 * k); });
       if (S.ola > 0 && z < .3) rotulos.forEach(({ p }, i) => { // la expansión enciende puntos por todo el mapa
         const k = clamp((S.ola - Math.hypot(pies[i].x - pies[0].x, pies[i].z - pies[0].z)) * 3, 0, 1); p.visible ||= k > .01; p.scale.setScalar(Math.max(p.scale.x, .5 * k)); });
       sede.visible = S.sede > .001; sede.scale.set(L(.95, 1.25) * S.sede, L(1.19, 1.56) * S.sede, 1);
-      cajaG.visible = S.caja > .001; cintas.forEach((q, j) => { const k = clamp(S.cinta * 1.6 - (j ? .6 : 0), .001, 1); if (j) { q.scale.y = k; q.position.y = LADO / 2 * (1 - k); } else { q.scale.x = k; q.position.x = -LADO * .575 * (1 - k); } }); frenteCaja.material.opacity = clamp(S.cinta * 3 - 2, 0, 1); frenteCaja.scale.setScalar(1.35 - .35 * clamp(S.cinta * 3 - 2, 0, 1)); cuerpo.position.y = LADO / 2 + (1 - S.caja) * 2.2; cuerpo.rotation.set(0, -.2 + (1 - S.caja) * 1.6, (1 - S.caja) * .3);
+      cajaG.visible = S.caja > .001; cintas.forEach((q, j) => { const k = clamp(S.cinta * 1.6 - (j ? .6 : 0), .001, 1); if (j) { q.scale.y = k; q.position.y = LADO / 2 * (1 - k); } else { q.scale.x = k; q.position.x = -LADO * .575 * (1 - k); } }); frenteCaja.material.opacity = clamp(S.cinta * 3 - 2, 0, 1); frenteCaja.scale.setScalar(1.35 - .35 * clamp(S.cinta * 3 - 2, 0, 1)); cuerpo.position.y = LADO / 2 + (1 - S.caja) * .35; cuerpo.rotation.set(0, -.2 + (1 - S.caja) * .4, 0); cuerpo.scale.setScalar(Math.max(.001, S.caja));
       aro.visible = S.aro > .001 && S.aro < .999; aro.scale.setScalar(.2 + S.aro * 2.2); aro.material.opacity = 1 - S.aro;
     }
 
@@ -452,7 +455,8 @@ export async function montar(raiz, op = {}) {
   function medir() {
     const w = raiz.clientWidth, h = raiz.clientHeight; if (!w || !h) return;
     asp = w / h; P = asp < 1; capa.classList.toggle('is-vertical', P); [medios.fondo, medios.frente].forEach((m) => m.classList.toggle('is-vertical-medios', P));
-    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix(); medios.medir(w, h); interfaz.medir(w, h);
+    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix(); M = marco(w, h); A.w = U * asp * M.objeto.w / w; A.h = U * M.objeto.h / h; A.min = Math.min(A.w, A.h);
+    sombra.classList.toggle('is-vertical', P); sombra.style.setProperty('--toma', `${P ? M.toma.h : M.toma.x}px`); medios.medir(w, h); interfaz.medir(w, h);
     renderer.setPixelRatio(op.dpr || dpr); renderer.setSize(w, h, false); pintar(tAct);
   }
   let raf = 0, antes = 0, pedido = 0, conVoz = false, reloj = 0, lentos = 0, alFin = null;

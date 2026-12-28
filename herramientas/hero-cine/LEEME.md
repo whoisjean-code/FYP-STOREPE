@@ -2,11 +2,12 @@
 
 Presentación de la empresa de 70 s que se ve en el inicio de la web. Se dibuja en el navegador (Three.js + GSAP) y mezcla escenas 3D con videos y fotos de `video-assets/`.
 
-- `assets/cine/contenido.js`: lo que se edita sin reconstruir. `REAL_MEDIA` (videos y fotos de `video-assets/`), `SUBTITLES_I18N` (subtítulos), `TITULOS_I18N` (textos de las tarjetas; `accion` son las palabras que aparecen cuando la voz las dice) y `FERIAS`, en 8 idiomas
+- `assets/cine/contenido.js`: lo que se edita sin reconstruir. `REAL_MEDIA` (videos y fotos de `video-assets/`), `SUBTITLES_I18N` (subtítulos), `TITULOS_I18N` (textos del panel; `accion` son las palabras que aparecen cuando la voz las dice) y `FERIAS`, en 8 idiomas
 - `src/tiempos.js`: `CORTES` (segundo en que empieza cada frase; los mismos en `contenido.js` y `audio.py`), `V` (segundo de cada palabra que mueve algo; `audio.py` pone ahí sus golpes), `ESCENAS` (dónde va cada video) y `ver3D` (cuándo se dibuja el 3D)
-- `src/interfaz.js`: las tarjetas de vidrio. `escenas` dice qué tarjetas hay, a qué segundo llega cada una y en qué zona van; `resolver` hace que la que llega empuje a las demás; `PASOS`, qué objeto se transforma en la escena siguiente
-- `src/cine.js`: escenas 3D (`tl`, en segundos del video) y el reloj que une todo
-- `src/medios.js`: pone los videos y fotos reales, mueve su cámara (`CAMARA`: qué punto de la toma importa en cada segundo), les da su sitio para que las tarjetas no tapen a nadie (`ALTO` en celular, `LADO` en horizontal) y pasa al respaldo si uno falla
+- `src/marco.js`: dónde va cada cosa. La toma y el panel tienen su propio espacio y nunca se pisan: en celular, la toma arriba y el panel debajo; en horizontal, la toma a la derecha y el panel a la izquierda
+- `src/interfaz.js`: el panel de vidrio, uno solo en todo el video. `ESCENARIO` dice qué filas tiene en cada escena y a qué segundo se abre cada una; `PASOS`, desde qué fila se abre la toma siguiente. El movimiento es sobrio a propósito: sin rebotes, golpes ni objetos que crucen la pantalla
+- `src/cine.js`: escenas 3D (`tl`, en segundos del video), centradas en el espacio de la toma, y el reloj que une todo
+- `src/medios.js`: pone los videos y fotos reales, mueve su cámara (`CAMARA`: qué punto de la toma importa en cada segundo), reparte el espacio entre las tres fotos de eventos (`franja`) y pasa al respaldo si uno falla
 - `src/idiomas.js`: idioma del menú a subtítulos (los que no están se ven en inglés) y voz del navegador
 - `src/red.js`: video interactivo de "Para negocios" (37 s; va en el mismo `cine.js` para no descargar Three.js dos veces). Se detiene en dos preguntas, `negocio` y `sabor` (`PREGUNTAS`), y sigue con lo que elija el visitante; si nadie toca, elige solo. Los negocios y sus textos están en `RED` (`initRed`, en `app.js`), en el mismo orden que las frases 3 a 8 de la voz
 - `src/comprar.js`: video interactivo de "Cómo comprar" (50 s, siempre vertical, dentro del teléfono). Cuatro preguntas (`P`): sabor, cantidad, destino y pago; contra entrega solo se puede elegir en El Tambo. `initCompra` (en `app.js`) mueve la lista de 3 pasos con `PASOS_COMPRA` y arma el mensaje de WhatsApp con lo elegido

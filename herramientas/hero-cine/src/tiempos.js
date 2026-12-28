@@ -23,15 +23,15 @@ export const V = {
 /* Una escena nace dentro de un objeto de la anterior: ese objeto empieza a crecer ANTES del corte y termina DESPUES */
 export const ANTES = .5, DESPUES = .28;
 const [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11] = CORTES;
-/** Dónde va cada video o foto: [entra, sale, modo]. fondo = detrás del 3D · producto = delante · tarjeta = dentro de una tarjeta de vidrio */
+/** Dónde va cada video o foto: [entra, sale, modo]. fondo = detrás del 3D · producto = delante */
 export const ESCENAS = {
-  somos: [c0, c1 + DESPUES, 'fondo'], mision: [c1 - ANTES, c2 + DESPUES, 'fondo'], directo: [c2 - ANTES, c3 + DESPUES, 'fondo'],
-  paises: [c3 - ANTES, c4, 'fondo'], ferias: [c4 - ANTES, c5 + DESPUES, 'fondo'],
-  producto: [c5 + .8, c6 - .1, 'producto'], garantia: [c6 - .2, V.venta + .4, 'fondo'], boleta: [V.venta - .15, c7 + DESPUES, 'fondo'], clientes: [c7 - ANTES, c8 + .2, 'fondo'],
-  eventoA: [c9 - .1, c10 + DESPUES, 'tarjeta'], eventoB: [c9 + .6, c10 + DESPUES, 'tarjeta'], eventoC: [c9 + .9, c10 + DESPUES, 'tarjeta'],
+  somos: [V.distribuidora - .6, c1 + DESPUES, 'fondo'], mision: [c1 - ANTES, c2 + DESPUES, 'fondo'], directo: [c2 - ANTES, c3 + .05, 'fondo'],
+  paises: [V.tendencias - ANTES, c4 + DESPUES, 'fondo'], ferias: [c4 - ANTES, c5 + .1, 'fondo'],
+  producto: [c5 + .8, c6 - .1, 'producto'], garantia: [c6 - .2, V.venta + .4, 'fondo'], boleta: [V.venta - .15, c7 + DESPUES, 'fondo'], clientes: [c7 - ANTES, c8 + .1, 'fondo'],
+  eventoA: [c9 - ANTES, c10 + DESPUES, 'fondo'], eventoB: [V.enFerias - .4, c10 + DESPUES, 'fondo'], eventoC: [V.eventos - .4, c10 + DESPUES, 'fondo'],
   vision: [c10 - ANTES, c11 + DESPUES, 'fondo'], valores: [c11 - ANTES, CORTES[12] + .05, 'fondo']
 };
 /* Momentos con 3D (logo, globo, lata, mapa y cierre). Fuera de ellos el 3D no se dibuja y el celular queda libre para los videos */
-const CON_3D = [[0, c1], [c3 - .3, c4 + .15], [c5, c6 + .1], [c8 - .2, c9 + .1], [CORTES[12] - .1, DURACION + 9]];
+const CON_3D = [[0, V.distribuidora + .5], [c3 - .3, V.tendencias + .15], [c5, c6 - .1], [c8 - .2, c9 - .05], [CORTES[12] - .1, DURACION + 9]];
 /** Cuánto se ve el 3D en ese segundo, de 0 a 1 */
 export const ver3D = (t) => Math.max(0, ...CON_3D.map(([a, b]) => Math.min(1, (t - a) / .25 + (a ? 0 : 1), (b - t) / .3)));
