@@ -135,7 +135,7 @@
     'b2b-caja': 'Hola FYP CORP, deseo abastecer mi negocio con POPPING JACKY. Me interesa: [1 Caja x 24 a S/ 144 / Pack Distribuidor 4 Cajas a S/ 480 + Parante]. Nombre de mi local: [nombre], ubicación: [distrito] y medio de pago: [Transferencia BCP/Interbank / Yape / Plin].',
     stock: 'Hola FYP CORP, quiero consultar el stock por sabor de POPPING JACKY. Me interesan: [sabores] y la cantidad: [unidades o cajas].',
     directorio: 'Hola FYP CORP, quiero sumar mi negocio al directorio oficial de puntos de venta. Nombre de mi local: [nombre], rubro: [rubro], ubicación: [distrito].',
-    secreta: 'Hola FYP CORP, quiero que me avisen cuando revelen la nueva marca 2027',
+    secreta: 'Hola FYP CORP, quiero que me avisen cuando revelen la nueva bebida energizante 2027',
     eventos: 'Hola FYP CORP, organizo un evento y me gustaría que participen con un módulo de exhibición, degustación y venta. Evento: [nombre], fecha: [fecha], lugar: [lugar].'
   };
 
@@ -373,7 +373,7 @@
         detail.innerHTML = `<div class="cal-empty">
           <div class="cal-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 13.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="currentColor"/></svg></div>
           <p class="cal-empty-title">Pronto anunciaremos nuevas fechas</p>
-          <p class="cal-empty-text">Estamos armando la agenda de ferias y activaciones. ¿Tienes un evento? Llevamos POPPING JACKY y en 2027 una marca sorpresa</p>
+          <p class="cal-empty-text">Estamos armando la agenda de ferias y activaciones. ¿Tienes un evento? Llevamos POPPING JACKY y en 2027 una bebida energizante sorpresa</p>
           <a class="cal-btn cal-btn-wa" href="${waLink(WA_MSG.eventos)}" target="_blank" rel="noopener">Invítanos a tu evento</a>
         </div>`;
       }

@@ -1553,7 +1553,8 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 .sec-visual { align-items: center; }
 .sec-glow { top: 50%; width: 250px; height: 250px; background: radial-gradient(circle, rgba(212,175,55,.42), rgba(212,175,55,0) 66%); animation: secLatido 3.2s ease-in-out infinite; }
 .brand-visual .sec-lata { position: relative; height: 240px; width: auto; filter: drop-shadow(0 0 18px rgba(212,175,55,.35)) drop-shadow(0 24px 22px rgba(0,0,0,.6)); animation: secFlota 4.5s ease-in-out infinite; }
-.sec-q { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 96px; fill: url(#secOro); }
+.sec-rayo { fill: url(#secOro); animation: secRayo 3.8s linear infinite; }
+@keyframes secRayo { 0%, 78%, 84%, 90%, 100% { opacity: 1; } 81%, 87% { opacity: .25; } }
 @keyframes secFlota { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
 .brand-secreta:hover .sec-lata { animation: secTiembla .45s ease-in-out 2; }
 @keyframes secTiembla { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg) translateX(-4px); } 75% { transform: rotate(6deg) translateX(4px); } }
@@ -1570,9 +1571,10 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 .mq-secreta { gap: .7rem; min-width: 224px; padding: 0 1.3rem; background: #0d0d0d; border: 1px solid rgba(212,175,55,.55); color: var(--gold-light); font-family: "Plus Jakarta Sans"; font-weight: 800; font-size: .82rem; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; position: relative; overflow: hidden; }
 .mq-secreta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(241,210,122,.35) 50%, transparent 70%); background-size: 250% 100%; animation: flagSheen 3.5s ease-in-out infinite; pointer-events: none; }
 .mq-q { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--gold-grad); color: #111; font-size: 1.5rem; letter-spacing: 0; animation: secLatido 2s ease-in-out infinite; }
+.mq-q svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
 .mq-sec-txt b { color: #fff; }
 
-@media (prefers-reduced-motion: reduce) { .sec-niebla, .sec-signos i, .sec-dot, .sec-glow, .brand-visual .sec-lata, .sec-scan, .mq-secreta::after, .mq-q { animation: none; } .sec-signos { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sec-niebla, .sec-signos i, .sec-dot, .sec-glow, .brand-visual .sec-lata, .sec-rayo, .sec-scan, .mq-secreta::after, .mq-q { animation: none; } .sec-signos { display: none; } }
 .hp-trampa { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* Celular: el botón de WhatsApp se esconde con un formulario en pantalla (initBarrasFlotantes) */
