@@ -15,6 +15,6 @@ Animación 3D de 44 s que se ve en el inicio de la web. Se dibuja en el navegado
 - `datos.py` crea `src/letras.json` (letras 3D del logo; `pip install fonttools`)
 - `audio.py` mezcla la voz con música original y crea `assets/cine/voz.mp3` (`pip install numpy`, usa ffmpeg)
 
-Reconstruir: `npm install && npm run build` y subir `CINE_V` en `app.js`.
+Reconstruir: `npm install && npm run build`. La versión (`CINE_V`) la pone sola `copiar-assets.mjs` al publicar.
 
-Cambiar la voz: reemplazar `assets/cine/voz.mp3` por otro MP3 con las 9 frases en los segundos de `VOZ` (`src/cine.js`), y subir `CINE_V`. Si el MP3 no carga, habla la voz del navegador (Web Speech).
+Cambiar la voz: reemplazar `assets/cine/voz.mp3` por otro MP3 con las 9 frases en los segundos de `VOZ` (`src/cine.js`). Si el MP3 no carga, habla la voz del navegador (Web Speech).

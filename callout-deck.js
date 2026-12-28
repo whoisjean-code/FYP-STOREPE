@@ -282,9 +282,9 @@
     oir(caja, 'keydown', (e) => { if (e.key === 'Escape') activar(-1); });
     oir(mqCalma, 'change', () => { if (capas) animar(); });
 
-    medir();
+    // El observador avisa la primera vez en este mismo cuadro, con las medidas ya calculadas y antes de pintar
     const ro = 'ResizeObserver' in window ? new ResizeObserver(medir) : null;
-    if (ro) ro.observe(caja); else oir(window, 'resize', medir);
+    if (ro) ro.observe(caja); else { medir(); oir(window, 'resize', medir); }
 
     return {
       activar: (i) => activar(i),
