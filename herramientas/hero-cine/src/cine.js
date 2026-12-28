@@ -8,8 +8,9 @@ import gsap from 'gsap';
 import LETRAS from './letras.json';
 import MAPA from './mapa.json';
 import MUNDO from './mundo.json';
-import { CORTES, DURACION, aAnimacion } from './tiempos.js';
+import { CORTES, DURACION, V, ANTES, DESPUES, ver3D } from './tiempos.js';
 import { montarMedios } from './medios.js';
+import { montarInterfaz } from './interfaz.js';
 import { idiomaVideo, crearLocutor } from './idiomas.js';
 
 export { DURACION };
@@ -22,10 +23,9 @@ const PRODUCTOS = [
   { n: 'Lychee', s: 'Popping Jacky', img: 'img/lata-lychee.webp', c: '#6FC4EE' },
   { n: 'Fresa Pitahaya', s: 'Popping Jacky', img: 'img/lata-fresa.webp', c: '#F08A92' },
   { n: 'Durazno', s: 'Popping Jacky', img: 'img/lata-durazno.webp', c: '#B5DC63' },
-  { n: '2027', s: '', secreta: true }, // la marca que viene: solo el año, a la derecha porque la lata tapa el otro lado
   { n: 'Caja x 24', s: 'Popping Jacky', img: 'img/caja-mango.png', c: '#F3C98A', caja: true }
 ];
-const SECRETA = 4, ESTRELLA = 2; // la tarjeta que se acerca en la escena 3
+const ESTRELLA = 2; // la tarjeta que se acerca en la escena 3
 // Rutas del globo: salen de todos los continentes y llegan al Perú
 const ORIGENES = [[139.7, 35.7], [100.5, 13.7], [77.2, 28.6], [28.9, 41], [12.5, 41.9], [-3.7, 40.4], [18.4, -33.9], [-46.6, -23.5], [-74, 40.7], [-99.1, 19.4], [-118, 34]];
 const CONTINENTES = [[100, 34], [12, 50], [20, 5], [-98, 42], [-75.5, -10]]; // Asia, Europa, África, América y Perú
@@ -148,23 +148,11 @@ export async function montar(raiz, op = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.localClippingEnabled = true;
   const canvas = renderer.domElement; canvas.className = 'cine-lienzo'; canvas.setAttribute('aria-hidden', 'true');
   const capa = document.createElement('div'); capa.className = 'cine-capa notranslate'; capa.setAttribute('aria-hidden', 'true');
-  // Los textos se escriben en ponerIdioma(); aquí solo van sus lugares: data-l="escena.línea"
-  const linea = (n, c = '', antes = '') => `<span class="cine-m"><span class="cine-l ${c}" data-l="${n}">${antes}<span></span></span></span>`;
-  const toma = (n, resto = '') => `<div class="cine-rot cine-rot-toma" data-ancho=".88">${linea(n + '.0', 'cine-fina cine-oro')}${linea(n + '.1')}${resto}</div>`;
-  const fichas = (n) => `<div class="cine-fichas" data-fichas="${n}"></div>`;
-  capa.innerHTML = `<div class="cine-rot cine-rot-a" data-ancho=".88">${linea('somos.0', 'cine-fina', `<img src="${base}img/banderas/pe.svg" alt="">`)}${linea('somos.1')}${linea('somos.2', 'cine-oro')}</div>
-    ${toma('mision', linea('mision.2'))}${toma('directo', linea('directo.2'))}${toma('ferias', fichas('ferias'))}
-    <div class="cine-rot cine-rot-b" data-ancho=".46">${linea('paises.0')}${linea('paises.1', 'cine-oro')}${linea('paises.2')}</div>
-    <div class="cine-rot cine-rot-c" data-ancho=".44">${linea('marca', 'cine-oro')}${linea('producto.0', 'cine-fina')}${linea('producto.1', 'cine-fina')}${linea('producto.2')}</div>
-    <div class="cine-rot cine-rot-d" data-ancho=".46">${linea('garantia.0')}</div>
-    <div class="cine-rot cine-rot-toma" data-ancho=".88">${linea('clientes.0')}${fichas('clientes')}</div>
-    <div class="cine-rot cine-rot-f" data-ancho=".5">${linea('sede.0')}${linea('sede.1', 'cine-oro')}</div>
-    <div class="cine-rot cine-rot-f" data-ancho=".5">${linea('envios.0')}${linea('envios.1', 'cine-oro')}</div>
-    <div class="cine-rot cine-rot-eventos" data-ancho=".36">${linea('eventos.0', 'cine-fina cine-oro')}${linea('eventos.1')}${linea('eventos.2')}</div>
-    ${toma('vision', linea('vision.2'))}
-    <div class="cine-noche"><div class="cine-valores">${[0, 1, 2, 3].map((i) => `<b class="cine-oro" data-valor="${i}"></b>`).join('')}</div></div>
-    <small class="cine-ref"></small><p class="cine-sub"><span></span></p>`;
+  // Tarjetas, títulos, cifras e íconos: interfaz.js
+  const interfaz = montarInterfaz(base);
+  capa.innerHTML = '<small class="cine-ref"></small><p class="cine-sub"><span></span></p>'; capa.prepend(interfaz.raiz);
   const medios = montarMedios(op.contenido);
+  ['A', 'B', 'C'].forEach((l) => medios.ubicar('evento' + l, interfaz.toma(l)));
   raiz.append(medios.fondo, canvas, medios.frente, capa);
   const $ = (s) => capa.querySelector(s);
 
@@ -208,15 +196,9 @@ export async function montar(raiz, op = {}) {
   /* ---- Tarjetas de producto ---- */
   const CW = 1.5, CH = 2.06, marcoG = bloque(CW + .05, CH + .05, .17, .05, .02), frenteG = lamina(CW, CH, .15);
   const caraTarjeta = (p, i) => lienzo(720, 990, (x, W, H) => {
-    x.fillStyle = p.secreta ? '#120f09' : CREMA; x.fillRect(0, 0, W, H);
-    if (p.secreta) {
-      const r = x.createRadialGradient(W / 2, 380, 10, W / 2, 380, 420); r.addColorStop(0, 'rgba(212,175,55,.5)'); r.addColorStop(1, 'rgba(212,175,55,0)'); x.fillStyle = r; x.fillRect(0, 0, W, 790);
-      letra(x, 800, 430, degradado(x, W, 600), 'center'); x.fillText('?', W / 2, 400);
-    } else {
-      const r = x.createRadialGradient(W / 2, 330, 20, W / 2, 380, 560); r.addColorStop(0, '#fff'); r.addColorStop(.25, p.c); r.addColorStop(1, p.c); x.fillStyle = r; caja(x, 30, 30, W - 60, 740, 52); x.fill();
-      if (imgs[i] && i !== ESTRELLA) { x.save(); x.shadowColor = 'rgba(60,30,0,.45)'; x.shadowBlur = 40; x.shadowOffsetY = 24; cabe(x, imgs[i], p.caja ? 60 : 120, 70, p.caja ? W - 120 : W - 240, 660); x.restore(); }
-    }
-    if (p.secreta) { letra(x, 800, 120, CLARO, 'right'); x.fillText(p.n, W - 46, 850); return; }
+    x.fillStyle = CREMA; x.fillRect(0, 0, W, H);
+    const r = x.createRadialGradient(W / 2, 330, 20, W / 2, 380, 560); r.addColorStop(0, '#fff'); r.addColorStop(.25, p.c); r.addColorStop(1, p.c); x.fillStyle = r; caja(x, 30, 30, W - 60, 740, 52); x.fill();
+    if (imgs[i] && i !== ESTRELLA) { x.save(); x.shadowColor = 'rgba(60,30,0,.45)'; x.shadowBlur = 40; x.shadowOffsetY = 24; cabe(x, imgs[i], p.caja ? 60 : 120, 70, p.caja ? W - 120 : W - 240, 660); x.restore(); }
     letra(x, 800, 62, '#1A1A1A'); x.fillText(p.n, 46, 842, W - 92); letra(x, 500, 44, '#6B5310'); x.fillText(p.s, 46, 912, W - 92);
   });
   const tarjetas = PRODUCTOS.map((p, i) => {
@@ -229,16 +211,6 @@ export async function montar(raiz, op = {}) {
     escena.add(g); return g;
   });
 
-  /* ---- Pastillas de garantía ---- */
-  const caraPastilla = (txt) => {
-    const med = document.createElement('canvas').getContext('2d'); letra(med, 800, 64, '#000'); const w = Math.ceil(med.measureText(txt).width) + 170;
-    return lienzo(w, 136, (x, _, h) => {
-      caja(x, 3, 3, w - 6, h - 6, 65); x.fillStyle = degradado(x, w, h); x.fill(); x.lineWidth = 3; x.strokeStyle = '#FCEBB4'; x.stroke();
-      x.fillStyle = '#1A1A1A'; x.beginPath(); x.arc(72, h / 2, 27, 0, 7); x.fill(); x.strokeStyle = CLARO; x.lineWidth = 8; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(60, 69); x.lineTo(69, 78); x.lineTo(85, 58); x.stroke();
-      letra(x, 800, 64, '#1A1A1A'); x.fillText(txt, 118, h / 2 + 3);
-    });
-  };
-  const pastillas = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), plano(null)); m.renderOrder = 6; escena.add(m); return m; });
   const anilloG = new THREE.RingGeometry(.965, 1, 80), anilloM = new THREE.MeshBasicMaterial({ color: CLARO, transparent: true, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending });
 
   /* ---- Perlas de jugo: salen de la lata y explotan ---- */
@@ -323,64 +295,39 @@ export async function montar(raiz, op = {}) {
   const cinta = new THREE.MeshStandardMaterial({ color: '#14110a', metalness: .3, roughness: .45 });
   const oroCaja = new THREE.MeshStandardMaterial({ color: '#D9AE36', metalness: .92, roughness: .36 });
   const sello = plano(lienzo(1024, 1024, (x) => { tienda2D(x, 512, 400, 1.12, '#171207'); letra(x, 800, 136, '#171207', 'center'); x.fillText('FYP CORP', 512, 790); }), { depthWrite: false });
-  cuerpo.add(new THREE.Mesh(new RoundedBoxGeometry(LADO * 1.15, LADO, LADO, 4, .022), oroCaja), new THREE.Mesh(new THREE.BoxGeometry(LADO * 1.154, .004, LADO * .16).translate(0, LADO / 2 + .001, 0), cinta));
-  [-1, 1].forEach((k) => cuerpo.add(new THREE.Mesh(new THREE.BoxGeometry(.004, LADO * .3, LADO * .16).translate(k * (LADO * .575 + .001), LADO * .35, 0), cinta)));
+  const cintas = [new THREE.Mesh(new THREE.BoxGeometry(LADO * 1.154, .004, LADO * .16).translate(0, LADO / 2 + .001, 0), cinta)]; // la cinta se estira cuando se dice "selladas"
+  cuerpo.add(new THREE.Mesh(new RoundedBoxGeometry(LADO * 1.15, LADO, LADO, 4, .022), oroCaja));
+  [-1, 1].forEach((k) => cintas.push(new THREE.Mesh(new THREE.BoxGeometry(.004, LADO * .3, LADO * .16).translate(k * (LADO * .575 + .001), LADO * .35, 0), cinta))); cuerpo.add(...cintas);
   const frenteCaja = new THREE.Mesh(new THREE.PlaneGeometry(LADO * .86, LADO * .86), sello); frenteCaja.position.z = LADO / 2 + .003; cuerpo.add(frenteCaja);
   const aro = new THREE.Mesh(new THREE.RingGeometry(.975, 1, 90).rotateX(-Math.PI / 2), anilloM.clone()); aro.material.depthTest = true; aro.position.copy(cajaG.position).y += .03; suelo.add(aro);
 
   /* ---- Destello final ---- */
   const flareA = brillo(raya, 9, .3), flareB = brillo(raya, 4, .22), flareC = brillo(halo, 2.6, 2.6); flareB.rotation.z = Math.PI / 2; const flare = new THREE.Group(); flare.add(flareA, flareB, flareC); escena.add(flare);
 
-  /* ---------- Línea de tiempo: solo cambia números; pintar() los convierte en imagen ---------- */
-  const S = { fondo: 0, linea: 0, lineaA: 0, abre: 0, trazo: 0, letras: 0, logoA: 0, logoZ: 0, barrido: -9, out: PRODUCTOS.map(() => 0), sale: 0, acerca: 0, lata: 0, past: [0, 0, 0], fin3: 0, sube: 0, globo: 0, rutas: 0, perlas: 0, pop: 0, mapa: 0, sede: 0, ola: 0, nueva: 0, ruta: 0, caja: 0, aro: 0, zoom: 0, fin: 0, finZ: 0, flare: 0, flareX: 0 };
+  /* ---------- Línea de tiempo del 3D, en segundos del video: solo cambia números; pintar() los convierte en imagen ---------- */
+  const S = { fondo: 0, linea: 0, lineaA: 0, abre: 0, trazo: 0, letras: 0, logoA: 0, logoZ: 0, barrido: -9, out: PRODUCTOS.map(() => 0), sale: 0, acerca: 0, lata: 0, fin3: 0, globo: 0, rutas: 0, perlas: 0, pop: 0, mapa: 0, sede: 0, ola: 0, ruta: 0, sigue: 0, caja: 0, cinta: 0, aro: 0, zoom: 0, fin: 0, finZ: 0, flare: 0, flareX: 0 };
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   const a = (v, t, d, ease, extra) => tl.to(S, { ...v, duration: d, ease: ease || 'power3.out', ...extra }, t);
-  // 1 · quiénes somos: línea de luz, logo y a qué nos dedicamos
+  // Logo: una línea de luz se abre y sale la tienda. Después lo empuja hacia arriba la primera tarjeta (interfaz.choque)
   a({ linea: 1 }, .05, .8, 'power4.inOut'); a({ lineaA: 1 }, .05, .3); a({ fondo: .7 }, .3, 1.2);
   a({ logoA: 1 }, .6, .05, 'none'); a({ abre: 1 }, .62, .75, 'expo.out'); a({ trazo: 1 }, .55, .9, 'power2.inOut'); a({ letras: 1 }, .62, .8); a({ lineaA: 0 }, .95, .5, 'power2.in'); a({ barrido: 6 }, .85, 1.2, 'power2.inOut');
-  a({ sube: 1 }, 2.15, .8, 'power3.inOut');
-  a({ logoZ: 1 }, 5.95, .6, 'power2.in'); a({ logoA: 0 }, 6.05, .4, 'power1.in');
-  // 2 · qué hacemos: rutas de todos los continentes al Perú
-  a({ globo: 1 }, 6.42, 1, 'expo.out'); a({ rutas: 1 }, 6.7, 3.3, 'sine.inOut');
-  a({ globo: 2 }, 10.3, .6, 'power3.in');
-  // 3 · lo que distribuimos hoy (la lata y sus perlas) y la marca que viene
-  a({ fondo: 1 }, 10.55, .8);
-  PRODUCTOS.forEach((_, i) => tl.to(S.out, { [i]: 1, duration: .9, ease: 'back.out(1.25)' }, 11.25 + [0, .1, .22, .06, .16, .28][i]));
-  a({ sale: 1 }, 12.3, .7, 'power3.in'); a({ acerca: 1 }, 12.3, .85, 'power3.inOut'); a({ lata: 1 }, 12.8, .7, 'back.out(1.8)');
-  a({ perlas: 1 }, 13.1, 1, 'back.out(1.3)'); a({ pop: 1 }, 14.2, 1.1, 'none');
-  a({ nueva: 1 }, 15.3, .8, 'back.out(1.2)'); a({ nueva: 0 }, 17.15, .55, 'power3.inOut');
-  // 4 · garantías, cada una cuando se nombra
-  [18.1, 19.35, 20.65].forEach((t, i) => tl.to(S.past, { [i]: 1, duration: .6, ease: 'back.out(1.5)' }, t));
-  a({ fin3: 1 }, 22, .5, 'power3.in');
-  // 5 · sede central en Huancayo y envíos
-  a({ mapa: 1 }, 27.75, .9, 'expo.out'); a({ sede: 1 }, 28.8, .7, 'back.out(1.8)');
-  a({ ola: 6.5 }, 30.9, 2.7, 'sine.inOut');
-  a({ ruta: 1 }, 33.45, 1.75, 'sine.inOut');
-  a({ zoom: 1 }, 34.95, .9, 'power3.inOut'); a({ sede: 0 }, 34.95, .3, 'power2.in'); a({ caja: 1 }, 35.15, .5, 'bounce.out'); a({ aro: 1 }, 35.32, .8, 'power2.out');
-  a({ mapa: 2 }, 36.41, .01, 'none'); a({ zoom: 1.35 }, 35.95, .46, 'power2.in');
-  // 6 · cierre
-  a({ trazo: 0, letras: 0, barrido: -9, logoZ: 0, sube: 0 }, 39.45, .01, 'none'); a({ fin: 1 }, 39.7, .05, 'none'); a({ trazo: 1 }, 39.7, .75, 'power2.inOut'); a({ letras: 1 }, 39.75, .75, 'expo.out'); a({ finZ: 1 }, 39.7, 1.5, 'expo.out');
-  a({ barrido: 6 }, 40.5, 1.15, 'power2.inOut'); a({ barrido: -9 }, 41.75, .01, 'none'); a({ barrido: 6 }, 41.85, 1.4, 'power2.inOut'); a({ flareX: 1 }, 41.85, 1.1, 'power2.inOut'); a({ flare: 1 }, 42, .6, 'power2.out'); a({ flare: 0 }, 42.7, .7, 'power2.inOut');
-  tl.to({}, { duration: .01 }, 44);
-
-  /* ---------- Títulos: su línea de tiempo va en segundos del video ---------- */
-  const tv = gsap.timeline({ paused: true });
-  const D = (s, de, hasta, t, d, ease) => tv.fromTo(capa.querySelectorAll(s), de, { ...hasta, duration: d, ease: ease || 'expo.out', immediateRender: true }, t);
-  // Cada línea sube desde su máscara, una tras otra, y se va por arriba al terminar su frase
-  const titulo = (lineas, i, entra = .25, paso = .45, hasta = CORTES[i + 1]) => lineas.forEach((n, j) => {
-    D(`[data-l="${n}"]`, { yPercent: 125 }, { yPercent: 0 }, CORTES[i] + entra + j * paso, .6);
-    tv.to($(`[data-l="${n}"]`), { yPercent: -125, duration: .3, ease: 'power3.in' }, hasta - .38 + j * .03);
-  });
-  const lista = (n, i, tiempos) => { tiempos.forEach((t, j) => D(`[data-fichas="${n}"] > :nth-child(${j + 1})`, { opacity: 0, y: 14 }, { opacity: 1, y: 0 }, CORTES[i] + t, .45, 'power3.out')); tv.to($(`[data-fichas="${n}"]`), { opacity: 0, duration: .25 }, CORTES[i + 1] - .3); };
-  const tres = (n) => [n + '.0', n + '.1', n + '.2'];
-  const ponerTitulos = () => {
-    titulo(tres('somos'), 0, .6, .9); titulo(tres('mision'), 1); titulo(tres('directo'), 2); titulo(tres('paises'), 3, .3, .6); titulo(['ferias.0', 'ferias.1'], 4); lista('ferias', 4, [1.3, 2.3, 3]);
-    titulo(['marca', 'producto.0', 'producto.1'], 5, .7, .5); titulo(['producto.2'], 5, 4.1); titulo(['garantia.0'], 6); titulo(['clientes.0'], 7); lista('clientes', 7, [.8, 1.3, 1.9, 3, 4]);
-    titulo(['sede.0', 'sede.1'], 8, .3, .35, CORTES[8] + 2.4); titulo(['envios.0', 'envios.1'], 8, 2.35, .3, CORTES[9] - .7); titulo(tres('eventos'), 9, .2, .3); titulo(tres('vision'), 10);
-    tv.fromTo($('.cine-noche'), { opacity: 0 }, { opacity: 1, duration: .35 }, CORTES[11] - .1); tv.to($('.cine-noche'), { opacity: 0, duration: .35 }, CORTES[12] - .35);
-    [0, 1, 2, 3].forEach((j) => D(`[data-valor="${j}"]`, { opacity: 0, scale: .86 }, { opacity: 1, scale: 1 }, CORTES[11] + .15 + j * .65, .5, 'power3.out'));
-    tv.to({}, { duration: .01 }, DURACION);
-  };
+  a({ logoZ: 1 }, CORTES[1] - .55, .6, 'power2.in'); a({ logoA: 0 }, CORTES[1] - .45, .4, 'power1.in');
+  // Globo: nace del sello del 100%, las rutas llegan al Perú y la cámara entra por ahí a la feria
+  a({ globo: 1 }, CORTES[3] - .25, 1.1, 'expo.out'); a({ rutas: 1 }, V.exploramos - .3, 3.3, 'sine.inOut'); a({ globo: 2 }, CORTES[4] - .6, .75, 'power3.in');
+  // Lo que distribuimos hoy: los sabores, la lata y sus perlas, que explotan cuando se dice
+  a({ fondo: 1 }, CORTES[5], .5);
+  PRODUCTOS.forEach((_, i) => tl.to(S.out, { [i]: 1, duration: .8, ease: 'back.out(1.25)' }, CORTES[5] + .1 + [0, .08, .16, .05, .2][i]));
+  a({ sale: 1 }, V.marcaHoy - .25, .6, 'power3.in'); a({ acerca: 1 }, V.marcaHoy - .25, .8, 'power3.inOut'); a({ lata: 1 }, V.marcaHoy + .35, .7, 'back.out(1.8)');
+  a({ perlas: 1 }, V.perlas - .1, .8, 'back.out(1.3)'); a({ pop: 1 }, V.jugo + .15, 1.2, 'none'); a({ fin3: 1 }, CORTES[6] - .5, .5, 'power3.in');
+  // Mapa: Huancayo, la ruta con la cámara detrás, todas las provincias, y la caja que cae y se sella
+  a({ mapa: 1 }, CORTES[8] - .15, .8, 'expo.out'); a({ sede: 1 }, V.desdeHuancayo, .6, 'back.out(1.8)');
+  a({ ruta: 1 }, V.despachamos, 1.85, 'sine.inOut'); a({ sigue: 1 }, V.despachamos, .7, 'sine.inOut'); a({ ola: 6.5 }, V.provincias, 1.5, 'sine.inOut');
+  a({ zoom: 1 }, V.cajas - .55, .7, 'power3.inOut'); a({ sede: 0 }, V.cajas - .55, .3, 'power2.in'); a({ caja: 1 }, V.cajas - .32, .5, 'bounce.out'); a({ aro: 1 }, V.cajas - .12, .8, 'power2.out');
+  a({ cinta: 1 }, V.selladas, .4, 'power3.inOut'); a({ zoom: 1.35 }, CORTES[9] - .55, .5, 'power2.in'); a({ mapa: 2 }, CORTES[9] + .05, .01, 'none');
+  // Cierre
+  const c = CORTES[12]; a({ trazo: 0, letras: 0, barrido: -9, logoZ: 0 }, c - .5, .01, 'none'); a({ fin: 1 }, c - .1, .05, 'none'); a({ trazo: 1 }, c - .1, .75, 'power2.inOut'); a({ letras: 1 }, c - .05, .75, 'expo.out'); a({ finZ: 1 }, c - .1, 1.4, 'expo.out');
+  a({ barrido: 6 }, c + .7, 1.15, 'power2.inOut'); a({ barrido: -9 }, c + 2.5, .01, 'none'); a({ barrido: 6 }, c + 2.6, 1.6, 'power2.inOut'); a({ flareX: 1 }, c + 2.7, 1.3, 'power2.inOut'); a({ flare: 1 }, c + 2.8, .7, 'power2.out'); a({ flare: 0 }, c + 3.6, .9, 'power2.inOut');
+  tl.to({}, { duration: .01 }, DURACION);
 
   /* ---------- Pintar un instante ---------- */
   let activo = false, P = false, asp = 16 / 9, tAct = 0; const v = new THREE.Vector3(), foc = new THREE.Vector3(), CENTRO = new THREE.Vector3(), EJE_Y = new THREE.Vector3(0, 1, 0);
@@ -388,36 +335,43 @@ export async function montar(raiz, op = {}) {
   // En vertical el alto visible cambia con la barra del navegador: las escenas se colocan por franjas de la pantalla
   // (0 = arriba, 1 = abajo), las mismas que usan los textos en CSS, para que nunca se encimen
   let U = 3.75; const en = (f, z = 0) => U * (1 - 2 * f) * (14 - z) / 14;
-  const SLOTS = [[[-3, 1.7, -1], [-1.55, 2.05, -.4]], [[3, 1.6, .3], [1.55, 2.0, .3]], [[-2.95, -1.3, 1], [-1.5, -1.55, 1]], [[5.3, .1, -.8], [1.7, .2, -.5]], [[-5.1, .1, .2], [-1.75, .25, .2]], [[2.95, -1.35, .8], [1.5, -1.6, .9]]];
+  const SLOTS = [[[-3, 1.7, -1], [-1.55, 2.05, -.4]], [[3, 1.6, .3], [1.55, 2.0, .3]], [[-2.95, -1.3, 1], [-1.5, -1.55, 1]], [[5.3, .1, -.8], [1.7, .2, -.5]], [[2.95, -1.35, .8], [1.5, -1.6, .9]]];
   const subs = $('.cine-sub'), subT = $('.cine-sub span'), ref = $('.cine-ref'); let subI = null;
   const textos = op.contenido?.SUBTITLES_I18N || {}, titulos = op.contenido?.TITULOS_I18N || {}; let idioma = '', subtitulos = [];
   const cambiarCara = (m, t) => { m.map?.dispose(); m.map = t; m.needsUpdate = true; };
-  /** Subtítulos, títulos y rótulos 3D, todo en el idioma elegido */
+  /** Subtítulos, tarjetas y rótulos 3D, todo en el idioma elegido */
   function ponerIdioma(l) {
     const nuevo = idiomaVideo(l, textos); if (nuevo === idioma) return; idioma = nuevo; subtitulos = textos[idioma] || []; capa.lang = subs.lang = idioma;
     const t = titulos[idioma] || titulos.es; if (!t) return; // sin contenido.js queda la animación sin textos
-    capa.querySelectorAll('[data-l]').forEach((e) => { const [n, i] = e.dataset.l.split('.'); e.lastElementChild.textContent = n === 'marca' ? 'Popping Jacky' : t[n][i]; });
-    const poner = (n, lista) => { const c = $(`[data-fichas="${n}"]`); if (!c.children.length) c.innerHTML = lista.map(() => '<span></span>').join(''); lista.forEach((x, i) => { if (c.children[i]) c.children[i].textContent = x; }); };
-    poner('ferias', op.contenido.FERIAS || []); poner('clientes', t.clientes[1]);
-    capa.querySelectorAll('[data-valor]').forEach((e, i) => { e.textContent = t.valores[i]; }); ref.textContent = t.referencial;
-    pastillas.forEach((m, i) => { const c = caraPastilla(t.sellos[i]); cambiarCara(m.material, c); m.userData.w = c.image.width / c.image.height; });
+    interfaz.ponerTextos(t, idioma, op.contenido.FERIAS || []); ref.textContent = t.referencial;
     rotGlobo.forEach((m, i) => cambiarCara(m.material, caraContinente(t.continentes[i])));
   }
-  // Un idioma puede necesitar más espacio que otro: si una línea no entra, su bloque se achica
-  function ajustar() {
-    const W = raiz.clientWidth; capa.querySelectorAll('[data-ancho]').forEach((b) => {
-      b.style.fontSize = ''; const cabeEn = W * (P ? .9 : +b.dataset.ancho), w = Math.max(...[...b.querySelectorAll('.cine-l')].map((e) => e.offsetWidth));
-      if (w > cabeEn) b.style.fontSize = `${parseFloat(getComputedStyle(b).fontSize) * cabeEn / w}px`;
-    });
-  }
-  ponerIdioma(op.idioma); if (subtitulos.length) ponerTitulos();
+  ponerIdioma(op.idioma);
 
   function pintar(seg) {
-    tAct = seg; const t = aAnimacion(seg); tl.time(Math.min(t, tl.duration()), true); tv.time(Math.min(seg, tv.duration()), true);
-    const hayFoto = medios.pintar(seg, activo, S.nueva); // cuánto se ve cada video o foto real (0 si no hay archivo)
+    tAct = seg; const t = seg; tl.time(Math.min(t, tl.duration()), true);
+    const hay3D = ver3D(t), enLogo = interfaz.choque(t, V.distribuidora), enSede = interfaz.choque(t, V.sede), enLata = interfaz.choque(t, V.marcaHoy), enAnio = interfaz.choque(t, V.anio), enCotiza = interfaz.choque(t, V.cotiza);
     const deriva = Math.sin(seg * .55);
-    camara.position.set(deriva * .35, Math.sin(seg * .4) * .15, 14); camara.lookAt(0, 0, 0);
-    fondo.material.opacity = S.fondo * (S.mapa > 0 && S.mapa < 2 ? .55 : 1) * .85 * (1 - hayFoto.film * .75); fondo.position.set(0, S.mapa === 1 ? 2 : -1.5, -11);
+    camara.position.set(deriva * .35, Math.sin(seg * .4) * .15, 14); camara.lookAt(0, 0, 0); camara.updateMatrixWorld();
+    if (hay3D > 0) pintar3D(t, deriva, enLogo, enSede, enLata, enAnio, enCotiza);
+    // Interfaz y tomas reales. El globo hace de portal: la feria aparece dentro de él
+    const ui = interfaz.pintar(t, t > CORTES[8] - .6 && t < CORTES[8] + 1 ? pinEnPantalla() : null), g = t - CORTES[4];
+    const portal = g >= -ANTES && g < DESPUES ? { film: 'ferias', ...globoEnPantalla(), k: clamp((g + ANTES) / .55, .002, 1) } : ui.ventana;
+    const hayFoto = medios.pintar(t, activo, P ? [0, (1 - enLata) * 9 - enAnio * 2] : [(1 - enLata) * 24 - enAnio * 3, 0], portal, ui.camara);
+    canvas.style.opacity = (hay3D * (1 - clamp((g + .35) / .4, 0, 1) * (g < 1 ? 1 : 0))).toFixed(3); canvas.style.visibility = hay3D > 0 ? 'visible' : 'hidden';
+    ref.style.opacity = hayFoto.referencial.toFixed(2); fotoLata = hayFoto.producto || 0; filmA = Math.max(hayFoto.somos || 0, hayFoto.paises || 0);
+    const i = subtitulos.findIndex((x) => seg >= x.start && seg < x.end), clave = i < 0 ? '' : idioma + i;
+    if (clave !== subI) { subI = clave; if (i >= 0) subT.textContent = subtitulos[i].text; subs.classList.toggle('is-on', i >= 0); }
+    subs.classList.toggle('is-limpio', seg < 2); // al repetir, el último subtítulo no se queda sobre el arranque en negro
+  }
+  let fotoLata = 0, filmA = 0; // cuánto se ve la foto del producto (toma el lugar de la lata 3D) y la toma de atrás
+  const aPantalla = (p) => { p.project(camara); return { x: (p.x + 1) / 2 * raiz.clientWidth, y: (1 - p.y) / 2 * raiz.clientHeight }; };
+  const aMundo = ({ x, y }) => [(x / raiz.clientWidth * 2 - 1) * U * asp, (1 - y / raiz.clientHeight * 2) * U];
+  const pinEnPantalla = () => { mapa.updateMatrixWorld(true); const c = aPantalla(sede.getWorldPosition(new THREE.Vector3())), r = Math.min(raiz.clientWidth, raiz.clientHeight) * .035; return { ...c, y: c.y - r * 1.4, r }; };
+  const globoEnPantalla = () => { const c = aPantalla(globo.position.clone()), b = aPantalla(globo.position.clone().add(v.set(0, RG * globo.scale.x * .97, 0))), r = c.y - b.y, k = clamp((tAct - CORTES[4] + .1) / .35, 0, 1), W = raiz.clientWidth, H = raiz.clientHeight, m = 1 + k * k * 3; return { ...c, w: Math.min(W * 3, r * 2 * m), h: Math.min(H * 3, r * 2 * m), r: r * m }; };
+
+  function pintar3D(t, deriva, enLogo, enSede, enLata, enAnio, enCotiza) {
+    const seg = t; fondo.material.opacity = S.fondo * (S.mapa > 0 && S.mapa < 2 ? .55 : 1) * .85 * (1 - filmA * .75); fondo.position.set(0, S.mapa === 1 ? 2 : -1.5, -11);
     const pp = polvoG.attributes.position;
     for (let i = 0; i < NP; i++) { const q = semilla[i * 3], r = semilla[i * 3 + 1], z = semilla[i * 3 + 2]; pp.setXYZ(i, (q - .5) * 20 + Math.sin(seg * .3 + i) * .3, ((r + seg * (.012 + z * .03)) % 1 - .5) * 11, -6 + z * 13); }
     pp.needsUpdate = true; polvo.material.opacity = .12 + S.fondo * .4;
@@ -432,46 +386,37 @@ export async function montar(raiz, op = {}) {
       palabra.position.y += (1 - S.letras) * -1.6;
       trazos.forEach((m, i) => { const k = clamp(S.trazo * 1.5 - i * .1, 0, 1); m.geometry.setDrawRange(0, Math.floor(m.userData.n * k / 48) * 48); }); pomo.scale.setScalar(clamp(S.trazo * 4 - 3, .001, 1));
       const ent = fin ? 1 - S.finZ : 0;
-      logo.scale.setScalar(esc * (fin ? 1 + ent * .5 : 1)); logo.scale.multiplyScalar(lerp(1, L(.6, .74), S.sube)); logo.position.set(0, .15 + S.sube * L(1.75, en(.3) - .15) + (fin ? 0 : S.logoZ * 1.1), (fin ? 0 : -S.logoZ * 7)); logo.rotation.set(ent * -.25, fin ? ent * -.9 + deriva * .05 : Math.sin(t * 1.2) * .05, 0);
-      const h = fin ? 9 : S.abre * 3.2 + S.sube * 6; corteA.constant = .15 + h; corteB.constant = -.15 + h; oroLogo.opacity = fin ? 1 : S.logoA; uBarrido.value = S.barrido * L(1, .55);
+      logo.scale.setScalar(esc * (fin ? 1 + ent * .5 : 1)); const arriba = fin ? enCotiza * .45 : enLogo; logo.scale.multiplyScalar(lerp(1, L(.6, .74), fin ? enCotiza * .3 : enLogo)); logo.position.set(0, .15 + arriba * L(1.85, en(.27) - .15) + (fin ? 0 : (enLogo > .5 ? enSede : 0) * L(.25, .3) + S.logoZ * 1.1), (fin ? 0 : -S.logoZ * 7)); logo.rotation.set(ent * -.25, fin ? ent * -.9 + deriva * .05 : Math.sin(t * 1.2) * .05, 0);
+      const h = fin ? 9 : S.abre * 3.2 + enLogo * 6; corteA.constant = .15 + h; corteB.constant = -.15 + h; oroLogo.opacity = fin ? 1 : S.logoA; uBarrido.value = S.barrido * L(1, .55);
     }
     [linea1, linea2].forEach((l, i) => { l.visible = S.lineaA > .01; l.scale.set(Math.max(.001, S.linea * L(1, .55)), 1 + S.linea * .3, 1); l.position.set(0, .15 + (i ? -1 : 1) * S.abre * 2, .6); l.material.opacity = S.lineaA; });
     nucleo.visible = S.lineaA > .01 && t < 1.4; nucleo.position.set(0, .15, .5); nucleo.scale.set(1 + S.linea, .6, 1); nucleo.material.opacity = S.lineaA * (1 - S.abre) * .9;
 
     // Tarjetas
     tarjetas.forEach((g, i) => {
-      const o = S.out[i], est = i === ESTRELLA; g.visible = o > .001 && (est ? S.fin3 < .999 : S.sale < .999 || (i === SECRETA && S.nueva > .001)); if (!g.visible) return;
+      const o = S.out[i], est = i === ESTRELLA; g.visible = o > .001 && (est ? S.fin3 : S.sale) < .999; if (!g.visible) return;
       const s = SLOTS[i][P ? 1 : 0], e = L(1.14, .8), k = clamp(o, 0, 1);
       v.set(lerp(0, s[0], o), lerp(.1, s[1], o) + Math.sin(t * 1.1 + i * 1.7) * .09 * k, lerp(-.3, s[2], o) + Math.sin(Math.PI * k) * 1.6);
       let rx = Math.sin(t * .9 + i) * .06, ry = lerp(1.4 * Math.sign(s[0]), -Math.sign(s[0]) * .3, k) + Math.sin(t * .8 + i * 2) * .08, rz = Math.sin(t * .7 + i * 1.3) * .04, sc = lerp(.15, 1, o) * e;
       if (est) {
-        const q = S.acerca; v.lerp(new THREE.Vector3(L(-2.75 - S.nueva * .95, -S.nueva * .7), L(.15, en(.4, 1.2)), 1.2), q); sc = lerp(sc, L(2, Math.min(1.2, U * .285)), q); rx = lerp(rx, .02, q); ry = lerp(ry, L(.3, .16) + deriva * .1, q) + Math.sin(q * Math.PI) * .5; rz = lerp(rz, -.03, q);
-        v.x -= S.fin3 * L(7, 5); ry += S.fin3 * 1.2; sc *= Math.max(.0001, 1 - (hayFoto.producto || 0)); // la foto real toma su lugar
+        const q = S.acerca; v.lerp(new THREE.Vector3(L(lerp(0, -2.6, enLata) - enAnio * .35, 0), L(.15, en(lerp(.45, .31, enLata) - enAnio * .015, 1.2)), 1.2), q); sc = lerp(sc, L(2, Math.min(1.2, U * .285)), q); rx = lerp(rx, .02, q); ry = lerp(ry, L(.3, .16) + deriva * .1, q) + Math.sin(q * Math.PI) * .5; rz = lerp(rz, -.03, q);
+        v.x -= S.fin3 * L(7, 5); ry += S.fin3 * 1.2; sc *= Math.max(.0001, 1 - fotoLata); // la foto real toma su lugar
         const la = g.userData.lata; if (la) { la.position.z = .04 + S.lata * .32; la.scale.setScalar(1 + S.lata * .2); la.position.y = .2 + S.lata * .1; la.rotation.z = S.lata * -.09; }
       } else { v.x += Math.sign(s[0]) * S.sale * 5; v.z += S.sale * 5; ry += S.sale * Math.sign(s[0]) * -.8; }
-      if (i === SECRETA && S.sale > .999) { // vuelve detrás de la lata: las marcas que vienen
-        const q = S.nueva; v.set(lerp(L(-3.6, 0), L(-1.75, .85), q), L(.25, en(.4, 0)), -.2 + deriva * .05); rx = 0; ry = L(-.22, -.18) + (1 - q) * .8; rz = -.07 * q; sc = L(1.75, Math.min(1.1, U * .265)) * clamp(q, .001, 1.1);
-      }
       g.position.copy(v); g.rotation.set(rx, ry, rz); g.scale.setScalar(sc);
-    });
-    // Pastillas
-    const e3 = S.fin3; pastillas.forEach((m, i) => {
-      const k = S.past[i]; m.visible = k > .001 && e3 < .999; if (!m.visible) return;
-      const h = L(.82, Math.min(.5, U * .11)), x = L(2.55 + [-.35, .3, -.1][i], [-.35, .3, -.15][i]), y = L([1.3, .25, -.8][i], en([.635, .71, .785][i], 1.6));
-      const cabeEn = Math.min(1, L(5.4, 4.1) / (m.userData.w * h)); m.scale.set(m.userData.w, 1, 1).multiplyScalar(h * cabeEn * lerp(.4, 1, k)); m.position.set(x + (1 - k) * L(3, 0) + e3 * 6, y + Math.sin(t * 1.5 + i * 1.4) * .05 - (1 - k) * L(0, 2), 1.4 + [.3, .1, .25][i]); m.rotation.set(0, L(-.16, -.05) + Math.sin(t + i) * .04, 0); m.material.opacity = clamp(k * 1.5, 0, 1);
     });
     // Perlas de jugo alrededor de la lata
     perlas.forEach(({ m, o, g, r, tam, cuando }) => {
       const k = S.perlas, b = clamp((S.pop - cuando * .72) / .28, 0, 1); m.visible = k > .01 && b < .999; o.visible = b > .01 && b < .99;
       if (!m.visible && !o.visible) return; const e = L(1, Math.min(.62, U * .14)), an = g + t * .35;
-      m.position.set(L(-2.75, 0) + Math.cos(an) * r * k * e * 1.05, L(.4, en(.385, 2.4)) + Math.sin(an) * r * k * e, 2.4 + Math.sin(g * 3) * .4); m.scale.setScalar(Math.max(.001, tam * k * e * (1.1 + b * .9))); m.material.opacity = 1 - b * b;
+      m.position.set(L(-2.75, 0) + Math.cos(an) * r * k * e * 1.05, L(.4, en(.295, 2.4)) + Math.sin(an) * r * k * e, 2.4 + Math.sin(g * 3) * .4); m.scale.setScalar(Math.max(.001, tam * k * e * (1.1 + b * .9))); m.material.opacity = 1 - b * b;
       o.position.copy(m.position); o.scale.setScalar(tam * (1 + b * 3.4) * e); o.material.opacity = 1 - b;
     });
     // Globo
     globo.visible = S.globo > .001 && S.globo < 1.999;
     if (globo.visible) {
       const k = Math.min(1, S.globo), s = Math.max(0, S.globo - 1), q = clamp(S.rutas, 0, 1);
-      globo.position.set(L(3.65, 0), L(.1, en(.575)) - (1 - k) * 2, -(1 - k) * 8 + s * 6); globo.scale.setScalar(L(1.06, Math.min(.8, U * .182)) * (.5 + .5 * k) * (1 + s * 1.2)); globo.position.x -= s * L(3.65, 0);
+      const nace = (1 - k) ** 2, [selloX, selloY] = aMundo(interfaz.sello()); globo.position.set(lerp(L(3.65, 0), selloX, nace), lerp(L(.1, en(.585)), selloY, nace), 0); globo.scale.setScalar(L(1.06, Math.min(.8, U * .182)) * (.12 + .88 * k) * (1 + s * 1.6)); globo.position.x -= s * L(2.4, 0); globo.position.y -= s * RG * globo.scale.x * .1;
       esfera.rotation.y = -lerp(118, -72, q) * Math.PI / 180; globo.rotation.x = .12;
       rutas.forEach(({ c, u, punta, i }) => { const w = clamp((q - i * .035) / .62, 0, 1); u.value = w; punta.visible = w > .01 && w < .99; c.getPointAt(w, punta.position); punta.quaternion.copy(esfera.quaternion).invert(); });
       const fijo = clamp((q - .72) * 6, 0, 1); marca.scale.setScalar(.01 + fijo * (.8 + Math.sin(t * 7) * .12)); rotGlobo.forEach((m, i) => { // cada continente se nombra cuando mira a la cámara
@@ -485,23 +430,20 @@ export async function montar(raiz, op = {}) {
     if (mapa.visible) {
       const m = S.mapa, z = Math.min(1, S.zoom), ex = Math.max(0, S.zoom - 1), pc = cajaG.position;
       uCabeza.value = S.ruta; uOla.value = S.ola; uVelo.value = lerp(1, .5, z) * clamp(m * 1.4, 0, 1);
-      foc.copy(CENTRO).lerp(v.set(pc.x, pc.y + LADO * .5, pc.z), z); suelo.position.copy(foc).negate();
-      giro.rotation.y = lerp(L(.62, .1), .5, z) + (1 - m) * -.7 + (t - 32) * .03; mapa.rotation.x = lerp(L(.98, .85), .36, z);
-      const esc = lerp(L(.92, Math.min(.7, U * .137)), L(5.6, asp < .7 ? 3.9 : 4.7), z) * (1 + ex * 4); mapa.scale.setScalar(esc); mapa.position.set(lerp(L(1.75, -.3), 0, z), lerp(L(-.1, en(.545)), .3, z) - (1 - m) * 3, 0);
-      ruta.getPointAt(clamp(S.ruta, 0, 1), cabeza.position); cabeza.visible = S.ruta > .001 && S.ruta < .999; cabeza.scale.setScalar(.95 + Math.sin(t * 30) * .06);
+      // la cámara va detrás del envío y termina en la caja
+      ruta.getPointAt(clamp(S.ruta, 0, 1), cabeza.position); foc.copy(CENTRO).lerp(cabeza.position, S.sigue * .62).lerp(v.set(pc.x, pc.y + LADO * .5, pc.z), z); suelo.position.copy(foc).negate();
+      giro.rotation.y = lerp(L(.62, .1), .5, z) + (1 - m) * -.7 + (t - 48) * .03; mapa.rotation.x = lerp(L(.98, .85), .36, z);
+      const esc = lerp(L(.92, Math.min(.7, U * .137)) * (1 + S.sigue * .32), L(5.6, asp < .7 ? 3.9 : 4.7), z) * (1 + ex * 4); mapa.scale.setScalar(esc); mapa.position.set(lerp(L(1.75, -.3), 0, z), lerp(L(-.1, en(.545)), .3, z) - (1 - m) * 3, 0);
+      cabeza.visible = S.ruta > .001 && S.ruta < .999; cabeza.scale.setScalar(.95 + Math.sin(t * 30) * .06);
       rotulos.forEach(({ s, p, u }, i) => { const k = clamp((S.ruta - u + .015) * 16, 0, 1) * clamp(1 - z * 3, 0, 1) * m; p.visible = k > .01; s.visible = i > 0 && k > .01; const w = L(1.5, 1.9) * (.7 + .3 * k); s.scale.set(w, w * .262, 1); s.material.opacity = k; s.position.y = pies[i].y + L(.3, .36); p.scale.setScalar(.42 * k); });
-      if (S.ruta < .001 && S.ola > 0) rotulos.forEach(({ p }, i) => { // la expansión enciende puntos por todo el mapa
-        const k = clamp((S.ola - Math.hypot(pies[i].x - pies[0].x, pies[i].z - pies[0].z)) * 3, 0, 1); p.visible = k > .01; p.scale.setScalar(.5 * k); });
+      if (S.ola > 0 && z < .3) rotulos.forEach(({ p }, i) => { // la expansión enciende puntos por todo el mapa
+        const k = clamp((S.ola - Math.hypot(pies[i].x - pies[0].x, pies[i].z - pies[0].z)) * 3, 0, 1); p.visible ||= k > .01; p.scale.setScalar(Math.max(p.scale.x, .5 * k)); });
       sede.visible = S.sede > .001; sede.scale.set(L(.95, 1.25) * S.sede, L(1.19, 1.56) * S.sede, 1);
-      cajaG.visible = S.caja > .001; cuerpo.position.y = LADO / 2 + (1 - S.caja) * 2.2; cuerpo.rotation.set(0, -.2 + (1 - S.caja) * 1.6, (1 - S.caja) * .3);
+      cajaG.visible = S.caja > .001; cintas.forEach((q, j) => { const k = clamp(S.cinta * 1.6 - (j ? .6 : 0), .001, 1); if (j) { q.scale.y = k; q.position.y = LADO / 2 * (1 - k); } else { q.scale.x = k; q.position.x = -LADO * .575 * (1 - k); } }); frenteCaja.material.opacity = clamp(S.cinta * 3 - 2, 0, 1); frenteCaja.scale.setScalar(1.35 - .35 * clamp(S.cinta * 3 - 2, 0, 1)); cuerpo.position.y = LADO / 2 + (1 - S.caja) * 2.2; cuerpo.rotation.set(0, -.2 + (1 - S.caja) * 1.6, (1 - S.caja) * .3);
       aro.visible = S.aro > .001 && S.aro < .999; aro.scale.setScalar(.2 + S.aro * 2.2); aro.material.opacity = 1 - S.aro;
     }
 
     flare.visible = S.flare > .004; const fx = (S.flareX - .5) * L(8.6, 4); flare.position.set(fx, L(.75, -.7) + .1, 1); flare.scale.setScalar(.5 + S.flare * .7); [flareA, flareB, flareC].forEach((f) => { f.material.opacity = S.flare; });
-    ref.style.opacity = hayFoto.referencial.toFixed(2);
-    const i = subtitulos.findIndex((x) => seg >= x.start && seg < x.end), clave = i < 0 ? '' : idioma + i;
-    if (clave !== subI) { subI = clave; if (i >= 0) subT.textContent = subtitulos[i].text; subs.classList.toggle('is-on', i >= 0); }
-    subs.classList.toggle('is-limpio', seg < 2); // al repetir, el último subtítulo no se queda sobre el arranque en negro
     renderer.render(escena, camara);
   }
 
@@ -510,7 +452,7 @@ export async function montar(raiz, op = {}) {
   function medir() {
     const w = raiz.clientWidth, h = raiz.clientHeight; if (!w || !h) return;
     asp = w / h; P = asp < 1; capa.classList.toggle('is-vertical', P); [medios.fondo, medios.frente].forEach((m) => m.classList.toggle('is-vertical-medios', P));
-    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix(); ajustar();
+    const mitad = Math.max(3.75, (P ? 4.6 : 12.4) / 2 / asp); U = mitad; camara.fov = 2 * Math.atan(mitad / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix(); medios.medir(w, h); interfaz.medir(w, h);
     renderer.setPixelRatio(op.dpr || dpr); renderer.setSize(w, h, false); pintar(tAct);
   }
   let raf = 0, antes = 0, pedido = 0, conVoz = false, reloj = 0, lentos = 0, alFin = null;
@@ -526,7 +468,8 @@ export async function montar(raiz, op = {}) {
     if (!activo) return; const dt = Math.min(.1, (ahora - antes) / 1000); antes = ahora; reloj += dt;
     if (conVoz && !audioMal) { const e = audio.currentTime - reloj; if (!audio.ended && Math.abs(e) > .12) reloj = audio.currentTime; else if (!audio.ended) reloj += e * .1; }
     if (conVoz && (!grabada || audioMal)) locutor.hablar(reloj, subtitulos, idioma);
-    if (dt > .03 && dt < .1) { if (++lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr * .75); lentos = 0; medir(); } } else lentos = Math.max(0, lentos - 1);
+    // Un equipo lento baja la definición del 3D y después se queda sin el desenfoque del vidrio
+    if (dt > .03 && dt < .1) { if (++lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr * .75); lentos = 0; medir(); } else if (lentos > 90) capa.classList.add('cv-simple'); } else lentos = Math.max(0, lentos - 1);
     pintar(Math.min(reloj, FIN));
     if (reloj >= FIN) { activo = false; medios.pausar(); if (alFin) alFin(conVoz); return; }
     raf = requestAnimationFrame(paso);
@@ -536,7 +479,7 @@ export async function montar(raiz, op = {}) {
     set alTerminar(f) { alFin = f; }, medir, irA: (t) => { reloj = t; pintar(t); },
     /** Cambia subtítulos y voz en el momento, sin reiniciar el video. */
     idioma(l) {
-      const antes = idioma; ponerIdioma(l); if (idioma === antes) return; ajustar();
+      const antes = idioma; ponerIdioma(l); if (idioma === antes) return; interfaz.medir(raiz.clientWidth, raiz.clientHeight);
       const sigue = activo && conVoz; if (sigue) api.pausar();
       ponerAudio(); if (sigue) api.reproducir({ voz: true }); else pintar(tAct);
     },
