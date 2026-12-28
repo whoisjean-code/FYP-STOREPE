@@ -765,12 +765,14 @@
   }
 
   /* ---------------------------------------------------------------
-     Cine del inicio · animación 3D de 44 s (assets/cine/cine.js)
+     Cine del inicio · animación 3D de 46 s (assets/cine/cine.js). Subtítulos por idioma y videos reales: assets/cine/contenido.js
      Se ve sola y sin sonido en el recuadro; "Reproducir con audio" la abre a pantalla completa con la voz
      --------------------------------------------------------------- */
   const CINE_V = '20261224c'; // al publicar la reemplaza copiar-assets.mjs por la huella de assets/cine
   let cineJs = null; // los tres videos de la portada usan el mismo archivo: se descarga una sola vez
-  const cargarCineJs = () => cineJs || (cineJs = new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'assets/cine/cine.js?v=' + CINE_V; s.onload = ok; s.onerror = mal; document.head.append(s); }));
+  const cargarScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.append(s); });
+  const cargarCineJs = () => cineJs || (cineJs = cargarScript('assets/cine/cine.js?v=' + CINE_V));
+  let idiomaWeb = 'es'; // el que está elegido en el menú de idioma (initIdioma)
   // Con ahorro de datos o señal muy lenta quedan las versiones simples
   const sinCine = () => { const d = navigator.connection || {}; return !window.ResizeObserver || d.saveData || /2g/.test(d.effectiveType || ''); };
   const trasIntro = (f) => { const i = $('#intro'); if (i && !i.classList.contains('is-out') && !document.documentElement.classList.contains('no-intro')) document.addEventListener('fyp:intro-fin', f, { once: true }); else f(); };
@@ -849,12 +851,22 @@
     return { cta, cerrar, seguir, get cine() { return cine; } };
   }
   function initCine() {
-    videoCine($('#cine'), {
+    const video = videoCine($('#cine'), {
       titulo: 'Animación de FYP CORP',
-      crear: (p) => window.FypCine.montar(p, { base: 'assets/', voz: 'assets/cine/voz.mp3?v=' + CINE_V }),
+      crear: async (p) => {
+        await cargarScript('assets/cine/contenido.js?v=' + CINE_V).catch(() => {}); // sin él, el video sale sin subtítulos
+        const cine = await window.FypCine.montar(p, {
+          base: 'assets/', contenido: window.FYP_VIDEO, idioma: idiomaWeb,
+          voces: { es: 'assets/cine/voz-es.mp3?v=' + CINE_V }, // idiomas con voz grabada; en los demás habla el navegador sobre la música
+          musica: 'assets/cine/musica.mp3?v=' + CINE_V
+        });
+        cine.idioma(idiomaWeb); // por si cambió mientras cargaba
+        return cine;
+      },
       // Espera a que termine la intro para no competir con su video
       cuando: (cargar) => trasIntro(() => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(cargar, { timeout: 1500 }))
     });
+    document.addEventListener('fyp:idioma', () => { video?.cine?.idioma(idiomaWeb); });
   }
 
   /* ---------------------------------------------------------------
@@ -2000,6 +2012,7 @@
     let actual = !window.FYPCookies || window.FYPCookies.permite('preferencias') ? leerCookie() : 'es';
     const etiqueta = btn.querySelector('.lang-code');
     const pintarBoton = () => {
+      idiomaWeb = actual; document.dispatchEvent(new CustomEvent('fyp:idioma')); // el video del inicio cambia de subtítulos y voz
       if (etiqueta) etiqueta.textContent = actual.split('-')[0].toUpperCase().slice(0, 3);
       const l = porCodigo[actual];
       btn.setAttribute('aria-label', `Idioma: ${l ? l.es : actual}. Cambiar idioma`);

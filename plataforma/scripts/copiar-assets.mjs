@@ -1,6 +1,7 @@
 // Copia la web estática de la raíz del repo (../) dentro de public/ para que la
 // app la sirva tal cual como web pública, sin duplicar archivos en git.
 //   ../assets/**            -> public/assets/**   (/media/** apunta aquí por rewrite)
+//   ../video-assets/**      -> public/video-assets/** (videos y fotos reales del video del inicio)
 //   ../*.css, ../*.js       -> public/
 //   ../aviso-legal.html y demás páginas legales, favicon.ico, site.webmanifest -> public/
 //   ../index.html, ../popping-jacky.html, ../aliados.js, ../eventos-calendario.js -> lib/plantillas.generado.ts
@@ -80,7 +81,14 @@ function compactarCss(css) {
 }
 
 // Los tres videos 3D y sus voces comparten una versión: cambia sola si cambia algo de assets/cine
-const versionCine = huellaDe(readdirSync(join(repo, "assets/cine")).sort().map((a) => huellaDe(readFileSync(join(repo, "assets/cine", a)))).join());
+// o la lista de videos y fotos reales de video-assets/ (los que se suben desde Canva)
+const reales = existsSync(join(repo, "video-assets")) ? readdirSync(join(repo, "video-assets")).filter((a) => /\.(mp4|webm|png|jpe?g|webp)$/i.test(a)).sort() : [];
+rmSync(join(publico, "video-assets"), { recursive: true, force: true });
+for (const a of reales) cpSync(join(repo, "video-assets", a), join(publico, "video-assets", a));
+// Así el video del inicio sabe cuáles existen y no pide los que faltan
+writeFileSync(join(publico, "assets/cine/contenido.js"), readFileSync(join(repo, "assets/cine/contenido.js"), "utf8") +
+  `window.FYP_VIDEO.disponibles = ${JSON.stringify(reales.map((a) => `/video-assets/${a}`))};\n`);
+const versionCine = huellaDe(readdirSync(join(repo, "assets/cine")).sort().map((a) => huellaDe(readFileSync(join(repo, "assets/cine", a)))).join() + reales.join());
 
 const VERSIONADOS = ["styles.css", "tailwind.css", "arranque.js", "config.js", "app.js", "popping-jacky.js", "callout-deck.js", "cookies.js", "ubigeo-peru.js", "navidad.js"];
 const huella = {};
