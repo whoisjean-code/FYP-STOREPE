@@ -5,17 +5,23 @@ import { ESCENAS } from './tiempos.js';
 
 const PRONTO = 6; // segundos de anticipación con que se empieza a bajar cada archivo
 const esVideo = (src) => /\.(mp4|webm|mov|m4v)$/i.test(src);
-/* La cámara de cada toma: [segundo, x, y, acercamiento]. x, y (0 a 1) es el punto de la imagen que importa en ese momento;
-   en el celular, que solo ve una parte del ancho, la cámara va de uno a otro */
+/* La toma y el texto no se pisan: en el celular la toma ocupa la franja de arriba y las tarjetas van debajo; en horizontal,
+   la toma va a la derecha y las tarjetas a la izquierda. Entre las dos hay un fundido a negro (.cine-sombra).
+   ALTO: qué parte del alto ocupa la toma en el celular (más baja = se ve más ancho). llena: toda la pantalla, detrás del logo */
+const ALTO = { directo: .42, clientes: .5, paises: .42, valores: .5 }, ALTO_COMUN = .54, LADO = .2;
+const ENTERA = { directo: [.3, .12] }; // en horizontal esta toma va más chica, para ver a las dos personas: [desde qué ancho, desde qué alto]
+/* La cámara de cada toma: [segundo, x, y, acercamiento]. x, y (0 a 1) es el punto de la imagen que importa cuando se dice cada cosa */
 const CAMARA = {
   somos: [[2, .3, .6, 1.02], [5, .49, .45, 1.12], [8.6, .5, .45, 1.3]], // el contenedor que baja la grúa
-  mision: [[8, .46, .5, 1.5], [9.7, .46, .55, 1.1], [14, .46, .55, 1.35]], // quien lleva las cajas
-  directo: [[14.2, .2, .36, 1.2], [15.4, .5, .62, 1.55], [16.2, .5, .62, 1.55], [17.3, .75, .36, 1.18], [18.3, .75, .36, 1.18], [19.4, .5, .62, 1.5]], // una persona, la otra y el apretón de manos
-  paises: [[19, .44, .4, 1.1], [24, .62, .5, 1.3]],
-  ferias: [[23.5, .3, .6, 1.25], [25.3, .22, .6, 1.12], [28.5, .72, .55, 1.25]],
-  garantia: [[35, .66, .38, 1.12], [37.5, .66, .4, 1.28], [40, .6, .46, 1.4]], // la caja que se sella
-  clientes: [[39.5, .3, .4, 1.2], [42.2, .3, .4, 1.12], [43.3, .5, .55, 1.15], [46, .72, .4, 1.15]], // la bodeguera, la caja y quien entrega
-  vision: [[54, .5, .62, 1.35], [56, .5, .55, 1.15], [60.5, .42, .45, 1.02]] // el camión y el camino que falta
+  mision: [[8, .47, .62, 1.7], [9.7, .47, .6, 1.3], [12.6, .47, .6, 1.3], [14, .47, .6, 1.5]], // quien lleva las cajas
+  directo: [[13.6, .5, .5, 1], [16.2, .5, .5, 1], [19.6, .5, .55, 1.06]], // las dos personas y su apretón de manos
+  paises: [[19, .56, .45, 1.05], [21, .56, .45, 1.02], [24, .6, .5, 1.25]], // quien elige la bebida
+  ferias: [[23.5, .4, .55, 1.1], [25.3, .5, .5, 1], [28.5, .52, .45, 1.12]],
+  garantia: [[34.8, .5, .55, 1], [38, .5, .6, 1.12]], // el sello sobre el documento
+  boleta: [[37.5, .46, .5, 1], [40, .46, .5, 1.1]], // la boleta pasa de una mano a otra
+  clientes: [[39.5, .48, .5, 1.12], [42.2, .48, .5, 1], [46, .48, .5, 1.06]], // la bodeguera, la caja y quien entrega
+  vision: [[54, .5, .6, 1.3], [56, .5, .55, 1.05], [60.5, .48, .5, 1]], // el camión y el camino que falta
+  valores: [[60, .47, .5, 1.12], [61.5, .47, .5, 1], [64.6, .47, .5, 1.04]]
 };
 const suave = (k) => k * k * (3 - 2 * k), lim = (x, a, b) => Math.min(b, Math.max(a, x));
 function encuadre(nombre, t) {
@@ -53,12 +59,13 @@ export function montarMedios(contenido) {
   }
 
   const rampa = (t, ini, fin) => suave(lim(Math.min((t - ini) / .4, (fin - t) / .3), 0, 1));
-  /** La imagen llena la pantalla y se mueve para que el punto que importa quede en (ax, ay) */
+  /** La imagen llena su franja y se mueve para que el punto que importa quede en el centro de lo que se ve */
   function mover(e, t, camara) {
-    const el = e.el, w0 = el.videoWidth || el.naturalWidth || 16, h0 = el.videoHeight || el.naturalHeight || 9, k = Math.max(W / w0, H / h0), P = W < H;
-    const [x, y, z0] = encuadre(e.nombre, t), z = (P ? z0 : 1 + (z0 - 1) * .5) * camara.z, w = w0 * k * z, h = h0 * k * z, ax = P ? .5 : .62, ay = P ? .3 : .42;
-    if (e.medida !== W + 'x' + H) { e.medida = W + 'x' + H; el.style.width = `${w0 * k}px`; el.style.height = `${h0 * k}px`; }
-    el.style.transform = `translate(${lim(ax * W - x * w + camara.x, W - w, 0).toFixed(1)}px, ${lim(ay * H - y * h + camara.y, H - h, 0).toFixed(1)}px) scale(${z.toFixed(4)})`;
+    const el = e.el, w0 = el.videoWidth || el.naturalWidth || 16, h0 = el.videoHeight || el.naturalHeight || 9, P = W < H, llena = e.nombre === 'somos', alto = P && !llena ? ALTO[e.nombre] || ALTO_COMUN : 1;
+    const chica = !P && ENTERA[e.nombre], x0 = P || llena ? 0 : W * (chica ? chica[0] : LADO), y0 = chica ? H * chica[1] : 0, w1 = W - x0, k = chica ? w1 / w0 : Math.max(w1 / w0, H * alto / h0), h1 = chica ? Math.min(h0 * k, H - y0) : H * alto;
+    const [x, y, z0] = encuadre(e.nombre, t), z = z0 * camara.z, w = w0 * k * z, h = h0 * k * z, ax = x0 + w1 * (P || llena ? .5 : .56), ay = h1 * (llena ? .3 : .48);
+    const medida = W + 'x' + H; if (e.medida !== medida) { e.medida = medida; el.style.width = `${w0 * k}px`; el.style.height = `${h0 * k}px`; e.caja.style.setProperty('--alto', alto); }
+    el.style.transform = `translate(${lim(ax - x * w + camara.x, W - w, x0).toFixed(1)}px, ${(y0 + lim(ay - y * h + camara.y, h1 - h, 0)).toFixed(1)}px) scale(${z.toFixed(4)})`;
   }
   return {
     fondo, frente,
@@ -67,13 +74,11 @@ export function montarMedios(contenido) {
     ubicar(nombre, donde) { const e = escenas.find((x) => x.nombre === nombre); if (e) { e.donde = donde; if (e.caja) donde.append(e.caja); } },
     /** ventana: { film, x, y, w, h, r, k }: la toma solo se ve dentro de ese objeto, hasta que el objeto llena la pantalla */
     pintar(t, activo, corre = [0, 0], ventana = null, camara = { x: 0, y: 0, z: 1 }) {
-      estado.referencial = 0;
       for (const e of escenas) {
         const dentro = t >= e.ini && t < e.fin, abre = ventana?.film === e.nombre ? ventana : null;
         if (!e.pedida && activo && t >= e.ini - PRONTO && t < e.fin) cargar(e);
         const sigue = escenas.some((o) => o !== e && o.modo === 'fondo' && Math.abs(o.ini - e.fin) < 1.2 && o.ini < e.fin && o.lista); // la toma siguiente la tapa: no se apaga
-        const k = estado[e.nombre] = !e.lista || !dentro ? 0 : abre ? Math.min(1, abre.k * 4) : e.modo === 'tarjeta' ? 1 : rampa(t, e.nombre === 'somos' || e.modo === 'producto' || e.nombre === 'garantia' ? e.ini : -9, sigue ? 999 : e.fin);
-        if (e.c.referencial) estado.referencial = Math.max(estado.referencial, k);
+        const k = estado[e.nombre] = !e.lista || !dentro ? 0 : abre ? Math.min(1, abre.k * 4) : e.modo === 'tarjeta' ? 1 : rampa(t, ['somos', 'garantia', 'boleta'].includes(e.nombre) || e.modo === 'producto' ? e.ini : -9, sigue ? 999 : e.fin);
         if (!e.caja) continue;
         e.caja.style.opacity = k; e.caja.style.visibility = k > 0 ? 'visible' : 'hidden';
         if (e.modo === 'producto') { // flota despacio y se corre cuando lo empuja una tarjeta

@@ -5,9 +5,8 @@
      Para cambiar uno, sube el archivo de Canva con el mismo nombre (o cambia
      el nombre aquí). Si falta src se usa fallbackSrc, y si faltan los dos la
      escena sale sobre fondo oscuro. Medidas: video-assets/LEEME.md
-     overlayOpacity: qué tan oscuro queda el fondo (0 a 1)
-     referencial: true muestra "Imágenes referenciales" (tomas hechas con Canva IA).
-       Quítalo cuando pongas una toma real de la empresa
+     overlayOpacity: qué tan oscura se ve la toma (0 a 1). Las tarjetas van a un
+       lado de la toma, así que casi no hace falta oscurecerla
    SUBTITLES_I18N: subtítulos por idioma. tts es lo que lee la voz cuando se
      dice distinto de como se escribe. En español la voz está grabada: si cambias
      el texto hay que grabarla de nuevo
@@ -19,27 +18,31 @@
 {
   const REAL_MEDIA = {
     // 0:02 | Quiénes somos
-    somos: { src: "/video-assets/clip01_importacion.mp4", fallbackSrc: "/video-assets/clip01_importacion.jpg", overlayOpacity: 0.5, referencial: true },
+    somos: { src: "/video-assets/clip01_importacion.mp4", fallbackSrc: "/video-assets/clip01_importacion.jpg", overlayOpacity: 0.5 },
     // 0:08 | Misión
-    mision: { src: "/video-assets/clip02_mision_almacen.mp4", fallbackSrc: "/video-assets/clip02_mision_almacen.jpg", overlayOpacity: 0.25, referencial: true },
+    mision: { src: "/video-assets/clip02_mision_almacen.mp4", fallbackSrc: "/video-assets/clip02_mision_almacen.jpg", overlayOpacity: 0.05 },
     // 0:14 | Trato directo y permiso de las marcas
-    directo: { src: "/video-assets/clip03_trato_directo.mp4", fallbackSrc: "/video-assets/clip03_trato_directo.jpg", overlayOpacity: 0.1, referencial: true },
-    // 0:19 | Marcas nuevas en otros países (detrás del globo)
-    paises: { src: "/video-assets/clip04_otros_paises.mp4", fallbackSrc: "/video-assets/clip04_otros_paises.jpg", overlayOpacity: 0.55, referencial: true },
+    directo: { src: "/video-assets/clip03_trato_directo.mp4", fallbackSrc: "/video-assets/clip03_trato_directo.jpg", overlayOpacity: 0 },
+    // 0:19 | Marcas nuevas en otros países (la toma va junto al globo)
+    paises: { src: "/video-assets/clip04_otros_paises.mp4", fallbackSrc: "/video-assets/clip04_otros_paises.jpg", overlayOpacity: 0.1 },
     // 0:24 | Ferias del Perú
-    ferias: { src: "/video-assets/clip05_ferias_peru.mp4", fallbackSrc: "/video-assets/clip05_ferias_peru.jpg", overlayOpacity: 0.15, referencial: true },
+    ferias: { src: "/video-assets/clip05_ferias_peru.mp4", fallbackSrc: "/video-assets/clip05_ferias_peru.jpg", overlayOpacity: 0 },
     // 0:28 | Producto: con un PNG sin fondo reemplaza a la lata 3D
     producto: { src: "/video-assets/clip06_producto.png", fallbackSrc: "", isCutoutPng: true },
-    // 0:35 | Registro sanitario y comprobante
-    garantia: { src: "/video-assets/clip07_garantia.mp4", fallbackSrc: "/video-assets/clip07_garantia.jpg", overlayOpacity: 0.5, referencial: true },
+    // 0:35 | Registro sanitario
+    garantia: { src: "/video-assets/clip07_registro.mp4", fallbackSrc: "/video-assets/clip07_registro.jpg", overlayOpacity: 0.05 },
+    // 0:37 | Boleta o factura
+    boleta: { src: "/video-assets/clip07_boleta.mp4", fallbackSrc: "/video-assets/clip07_boleta.jpg", overlayOpacity: 0.05 },
     // 0:40 | Bodegas, minimarkets y cafeterías
-    clientes: { src: "/video-assets/clip08_clientes.mp4", fallbackSrc: "/video-assets/clip08_clientes.jpg", overlayOpacity: 0.25, referencial: true },
+    clientes: { src: "/video-assets/clip08_clientes.mp4", fallbackSrc: "/video-assets/clip08_clientes.jpg", overlayOpacity: 0.05 },
     // 0:50 | Eventos: fotos y video reales de FYP CORP
     eventoA: { src: "/video-assets/clip09_evento_a.jpg", fallbackSrc: "" },
     eventoB: { src: "/video-assets/clip09_evento_b.mp4", fallbackSrc: "/video-assets/clip09_evento_b.jpg" },
     eventoC: { src: "/video-assets/clip09_evento_c.jpg", fallbackSrc: "" },
     // 0:54 | Visión
-    vision: { src: "/video-assets/clip10_vision.mp4", fallbackSrc: "/video-assets/clip10_vision.jpg", overlayOpacity: 0.2, referencial: true },
+    vision: { src: "/video-assets/clip10_vision.mp4", fallbackSrc: "/video-assets/clip10_vision.jpg", overlayOpacity: 0.05 },
+    // 1:00 | Valores
+    valores: { src: "/video-assets/clip11_valores.mp4", fallbackSrc: "/video-assets/clip11_valores.jpg", overlayOpacity: 0.05 },
   };
 
   const FERIAS = ["Expoalimentaria", "Gastromaq", "Gastro Drinks"];
@@ -184,7 +187,6 @@
       valores: ["Integridad", "Calidad", "Compromiso", "Cercanía"],
       sellos: ["100% originales", "Registro sanitario", "Boleta o factura"],
       continentes: ["Asia", "Europa", "África", "América", "Perú"],
-      referencial: "Imágenes referenciales",
       accion: { importar: "Importar", distribuir: "Distribuir", marca: "La marca", permiso: "Permiso de la marca", tendencias: "Tendencias del mundo", nueva: "Marca nueva", solidez: "Solidez", cobertura: "Cobertura nacional", whatsapp: "Cotiza por WhatsApp", universidades: "Universidades", ferias: "Ferias", eventos: "Eventos" },
     },
     en: {
@@ -203,7 +205,6 @@
       valores: ["Integrity", "Quality", "Commitment", "Closeness"],
       sellos: ["100% original", "Health registration", "Receipt or invoice"],
       continentes: ["Asia", "Europe", "Africa", "America", "Peru"],
-      referencial: "Images for reference",
       accion: { importar: "Import", distribuir: "Distribute", marca: "The brand", permiso: "Brand permission", tendencias: "World trends", nueva: "New brand", solidez: "Strength", cobertura: "Nationwide coverage", whatsapp: "Get a quote on WhatsApp", universidades: "Universities", ferias: "Fairs", eventos: "Events" },
     },
     pt: {
@@ -222,7 +223,6 @@
       valores: ["Integridade", "Qualidade", "Compromisso", "Proximidade"],
       sellos: ["100% originais", "Registro sanitário", "Nota fiscal"],
       continentes: ["Ásia", "Europa", "África", "América", "Peru"],
-      referencial: "Imagens ilustrativas",
       accion: { importar: "Importar", distribuir: "Distribuir", marca: "A marca", permiso: "Permissão da marca", tendencias: "Tendências do mundo", nueva: "Nova marca", solidez: "Solidez", cobertura: "Cobertura nacional", whatsapp: "Cote pelo WhatsApp", universidades: "Universidades", ferias: "Feiras", eventos: "Eventos" },
     },
     "zh-CN": {
@@ -241,7 +241,6 @@
       valores: ["诚信", "品质", "承诺", "贴心"],
       sellos: ["100% 正品", "卫生注册", "收据或发票"],
       continentes: ["亚洲", "欧洲", "非洲", "美洲", "秘鲁"],
-      referencial: "图片仅供参考",
       accion: { importar: "进口", distribuir: "分销", marca: "品牌方", permiso: "品牌许可", tendencias: "全球趋势", nueva: "新品牌", solidez: "稳健", cobertura: "覆盖全国", whatsapp: "WhatsApp 询价", universidades: "大学", ferias: "展会", eventos: "活动" },
     },
     ja: {
@@ -260,7 +259,6 @@
       valores: ["誠実", "品質", "責任", "親しみ"],
       sellos: ["100% 正規品", "衛生登録", "領収書・請求書"],
       continentes: ["アジア", "ヨーロッパ", "アフリカ", "アメリカ", "ペルー"],
-      referencial: "画像はイメージです",
       accion: { importar: "輸入", distribuir: "流通", marca: "ブランド", permiso: "ブランドの許可", tendencias: "世界のトレンド", nueva: "新ブランド", solidez: "堅実さ", cobertura: "全国対応", whatsapp: "WhatsAppで見積もり", universidades: "大学", ferias: "展示会", eventos: "イベント" },
     },
     ko: {
@@ -279,7 +277,6 @@
       valores: ["정직", "품질", "책임", "친근함"],
       sellos: ["100% 정품", "위생 등록", "영수증·계산서"],
       continentes: ["아시아", "유럽", "아프리카", "아메리카", "페루"],
-      referencial: "참고용 이미지",
       accion: { importar: "수입", distribuir: "유통", marca: "브랜드", permiso: "브랜드 허가", tendencias: "세계 트렌드", nueva: "새 브랜드", solidez: "탄탄함", cobertura: "전국 유통망", whatsapp: "WhatsApp으로 견적 받기", universidades: "대학교", ferias: "박람회", eventos: "행사" },
     },
     fr: {
@@ -298,7 +295,6 @@
       valores: ["Intégrité", "Qualité", "Engagement", "Proximité"],
       sellos: ["100 % originaux", "Contrôle sanitaire", "Reçu ou facture"],
       continentes: ["Asie", "Europe", "Afrique", "Amérique", "Pérou"],
-      referencial: "Images non contractuelles",
       accion: { importar: "Importer", distribuir: "Distribuer", marca: "La marque", permiso: "Accord de la marque", tendencias: "Tendances du monde", nueva: "Nouvelle marque", solidez: "Solidité", cobertura: "Couverture nationale", whatsapp: "Devis par WhatsApp", universidades: "Universités", ferias: "Salons", eventos: "Événements" },
     },
     de: {
@@ -317,7 +313,6 @@
       valores: ["Integrität", "Qualität", "Engagement", "Nähe"],
       sellos: ["100 % original", "Registriert", "Beleg oder Rechnung"],
       continentes: ["Asien", "Europa", "Afrika", "Amerika", "Peru"],
-      referencial: "Symbolbilder",
       accion: { importar: "Importieren", distribuir: "Vertreiben", marca: "Die Marke", permiso: "Erlaubnis der Marke", tendencias: "Trends der Welt", nueva: "Neue Marke", solidez: "Stärke", cobertura: "Landesweite Abdeckung", whatsapp: "Angebot per WhatsApp", universidades: "Universitäten", ferias: "Messen", eventos: "Events" },
     },
   };

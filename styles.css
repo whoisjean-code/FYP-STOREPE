@@ -1723,7 +1723,6 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine-fina { font-weight: 500; font-size: .72em; letter-spacing: -.01em; }
 .cine-fina img { display: inline-block; height: .8em; width: auto; margin-right: .45em; vertical-align: -.06em; border-radius: .1em; }
 .cine-oro { background: linear-gradient(100deg, #B48A28 0%, #D4AF37 30%, #FBE7A6 52%, #D4AF37 72%, #B48A28 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .2em; margin-bottom: -.2em; }
-.cine-ref { position: absolute; left: 3cqw; top: 3.5cqh; opacity: 0; font-size: max(9px, 1.15cqw); font-weight: 500; letter-spacing: .01em; color: rgba(250,246,236,.85); text-shadow: 0 1px 4px #000; }
 .cine-destello { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 50%, #FFF6DA 0%, #F1D27A 28%, #D4AF37 58%, #8A6A1C 100%); }
 .cine-sub { position: absolute; left: 50%; bottom: 5cqh; transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0; text-align: center; font-size: clamp(11px, 2.35cqw, 26px); font-weight: 500; line-height: 1.35; opacity: 0; transition: opacity .16s; text-wrap: balance; }
 .cine-sub.is-on { opacity: 1; }
@@ -1735,7 +1734,10 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine-medio > img, .cine-medio > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cine-medio-fondo > img, .cine-medio-fondo > video { inset: 0 auto auto 0; max-width: none; transform-origin: 0 0; } /* medios.js mueve la cámara */
 .cine-velo { position: absolute; inset: 0; background: #0A0A0A; }
-.cine-sombra { position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, rgba(10,10,10,.82)); }
+.cine-sombra { position: absolute; inset: 0; background: linear-gradient(90deg, #0A0A0A 20%, rgba(10,10,10,.72) 36%, transparent 60%), linear-gradient(transparent 62%, rgba(10,10,10,.8)); }
+.is-vertical-medios .cine-sombra { background: linear-gradient(transparent calc(var(--alto, 1) * 58%), rgba(10,10,10,.66) calc(var(--alto, 1) * 84%), #0A0A0A calc(var(--alto, 1) * 99.5%)); } /* --alto: medios.js */
+.cine-media:not(.is-vertical-medios) .medio-directo .cine-sombra { background: linear-gradient(90deg, #0A0A0A 30%, transparent 46%), linear-gradient(#0A0A0A 12%, transparent 28%, transparent 62%, #0A0A0A 81%); }
+.cine-medio.medio-somos .cine-sombra { inset: 30% 0 0; background: linear-gradient(transparent, rgba(10,10,10,.82)); }
 .cine-medio-producto { inset: 12cqh auto auto 8cqw; width: 36cqw; height: 66cqh; border-radius: 1.2rem; border: 1px solid #D4AF37; }
 .cine-medio-producto.es-recorte { overflow: visible; border: 0; border-radius: 0; }
 .cine-medio-producto.es-recorte::before { content: ""; position: absolute; inset: -12%; background: radial-gradient(closest-side, rgba(241,210,122,.55), rgba(212,175,55,.2) 55%, transparent); }
@@ -1769,10 +1771,9 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cv-ficha { display: grid; justify-items: center; align-content: center; gap: .5em; width: 6.7em; min-height: 6.4em; padding: .7em .4em .65em; text-align: center; }
 .cv-ficha > .cv-t { font-size: .86em; }
 :is(.cv-e1, .cv-e2, .cv-e10, .cv-e11) .cv-ficha, .cv-e7 .cv-ficha:nth-child(n + 5) { width: 9.6em; }
-.cv-e11 .cv-ficha { min-height: 8.4em; }
+.cv-e11 .cv-ficha { min-height: 6.2em; }
 .cv-e11 .cv-ficha > .cv-t { font-size: 1.12em; }
 .cv-ico { display: block; width: 2.7em; height: 2.7em; flex: none; overflow: hidden; fill: none; stroke: #F1D27A; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.cv-e11 .cv-ico { width: 3.6em; height: 3.6em; }
 .cv-ico [data-a="crece"] { transform-box: fill-box; transform-origin: 50% 100%; }
 .cv-sello { display: grid; place-content: center; justify-items: center; width: 7.4em; height: 7.4em; border-radius: 50%; border-color: #F1D27A; text-align: center; }
 .cv-sello > .cv-t { font-size: .82em; }
@@ -1810,7 +1811,6 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 /* En vertical cada texto tiene su franja (las mismas de cine.js): título arriba, imagen al medio, detalle debajo y subtítulo al pie */
 .cine-capa.is-vertical { --alto: max(11cqh, calc(env(safe-area-inset-top) + 4.4rem)); --t: min(8cqw, 5.2cqh); }
 .cine-capa.is-vertical .cine-rot { left: 0; right: 0; top: var(--alto); align-items: center; text-align: center; font-size: var(--t); }
-.cine-capa.is-vertical .cine-ref { top: max(3cqh, calc(env(safe-area-inset-top) + 1.6rem)); font-size: 10px; }
 .cine-capa.is-vertical .cine-sub { font-size: clamp(13px, 3.9cqw, 24px); }
 .cine-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
 .cine-btn { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.75rem; padding: .6rem 1.15rem; border-radius: 999px; border: 1.5px solid #D4AF37; background: #0A0A0A; color: #FAF6EC; font-size: .88rem; font-weight: 700; transition: background .2s, color .2s; }

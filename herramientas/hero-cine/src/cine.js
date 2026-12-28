@@ -150,7 +150,7 @@ export async function montar(raiz, op = {}) {
   const capa = document.createElement('div'); capa.className = 'cine-capa notranslate'; capa.setAttribute('aria-hidden', 'true');
   // Tarjetas, títulos, cifras e íconos: interfaz.js
   const interfaz = montarInterfaz(base);
-  capa.innerHTML = '<small class="cine-ref"></small><p class="cine-sub"><span></span></p>'; capa.prepend(interfaz.raiz);
+  capa.innerHTML = '<p class="cine-sub"><span></span></p>'; capa.prepend(interfaz.raiz);
   const medios = montarMedios(op.contenido);
   ['A', 'B', 'C'].forEach((l) => medios.ubicar('evento' + l, interfaz.toma(l)));
   raiz.append(medios.fondo, canvas, medios.frente, capa);
@@ -336,14 +336,14 @@ export async function montar(raiz, op = {}) {
   // (0 = arriba, 1 = abajo), las mismas que usan los textos en CSS, para que nunca se encimen
   let U = 3.75; const en = (f, z = 0) => U * (1 - 2 * f) * (14 - z) / 14;
   const SLOTS = [[[-3, 1.7, -1], [-1.55, 2.05, -.4]], [[3, 1.6, .3], [1.55, 2.0, .3]], [[-2.95, -1.3, 1], [-1.5, -1.55, 1]], [[5.3, .1, -.8], [1.7, .2, -.5]], [[2.95, -1.35, .8], [1.5, -1.6, .9]]];
-  const subs = $('.cine-sub'), subT = $('.cine-sub span'), ref = $('.cine-ref'); let subI = null;
+  const subs = $('.cine-sub'), subT = $('.cine-sub span'); let subI = null;
   const textos = op.contenido?.SUBTITLES_I18N || {}, titulos = op.contenido?.TITULOS_I18N || {}; let idioma = '', subtitulos = [];
   const cambiarCara = (m, t) => { m.map?.dispose(); m.map = t; m.needsUpdate = true; };
   /** Subtítulos, tarjetas y rótulos 3D, todo en el idioma elegido */
   function ponerIdioma(l) {
     const nuevo = idiomaVideo(l, textos); if (nuevo === idioma) return; idioma = nuevo; subtitulos = textos[idioma] || []; capa.lang = subs.lang = idioma;
     const t = titulos[idioma] || titulos.es; if (!t) return; // sin contenido.js queda la animación sin textos
-    interfaz.ponerTextos(t, idioma, op.contenido.FERIAS || []); ref.textContent = t.referencial;
+    interfaz.ponerTextos(t, idioma, op.contenido.FERIAS || []);
     rotGlobo.forEach((m, i) => cambiarCara(m.material, caraContinente(t.continentes[i])));
   }
   ponerIdioma(op.idioma);
@@ -359,7 +359,7 @@ export async function montar(raiz, op = {}) {
     const portal = g >= -ANTES && g < DESPUES ? { film: 'ferias', ...globoEnPantalla(), k: clamp((g + ANTES) / .55, .002, 1) } : ui.ventana;
     const hayFoto = medios.pintar(t, activo, P ? [0, (1 - enLata) * 9 - enAnio * 2] : [(1 - enLata) * 24 - enAnio * 3, 0], portal, ui.camara);
     canvas.style.opacity = (hay3D * (1 - clamp((g + .35) / .4, 0, 1) * (g < 1 ? 1 : 0))).toFixed(3); canvas.style.visibility = hay3D > 0 ? 'visible' : 'hidden';
-    ref.style.opacity = hayFoto.referencial.toFixed(2); fotoLata = hayFoto.producto || 0; filmA = Math.max(hayFoto.somos || 0, hayFoto.paises || 0);
+    fotoLata = hayFoto.producto || 0; filmA = Math.max(hayFoto.somos || 0, hayFoto.paises || 0);
     const i = subtitulos.findIndex((x) => seg >= x.start && seg < x.end), clave = i < 0 ? '' : idioma + i;
     if (clave !== subI) { subI = clave; if (i >= 0) subT.textContent = subtitulos[i].text; subs.classList.toggle('is-on', i >= 0); }
     subs.classList.toggle('is-limpio', seg < 2); // al repetir, el último subtítulo no se queda sobre el arranque en negro
@@ -416,7 +416,7 @@ export async function montar(raiz, op = {}) {
     globo.visible = S.globo > .001 && S.globo < 1.999;
     if (globo.visible) {
       const k = Math.min(1, S.globo), s = Math.max(0, S.globo - 1), q = clamp(S.rutas, 0, 1);
-      const nace = (1 - k) ** 2, [selloX, selloY] = aMundo(interfaz.sello()); globo.position.set(lerp(L(3.65, 0), selloX, nace), lerp(L(.1, en(.585)), selloY, nace), 0); globo.scale.setScalar(L(1.06, Math.min(.8, U * .182)) * (.12 + .88 * k) * (1 + s * 1.6)); globo.position.x -= s * L(2.4, 0); globo.position.y -= s * RG * globo.scale.x * .1;
+      const nace = (1 - k) ** 2, [selloX, selloY] = aMundo(interfaz.sello()); globo.position.set(lerp(L(-.46 * U * asp, 0), selloX, nace), lerp(en(L(.622, .665)), selloY, nace), 0); globo.scale.setScalar(L(.56, Math.min(.62, U * .118)) * (.12 + .88 * k) * (1 + s * 1.6)); globo.position.x += s * L(1.6, 0); globo.position.y -= s * RG * globo.scale.x * .1;
       esfera.rotation.y = -lerp(118, -72, q) * Math.PI / 180; globo.rotation.x = .12;
       rutas.forEach(({ c, u, punta, i }) => { const w = clamp((q - i * .035) / .62, 0, 1); u.value = w; punta.visible = w > .01 && w < .99; c.getPointAt(w, punta.position); punta.quaternion.copy(esfera.quaternion).invert(); });
       const fijo = clamp((q - .72) * 6, 0, 1); marca.scale.setScalar(.01 + fijo * (.8 + Math.sin(t * 7) * .12)); rotGlobo.forEach((m, i) => { // cada continente se nombra cuando mira a la cámara

@@ -50,8 +50,9 @@ const fila = (...hijos) => ({ eje: 'x', hijos }), columna = (...hijos) => ({ eje
 
 /* zona: [centro x, ancho, arriba, abajo] en fracciones de la pantalla, en horizontal (h) y en vertical (v).
    grande: cuánto crece la letra en horizontal, donde sobra sitio · cerca: cuánto se acerca la cámara cuando aún falta que entren tarjetas
-   ancla 1: la columna crece hacia arriba desde el borde de abajo · .5: se reparte alrededor del centro */
-const ABAJO = { h: [.27, .44, .2, .82], v: [.5, .86, .36, .8], ancla: 1 };
+   ancla 1: la columna crece hacia arriba desde el borde de abajo · .5: se reparte alrededor del centro (en el celular, casi siempre)
+   Las zonas dejan libre el sitio de la toma: ver ALTO y LADO en medios.js */
+const ABAJO = { h: [.27, .44, .2, .82], v: [.5, .9, .47, .81], ancla: 1 };
 const escenas = (R) => [
   { zona: { h: [.5, .6, .4, .82], v: [.5, .86, .45, .8], ancla: 1 }, arbol: columna(
     pieza('somos', V.distribuidora, 'cv-panel cv-centro', `<span class="cv-ceja"><img src="${R.base}img/banderas/pe.svg" alt="">${tx('somos.0', V.distribuidora)}</span>${tx('somos.1', V.distribuidora + .1, 'cv-h')}${tx('somos.2', V.marcas, 'cv-h2 cv-oro')}`),
@@ -64,7 +65,7 @@ const escenas = (R) => [
     pieza('directo', V.directo, 'cv-panel', tx('directo.0', V.directo - .1, 'cv-peq') + tx('directo.1', V.directo, 'cv-h'), { hasta: V.todo }),
     { eje: 'x', junta: true, hijos: [ficha('marca', V.conMarcas, 'marca', 'accion.marca', { desde: [-1, 0] }), pieza('fyp', V.conMarcas, 'cv-ficha', ICO.tienda + '<span class="cv-t"><b>FYP CORP</b></span>', { desde: [1, 0] })] },
     fila(ficha('permiso', V.permiso, 'permiso', 'accion.permiso'), pieza('original', V.todo, 'cv-sello', cifra('100', V.todo, V.original - V.todo, '', '%') + tx('original', V.original)))) },
-  { zona: { h: [.27, .46, .15, .8], v: [.5, .86, .115, .35], ancla: .5 }, arbol: columna(
+  { zona: { h: [.27, .44, .08, .42], v: [.5, .86, .32, .5], ancla: .5 }, arbol: columna(
     pieza('paises', V.exploramos, 'cv-panel', tx('paises.0', V.exploramos, 'cv-peq') + tx('paises.1', V.exploramos + .2, 'cv-h cv-oro') + tx('paises.2', V.otrosPaises, 'cv-h2')),
     barra('tendencia', V.tendencias, 'tendencia', tx('accion.tendencias', V.tendencias, 'cv-fuerte'))) },
   { zona: ABAJO, arbol: columna(
@@ -73,7 +74,7 @@ const escenas = (R) => [
   { grande: 1.3, zona: { h: [.65, .42, .12, .82], v: [.5, .86, .45, .8], ancla: .5 }, arbol: columna(
     pieza('hoy', V.marcaHoy, 'cv-panel', tx('marca', V.marcaHoy, 'cv-h cv-oro') + tx('producto.0', V.te, 'cv-h2') + tx('producto.1', V.jugo, 'cv-h2')),
     pieza('nueva', V.anio, 'cv-panel cv-anio', cifra('2027', V.anio, .95, 'cv-oro') + tx('accion.nueva', V.marcaNueva, 'cv-fuerte'))) },
-  { zona: { h: [.29, .5, .2, .82], v: [.5, .86, .36, .8], ancla: 1 }, arbol: columna(
+  { zona: ABAJO, arbol: columna(
     fila(pieza('registro', CORTES[6] + DESPUES, 'cv-doc', ICO.documento + tx('sellos.1', V.registro) + `<span class="cv-check" data-v="${V.sanitario + .2}">${ico(traza('M8 25l11 11 21-24'))}</span>`, { fija: true }),
       pieza('recibo', V.venta, 'cv-doc', `<span class="cv-papel" data-v="${V.venta}"><span><i></i><i></i><i></i><i></i></span></span>` + tx('sellos.2', V.boleta))),
     pieza('confianza', V.factura + .15, 'cv-pildora', tx('garantia.0', V.factura + .15))) },
@@ -91,7 +92,7 @@ const escenas = (R) => [
     pieza('vision', V.vision, 'cv-pildora', tx('vision.0', V.vision)),
     pieza('lideres', V.lideres, 'cv-panel', tx('vision.1', V.lideres, 'cv-h cv-grande') + tx('vision.2', V.internacionales, 'cv-h2 cv-oro')),
     fila(ficha('solidez', V.solidez, 'solidez', 'accion.solidez'), ficha('cobertura', V.cobertura, 'cobertura', 'accion.cobertura'))) },
-  { zona: { h: [.5, .8, .1, .82], v: [.5, .86, .16, .78], ancla: .5 }, cerca: .3, grande: 1.2, converge: true, arbol: columna(
+  { zona: { h: [.24, .38, .2, .82], v: [.5, .9, .47, .81], ancla: .5 }, converge: true, arbol: columna(
     fila(ficha('v0', V.integridad, 'integridad', 'valores.0'), ficha('v1', V.valorCalidad, 'calidad', 'valores.1')),
     fila(ficha('v2', V.compromiso, 'compromiso', 'valores.2'), ficha('v3', V.cercania, 'cercania', 'valores.3'))) },
   { zona: { h: [.5, .6, .66, .84], v: [.5, .86, .66, .84], ancla: 1 }, fin: 999, arbol: columna(
@@ -106,7 +107,7 @@ const PASOS = [
   { t: CORTES[7], de: [6, 'recibo'], film: 'clientes' }, // la boleta se abre y adentro está la bodega
   { t: CORTES[8] + .1, de: [7, 'material'], a: 'pin', piel: 'oro' }, // la tarjeta viaja y es el punto de Huancayo en el mapa
   { t: CORTES[9] + .25, de: 'pantalla', a: [9, 'eventoA'], piel: 'oro' }, // la caja dorada llena la pantalla y se vuelve la primera foto
-  { t: CORTES[10], de: [9, 'eventoC'], film: 'vision' }, { t: CORTES[11], de: [10, 'cobertura'], piel: 'noche' }
+  { t: CORTES[10], de: [9, 'eventoC'], film: 'vision' }, { t: CORTES[11], de: [10, 'cobertura'], film: 'valores' }
 ];
 
 export function montarInterfaz(base) {
@@ -204,7 +205,8 @@ export function montarInterfaz(base) {
     lista.forEach((s, i) => {
       const ver = titulos && t > s.ini - .35 - (i === 9 ? .1 : 0) && t < s.fin + DESPUES; if (s.ver !== ver) { s.ver = ver; s.caja.style.visibility = ver ? 'visible' : 'hidden'; }
       if (!ver) return; const capaZ = paso && s.ini >= paso.t - .3 ? 2 : 0; if (s.z !== capaZ) { s.z = capaZ; s.caja.style.zIndex = capaZ; } // las tarjetas nuevas van encima del objeto que se abre
-      const [cx, ancho, y0, y1] = s.z4, a = s.zona.ancla; s_alinea = !P && a === 1 && i > 0 && i < 12;
+      const [cx, ancho, y0, y1] = s.z4, borde = i > 0 && i < 12, a = P && borde ? .5 : s.zona.ancla; s_alinea = !P && a === 1 && borde; // en el celular las tarjetas nacen junto a la toma, no pegadas al subtítulo
+     
       resolver(s.arbol, t, s_alinea ? (cx - ancho / 2) * W + s.arbol.w / 2 : cx * W, a === 1 ? y1 * H - s.arbol.h / 2 : (y0 + y1) / 2 * H, 1, a);
       // Cámara: del centro de una tarjeta al de la que acaba de llegar
       const orden = s.orden ||= [...s.piezas].sort((p, q) => p.t - q.t); let fx = orden[0].x, fy = orden[0].y, z = 1;
@@ -218,7 +220,7 @@ export function montarInterfaz(base) {
         let x = fx + (p.x - fx) * z + mx, y = fy + (p.y - fy) * z + my, e = z, op = lim(p.k * 3);
         if (s.converge && fuera) { const f = fuera * fuera; x = mezcla(x, W / 2, f); y = mezcla(y, H * .46, f); e *= 1 - f * .92; op *= 1 - tramo(fuera, .8, .2); }
         else if (fuera && p !== src) { const f = fuera * fuera, dx = x - ox, dy = y - oy, m = Math.hypot(dx, dy) || 1; x += dx / m * f * W * .35; y += (dy / m || -1) * f * H * .3; op *= 1 - fuera; }
-        if (p.ido) { y -= p.ido * p.h * .8; op *= 1 - p.ido; }
+        if (p.ido) { y -= p.ido * p.h * .3; op *= 1 - lim(p.ido * 1.8); }
         if (p === src) op *= 1 - tramo(av, .02, .12); if (p.nace) { const k = p.nace; op = t < k.t + DESPUES - .16 ? 0 : tramo(t, k.t + DESPUES - .16, .16); }
         p.rx = x; p.ry = y; p.rw = p.w * e; p.rh = p.h * e;
         if (p.toque) { const q = t - p.toque; e *= 1 - .07 * Math.sin(Math.PI * lim(q / .3)); if (p.onda) { const k = lim(q / .7); p.onda.style.opacity = k > 0 && k < 1 ? (1 - k) : 0; p.onda.style.transform = `scale(${(1 + k * .22).toFixed(3)}, ${(1 + k * .75).toFixed(3)})`; } }
