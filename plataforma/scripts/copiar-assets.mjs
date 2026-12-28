@@ -6,10 +6,11 @@
 //   ../index.html, ../popping-jacky.html, ../aliados.js, ../eventos-calendario.js -> lib/plantillas.generado.ts
 // Las rutas "/", "/popping-jacky.html" y "/aliados.js" leen esas plantillas y les
 // agregan los videos y puntos de venta que se editan en el panel /admin.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import postcss from "postcss";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(raiz, "..");
@@ -32,12 +33,6 @@ rmSync(join(publico, "tarifas-envio.js"), { force: true });
 rmSync(join(publico, "anuncio.js"), { force: true });
 cpSync(join(repo, "assets"), join(publico, "assets"), { recursive: true });
 
-const VERSIONADOS = ["styles.css", "tailwind.css", "app.js", "callout-deck.js", "cookies.js", "ubigeo-peru.js", "navidad.js"];
-const huella = {};
-for (const archivo of VERSIONADOS) {
-  cpSync(join(repo, archivo), join(publico, archivo));
-  huella[archivo] = createHash("sha256").update(readFileSync(join(repo, archivo))).digest("hex").slice(0, 10);
-}
 for (const archivo of ["favicon.ico", "site.webmanifest"]) cpSync(join(repo, archivo), join(publico, archivo));
 
 // IDs públicos opcionales (variables de entorno en Vercel; al cambiarlas hay que volver a desplegar).
@@ -54,12 +49,55 @@ const config = {
   turnstile: idPublico("TURNSTILE_SITE_KEY", /^[\w-]{10,60}$/),
 };
 
-/** Pone la huella ?v= (el navegador guarda CSS y JS un año y solo los pide si cambian) y los IDs. */
+const huellaDe = (contenido) => createHash("sha256").update(contenido).digest("hex").slice(0, 10);
+
+// Huella ?v= de cada imagen, video, audio y fuente que se nombra en el HTML, CSS o JS: con ella el navegador
+// los guarda un año (next.config.ts) y los vuelve a pedir solo si el archivo cambia.
+// Quedan fuera los videos de redes: sus recortes -vista.mp4 y los del panel se piden sin huella.
+const huellas = new Map();
+function conHuella(ruta) {
+  if (ruta.startsWith("assets/redes/")) return ruta;
+  if (!huellas.has(ruta)) {
+    const archivo = join(repo, ruta);
+    huellas.set(ruta, existsSync(archivo) ? huellaDe(readFileSync(archivo)) : "");
+  }
+  return huellas.get(ruta) ? `${ruta}?v=${huellas.get(ruta)}` : ruta;
+}
+const RECURSO = /(["'(]|, |srcset=")(assets\/[\w./-]+\.(?:webp|png|jpe?g|svg|mp4|mp3|woff2))(?=["') ])/g;
+const versionarRecursos = (texto) => texto.replace(RECURSO, (_, antes, ruta) => antes + conHuella(ruta));
+
+/** Quita comentarios y espacios del CSS sin tocar las reglas (conserva los respaldos para navegadores antiguos). */
+function compactarCss(css) {
+  const raiz = postcss.parse(css);
+  raiz.walkComments((c) => { c.remove(); });
+  raiz.walk((n) => {
+    n.raws.before = "";
+    if (n.type === "decl") n.raws.between = ":";
+    else { n.raws.between = ""; n.raws.after = ""; n.raws.semicolon = false; }
+  });
+  raiz.raws.after = "";
+  return raiz.toString();
+}
+
+// Los tres videos 3D y sus voces comparten una versión: cambia sola si cambia algo de assets/cine
+const versionCine = huellaDe(readdirSync(join(repo, "assets/cine")).sort().map((a) => huellaDe(readFileSync(join(repo, "assets/cine", a)))).join());
+
+const VERSIONADOS = ["styles.css", "tailwind.css", "arranque.js", "config.js", "app.js", "popping-jacky.js", "callout-deck.js", "cookies.js", "ubigeo-peru.js", "navidad.js"];
+const huella = {};
+for (const archivo of VERSIONADOS) {
+  let texto = versionarRecursos(readFileSync(join(repo, archivo), "utf8"));
+  if (archivo.endsWith(".css")) texto = compactarCss(texto);
+  if (archivo === "config.js") texto = `window.FYP_CONFIG = ${JSON.stringify(config)};\n`;
+  if (archivo === "app.js") texto = texto.replace(/const CINE_V = '[^']*'/, `const CINE_V = '${versionCine}'`);
+  writeFileSync(join(publico, archivo), texto);
+  huella[archivo] = huellaDe(texto);
+}
+
+/** Pone la huella ?v= en los CSS, JS y recursos del HTML. */
 function prepararHtml(html) {
-  return html
+  return versionarRecursos(html)
     .replace(/((?:href|src)=")([\w-]+\.(?:css|js))(?:\?v=[^"]*)?"/g, (todo, antes, archivo) =>
-      huella[archivo] ? `${antes}${archivo}?v=${huella[archivo]}"` : todo)
-    .replace(/window\.FYP_CONFIG = \{[^}]*\};/, `window.FYP_CONFIG = ${JSON.stringify(config)};`);
+      huella[archivo] ? `${antes}${archivo}?v=${huella[archivo]}"` : todo);
 }
 for (const archivo of ["aviso-legal.html", "politica-privacidad.html", "politica-cookies.html", "terminos.html"]) {
   writeFileSync(join(publico, archivo), prepararHtml(readFileSync(join(repo, archivo), "utf8")));

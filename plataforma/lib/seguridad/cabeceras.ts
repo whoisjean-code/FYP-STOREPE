@@ -29,18 +29,30 @@ const ANALITICA_DATOS = ["https://www.googletagmanager.com", "https://*.google-a
 // Cloudflare Turnstile (antispam opcional del formulario "Para negocios").
 const TURNSTILE = ["https://challenges.cloudflare.com"];
 
-export function politicaContenido(opciones: { supabaseUrl?: string; desarrollo?: boolean } = {}): string {
+export type OpcionesSeguridad = {
+  supabaseUrl?: string;
+  desarrollo?: boolean;
+  /** Páginas de la web estática: sin scripts en línea, sin <object> y sin poder incrustarse en otra web. */
+  estricta?: boolean;
+};
+
+/** Páginas públicas que llevan la política estricta. Todos sus scripts van en archivos .js. */
+export const PAGINAS_ESTRICTAS = [
+  "/", "/popping-jacky.html", "/aviso-legal.html", "/politica-privacidad.html", "/politica-cookies.html", "/terminos.html",
+];
+
+export function politicaContenido(opciones: OpcionesSeguridad = {}): string {
   const supabase = origenDe(opciones.supabaseUrl);
   const supabaseWs = supabase ? supabase.replace(/^http/, "ws") : null;
 
   const directivas: Record<string, string[]> = {
     "default-src": ["'self'"],
-    // Next.js inyecta scripts en línea para hidratar la página y la web estática
-    // trae los suyos; por eso 'unsafe-inline'. 'unsafe-eval' solo en desarrollo.
+    // Next.js inyecta scripts en línea para hidratar el panel; por eso ahí va 'unsafe-inline'.
+    // La web pública no lo lleva. 'unsafe-eval' solo en desarrollo.
     // translate.googleapis.com / translate-pa / gstatic: traductor de Google del botón de idioma.
     "script-src": [
       "'self'",
-      "'unsafe-inline'",
+      ...(opciones.estricta ? [] : ["'unsafe-inline'"]),
       ...TRADUCTOR,
       ...ANALITICA_SCRIPT,
       ...TURNSTILE,
@@ -65,24 +77,24 @@ export function politicaContenido(opciones: { supabaseUrl?: string; desarrollo?:
       ...TURNSTILE,
     ],
     "worker-src": ["'self'", "blob:"],
-    // 'self' y blob: para poder abrir el PDF del resumen de pedido en otra pestaña.
-    "object-src": ["'self'", "blob:"],
+    // En el panel, 'self' y blob: para poder abrir el PDF del resumen de pedido en otra pestaña.
+    "object-src": opciones.estricta ? ["'none'"] : ["'self'", "blob:"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
-    "frame-ancestors": ["'self'"],
+    "frame-ancestors": [opciones.estricta ? "'none'" : "'self'"],
   };
   const texto = Object.entries(directivas).map(([k, v]) => `${k} ${v.join(" ")}`);
   if (!opciones.desarrollo) texto.push("upgrade-insecure-requests");
   return texto.join("; ");
 }
 
-export function cabecerasSeguridad(opciones: { supabaseUrl?: string; desarrollo?: boolean } = {}): Cabecera[] {
+export function cabecerasSeguridad(opciones: OpcionesSeguridad = {}): Cabecera[] {
   const lista: Cabecera[] = [
     { key: "Content-Security-Policy", value: politicaContenido(opciones) },
-    { key: "X-Frame-Options", value: "SAMEORIGIN" },
+    { key: "X-Frame-Options", value: opciones.estricta ? "DENY" : "SAMEORIGIN" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   ];
   // HSTS solo en producción: en localhost (http) no tiene sentido.

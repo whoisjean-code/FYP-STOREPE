@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { cabecerasPanel, cabecerasSeguridad } from "./lib/seguridad/cabeceras";
+import { cabecerasPanel, cabecerasSeguridad, PAGINAS_ESTRICTAS } from "./lib/seguridad/cabeceras";
 import { redireccionesDominioAnterior } from "./lib/dominioAnterior";
 
 const cache = (valor: string) => [{ key: "Cache-Control", value: valor }];
@@ -10,21 +10,27 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "2mb" } },
   // Cabeceras de seguridad (CSP, HSTS, X-Frame-Options, ...): ver lib/seguridad/cabeceras.ts
   async headers() {
-    const seguridad = cabecerasSeguridad({
+    const opciones = {
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
       desarrollo: process.env.NODE_ENV !== "production",
-    });
+    };
+    const estrictas = cabecerasSeguridad({ ...opciones, estricta: true });
+    const inmutable = cache("public, max-age=31536000, immutable");
+    const conHuella = [{ type: "query" as const, key: "v" }];
     return [
-      { source: "/:ruta*", headers: seguridad },
-      // Caché: fuentes 1 año; imágenes y videos 7 días (se pueden reemplazar con el mismo nombre);
-      // CSS y JS 1 año solo cuando llevan ?v= (la huella que pone copiar-assets.mjs).
+      { source: "/:ruta*", headers: cabecerasSeguridad(opciones) },
+      // La web pública reemplaza las anteriores por las estrictas (sin scripts en línea).
+      ...PAGINAS_ESTRICTAS.map((source) => ({ source, headers: estrictas })),
+      // Caché: 1 año cuando la dirección lleva ?v= (la huella que pone copiar-assets.mjs, cambia con el archivo);
+      // sin ella, 7 días, porque el archivo se puede reemplazar con el mismo nombre.
       { source: "/assets/:ruta*", headers: cache("public, max-age=604800, stale-while-revalidate=2592000") },
       { source: "/media/:ruta*", headers: cache("public, max-age=604800, stale-while-revalidate=2592000") },
-      { source: "/assets/fonts/:ruta*", headers: cache("public, max-age=31536000, immutable") },
+      { source: "/assets/:ruta*", has: conHuella, headers: inmutable },
+      // aliados.js, eventos-calendario.js, tarifas-envio.js y anuncio.js no van aquí: salen del panel y cambian sin desplegar.
       {
-        source: "/:archivo(styles.css|tailwind.css|app.js|callout-deck.js|cookies.js|ubigeo-peru.js)",
-        has: [{ type: "query", key: "v" }],
-        headers: cache("public, max-age=31536000, immutable"),
+        source: "/:archivo(styles.css|tailwind.css|arranque.js|config.js|app.js|popping-jacky.js|callout-deck.js|cookies.js|ubigeo-peru.js|navidad.js)",
+        has: conHuella,
+        headers: inmutable,
       },
       { source: "/admin/:ruta*", headers: cabecerasPanel },
       { source: "/api/:ruta*", headers: cabecerasPanel },

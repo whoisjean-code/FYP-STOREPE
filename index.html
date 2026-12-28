@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="es-PE">
+<html lang="es-PE" data-intro="fyp">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>FYP CORP | Productos internacionales al por mayor en Perú</title>
-  <script>document.documentElement.classList.add('js')</script>
   <meta name="description" content="Distribuidora de bebidas y productos internacionales originales. Venta al por mayor y menor con boleta o factura y envío a todo el Perú. Cotiza por WhatsApp" />
   <meta name="theme-color" content="#FFFFFF" />
   <meta property="og:title" content="FYP CORP | Productos internacionales en tendencia" />
@@ -26,25 +25,15 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon/favicon-192.png" />
   <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <!-- Los IDs salen de Vercel (GA_MEASUREMENT_ID y TURNSTILE_SITE_KEY); los pone scripts/copiar-assets.mjs -->
-  <script>window.FYP_CONFIG = { ga: "", turnstile: "" };</script>
-
-  <!-- La intro se ve una vez por sesión, en laptop y en celular
-       (ya no se salta con "reducir movimiento" del sistema) -->
-  <script>
-    try {
-      if (sessionStorage.getItem('fyp_intro_vista') === '1') {
-        document.documentElement.classList.add('no-intro');
-      }
-    } catch (e) { /* modo privado: la intro se muestra igual */ }
-  </script>
-
   <!-- Fuentes propias (assets/fonts): no se pide nada a Google -->
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin />
-  <link rel="preload" as="image" href="assets/cine/portada-16x9.webp" />
+  <!-- Portada del inicio (lo primero que mide Google como LCP) -->
+  <link rel="preload" as="image" href="assets/cine/portada-16x9.webp" fetchpriority="high" />
   <link rel="stylesheet" href="tailwind.css?v=20261210a" />
-  <link rel="stylesheet" href="styles.css?v=20261224d" />
+  <link rel="stylesheet" href="styles.css?v=20261228a" />
+  <!-- Clases del primer cuadro y video de la intro: antes de pintar -->
+  <script src="arranque.js?v=20261228a"></script>
 </head>
 
 <body class="site-fyp bg-white text-ink font-sans antialiased">
@@ -54,7 +43,7 @@
      Los textos van en HTML, sincronizados con el video en app.js (runIntro).
      Si el video no puede reproducirse, queda la intro simple con el logo -->
 <div id="intro" class="intro is-video" role="dialog" aria-label="Animación de bienvenida FYP CORP">
-  <div class="intro-marco" aria-hidden="true"><video id="introVideo" class="intro-video" muted playsinline preload="auto" disablepictureinpicture></video></div>
+  <div class="intro-marco" aria-hidden="true"><video id="introVideo" class="intro-video" muted playsinline preload="none" disablepictureinpicture></video></div>
   <div class="intro-stage">
     <img width="256" height="256" src="assets/img/logo-fyp-icono.webp" alt="" class="intro-icon" aria-hidden="true" />
     <div class="intro-logo" aria-hidden="true"><span class="intro-fyp">FYP</span><span class="intro-store">CORP</span></div>
@@ -69,18 +58,6 @@
   <button type="button" class="intro-sound" id="introSound" aria-label="Activar sonido de la intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Activar sonido</button>
   <button type="button" class="intro-skip" id="introSkip">Saltar intro →</button>
 </div>
-<script>
-  /* Empieza a bajar el video cuanto antes, en la versión que corresponde a la pantalla */
-  (function () {
-    var i = document.getElementById('intro'), v = document.getElementById('introVideo'), c = navigator.connection || {};
-    if (document.documentElement.classList.contains('no-intro')) return;
-    var vertical = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
-    i.classList.add(vertical ? 'is-vertical' : 'is-horizontal');
-    if (c.saveData || /2g/.test(c.effectiveType || '')) { i.classList.remove('is-video'); return; }
-    v.muted = true;
-    v.src = vertical ? 'assets/intro/intro-vertical.mp4' : 'assets/intro/intro-horizontal.mp4';
-  })();
-</script>
 
 <!-- ============ HEADER ============ -->
 <header id="navbar" class="fixed inset-x-0 top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur transition-shadow">
@@ -288,7 +265,7 @@
         </div>
         <div class="brand-visual" aria-hidden="true">
           <span class="brand-glow"></span>
-          <img width="212" height="560" loading="lazy" decoding="async" src="assets/img/lata-mango.webp" alt="Lata Popping Boba sabor Mango Maracuyá" /><img width="216" height="560" loading="lazy" decoding="async" src="assets/img/lata-fresa.webp" alt="Lata Popping Boba sabor Fresa Pitahaya" /><img width="213" height="560" loading="lazy" decoding="async" src="assets/img/lata-durazno.webp" alt="Lata Popping Boba sabor Durazno" /><img width="216" height="560" loading="lazy" decoding="async" src="assets/img/lata-lychee.webp" alt="Lata Popping Boba sabor Lychee" />
+          <img width="192" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-mango-98.webp 96w, assets/img/lata-mango-196.webp 192w" loading="lazy" decoding="async" src="assets/img/lata-mango-196.webp" alt="Lata Popping Boba sabor Mango Maracuyá" /><img width="196" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-fresa-98.webp 98w, assets/img/lata-fresa-196.webp 196w" loading="lazy" decoding="async" src="assets/img/lata-fresa-196.webp" alt="Lata Popping Boba sabor Fresa Pitahaya" /><img width="193" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-durazno-98.webp 97w, assets/img/lata-durazno-196.webp 193w" loading="lazy" decoding="async" src="assets/img/lata-durazno-196.webp" alt="Lata Popping Boba sabor Durazno" /><img width="196" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-lychee-98.webp 98w, assets/img/lata-lychee-196.webp 196w" loading="lazy" decoding="async" src="assets/img/lata-lychee-196.webp" alt="Lata Popping Boba sabor Lychee" />
         </div>
         <div class="brand-body">
           <img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" class="brand-logo" />
@@ -769,19 +746,20 @@
     <button type="button" class="modal-x" data-close aria-label="Cerrar">✕</button>
     <h2 id="lrTitle" class="sr-only">Libro de Reclamaciones de FYP CORP</h2>
     <div class="lr-frame mt-8">
-      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScQATXoM3X2aPqbTJ1YEjlH0fgHjnn6Vg_P2_-MlrcAP6IRDw/viewform?embedded=true" title="Formulario del Libro de Reclamaciones de FYP CORP" loading="lazy">Cargando…</iframe>
+      <iframe data-src="https://docs.google.com/forms/d/e/1FAIpQLScQATXoM3X2aPqbTJ1YEjlH0fgHjnn6Vg_P2_-MlrcAP6IRDw/viewform?embedded=true" title="Formulario del Libro de Reclamaciones de FYP CORP" loading="lazy">Cargando…</iframe>
     </div>
   </div>
 </dialog>
 
-<script src="cookies.js" defer></script>
+<script src="config.js?v=20261228a" defer></script>
+<script src="cookies.js?v=20261228a" defer></script>
 <script src="navidad.js" defer></script>
-<script src="ubigeo-peru.js" defer></script>
-<script src="aliados.js" defer></script>
+<script src="ubigeo-peru.js?v=20261228a" defer></script>
+<script src="aliados.js?v=20261228a" defer></script>
 <script src="eventos-calendario.js?v=20261210a" defer></script>
 <script src="tarifas-envio.js?v=20261215a" defer></script>
-<script src="anuncio.js" defer></script>
-<script src="callout-deck.js?v=20261222b" defer></script>
-<script src="app.js?v=20261224d" defer></script>
+<script src="anuncio.js?v=20261228a" defer></script>
+<script src="callout-deck.js?v=20261228a" defer></script>
+<script src="app.js?v=20261228a" defer></script>
 </body>
 </html>

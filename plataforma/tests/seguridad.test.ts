@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ipDeSolicitud, LimitadorIntentos } from "../lib/seguridad/limite.ts";
-import { cabecerasSeguridad, politicaContenido } from "../lib/seguridad/cabeceras.ts";
+import { cabecerasSeguridad, PAGINAS_ESTRICTAS, politicaContenido } from "../lib/seguridad/cabeceras.ts";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -130,4 +130,32 @@ test("RLS: todas las tablas creadas en las migraciones tienen Row Level Security
   }
   assert.ok(creadas.size > 20, "no se encontraron las tablas");
   assert.deepEqual([...creadas].filter((t) => !conRls.has(t)).sort(), []);
+});
+
+// ---------------------------------------------------------------- web pública sin scripts en línea
+const repo = join(raiz, "..");
+const paginas = readdirSync(repo).filter((n) => n.endsWith(".html"));
+
+test("CSP estricta: la web pública no admite scripts en línea, objetos ni marcos ajenos", () => {
+  const h = Object.fromEntries(cabecerasSeguridad({ supabaseUrl: "https://abc.supabase.co", estricta: true }).map((c) => [c.key, c.value]));
+  const csp = h["Content-Security-Policy"];
+  const scripts = /script-src ([^;]*)/.exec(csp)![1];
+  assert.doesNotMatch(scripts, /unsafe-inline|unsafe-eval|data:|blob:|\*| https:( |$)/);
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.equal(h["X-Frame-Options"], "DENY");
+  // El panel sí los necesita (Next.js) y abre PDF con blob:
+  assert.match(politicaContenido({}), /script-src 'self' 'unsafe-inline'/);
+});
+
+test("CSP estricta: cubre todas las páginas de la web y ninguna trae scripts ni eventos en línea", () => {
+  assert.deepEqual(paginas.map((p) => (p === "index.html" ? "/" : `/${p}`)).sort(), [...PAGINAS_ESTRICTAS].sort());
+  for (const p of paginas) {
+    const html = readFileSync(join(repo, p), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+    for (const [, atributos] of html.matchAll(/<script\b([^>]*)>/g)) assert.match(atributos, /\bsrc="|type="application\/ld\+json"/, p);
+    assert.doesNotMatch(html, /<[a-z][^>]*\son[a-z]+\s*=|javascript:/i, p);
+  }
+  for (const js of readdirSync(repo).filter((n) => n.endsWith(".js"))) {
+    assert.doesNotMatch(readFileSync(join(repo, js), "utf8"), /<[a-z][^>\n]*\son[a-z]+\s*=\s*\\?["']|javascript:/i, js);
+  }
 });

@@ -155,6 +155,27 @@
   const soles = (n) => 'S/ ' + n.toFixed(2);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  /* Lecturas de medidas y estilos sin forzar al navegador a recalcular la página:
+     trasLayout corre fn en este mismo cuadro, cuando ya terminó de calcular y antes de pintar */
+  const trasLayout = (fn) => {
+    if (!('ResizeObserver' in window)) { fn(); return; }
+    new ResizeObserver((_, ro) => { ro.disconnect(); fn(); }).observe(document.body);
+  };
+  // Repite la animación CSS de una clase. "animado" es el elemento que se anima, si no es el mismo que lleva la clase
+  const reanimar = (el, clase, animado = el) => {
+    if (el.classList.contains(clase)) {
+      el.classList.remove(clase);
+      void (animado && getComputedStyle(animado).animationName); // solo estilos, sin calcular medidas
+    }
+    el.classList.add(clase);
+  };
+  // Imágenes creadas aquí que no cargan (la CSP no permite onerror="" en el HTML): data-si-falla="quitar" o "punto"
+  document.addEventListener('error', (e) => {
+    const modo = e.target.dataset && e.target.dataset.siFalla;
+    if (modo === 'quitar') e.target.remove();
+    else if (modo === 'punto') { const p = document.createElement('span'); p.className = 'dot'; e.target.replaceWith(p); }
+  }, true);
+
   // Placeholder SVG de lata (se usa si falta la foto en assets/img)
   const canSVG = (color, label) => `
     <svg viewBox="0 0 120 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)} (placeholder)">
@@ -340,7 +361,7 @@
       </article>`;
     };
 
-    const anim = (el, cls) => { if (reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+    const anim = (el, cls, animado) => { if (!reduce) reanimar(el, cls, animado); };
 
     function mostrarDetalle(d) {
       const evs = d ? (porDia.get(key(d)) || []) : [];
@@ -437,7 +458,7 @@
 
     // La animación de entrada de los días corre cuando el calendario aparece en pantalla
     if ('IntersectionObserver' in window && !reduce) {
-      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { anim(grid, 'is-anim'); root.classList.add('is-live'); io.disconnect(); } }, { threshold: 0.25 });
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { anim(grid, 'is-anim', grid.firstElementChild); root.classList.add('is-live'); io.disconnect(); } }, { threshold: 0.25 });
       io.observe(grid);
     } else root.classList.add('is-live');
   }
@@ -490,7 +511,7 @@
   function runIntro() {
     const intro = $('#intro');
     if (!intro || document.documentElement.classList.contains('no-intro')) { intro && intro.remove(); return; }
-    document.body.classList.add('intro-lock');
+    document.documentElement.classList.add('intro-lock');
     const main = $('#introMain'), sub = $('#introSub'), slot = $('.intro-slot', intro), video = $('#introVideo');
     const timers = [];
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -506,7 +527,7 @@
         main.append(b, palabra.slice(1));
       });
       sub.textContent = m.sub;
-      slot.classList.remove('is-swap'); void slot.offsetWidth; slot.classList.add('is-swap');
+      reanimar(slot, 'is-swap');
     };
     const frase = (tag) => FYP_MEANINGS.find((m) => m.tag === tag);
 
@@ -543,6 +564,7 @@
       video.addEventListener('error', introSimple);
       cuadro = requestAnimationFrame(seguir);
       // El modo de bajo consumo del iPhone bloquea los videos automáticos: ahí se dibuja cuadro a cuadro
+      document.dispatchEvent(new Event('fyp:intro-play')); // arranque.js le pone el video si aún no lo hizo
       const p = video.play();
       if (p && p.catch) p.catch((e) => { if (e.name === 'NotAllowedError') introLienzo(); else if (e.name !== 'AbortError') introSimple(); });
     }
@@ -626,7 +648,7 @@
       try { sessionStorage.setItem('fyp_intro_vista', '1'); } catch (e) { /* modo privado */ }
       // La puerta llena la pantalla de luz y esa luz se abre hacia la web
       intro.classList.add(skipped ? 'is-saltada' : 'is-luz', 'is-out');
-      document.body.classList.remove('intro-lock');
+      document.documentElement.classList.remove('intro-lock');
       document.dispatchEvent(new Event('fyp:intro-fin'));
       setTimeout(() => { video.pause(); intro.remove(); }, skipped ? 420 : 820);
     }
@@ -643,7 +665,7 @@
     const nav = $('#navbar');
     if (nav) {
       const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 30);
-      onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+      trasLayout(onScroll); window.addEventListener('scroll', onScroll, { passive: true });
     }
 
     const btn = $('#menuBtn'), menu = $('#mobileMenu');
@@ -746,7 +768,7 @@
      Cine del inicio · animación 3D de 44 s (assets/cine/cine.js)
      Se ve sola y sin sonido en el recuadro; "Reproducir con audio" la abre a pantalla completa con la voz
      --------------------------------------------------------------- */
-  const CINE_V = '20261224c'; // cambiarla cada vez que se reconstruya cine.js o cambie un audio de assets/cine
+  const CINE_V = '20261224c'; // al publicar la reemplaza copiar-assets.mjs por la huella de assets/cine
   let cineJs = null; // los tres videos de la portada usan el mismo archivo: se descarga una sola vez
   const cargarCineJs = () => cineJs || (cineJs = new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'assets/cine/cine.js?v=' + CINE_V; s.onload = ok; s.onerror = mal; document.head.append(s); }));
   // Con ahorro de datos o señal muy lenta quedan las versiones simples
@@ -931,17 +953,17 @@
     ul.innerHTML = list.map((m, i) => `<li><button type="button" data-i="${i}">${esc(nameOf(m))}</button></li>`).join('');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const STEP = 2800;
-    let i = 0, timer = null, paused = false;
+    let i = 0, timer = null, paused = false, avance = null;
     const show = (n, anim = true) => {
       i = (n + list.length) % list.length;
       const m = list[i];
       const set = () => { lang.textContent = nameOf(m); main.innerHTML = mark(m.main); sub.textContent = m.sub; };
       $$('button', ul).forEach((b) => b.classList.toggle('is-on', +b.dataset.i === i));
       if (!anim || reduce) { set(); return; }
-      box.classList.remove('is-flip'); void box.offsetWidth; box.classList.add('is-flip');
+      reanimar(box, 'is-flip', main);
       setTimeout(set, 220);
-      bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth;
-      bar.style.transition = `width ${STEP}ms linear`; bar.style.width = '100%';
+      if (avance) avance.cancel();
+      avance = bar.animate([{ width: '0%' }, { width: '100%' }], { duration: STEP, fill: 'forwards' });
     };
     const play = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (!paused) show(i + 1); }, STEP); };
     ul.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { show(+b.dataset.i); play(); } });
@@ -998,7 +1020,7 @@
     const pend = '<span class="pending">Por completar según etiqueta posterior de la lata</span>';
     $('#nutriBody').innerHTML = `
       <div class="flex flex-wrap items-center gap-5 pr-10">
-        <img loading="lazy" decoding="async" src="${f.img}" alt="" class="h-28 w-auto" onerror="this.remove()" />
+        <img loading="lazy" decoding="async" src="${f.img}" alt="" class="h-28 w-auto" data-si-falla="quitar" />
         <div>
           <p class="text-xs font-bold uppercase tracking-widest" style="color:${f.color}">Información nutricional · Cód. ${esc(f.sku)}</p>
           <h2 id="nutriTitle" class="font-display text-2xl font-extrabold text-navy">${esc(f.full)}</h2>
@@ -1051,7 +1073,7 @@
       $('#calcRows').innerHTML = ROWS.map((r) => `
         <div class="calc-row" style="--c:${r.color}">
           <div class="calc-flavor">
-            ${r.img ? `<img src="${r.img}" alt="" width="214" height="560" loading="lazy" onerror="this.outerHTML='<span class=&quot;dot&quot;></span>'" />` : '<span class="dot">🎨</span>'}
+            ${r.img ? `<img src="${r.img}" alt="" width="214" height="560" loading="lazy" data-si-falla="punto" />` : '<span class="dot">🎨</span>'}
             <div><strong>${esc(r.name)}</strong><small>${r.canBuyUnits ? 'Lata 240 ml' : 'Mix de los 4 sabores · 24 latas'}</small></div>
           </div>
           <div class="calc-steppers">
@@ -1142,7 +1164,7 @@
       }
       const totalEl = $('#calcTotal');
       const newTotal = soles(t.total);
-      if (totalEl.textContent !== newTotal) { totalEl.textContent = newTotal; totalEl.classList.remove('bump'); void totalEl.offsetWidth; totalEl.classList.add('bump'); }
+      if (totalEl.textContent !== newTotal) { totalEl.textContent = newTotal; reanimar(totalEl, 'bump'); }
       $('#calcSaving').textContent = t.saving > 0 ? `Ahorras ${soles(t.saving)} vs. precio por unidad` + (t.packs ? ' · incluye parante publicitario' : '') : '';
       $('#calcShipping').innerHTML = shippingText(t);
 
@@ -1752,22 +1774,28 @@
       while (el && INLINE.test(el.tagName)) { if (!sinTexto(el)) return false; el = el.parentElement; }
       return true;
     };
-    const limpiar = (t) => {
+    // Primero se revisa todo y después se escribe, para no recalcular estilos en cada texto
+    const revisar = (t, cambios) => {
       const v = t.nodeValue;
       if (!v || !/\.\s*$/.test(v)) return;
       const p = t.parentElement;
       if (!p || p.closest(SALTAR)) return;
       const recortado = v.replace(/\s+$/, '');
       if (ABREV.test(recortado) || !esFinal(t)) return;
-      t.nodeValue = recortado.slice(0, -1) + v.slice(recortado.length);
+      cambios.push([t, recortado.slice(0, -1) + v.slice(recortado.length)]);
     };
-    const recorrer = (raiz) => {
-      if (raiz.nodeType === 3) { limpiar(raiz); return; }
-      if (raiz.nodeType !== 1) return;
-      const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
-      for (let t = w.nextNode(); t; t = w.nextNode()) limpiar(t);
+    const recorrer = (raices) => {
+      const cambios = [];
+      raices.forEach((raiz) => {
+        if (!raiz.isConnected) return;
+        if (raiz.nodeType === 3) { revisar(raiz, cambios); return; }
+        if (raiz.nodeType !== 1) return;
+        const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+        for (let t = w.nextNode(); t; t = w.nextNode()) revisar(t, cambios);
+      });
+      cambios.forEach(([t, texto]) => { t.nodeValue = texto; });
     };
-    recorrer(document.body);
+    trasLayout(() => recorrer([document.body]));
     // Textos que se crean después (puntos de venta, eventos, calculadora, horario en vivo...)
     let cola = new Set(), pendiente = false;
     new MutationObserver((muts) => {
@@ -1778,7 +1806,7 @@
       });
       if (pendiente) return;
       pendiente = true;
-      requestAnimationFrame(() => { pendiente = false; const c = cola; cola = new Set(); c.forEach((n) => n.isConnected && recorrer(n)); });
+      trasLayout(() => { pendiente = false; const c = cola; cola = new Set(); recorrer(c); });
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
@@ -1901,7 +1929,7 @@
     function revisar() {
       if (mostrado || !listo) return;
       if (window.scrollY < Math.max(320, window.innerHeight * 0.55)) return;      // aún no baja lo suficiente
-      if (document.body.classList.contains('intro-lock') || document.querySelector('dialog[open]')) return;
+      if (document.documentElement.classList.contains('intro-lock') || document.querySelector('dialog[open]')) return;
       mostrado = true;
       window.removeEventListener('scroll', alBajar);
       try { if (almacen) almacen.setItem(clave, '1'); } catch (_) { /* modo privado */ }
@@ -2119,7 +2147,7 @@
     const back = $('.pj-back');
     if (back) {
       const pintar = () => back.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.7);
-      pintar();
+      trasLayout(pintar);
       window.addEventListener('scroll', pintar, { passive: true });
     }
   }
@@ -2193,6 +2221,11 @@
       const d = document.getElementById(HASH_MODALS[location.hash] || '');
       if (d && !d.open) d.showModal();
     };
+    // Los formularios de otros sitios (Libro de reclamaciones) se cargan recién al abrir su ventana
+    $$('dialog iframe[data-src]').forEach((f) => {
+      const d = f.closest('dialog');
+      new MutationObserver((_, mo) => { if (d.open) { mo.disconnect(); f.src = f.dataset.src; } }).observe(d, { attributes: true, attributeFilter: ['open'] });
+    });
     openFromHash();
     window.addEventListener('hashchange', openFromHash);
     initMarcaSecreta();
