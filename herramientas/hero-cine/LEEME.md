@@ -1,9 +1,10 @@
 # Cine del inicio (hero-cine)
 
-Animación 3D de 46 s que se ve en el inicio de la web. Se dibuja en el navegador (Three.js + GSAP), no es un video.
+Presentación de la empresa de 70 s que se ve en el inicio de la web. Se dibuja en el navegador (Three.js + GSAP) y mezcla escenas 3D con videos y fotos de `video-assets/`.
 
-- `assets/cine/contenido.js`: lo que se edita sin reconstruir. `REAL_MEDIA` (videos y fotos reales de `video-assets/`) y `SUBTITLES_I18N` (subtítulos por idioma)
-- `src/cine.js`: escenas y línea de tiempo. `TIEMPOS` reparte las escenas en los segundos de los subtítulos (también está en `audio.py`)
+- `assets/cine/contenido.js`: lo que se edita sin reconstruir. `REAL_MEDIA` (videos y fotos de `video-assets/`), `SUBTITLES_I18N` (subtítulos), `TITULOS_I18N` (títulos de cada escena) y `FERIAS`, en 8 idiomas
+- `src/tiempos.js`: `CORTES` (segundo en que empieza cada frase; los mismos en `contenido.js` y `audio.py`), `TRAMOS` (qué parte de la animación 3D se ve en cada frase) y `ESCENAS` (dónde va cada video)
+- `src/cine.js`: escenas 3D (`tl`, en segundos de la animación) y títulos (`tv`, en segundos del video)
 - `src/medios.js`: pone los videos y fotos reales detrás o delante del 3D, y pasa al respaldo si uno falla
 - `src/idiomas.js`: idioma del menú a subtítulos (los que no están se ven en inglés) y voz del navegador
 - `src/red.js`: video interactivo de "Para negocios" (37 s; va en el mismo `cine.js` para no descargar Three.js dos veces). Se detiene en dos preguntas, `negocio` y `sabor` (`PREGUNTAS`), y sigue con lo que elija el visitante; si nadie toca, elige solo. Los negocios y sus textos están en `RED` (`initRed`, en `app.js`), en el mismo orden que las frases 3 a 8 de la voz
@@ -20,4 +21,4 @@ Animación 3D de 46 s que se ve en el inicio de la web. Se dibuja en el navegado
 
 Reconstruir: `npm install && npm run build`. La versión (`CINE_V`) la pone sola `copiar-assets.mjs` al publicar.
 
-Grabar la voz de otro idioma: una frase por archivo (`l0.mp3` a `l10.mp3`, en el orden de `SUBTITLES_I18N`), `python3 audio.py <carpeta> en`, y agregar `en` a `voces` en `initCine` (`app.js`). Sin grabación habla la voz del navegador (Web Speech) sobre la música. FYP CORP se escribe "F-Y-P Corp," para la voz: con punto ("Corp.") lo lee como "Corporación".
+Grabar la voz de otro idioma: una frase por archivo (`l0.mp3` a `l12.mp3`, en el orden de `SUBTITLES_I18N`), `python3 audio.py <carpeta> en`, y agregar `en` a `voces` en `initCine` (`app.js`). Sin grabación habla la voz del navegador (Web Speech) sobre la música. FYP CORP se escribe "F-Y-P Corp," para la voz: con punto ("Corp.") lo lee como "Corporación".

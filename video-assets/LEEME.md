@@ -1,20 +1,24 @@
-# Videos y fotos reales del video del inicio
+# Videos y fotos del video de presentación
 
-Sube aquí los archivos exportados de Canva con estos nombres. Al publicar, la web los usa sola. Si falta uno, esa escena se ve con la animación 3D.
+Para cambiar una toma, sube el archivo exportado de Canva con el mismo nombre. Al publicar, la web lo usa sola. Si falta un video se ve su foto, y si faltan los dos la escena sale sobre fondo oscuro.
 
-| Segundo | Escena | Archivo principal | Respaldo |
-|---|---|---|---|
-| 0:02 a 0:07 | Marcas internacionales | `clip01_global.mp4` | `clip01_global.jpg` |
-| 0:07 a 0:12 | Tendencias | `clip02_tendencias.mp4` | `clip02_tendencias.jpg` |
-| 0:13 a 0:19 | Producto (PNG sin fondo) | `clip03_productos_reales.png` | `clip03_producto.mp4` |
-| 0:19 a 0:24 | Almacén y garantía | `clip04_garantia_almacen.mp4` | `clip04_confianza_real.png` |
-| 0:29 a 0:32 | Sede en Huancayo | `clip05_sede_huancayo.jpg` | `clip05_sede_huancayo.mp4` |
-| 0:35 a 0:37 | Envíos | `clip06_envios_peru.mp4` | `clip06_envios_peru.jpg` |
-| 0:37 a 0:41 | Por mayor y por unidad | `clip07_mayorista_b2b.mp4` | `clip07_mayorista_real.png` |
+| Segundo | Escena | Archivo principal | Respaldo | Qué es hoy |
+|---|---|---|---|---|
+| 0:02 a 0:08 | Quiénes somos | `clip01_importacion.mp4` | `clip01_importacion.jpg` | Canva IA: puerto |
+| 0:08 a 0:14 | Misión | `clip02_mision_almacen.mp4` | `clip02_mision_almacen.jpg` | Canva IA: almacén |
+| 0:14 a 0:19 | Trato directo con las marcas | `clip03_trato_directo.mp4` | `clip03_trato_directo.jpg` | Canva IA: acuerdo |
+| 0:19 a 0:24 | Otros países | `clip04_otros_paises.mp4` | `clip04_otros_paises.jpg` | Canva IA: tienda en Asia |
+| 0:24 a 0:28 | Ferias del Perú | `clip05_ferias_peru.mp4` | `clip05_ferias_peru.jpg` | Canva IA: feria sin nombre |
+| 0:28 a 0:35 | Producto (PNG sin fondo) | `clip06_producto.png` | la lata 3D | Sin archivo: se ve la lata 3D |
+| 0:35 a 0:40 | Garantía | `clip07_garantia.mp4` | `clip07_garantia.jpg` | Canva IA: empaque |
+| 0:40 a 0:46 | Clientes | `clip08_clientes.mp4` | `clip08_clientes.jpg` | Canva IA: bodega |
+| 0:50 a 0:54 | Eventos (3 cuadros verticales) | `clip09_evento_a.jpg`, `clip09_evento_b.mp4`, `clip09_evento_c.jpg` | `clip09_evento_b.jpg` | Reales de FYP CORP |
+| 0:54 a 1:00 | Visión | `clip10_vision.mp4` | `clip10_vision.jpg` | Canva IA: ruta en los Andes |
 
-- Videos: MP4 horizontal 1280x720, de 4 a 6 segundos, sin audio y de menos de 1,5 MB. En celular se recortan los lados: lo importante va al centro
+- Las tomas hechas con IA llevan `referencial: true` en `assets/cine/contenido.js` y muestran "Imágenes referenciales". Quítalo cuando la toma sea real
+- Videos: MP4 horizontal 1280x720, de 5 a 7 segundos, sin audio y de menos de 1 MB. En celular se recortan los lados: lo importante va al centro
 - Fotos: JPG de 1280 px de ancho; el producto, PNG sin fondo de 1000 px de alto. Menos de 300 KB
 - Sin textos dentro del archivo: el video ya pone sus títulos y subtítulos
-- Para comprimir un video: `ffmpeg -i entrada.mp4 -an -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720" -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -movflags +faststart salida.mp4`
+- Para comprimir un video: `ffmpeg -i entrada.mp4 -an -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720" -c:v libx264 -crf 29 -preset slow -pix_fmt yuv420p -movflags +faststart salida.mp4`
 
-Los nombres, la opacidad del fondo oscuro y los subtítulos se cambian en `assets/cine/contenido.js`.
+Los nombres, la opacidad del fondo oscuro, los títulos y los subtítulos se cambian en `assets/cine/contenido.js`.

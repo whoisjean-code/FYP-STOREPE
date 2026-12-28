@@ -1701,7 +1701,7 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .site-pj #calcSaving { color: #9A4A08; }
 
 /* ---------------------------------------------------------------
-   Cine del inicio · animación 3D de 46 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
+   Cine del inicio · presentación de 70 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
    --------------------------------------------------------------- */
 /* Celular: título, animación y botón de WhatsApp. Laptop: texto y botón a la izquierda, animación a la derecha */
 .hero-orden { display: grid; gap: 1.5rem; }
@@ -1730,22 +1730,19 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine-rot-c .cine-m:last-child { margin-top: .35em; }
 .cine-rot-c .cine-m:first-child { font-size: 1.2em; }
 .cine-rot-d { left: 50cqw; top: 12cqh; font-size: min(4.3cqw, 7.7cqh); }
-.cine-rot-e { left: 43cqw; top: 14cqh; }
 .cine-rot-f { left: 6cqw; top: 10cqh; font-size: min(4.4cqw, 7.9cqh); }
-.cine-pasos { display: grid; gap: 3cqh; margin-top: 5cqh; font-size: .6em; white-space: nowrap; font-weight: 700; letter-spacing: -.01em; }
-.cine-paso { display: flex; align-items: center; gap: .6em; }
-.cine-paso b { display: grid; place-items: center; flex: none; width: 1.75em; height: 1.75em; border-radius: 50%; background: linear-gradient(135deg, #B48A28, #F1D27A 55%, #C9A13B); color: #1A1A1A; }
-.cine-duo { position: absolute; inset: 7cqh 4cqw max(17cqh, 3.2rem); display: grid; grid-template-columns: 1fr 1fr; }
-.cine-duo > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; line-height: 1.1; letter-spacing: -.02em; }
-.cine-duo img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; margin-bottom: 2.5cqh; }
-.cine-duo b { font-size: 5cqw; font-weight: 800; }
-.cine-duo i { font-size: 3.4cqw; font-style: normal; font-weight: 500; }
+.cine-rot-toma { left: 6cqw; right: 6cqw; bottom: max(22cqh, 3.3rem); font-size: min(6cqw, 10.4cqh); text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.cine-rot-toma .cine-oro { text-shadow: none; }
+.cine-rot-eventos { left: 5cqw; top: 30cqh; font-size: min(4.5cqw, 8cqh); }
+.cine-fichas { display: flex; flex-wrap: wrap; gap: .5em; margin-top: .7em; font-size: max(.4em, 10px); font-weight: 700; letter-spacing: 0; line-height: 1.2; text-shadow: none; }
+.cine-fichas span { padding: .45em .95em; border-radius: 999px; border: 1px solid #D4AF37; background: rgba(10,10,10,.72); white-space: nowrap; }
+.cine-valores { position: absolute; inset: 0 8cqw 8cqh; display: grid; grid-template-columns: auto auto; place-content: center; gap: 5cqh 9cqw; font-size: min(6.6cqw, 13cqh); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.cine-ref { position: absolute; left: 3cqw; top: 3.5cqh; opacity: 0; font-size: max(9px, 1.15cqw); font-weight: 500; letter-spacing: .01em; color: rgba(250,246,236,.85); text-shadow: 0 1px 4px #000; }
 .cine-destello { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 50%, #FFF6DA 0%, #F1D27A 28%, #D4AF37 58%, #8A6A1C 100%); }
 .cine-sub { position: absolute; left: 50%; bottom: 5cqh; transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0; text-align: center; font-size: clamp(11px, 2.35cqw, 26px); font-weight: 500; line-height: 1.35; opacity: 0; transition: opacity .16s; text-wrap: balance; }
 .cine-sub.is-on { opacity: 1; }
 .cine-sub.is-limpio { transition: none; }
 .cine-noche { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at center, #1E1708 0%, #0A0A0A 85%); }
-.cine-noche.con-video { background: none; }
 .cine-noche::after { content: ""; position: absolute; inset: min(2.4cqw, 2.4cqh); border: 1px solid rgba(212,175,55,.55); border-radius: 1rem; }
 /* Videos y fotos reales de Canva (assets/cine/contenido.js) */
 .cine-media { position: absolute; inset: 0; overflow: hidden; background: #0A0A0A; animation: cineEntra .25s ease-out; }
@@ -1753,23 +1750,29 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine-medio { position: absolute; inset: 0; opacity: 0; visibility: hidden; overflow: hidden; }
 .cine-medio > img, .cine-medio > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cine-velo { position: absolute; inset: 0; background: #0A0A0A; }
+.cine-sombra { position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, rgba(10,10,10,.82)); }
+.cine-medio-panel { inset: 11cqh auto auto 45cqw; width: 16cqw; height: 66cqh; border-radius: 1rem; border: 1px solid #D4AF37; }
+.medio-eventoB { left: 62.5cqw; }
+.medio-eventoC { left: 80cqw; }
 .cine-medio-producto { inset: 12cqh auto auto 8cqw; width: 36cqw; height: 66cqh; border-radius: 1.2rem; border: 1px solid #D4AF37; }
 .cine-medio-producto.es-recorte { overflow: visible; border: 0; border-radius: 0; }
 .cine-medio-producto.es-recorte::before { content: ""; position: absolute; inset: -12%; background: radial-gradient(closest-side, rgba(241,210,122,.55), rgba(212,175,55,.2) 55%, transparent); }
 .cine-medio-producto.es-recorte > img { object-fit: contain; }
-.cine-medio-tarjeta { inset: 42cqh auto auto 6cqw; width: 34cqw; height: 36cqh; border-radius: 1rem; border: 1px solid #D4AF37; }
 .is-vertical-medios .cine-medio-producto { inset: 20cqh auto auto 17cqw; width: 66cqw; height: 37cqh; }
-.is-vertical-medios .cine-medio-tarjeta { inset: 24cqh auto auto 14cqw; width: 72cqw; height: 20cqh; }
+.is-vertical-medios .cine-medio-panel { inset: 33cqh auto auto 4cqw; width: 29cqw; height: 42cqh; }
+.is-vertical-medios .medio-eventoB { left: 35.5cqw; }
+.is-vertical-medios :is(.medio-directo, .medio-clientes) > :is(video, img) { inset: 10cqh 0 auto; height: 50cqh; -webkit-mask: linear-gradient(transparent, #000 12%, #000 80%, transparent); mask: linear-gradient(transparent, #000 12%, #000 80%, transparent); } /* en vertical entran las dos personas */
+.is-vertical-medios .medio-eventoC { left: 67cqw; }
 .cine-sub span { padding: .28em .8em; border-radius: 999px; background: rgba(10,10,10,.62); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* En vertical cada texto tiene su franja (las mismas de cine.js): título arriba, imagen al medio, detalle debajo y subtítulo al pie */
 .cine-capa.is-vertical { --alto: max(11cqh, calc(env(safe-area-inset-top) + 4.4rem)); --t: min(8cqw, 5.2cqh); }
 .cine-capa.is-vertical .cine-rot { left: 0; right: 0; top: var(--alto); align-items: center; text-align: center; font-size: var(--t); }
 .cine-capa.is-vertical .cine-rot-a { top: 49cqh; font-size: min(7.4cqw, 5cqh); }
 .cine-capa.is-vertical .cine-rot-c { top: 60cqh; font-size: min(7.4cqw, 4.4cqh); }
-.cine-capa.is-vertical .cine-pasos { position: absolute; top: calc(65cqh - var(--alto)); justify-items: start; gap: 1.3cqh; margin: 0; width: max-content; font-size: min(5.2cqw, 3cqh); }
-.cine-capa.is-vertical .cine-duo { grid-template: 1fr 1fr / 1fr; gap: 3cqh; inset: var(--alto) 6cqw 14cqh; }
-.cine-capa.is-vertical .cine-duo b { font-size: var(--t); }
-.cine-capa.is-vertical .cine-duo i { font-size: min(5.6cqw, 3.6cqh); }
+.cine-capa.is-vertical .cine-rot-toma { top: auto; font-size: min(8.6cqw, 5.4cqh); }
+.cine-capa.is-vertical .cine-fichas { justify-content: center; max-width: 92cqw; font-size: max(.46em, 12px); }
+.cine-capa.is-vertical .cine-valores { grid-template-columns: auto; justify-items: center; gap: 3.5cqh; font-size: min(12cqw, 8cqh); }
+.cine-capa.is-vertical .cine-ref { top: max(3cqh, calc(env(safe-area-inset-top) + 1.6rem)); font-size: 10px; }
 .cine-capa.is-vertical .cine-sub { font-size: clamp(13px, 3.9cqw, 24px); }
 .cine-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
 .cine-btn { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.75rem; padding: .6rem 1.15rem; border-radius: 999px; border: 1.5px solid #D4AF37; background: #0A0A0A; color: #FAF6EC; font-size: .88rem; font-weight: 700; transition: background .2s, color .2s; }
@@ -1777,6 +1780,13 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine-btn-ico { width: 2.75rem; padding: 0; background: transparent; color: #6B5310; }
 @media (hover: hover) { .cine-btn:hover { background: #D4AF37; color: #0A0A0A; } }
 .cine-btn[hidden] { display: none; }
+.cine-idioma { position: relative; }
+.cine-idioma .cine-btn { padding-inline: .85rem; background: transparent; color: #6B5310; }
+.cine-idioma ul { position: absolute; z-index: 5; bottom: calc(100% + .5rem); right: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; width: 16rem; margin: 0; padding: .5rem; list-style: none; border: 1px solid #D4AF37; border-radius: 1.1rem; background: #0A0A0A; }
+.cine-idioma ul[hidden] { display: none; }
+.cine-idioma li button { width: 100%; min-height: 2.75rem; padding: 0 .8rem; border-radius: .75rem; text-align: left; font-size: .95rem; font-weight: 600; color: #FAF6EC; }
+.cine-idioma li button[aria-pressed="true"] { background: #D4AF37; color: #0A0A0A; }
+@media (hover: hover) { .cine-idioma li button:not([aria-pressed="true"]):hover { background: rgba(212,175,55,.22); } }
 /* Los botones llegan cuando carga la animación: su espacio ya está reservado */
 .cine-mandos[hidden] { display: flex; visibility: hidden; }
 .sin-cine .cine-mandos[hidden] { display: none; }
@@ -1790,6 +1800,7 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .cine.is-full .cine-mandos { position: absolute; right: max(1rem, env(safe-area-inset-right)); top: max(1rem, env(safe-area-inset-top)); margin: 0; }
 .cine.is-full .cine-btn { background: rgba(10,10,10,.6); color: #FAF6EC; }
 .cine.is-full .cine-cerrar { display: inline-flex; }
+.cine.is-full .cine-idioma ul { top: calc(100% + .5rem); bottom: auto; }
 .cine.is-full .cine-sub { bottom: max(6cqh, calc(env(safe-area-inset-bottom) + 1rem)); }
 .cine.is-full .cine-cta:not([hidden]) { display: inline-flex; position: absolute; left: 50%; bottom: 15vh; transform: translateX(-50%); white-space: nowrap; animation: cineEntra .5s ease-out; }
 .cine-abierto { overflow: hidden; }
