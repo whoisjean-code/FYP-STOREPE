@@ -149,12 +149,12 @@ export function montarInterfaz(base) {
 
   /* ---------- Medidas: si un idioma no entra en el panel, la escena se achica ---------- */
   let letra = 16;
-  function medir(w, h) {
-    W = w; H = h; M = marco(w, h); const { P, hoja: z } = M; raiz.classList.toggle('es-vertical', P);
+  function medir(w, h, m) {
+    W = w; H = h; M = m; const { P, hoja: z } = M; raiz.classList.toggle('es-vertical', P);
     letra = P ? Math.min(W * .0455, H * .0275) : Math.max(6.5, Math.min(W * .0172, H * .0306)); hoja.style.width = `${z.w}px`; hoja.style.fontSize = `${letra}px`;
     lista.forEach((s) => {
       let px = letra;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 10; i++) {
         s.caja.style.fontSize = `${px}px`; s.alto = 0;
         let menor = 1; const celdas = [];
         s.filas.forEach((f) => {
@@ -169,9 +169,9 @@ export function montarInterfaz(base) {
         s.filas.forEach((f) => {
           f.h = Math.max(...f.piezas.map((p) => p.el.offsetHeight)); f.y = s.alto; s.alto += f.h; f.piezas.forEach((p, n) => { p.h = f.h; p.x = z.w / f.n * n; p.el.style.height = `${f.h}px`; });
         });
-        const k = (z.fin - z.y) / s.alto; if (k >= .995) break; px *= Math.max(.6, k);
+        const k = (z.fin - z.y) / s.alto; if (k >= .995) break; px *= Math.max(.95, k); // de a poco: al achicarse, una línea puede dejar de partirse
       }
-      s.y = P ? z.y : (z.y + z.fin - s.alto) / 2;
+      s.y = P ? z.fin - s.alto : (z.y + z.fin - s.alto) / 2; // en el celular, pegado a la toma
     });
     boton.el.style.fontSize = `${letra * 1.1}px`; boton.w = boton.el.offsetWidth; boton.h = boton.el.offsetHeight;
   }
@@ -212,8 +212,8 @@ export function montarInterfaz(base) {
     if (paso) {
       const av = suave(tramo(t, paso.t - ANTES, ANTES + DESPUES)), A = donde(paso.desde, lista[paso.de[0]]), T = M.toma, o = en[paso.a]; let m = null;
       if (paso.film) { // la toma crece desde el borde que toca el panel
-        const f = (a1, a2) => mezcla(a1, a2, av), [x0, x1, y0, y1] = M.P ? [f(A.x - A.w / 2, T.x), f(A.x + A.w / 2, T.x + T.w), f(T.y + T.h, T.y), T.y + T.h] : [T.x, f(T.x, T.x + T.w), f(A.y - A.h / 2, T.y), f(A.y + A.h / 2, T.y + T.h)];
-        m = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, r: 0 }; sal.ventana = { film: paso.film, ...m, k: av >= .999 ? 1 : Math.max(.002, av) }; v = tramo(t, paso.t - ANTES, .12) * (1 - tramo(t, paso.t + .1, .18));
+        const f = (a1, a2) => mezcla(a1, a2, av), [x0, x1, y0, y1] = M.P ? [f(A.x - A.w / 2, T.x), f(A.x + A.w / 2, T.x + T.w), T.y, f(T.y, T.y + T.h)] : [T.x, f(T.x, T.x + T.w), f(A.y - A.h / 2, T.y), f(A.y + A.h / 2, T.y + T.h)];
+        m = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, r: M.radio }; sal.ventana = { film: paso.film, ...m, k: av >= .999 ? 1 : Math.max(.002, av) }; v = tramo(t, paso.t - ANTES, .12) * (1 - tramo(t, paso.t + .1, .18));
       } else if (o) { const d = letra * mezcla(.5, .9, av); m = { x: mezcla(A.x - A.w / 2 + letra * 2.1, o.x, av), y: mezcla(A.y, o.y, av), w: d, h: d, r: d / 2 }; v = tramo(t, paso.t - ANTES, .12) * (1 - tramo(t, paso.t + DESPUES - .05, .25)); }
       if (m) {
         const piel = paso.film ? 'borde' : 'luz'; if (viajero.dataset.piel !== piel) viajero.dataset.piel = piel;

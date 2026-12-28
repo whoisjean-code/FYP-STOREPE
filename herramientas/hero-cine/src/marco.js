@@ -1,12 +1,14 @@
 /* Dónde va cada cosa. El video y el panel tienen su propio espacio y nunca se pisan:
-   en el celular la toma ocupa la franja de arriba y el panel va debajo; en horizontal, la toma va a la derecha y el panel a la izquierda.
+   en el celular el panel va arriba, la toma en el centro y el subtítulo debajo; en horizontal, la toma va a la derecha y el panel a la izquierda.
    objeto es la parte de la toma donde van el globo, la lata, el mapa y la caja: en horizontal deja libre el subtítulo.
-   Todo en píxeles del recuadro. hoja.fin es el límite de abajo del panel (después van los subtítulos) */
-export function marco(W, H) {
+   Todo en píxeles del recuadro. arriba es el alto que ocupan los botones; hoja va de y a fin; sub es dónde empieza el subtítulo en el celular */
+export function marco(W, H, arriba = 0) {
   const P = W < H;
   if (P) {
-    const alto = Math.round(Math.min(H * .46, W * .82)), w = Math.min(W * .9, H * .78), sub = Math.min(24, Math.max(13, W * .039));
-    const toma = { x: 0, y: 0, w: W, h: alto }; return { P, toma, objeto: toma, hoja: { x: (W - w) / 2, w, y: alto + H * .018, fin: H * .94 - sub * 5 } };
+    const w = Math.round(Math.min(W * .9, H * .78)), x = Math.round((W - w) / 2), h = Math.round(Math.min(w * .68, H * .42)), aire = H * .016, letra = Math.min(24, Math.max(13, W * .039));
+    // al medio de la pantalla, o un poco más abajo si el panel necesita ese sitio
+    const y = Math.round(Math.min(Math.max((H - h) / 2, arriba + w * .54 + aire), H * .95 - letra * 4.1 - h - aire * 2)), toma = { x, y, w, h };
+    return { P, toma, objeto: toma, radio: Math.round(w * .05), hoja: { x, w, y: arriba, fin: y - aire }, sub: y + h + aire * 1.8 };
   }
-  const x = Math.round(W * .41); return { P, toma: { x, y: 0, w: W - x, h: H }, objeto: { x, y: 0, w: W - x, h: H * .88 }, hoja: { x: W * .04, w: W * .345, y: H * .07, fin: H * .8 } };
+  const x = Math.round(W * .41); return { P, toma: { x, y: 0, w: W - x, h: H }, objeto: { x, y: 0, w: W - x, h: H * .88 }, radio: 0, hoja: { x: W * .04, w: W * .345, y: H * .07, fin: H * .8 } };
 }

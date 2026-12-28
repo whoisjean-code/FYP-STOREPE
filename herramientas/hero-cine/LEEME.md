@@ -4,7 +4,7 @@ Presentación de la empresa de 70 s que se ve en el inicio de la web. Se dibuja 
 
 - `assets/cine/contenido.js`: lo que se edita sin reconstruir. `REAL_MEDIA` (videos y fotos de `video-assets/`), `SUBTITLES_I18N` (subtítulos), `TITULOS_I18N` (textos del panel; `accion` son las palabras que aparecen cuando la voz las dice) y `FERIAS`, en 8 idiomas
 - `src/tiempos.js`: `CORTES` (segundo en que empieza cada frase; los mismos en `contenido.js` y `audio.py`), `V` (segundo de cada palabra que mueve algo; `audio.py` pone ahí sus golpes), `ESCENAS` (dónde va cada video) y `ver3D` (cuándo se dibuja el 3D)
-- `src/marco.js`: dónde va cada cosa. La toma y el panel tienen su propio espacio y nunca se pisan: en celular, la toma arriba y el panel debajo; en horizontal, la toma a la derecha y el panel a la izquierda
+- `src/marco.js`: dónde va cada cosa. La toma y el panel tienen su propio espacio y nunca se pisan: en celular, el panel arriba, la toma en el centro y el subtítulo debajo; en horizontal, la toma a la derecha y el panel a la izquierda
 - `src/interfaz.js`: el panel de vidrio, uno solo en todo el video. `ESCENARIO` dice qué filas tiene en cada escena y a qué segundo se abre cada una; `PASOS`, desde qué fila se abre la toma siguiente. El movimiento es sobrio a propósito: sin rebotes, golpes ni objetos que crucen la pantalla
 - `src/cine.js`: escenas 3D (`tl`, en segundos del video), centradas en el espacio de la toma, y el reloj que une todo
 - `src/medios.js`: pone los videos y fotos reales, mueve su cámara (`CAMARA`: qué punto de la toma importa en cada segundo), reparte el espacio entre las tres fotos de eventos (`franja`) y pasa al respaldo si uno falla

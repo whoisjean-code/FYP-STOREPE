@@ -17,8 +17,8 @@ Para cambiar una toma, sube el archivo exportado de Canva con el mismo nombre. A
 | 0:54 a 1:00 | Visión | `clip10_vision.mp4` | `clip10_vision.jpg` | Canva IA: ruta en los Andes |
 | 1:00 a 1:04 | Valores | `clip11_valores.mp4` | `clip11_valores.jpg` | Canva IA: equipo |
 
-- La toma y el texto no se pisan: en el celular la toma va arriba y el texto debajo; en laptop, la toma a la derecha y el texto a la izquierda (`src/marco.js`; qué punto de cada toma importa, en `CAMARA` de `src/medios.js`, dentro de `herramientas/hero-cine/`)
-- Videos: MP4 horizontal 1280x720, de 5 a 7 segundos, sin audio y de menos de 1 MB. En celular se ve un poco más de la mitad del ancho: lo importante va al centro
+- La toma y el texto no se pisan: en el celular el texto va arriba y la toma en el centro; en laptop, la toma a la derecha y el texto a la izquierda (`src/marco.js`; qué punto de cada toma importa, en `CAMARA` de `src/medios.js`, dentro de `herramientas/hero-cine/`)
+- Videos: MP4 horizontal 1280x720, de 5 a 7 segundos, sin audio y de menos de 1 MB. En celular se ve más de tres cuartos del ancho: lo importante va al centro
 - Fotos: JPG de 1280 px de ancho; el producto, PNG sin fondo de 1000 px de alto. Menos de 300 KB
 - Sin textos dentro del archivo: el video ya pone sus títulos y subtítulos
 - Para comprimir un video: `ffmpeg -i entrada.mp4 -an -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720" -c:v libx264 -crf 29 -preset slow -pix_fmt yuv420p -movflags +faststart salida.mp4`
