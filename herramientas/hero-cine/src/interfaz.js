@@ -3,7 +3,8 @@
    - Máscaras: cada palabra sube desde su propia máscara (textos).
    - Todo encadena: la última fila se ilumina y desde ahí se abre la toma siguiente (PASOS y viajero).
    Movimiento sobrio: sin rebotes ni golpes, distancias cortas y una sola curva.
-   Todo sale de un solo número, el segundo del video, así se puede ir a cualquier instante. Los segundos están en V (tiempos.js). */
+   Todo sale de un solo número, el segundo del video, así se puede ir a cualquier instante. Los segundos están en V (tiempos.js).
+   Lo usan el video del inicio (INICIO, aquí) y el de "Para negocios" (GUION, en red-guion.js): cada uno trae sus filas y sus pasos. */
 import { CORTES, V, ANTES, DESPUES } from './tiempos.js';
 import { marco } from './marco.js';
 
@@ -14,7 +15,7 @@ const tramo = (t, ini, d) => lim((t - ini) / d);
 /* ---------- Íconos: data-a dice cómo se mueve cada parte cuando se nombra ---------- */
 const ico = (c) => `<svg class="cv-ico" viewBox="0 0 48 48" aria-hidden="true">${c}</svg>`;
 const traza = (d, r = 0) => `<path d="${d}" pathLength="1" stroke-dasharray="1.02" data-a="traza" data-r="${r}"/>`;
-const ICO = {
+export const ICO = {
   importar: ico(`<path d="M4 33h40l-5 9H10z"/><g data-a="baja" data-r=".1"><path d="M24 4v7M15 11h18v11H15zM21 11v11M27 11v11"/></g><path d="M12 33v-7h24v7"/>`),
   distribuir: ico(`<g data-a="corre"><path d="M4 13h24v20H4zM28 20h9l6 7v6H28z"/><circle cx="13" cy="36" r="4"/><circle cx="35" cy="36" r="4"/></g><path d="M2 42h44" stroke-dasharray="5 4"/>`),
   marca: ico(`${traza('M24 5a19 19 0 1 1 0 38a19 19 0 1 1 0-38')}${traza('M5 24h38M24 5c-7 6-9 12-9 19s2 13 9 19c7-6 9-12 9-19s-2-13-9-19', .2)}`),
@@ -39,19 +40,22 @@ const ICO = {
   caja: ico(`<path d="M5 15l19-9 19 9v19l-19 9-19-9z"/><path d="M5 15l19 9 19-9M24 24v19"/>${traza('M14.5 10.5l19 9v7')}`),
   universidad: ico(`<path d="M3 18L24 8l21 10-21 10z"/><path d="M11 23v11c7 7 19 7 26 0V23"/>${traza('M43 19v13')}`),
   calendario: ico(`<path d="M6 10h36v32H6zM6 19h36M15 5v9M33 5v9"/>${traza('M16 30l6 6 11-12')}`),
+  copa: ico(`<path d="M9 6h30L24 24zM24 24v17M14 42h20"/>${traza('M15 13h18')}<g data-a="baja" data-r=".1"><circle cx="24" cy="17" r="1.6"/></g>`),
+  bolsa: ico(`<path d="M9 15h30l3 28H6z"/>${traza('M16 21v-7a8 8 0 0 1 16 0v7')}`),
+  mas: ico(`<rect x="6" y="6" width="36" height="36" rx="9"/>${traza('M24 15v18')}${traza('M15 24h18', .15)}`),
   whatsapp: '<svg class="cv-ico cv-ico-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.200-1.400A10 10 0 1 0 12 2zm5.800 14.100c-.2.700-1.400 1.300-2 1.400-.5.100-1.200.1-1.900-.1-.4-.1-1-.3-1.700-.6-3-1.300-5-4.3-5.100-4.500-.2-.2-1.200-1.600-1.200-3.100s.8-2.200 1.100-2.500c.3-.3.600-.4.800-.4h.6c.2 0 .4 0 .6.5l.9 2.100c.1.2.1.300 0 .5l-.3.5-.5.500c-.1.100-.3.300-.1.600.2.300.800 1.300 1.700 2.100 1.200 1 2.100 1.400 2.400 1.500.3.100.5.100.6-.1l.9-1.100c.2-.3.4-.2.6-.1l2 1c.3.100.5.200.6.300.1.200.1.700-.1 1.400z"/></svg>'
 };
 
 /* ---------- Piezas ---------- */
 /** Texto que sale de su máscara. t es el segundo en que se dice: si falta para eso, ya se lee, pero más tenue */
-const tx = (ruta, t, c = '') => `<span class="cv-t ${c}" data-t="${ruta}" data-v="${t}"></span>`;
+export const tx = (ruta, t, c = '') => `<span class="cv-t ${c}" data-t="${ruta}" data-v="${t}"></span>`;
 /** Cifra que rueda como un contador y se detiene en el número */
-const cifra = (n, t, d, c = '', signo = '') => `<span class="cv-cifra ${c}" data-v="${t}" data-d="${d}">${[...n].map((x) => `<span class="cv-dig"><span class="cv-rueda" data-n="${x}">${'01234567890123456789'.split('').map((y) => `<i>${y}</i>`).join('')}</span></span>`).join('')}${signo && `<b>${signo}</b>`}</span>`;
-const pieza = (id, t, c, html, extra) => ({ id, t, c, html, ...extra });
+export const cifra = (n, t, d, c = '', signo = '') => `<span class="cv-cifra ${c}" data-v="${t}" data-d="${d}">${[...n].map((x) => `<span class="cv-dig"><span class="cv-rueda" data-n="${x}">${'01234567890123456789'.split('').map((y) => `<i>${y}</i>`).join('')}</span></span>`).join('')}${signo && `<b>${signo}</b>`}</span>`;
+export const pieza = (id, t, c, html, extra) => ({ id, t, c, html, ...extra });
 const celda = (id, t, icono, dentro) => pieza(id, t, 'cv-celda', ICO[icono] + `<span class="cv-pila">${dentro}</span>`);
-const simple = (id, t, icono, ruta) => celda(id, t, icono, tx(ruta, t, 'cv-fuerte'));
-const titulo = (id, t, ...lineas) => pieza(id, t, 'cv-titulo', lineas.join(''));
-const visto = (t) => `<span class="cv-visto" data-v="${t}">${ico(traza('M9 25l10 10 20-22'))}</span>`;
+export const simple = (id, t, icono, ruta) => celda(id, t, icono, tx(ruta, t, 'cv-fuerte'));
+export const titulo = (id, t, ...lineas) => pieza(id, t, 'cv-titulo', lineas.join(''));
+export const visto = (t) => `<span class="cv-visto" data-v="${t}">${ico(traza('M9 25l10 10 20-22'))}</span>`;
 
 /* Cada escena es una lista de filas; cada fila, una a tres piezas del mismo ancho */
 const ESCENARIO = (base) => [
@@ -98,9 +102,12 @@ const PASOS = [
 const ABAJO_BOTON = .84; // el pie del botón de WhatsApp, como parte del alto
 const NACE = V.distribuidora - .55, MUERE = CORTES[12]; // cuándo aparece y se va el panel
 
-export function montarInterfaz(base) {
+/* Lo propio del video del inicio. cotiza: el botón de WhatsApp del cierre */
+const INICIO = { cortes: CORTES, escenario: ESCENARIO, pasos: PASOS, nace: NACE, muere: MUERE, cotiza: true };
+
+export function montarInterfaz(base, { cortes, escenario, pasos, nace: NACE, muere: MUERE, cotiza } = INICIO) {
   const crea = (c, donde) => { const d = document.createElement('div'); d.className = c; donde?.append(d); return d; };
-  const raiz = crea('cv-capa'), hoja = crea('cv-hoja', raiz), viajero = crea('cv-viajero', raiz); let W = 1, H = 1, M = marco(1, 1), idioma = 'es', titulos = null;
+  const raiz = crea('cv-capa'), hoja = crea('cv-hoja', raiz), viajero = crea('cv-viajero', raiz); let W = 1, H = 1, M = marco(1, 1), idioma = 'es', titulos = null; const PASOS = pasos.map((x) => ({ ...x }));
   function preparar(p, donde) {
     p.el = crea(`cv ${p.c}`, donde); p.el.innerHTML = p.html; const q = (x) => [...p.el.querySelectorAll(x)];
     p.textos = q('[data-t]'); p.textos.forEach((el, i) => { const e = Math.min(+el.dataset.v, p.t + i * .12); el.dataset.e = e; }); // las líneas de una pieza entran juntas: nunca queda media vacía
@@ -109,8 +116,8 @@ export function montarInterfaz(base) {
     p.cifras = q('.cv-cifra').map((el) => ({ t: +el.dataset.v, d: +el.dataset.d, ruedas: [...el.querySelectorAll('.cv-rueda')] }));
     p.vistos = q('.cv-visto').map((el) => ({ el, t: +el.dataset.v, traza: el.querySelector('path') })); p.onda = q('.cv-onda')[0];
   }
-  const lista = ESCENARIO(base).map((filas, i) => {
-    const s = { i, ini: i ? CORTES[i] : NACE, fin: CORTES[i + 1], caja: crea('cv-escena', hoja) };
+  const lista = escenario(base).map((filas, i) => {
+    const s = { i, ini: i ? cortes[i] : NACE, fin: cortes[i + 1], caja: crea('cv-escena', hoja) };
     s.filas = filas.map((piezas, j) => {
       if (!j) piezas[0].t = Math.min(piezas[0].t, s.ini - .08); // el panel nunca espera vacío
       piezas.forEach((p, n) => { p.voz = p.t; if (n && !p.c.includes('cv-cien')) p.t = piezas[0].t + n * .1; }); // la fila entra completa; cada celda se enciende cuando se nombra
@@ -204,7 +211,7 @@ export function montarInterfaz(base) {
       });
     });
     // El botón de WhatsApp del cierre
-    { const k = sale(tramo(t, V.cotiza - .1, .6)), q = tramo(t, V.whatsapp, .3), o = tramo(t, V.whatsapp, .7); boton.el.style.opacity = k; boton.el.style.visibility = k > 0 ? 'visible' : 'hidden';
+    if (cotiza) { const k = sale(tramo(t, V.cotiza - .1, .6)), q = tramo(t, V.whatsapp, .3), o = tramo(t, V.whatsapp, .7); boton.el.style.opacity = k; boton.el.style.visibility = k > 0 ? 'visible' : 'hidden';
       if (k > 0) { boton.el.style.transform = `translate(${((W - boton.w) / 2).toFixed(1)}px, ${(H * ABAJO_BOTON - boton.h + (1 - k) * letra).toFixed(1)}px) scale(${(1 - .04 * Math.sin(Math.PI * q)).toFixed(4)})`; animar(boton, t); boton.onda.style.opacity = o > 0 && o < 1 ? 1 - o : 0; boton.onda.style.transform = `scale(${(1 + o * .1).toFixed(3)}, ${(1 + o * .4).toFixed(3)})`; } }
     // La fila que da paso a lo que sigue
     const paso = PASOS.find((x) => t >= x.t - ANTES && t < x.t + DESPUES + .22); let v = 0;
@@ -235,6 +242,8 @@ export function montarInterfaz(base) {
     p.cifras.forEach((c) => c.ruedas.forEach((r, i) => { const n = +r.dataset.n, k = sale(tramo(t, c.t + i * .05, c.d)); r.style.transform = `translateY(${(-(10 + n) * k * 5).toFixed(2)}%)`; }));
     p.vistos.forEach((c) => { const k = sale(tramo(t, c.t, .45)); c.el.style.opacity = k; c.traza.style.strokeDashoffset = (1.02 * (1 - k)).toFixed(3); });
   }
+  /** El paso i sale de otra fila (la que eligió el visitante) */
+  const cambiarPaso = (i, de) => { const x = PASOS[i]; x.desde.el.style.backgroundColor = ''; x.brillo = 0; x.de = de; x.desde = busca(de); };
   const centro = (l) => { const s = lista[l[0]]; return s.alto ? donde(busca(l), s) : { x: W / 2, y: H / 2 }; };
-  return { raiz, ponerTextos, medir, pintar, cabecera: () => { const c = centro([0, 'cabecera']); return { x: M.hoja.x + letra * 2, y: c.y }; } };
+  return { raiz, ponerTextos, medir, pintar, cambiarPaso, centro, elemento: (l) => busca(l).el, cabecera: () => { const c = centro([0, 'cabecera']); return { x: M.hoja.x + letra * 2, y: c.y }; } };
 }

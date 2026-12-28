@@ -135,10 +135,10 @@ export function crearEscenario(raiz, op, { textos, clase = '', S }) {
   };
 
   /* Medidas: U y X son la mitad del alto y del ancho visibles; P, si el cuadro es vertical */
-  const V = { P: true, asp: 1, U: 3.75, X: 3, t: 0, vivo: 0, W: 1, H: 1, mx: 0, my: 0 }, v = new THREE.Vector3();
+  const V = { P: true, asp: 1, U: 3.75, X: 3, t: 0, vivo: 0, W: 1, H: 1, x0: 0, y0: 0, mx: 0, my: 0 }, v = new THREE.Vector3();
   const en = (f) => V.U * (1 - 2 * f), L = (l, p) => (V.P ? p : l), alza = (k) => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
   // Pone un botón encima de un objeto 3D
-  const poner = (b, o, w, h) => { v.copy(o).project(camara); const x = (v.x * .5 + .5) * V.W, y = (.5 - v.y * .5) * V.H, k = V.H / 2 / V.U; b.style.transform = `translate(${(x - w * k / 2).toFixed(1)}px,${(y - h * k / 2).toFixed(1)}px)`; b.style.width = (w * k).toFixed(1) + 'px'; b.style.height = (h * k).toFixed(1) + 'px'; };
+  const poner = (b, o, w, h) => { v.copy(o).project(camara); const x = V.x0 + (v.x * .5 + .5) * V.W, y = V.y0 + (.5 - v.y * .5) * V.H, k = V.H / 2 / V.U; b.style.transform = `translate(${(x - w * k / 2).toFixed(1)}px,${(y - h * k / 2).toFixed(1)}px)`; b.style.width = (w * k).toFixed(1) + 'px'; b.style.height = (h * k).toFixed(1) + 'px'; };
 
   /* Línea de tiempo */
   const tl = gsap.timeline({ paused: true }), a = (x, t, d, ease = 'power3.out') => tl.to(S, { ...x, duration: d, ease }, t);
@@ -166,7 +166,7 @@ export function crearEscenario(raiz, op, { textos, clase = '', S }) {
     vivas.forEach((o, i) => { const k = clamp(o.v / o.d, 0, 1); guia.position.copy(o.p); guia.scale.setScalar(k >= 1 ? 0 : o.r * Math.min(1, k * 9) * (k > .86 ? 1 + (k - .86) * 6 : 1)); guia.updateMatrix(); perlas.setMatrixAt(i, guia.matrix); }); perlas.instanceMatrix.needsUpdate = true;
     dest.style.opacity = S.destello.toFixed(3);
     const txt = subtitulo(t) || ''; if (txt !== subI) { subI = txt; if (txt) subT.textContent = txt; subs.classList.toggle('is-on', !!txt); }
-    renderer.render(escena, camara);
+    if (!E.tapado) renderer.render(escena, camara); // tapado: una toma real cubre el 3D y el celular descansa
   };
   E.sobre = (g, l) => [...g.children].forEach((b, i) => { ['pointerenter', 'focus'].forEach((e) => b.addEventListener(e, () => { encima = l + i; })); ['pointerleave', 'blur'].forEach((e) => b.addEventListener(e, () => { encima = ''; })); });
   return E;
@@ -209,11 +209,12 @@ export function crearReproductor(raiz, op, E, { duracion, voz: archivo, frases, 
   const { V, canvas, capa, camara, renderer, escena, vivas, explotar } = E;
   const sonido = E.sonido = crearSonido(op.base || 'assets/', op.v || '', archivo, frases), dada = {}, grupos = Object.values(preguntas).map((q) => q.g); let ronda = 0, espera = 0;
   let dpr = Math.min(window.devicePixelRatio || 1, 2), raf = 0, antes = 0, activo = false, conVoz = false, reloj = 0, lentos = 0, dicha = -1, alFin = null, pedido = 0, px = 0, py = 0, bajo = null;
+  E.activo = () => activo;
   const pintar = (t) => { E.pintar(t, dibujar, subtitulo); if (op.alAvanzar) op.alAvanzar(t); }, esconder = () => grupos.forEach((g) => { g.hidden = true; });
   function responder(cual, i, visitante) {
     const q = preguntas[cual]; if (dada[cual] || V.t < q.abre - .01 || V.t > q.t + .01) return; dada[cual] = true; eleccion[cual] = i; espera = 0; q.g.hidden = true;
     if (visitante) { sonido.nota(660, 990, .16, .35); if (conVoz) sonido.callar(); }
-    const { x, y, colores } = q.brota(i); explotar(x, y, 1.6, colores, 18); vestir(cual, visitante); reloj = Math.max(reloj, q.t + .02);
+    const b = q.brota(i); if (b) explotar(b.x, b.y, 1.6, b.colores, b.n || 18, b.f || 1); vestir(cual, visitante); reloj = Math.max(reloj, q.t + .02);
     if (op.alElegir) op.alElegir(cual, i, visitante); if (!activo) pintar(reloj);
   }
 
@@ -222,11 +223,13 @@ export function crearReproductor(raiz, op, E, { duracion, voz: archivo, frases, 
   raiz.addEventListener('pointerleave', () => { px = py = 0; });
   raiz.addEventListener('pointerdown', (e) => { bajo = [e.clientX, e.clientY]; });
   raiz.addEventListener('pointercancel', () => { bajo = null; px = py = 0; });
-  let toques = 0; raiz.addEventListener('pointerup', (e) => { if (bajo && Math.hypot(e.clientX - bajo[0], e.clientY - bajo[1]) < 9 && activo && !e.target.closest('button, a')) { const c = raiz.getBoundingClientRect(); explotar(((e.clientX - c.left) / c.width * 2 - 1) * V.X * .86, (1 - (e.clientY - c.top) / c.height * 2) * V.U * .86, 2, SABORES[toques++ % 4].p, 9, .6); } bajo = null; if (e.pointerType !== 'mouse') px = py = 0; });
+  let toques = 0; raiz.addEventListener('pointerup', (e) => { if (bajo && Math.hypot(e.clientX - bajo[0], e.clientY - bajo[1]) < 9 && activo && !e.target.closest('button, a, .red-opcion')) { const c = canvas.getBoundingClientRect(); if (e.clientX > c.left && e.clientX < c.right && e.clientY > c.top && e.clientY < c.bottom) explotar(((e.clientX - c.left) / c.width * 2 - 1) * V.X * .86, (1 - (e.clientY - c.top) / c.height * 2) * V.U * .86, 2, SABORES[toques++ % 4].p, 9, .6); } bajo = null; if (e.pointerType !== 'mouse') px = py = 0; });
 
   function medir() {
-    V.W = raiz.clientWidth; V.H = raiz.clientHeight; if (!V.W || !V.H) return; const asp = V.asp = V.W / V.H; V.P = asp < 1.05; capa.classList.toggle('is-vertical', V.P);
-    V.U = Math.max(3.75, (V.P ? 4.6 : 12.4) / 2 / asp); V.X = V.U * asp; camara.fov = 2 * Math.atan(V.U / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix(); renderer.setPixelRatio(op.dpr || dpr); renderer.setSize(V.W, V.H, false); pintar(V.t);
+    const W = raiz.clientWidth, H = raiz.clientHeight; if (!W || !H) return;
+    const z = E.cuadro ? E.cuadro(W, H) : { x: 0, y: 0, w: W, h: H }; Object.assign(V, { W: z.w, H: z.h, x0: z.x, y0: z.y }); // E.cuadro: el 3D va solo en esa parte de la pantalla
+    const asp = V.asp = V.W / V.H; V.P = z.P ?? asp < 1.05; capa.classList.toggle('is-vertical', V.P);
+    V.U = z.U || Math.max(3.75, (V.P ? 4.6 : 12.4) / 2 / asp); V.X = V.U * asp; camara.fov = 2 * Math.atan(V.U / 14) * 180 / Math.PI; camara.aspect = asp; camara.updateProjectionMatrix(); renderer.setPixelRatio(op.dpr || dpr); renderer.setSize(V.W, V.H, false); pintar(V.t);
   }
   const nueva = () => { for (const c in preguntas) dada[c] = false; espera = 0; vivas.forEach((o) => { o.v = 9; }); esconder(); };
   function avanzar(dt) {
@@ -241,7 +244,7 @@ export function crearReproductor(raiz, op, E, { duracion, voz: archivo, frases, 
   }
   function paso(ahora) {
     if (!activo) return; const real = ahora - antes, dt = Math.min(conVoz ? .25 : .1, real / 1000); antes = ahora; if (real > 30 && real < 100) { if (++lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr * .75); lentos = 0; medir(); } } else lentos = Math.max(0, lentos - 1);
-    avanzar(dt); pintar(reloj); if (reloj >= duracion) { activo = false; if (conVoz) sonido.bajar(); if (alFin) alFin(conVoz); return; } raf = requestAnimationFrame(paso);
+    avanzar(dt); pintar(reloj); if (reloj >= duracion) { activo = false; E.alPausar?.(); if (conVoz) sonido.bajar(); if (alFin) alFin(conVoz); return; } raf = requestAnimationFrame(paso);
   }
   const api = {
     get tiempo() { return V.t; }, duracion, get activo() { return activo; }, get conVoz() { return conVoz; }, set alTerminar(f) { alFin = f; }, medir, eleccion, responder,
@@ -253,8 +256,8 @@ export function crearReproductor(raiz, op, E, { duracion, voz: archivo, frases, 
       if (voz) { await Promise.race([sonido.preparar().catch(() => {}), new Promise((f) => setTimeout(f, 8000))]); if (yo !== pedido) return; if (cambia || desde !== undefined) { sonido.callar(); sonido.musica(true); dicha = guion.findLastIndex(([s]) => reloj > s + .5); } } else { sonido.callar(); sonido.musica(false); }
       cancelAnimationFrame(raf); activo = true; antes = performance.now(); raf = requestAnimationFrame(paso);
     },
-    pausar() { pedido++; activo = false; cancelAnimationFrame(raf); if (conVoz) sonido.pausar(); },
-    destruir() { api.pausar(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); [canvas, capa, ...grupos].forEach((x) => x.remove()); }
+    pausar() { pedido++; activo = false; E.alPausar?.(); cancelAnimationFrame(raf); if (conVoz) sonido.pausar(); },
+    destruir() { api.pausar(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); [canvas, capa, ...grupos, ...(E.capas || [])].forEach((x) => x.remove()); }
   };
   const ro = new ResizeObserver(medir); ro.observe(raiz); vestir(); medir();
   return renderer.compileAsync(escena, camara).catch(() => {}).then(() => api);
