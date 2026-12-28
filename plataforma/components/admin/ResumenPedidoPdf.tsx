@@ -5,6 +5,7 @@ import { Boton, Campo, Modal, useAvisos } from "@/components/admin/ui";
 import { esMarcaEscalas } from "@/lib/asistente";
 import { marcaCompleta } from "@/lib/marcas";
 import { sb } from "@/lib/consultas";
+import { crearEnlacePdf, esIOS } from "@/lib/entregarPdf";
 import { ENTREGAS, MEDIOS_PAGO } from "@/lib/tipos";
 import { soles } from "@/lib/formato";
 
@@ -73,9 +74,12 @@ export function ModalResumenPdf({ abierto, conversacionId, cliente, destino, onC
         return avisar("error", e.error ?? "No se pudo generar el PDF.");
       }
       if (vista) {
-        const url = URL.createObjectURL(await r.blob());
+        const pdf = await r.blob();
+        // En iPhone, un enlace real que se puede compartir; si el rol no puede guardarlo, la vista temporal
+        const enlace = esIOS() ? await pdf.arrayBuffer().then((b) => crearEnlacePdf(sb(), new Uint8Array(b), "Resumen_de_pedido.pdf")).catch(() => null) : null;
+        const url = enlace ?? URL.createObjectURL(pdf);
         if (ventana) ventana.location.href = url; else window.open(url, "_blank");
-        setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000);
+        if (!enlace) setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000);
         return;
       }
       const res = (await r.json()) as { numero?: string; aviso?: string; mensaje?: MensajeEnviado };
