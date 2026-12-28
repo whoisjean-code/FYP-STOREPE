@@ -772,6 +772,8 @@
   let cineJs = null; // los tres videos de la portada usan el mismo archivo: se descarga una sola vez
   const cargarScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.append(s); });
   const cargarCineJs = () => cineJs || (cineJs = cargarScript('assets/cine/cine.js?v=' + CINE_V));
+  let contenido = null; // textos y tomas reales: los usan el video del inicio y el de "Para negocios"
+  const cargarContenido = () => contenido || (contenido = cargarScript('assets/cine/contenido.js?v=' + CINE_V).catch(() => { contenido = null; }));
   let idiomaWeb = 'es'; // el que está elegido en el menú de idioma (initIdioma)
   // Con ahorro de datos o señal muy lenta quedan las versiones simples
   const sinCine = () => { const d = navigator.connection || {}; return !window.ResizeObserver || d.saveData || /2g/.test(d.effectiveType || ''); };
@@ -856,7 +858,7 @@
     const video = videoCine(caja, {
       titulo: 'Animación de FYP CORP',
       crear: async (p) => {
-        await cargarScript('assets/cine/contenido.js?v=' + CINE_V).catch(() => {}); // sin él, el video sale sin subtítulos
+        await cargarContenido(); // sin él, el video sale sin subtítulos
         const cine = await window.FypCine.montar(p, {
           base: 'assets/', contenido: window.FYP_VIDEO, idioma: idiomaWeb,
           voces: { es: 'assets/cine/voz-es.mp3?v=' + CINE_V }, // idiomas con voz grabada; en los demás habla el navegador sobre la música
@@ -905,13 +907,13 @@
     const el = f.elements; let elegido = null;
     const video = videoCine(caja, {
       titulo: 'Video interactivo de la red de distribución',
-      crear: (p) => window.FypCine.montarRed(p, {
-        base: 'assets/', v: CINE_V, negocios: RED, nombre: () => el.negocio.value.trim().slice(0, 22),
+      crear: async (p) => { await cargarContenido(); return window.FypCine.montarRed(p, {
+        base: 'assets/', v: CINE_V, negocios: RED, contenido: window.FYP_VIDEO, nombre: () => el.negocio.value.trim().slice(0, 22),
         alElegir(cual, i, visitante) {
           if (cual === 'negocio') { elegido = visitante ? RED[i] : null; video.cta.firstElementChild.textContent = 'Registrar ' + RED[i].mi; }
           if (visitante && !video.cine.activo) video.seguir();
         }
-      }),
+      }); },
       alFin: () => !!elegido, // si el visitante eligió, no se repite solo: queda el botón para registrarse
       cuando: (cargar) => { const cerca = new IntersectionObserver(([e]) => { if (e.isIntersecting) { cerca.disconnect(); trasIntro(cargar); } }, { rootMargin: '900px 0px' }); cerca.observe(caja); }
     });
