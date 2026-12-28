@@ -1,26 +1,37 @@
 /* Segundos en que empieza cada frase (los mismos start de SUBTITLES_I18N y CORTES de audio.py); el último es el final */
 export const CORTES = [2, 8.5, 14, 19.5, 24, 28.5, 35, 40, 46, 50.5, 54.5, 60.5, 64.5, 70];
 export const DURACION = CORTES[13];
-const [c0, c1, , c3, c4, c5, c6, c7, c8, c9, , , c12] = CORTES;
 
-/* La animación 3D tiene su propia línea de tiempo (en src/cine.js). Cada tramo dice qué parte de ella se ve:
-   [desde, hasta] del video y [desde, hasta] de la animación. Entre tramos el 3D queda vacío y se ven los videos reales */
-const VACIO = [36.6, 39.2];
-const TRAMOS = [
-  [0, c0, 0, 2.1], [c0, c1, 2.1, 6.45], // logo
-  [c3, c4 + .3, 6.42, 10.9], // globo
-  [c5, c6, 12.25, 17.35], [c6, c7, 17.4, 22.5], // producto y garantías
-  [c8, c8 + 2.2, 27.75, 30.8], [c8 + 2.2, c9, 33.35, 36.35], // sede y envíos
-  [c12, DURACION, 39.45, 44.6] // cierre
-];
-export function aAnimacion(t) {
-  if (t >= DURACION) return 44.6 + (t - DURACION);
-  const s = TRAMOS.find(([a, b]) => t >= a && t < b);
-  return s ? s[2] + (s[3] - s[2]) * (t - s[0]) / (s[1] - s[0]) : VACIO[0] + (VACIO[1] - VACIO[0]) * t / DURACION;
-}
-/** Dónde va cada video o foto: [entra, sale, modo]. fondo = detrás del 3D · producto y panel = delante */
-export const ESCENAS = {
-  somos: [c0, c1, 'fondo'], mision: [c1, CORTES[2], 'fondo'], directo: [CORTES[2], c3, 'fondo'], paises: [c3, c4, 'fondo'], ferias: [c4, c5, 'fondo'],
-  producto: [c5 + .8, c6, 'producto'], garantia: [c6, c7, 'fondo'], clientes: [c7, c8, 'fondo'],
-  eventoA: [c9, CORTES[10], 'panel'], eventoB: [c9 + .15, CORTES[10], 'panel'], eventoC: [c9 + .3, CORTES[10], 'panel'], vision: [CORTES[10], CORTES[11], 'fondo']
+/* Segundo en que la voz grabada dice cada palabra. Lo que se nombra aparece en ese instante, y audio.py pone ahí sus golpes.
+   Si se vuelve a grabar la voz hay que medirlos otra vez */
+export const V = {
+  distribuidora: 3.63, marcas: 4.88, sede: 6.34, huancayo: 7.23,
+  mision: 8.84, importar: 9.68, distribuir: 10.28, calidad: 10.81, peru: 12.73,
+  directo: 14.54, conMarcas: 15.55, permiso: 16.42, todo: 17.29, original: 18.39,
+  exploramos: 20, otrosPaises: 20.85, tendencias: 22.42,
+  ferias: 24.34, feria1: 25.36, feria2: 26.66, feria3: 27.34,
+  distribuimos: 28.66, marcaHoy: 29.39, te: 30.47, perlas: 30.83, jugo: 31.22, anio: 32.01, marcaNueva: 33.39,
+  registro: 36, sanitario: 36.44, venta: 37.72, boleta: 38.38, factura: 38.92,
+  abastecemos: 40.35, bodegas: 40.95, minimarkets: 41.47, cafeterias: 42.23, precios: 43.35, volumen: 43.84, material: 44.3,
+  desdeHuancayo: 46.34, despachamos: 46.95, provincias: 47.48, cajas: 49.1, selladas: 49.41,
+  universidades: 51.52, enFerias: 52.64, eventos: 53.15,
+  vision: 54.95, lideres: 56, internacionales: 56.56, solidez: 58.46, cobertura: 59.09,
+  integridad: 60.6, valorCalidad: 61.55, compromiso: 62.39, cercania: 63.29,
+  cierre: 64.55, cotiza: 66.42, whatsapp: 67.32
 };
+
+/* Una escena nace dentro de un objeto de la anterior: ese objeto empieza a crecer ANTES del corte y termina DESPUES */
+export const ANTES = .5, DESPUES = .28;
+const [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11] = CORTES;
+/** Dónde va cada video o foto: [entra, sale, modo]. fondo = detrás del 3D · producto = delante · tarjeta = dentro de una tarjeta de vidrio */
+export const ESCENAS = {
+  somos: [c0, c1 + DESPUES, 'fondo'], mision: [c1 - ANTES, c2 + DESPUES, 'fondo'], directo: [c2 - ANTES, c3 + DESPUES, 'fondo'],
+  paises: [c3 - ANTES, c4, 'fondo'], ferias: [c4 - ANTES, c5 + DESPUES, 'fondo'],
+  producto: [c5 + .8, c6 - .1, 'producto'], garantia: [c6 - .2, c7 + DESPUES, 'fondo'], clientes: [c7 - ANTES, c8 + .2, 'fondo'],
+  eventoA: [c9 - .1, c10 + DESPUES, 'tarjeta'], eventoB: [c9 + .6, c10 + DESPUES, 'tarjeta'], eventoC: [c9 + .9, c10 + DESPUES, 'tarjeta'],
+  vision: [c10 - ANTES, c11 + DESPUES, 'fondo']
+};
+/* Momentos con 3D (logo, globo, lata, mapa y cierre). Fuera de ellos el 3D no se dibuja y el celular queda libre para los videos */
+const CON_3D = [[0, c1], [c3 - .3, c4 + .15], [c5, c6 + .1], [c8 - .2, c9 + .1], [CORTES[12] - .1, DURACION + 9]];
+/** Cuánto se ve el 3D en ese segundo, de 0 a 1 */
+export const ver3D = (t) => Math.max(0, ...CON_3D.map(([a, b]) => Math.min(1, (t - a) / .25 + (a ? 0 : 1), (b - t) / .3)));

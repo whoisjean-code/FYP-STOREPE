@@ -5,7 +5,7 @@ import vm from "node:vm";
 // @ts-expect-error: módulo .js sin tipos (código del navegador)
 import { idiomaVideo } from "../../herramientas/hero-cine/src/idiomas.js";
 // @ts-expect-error: módulo .js sin tipos (código del navegador)
-import { CORTES, DURACION, ESCENAS, aAnimacion } from "../../herramientas/hero-cine/src/tiempos.js";
+import { CORTES, DURACION, ESCENAS, V, ver3D } from "../../herramientas/hero-cine/src/tiempos.js";
 
 type Linea = { start: number; end: number; text: string; tts?: string };
 const raiz = new URL("../../", import.meta.url);
@@ -50,8 +50,20 @@ test("video del inicio: cada escena tiene su lugar, sus archivos existen, y la v
   for (const a of ["voz-es.mp3", "musica.mp3"]) assert.ok(existsSync(new URL(`assets/cine/${a}`, raiz)), a);
 });
 
-test("video del inicio: la animación 3D empieza en negro, termina en el logo y queda vacía cuando solo se ve un video real", () => {
-  assert.equal(aAnimacion(0), 0);
-  assert.equal(aAnimacion(DURACION), 44.6);
-  for (const t of [10, 16, 26, 42, 52, 57, 62]) assert.ok(aAnimacion(t) > 36.41 && aAnimacion(t) < 39.45, String(t));
+test("video del inicio: el 3D se ve al empezar y al terminar, y descansa cuando solo se ve un video real", () => {
+  for (const t of [0, 5, 21, 31, 48, 66, DURACION]) assert.equal(ver3D(t), 1, String(t));
+  for (const t of [10, 16, 26, 38, 42, 52, 57, 62]) assert.equal(ver3D(t), 0, String(t));
+});
+
+test("video del inicio: cada palabra que mueve una tarjeta va en orden y dentro del video", () => {
+  const tiempos = Object.values(V) as number[];
+  assert.deepEqual(tiempos, [...tiempos].sort((a, b) => a - b));
+  assert.ok(tiempos[0] > CORTES[0] && tiempos.at(-1)! < DURACION);
+});
+
+test("video del inicio: cada texto que piden las tarjetas existe en los títulos", () => {
+  const fuente = readFileSync(new URL("herramientas/hero-cine/src/interfaz.js", raiz), "utf8");
+  const rutas = [...fuente.matchAll(/'((?:accion|somos|sede|mision|directo|paises|ferias|producto|garantia|clientes|envios|eventos|vision|valores|sellos)(?:\.\w+)+)'/g)].map((m) => m[1]);
+  assert.ok(rutas.length > 40);
+  for (const r of rutas) assert.equal(typeof r.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], TITULOS_I18N.es), "string", r);
 });

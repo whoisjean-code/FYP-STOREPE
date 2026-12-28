@@ -1,17 +1,16 @@
 """Pista del hero: voz grabada + música y efectos originales hechos aquí -> assets/cine/voz-<idioma>.mp3
 Uso: python3 audio.py <carpeta con l0.mp3..l12.mp3> es   (una frase por archivo, en el orden de SUBTITLES_I18N)
      python3 audio.py musica                             (solo música -> assets/cine/musica.mp3, para los idiomas que lee el navegador)"""
-import sys, os, subprocess, wave
+import sys, os, re, subprocess, wave
 import numpy as np
 SR, DUR = 48000, 70.6
 N = int(SR * DUR); T = np.arange(N) / SR
 # Los mismos CORTES de src/tiempos.js: cada frase empieza con su subtítulo. TEMPO la acelera un poco para que entre antes de la siguiente
 CORTES, TEMPO = [2, 8.5, 14, 19.5, 24, 28.5, 35, 40, 46, 50.5, 54.5, 60.5, 64.5, 70], 1.1
 INICIOS = [s + .05 for s in CORTES[:-1]]
-# Los efectos del 3D están en segundos de la animación; TRAMOS (igual que en src/tiempos.js) los pasa a segundos del video
-TRAMOS = [(0, 2, 0, 2.1), (2, 8.5, 2.1, 6.45), (19.5, 24.3, 6.42, 10.9), (28.5, 35, 12.25, 17.35), (35, 40, 17.4, 22.5), (46, 48.2, 27.75, 30.8), (48.2, 50.5, 33.35, 36.35), (64.5, 70, 39.45, 44.6)]
-def W(s):
-    a, b, c, d = next(x for x in TRAMOS if s <= x[3]); return a + (b - a) * max(0, s - c) / (d - c)
+# V: el segundo de cada palabra, el mismo de src/tiempos.js. Cada tarjeta que choca y empuja tiene su golpe
+V = {k: float(v) for k, v in re.findall(r"(\w+): ([\d.]+)", re.search(r"export const V = \{(.*?)\};", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src/tiempos.js")).read(), re.S)[1])}
+CHOQUES = [V[k] for k in "distribuidora sede mision importar distribuir calidad directo conMarcas permiso todo exploramos tendencias ferias feria1 feria2 feria3 marcaHoy anio venta factura abastecemos bodegas minimarkets cafeterias precios material desdeHuancayo despachamos universidades enFerias eventos vision lideres solidez cobertura integridad valorCalidad compromiso cercania cotiza".split()]
 rng = np.random.default_rng(7)
 carpeta = sys.argv[1]; solo = carpeta == "musica"; aqui = os.path.dirname(os.path.abspath(__file__))
 
@@ -45,19 +44,28 @@ for i, s in enumerate(np.arange(2, 64.5, .25)):
 for s in np.arange(2, 64.5, .5):
     t = np.arange(int(.3*SR))/SR; k = np.sin(2*np.pi*(48*t + 5*(1-np.exp(-t*30)))) * np.exp(-t*13) * .16
     pone(m[0], s, k); pone(m[1], s, k)
-# Golpes graves y barridos en cada cambio
-for s, g in [(W(.75), .5), (W(12.75), .3), (W(15.4), .35), (W(35.32), .5), (W(39.75), .7)] + [(c, .35) for c in CORTES[1:-2]]:
+# Golpes graves y barridos en cada cambio de escena
+for s, g in [(.7, .5), (V['cajas'], .5), (64.6, .7)] + [(c, .35) for c in CORTES[1:-2]]:
     t = np.arange(int(1.6*SR))/SR; b = np.sin(2*np.pi*(38*t + 7*(1-np.exp(-t*18)))) * np.exp(-t*3.2) * g * .5
     pone(m[0], s, b); pone(m[1], s, b)
     d = .7; w = filtro(rng.standard_normal(int(d*SR)), 500, 5000); w *= np.linspace(0, 1, len(w))**2.5 * g * .35; w[-600:] *= np.linspace(1, 0, 600)
     pan = np.linspace(.2, .8, len(w)); pone(m[0], max(0, s-d), w*(1-pan)); pone(m[1], max(0, s-d), w*pan)
+# Choque de cada tarjeta: un toque corto de vidrio con cuerpo grave
+for j, s in enumerate(CHOQUES):
+    t = np.arange(int(.35*SR))/SR; x = (np.sin(2*np.pi*(120*t + 2*(1-np.exp(-t*40)))) * np.exp(-t*26) * .2 + np.sin(2*np.pi*1760*t) * np.exp(-t*34) * .035 + np.sin(2*np.pi*2637*t) * np.exp(-t*42) * .02) * np.clip(t/.002, 0, 1)
+    q = .5 + .22 * (-1) ** j; pone(m[0], s, x*(1-q)*1.6); pone(m[1], s, x*q*1.6)
+# La cifra 2027 y el 100% suenan como un contador; la cinta de la caja, como un barrido corto
+for ini, d in ((V["anio"], .9), (V["todo"], 1.05)):
+    for k in range(14):
+        t = np.arange(int(.03*SR))/SR; pone(m[k % 2], ini + d * (1 - (1 - k/14)**.5), np.sin(2*np.pi*2100*t) * np.exp(-t*160) * .07)
+w = filtro(rng.standard_normal(int(.38*SR)), 1500, 7000) * np.sin(np.linspace(0, np.pi, int(.38*SR)))**2 * .16; pone(m[0], V["selladas"], w); pone(m[1], V["selladas"], w)
 # Perlas que explotan, garantías, valores y brillo final
 for j in range(13):
-    t = np.arange(int(.12*SR))/SR; x = np.sin(2*np.pi*(520 + j*5 % 13*45)*t*(1 + t*6)) * np.exp(-t*38) * .13; pone(m[j % 2], W(14.2 + j/13*.8), x); pone(m[1-j % 2], W(14.2 + j/13*.8), x*.5)
-for j, s in enumerate([W(x) for x in (18.15, 19.4, 20.7)] + [CORTES[11] + .15 + k*.65 for k in range(4)]):
+    t = np.arange(int(.12*SR))/SR; x = np.sin(2*np.pi*(520 + j*5 % 13*45)*t*(1 + t*6)) * np.exp(-t*38) * .13; pone(m[j % 2], V['jugo'] + .15 + (j*5 % 13)/13*.86, x); pone(m[1-j % 2], V['jugo'] + .15 + (j*5 % 13)/13*.86, x*.5)
+for j, s in enumerate([V[k] for k in ('sanitario', 'boleta', 'original', 'integridad', 'valorCalidad', 'compromiso', 'cercania', 'whatsapp')]):
     x = nota(880 * 2 ** ([0, 2, 5][j % 3] / 12), .5, 9) * .09; pone(m[0], s, x); pone(m[1], s + .01, x)
 for j, n in enumerate((86, 90, 93, 98, 102)):
-    x = nota(440 * 2 ** ((n - 69) / 12), 1.6, 3.2) * .05; pone(m[j % 2], W(41.9) + j*.06, x); pone(m[1-j % 2], W(41.92) + j*.06, x*.6)
+    x = nota(440 * 2 ** ((n - 69) / 12), 1.6, 3.2) * .05; pone(m[j % 2], 67.3 + j*.06, x); pone(m[1-j % 2], 67.32 + j*.06, x*.6)
 # La música baja cuando habla la voz
 env = np.abs(voz); k = int(.12*SR); env = np.convolve(env, np.ones(k)/k, "same"); duck = 1 - .5*np.clip(env/.05, 0, 1)
 v = voz / max(np.abs(voz).max(), 1e-6) * .82
