@@ -7,12 +7,13 @@ import clsx from "clsx";
 import { Copy, Download, ExternalLink, FileText, Megaphone, Pencil, Plus, Send, Trash2, Upload, X } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, Interruptor, KPI, Modal, Tarjeta, Vacio, useAvisos, mensajeError } from "./ui";
 import { Tabla } from "./Tabla";
+import { usePermissions } from "./Permisos";
 import { sb } from "@/lib/consultas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, numero, soles } from "@/lib/formato";
 import { ENTREGAS, MEDIOS_PAGO } from "@/lib/tipos";
 import { borrarArchivos, subirArchivo } from "@/lib/storage";
-import { entregarPdf } from "@/lib/entregarPdf";
+import { abrirPestanaPdf, crearEnlacePdf, entregarPdf } from "@/lib/entregarPdf";
 import { generarPdfPedido, nombreArchivoPedido, type Pedido } from "@/lib/resumenPedido";
 import { AvisoAprobacion, PendienteAprobacion } from "./AprobacionWeb";
 import { CampoMarca, EtiquetaMarca, FiltroMarca, OpcionesProductos, useFiltroMarca, useMarcaContenido } from "./Marcas";
@@ -90,8 +91,10 @@ export function pedidosParaPdf(pedidos: PedidoDist[], tiendas: TiendaBasica[]): 
 
 export function BotonResumenPdf({ p, cliente }: { p: PedidoDist; cliente: string }) {
   const avisar = useAvisos();
+  const { rol } = usePermissions();
   const [ocupado, setOcupado] = useState(false);
   async function generar() {
+    const pestana = rol === "ADMIN" ? abrirPestanaPdf() : null;
     setOcupado(true);
     try {
       const pedido: Pedido = {
@@ -117,8 +120,9 @@ export function BotonResumenPdf({ p, cliente }: { p: PedidoDist; cliente: string
         notas: [p.comprobante_tipo === "FACTURA" ? "Comprobante: factura" : "Comprobante: boleta", p.notas].filter(Boolean).join(" · "),
         atendidoPor: null,
       };
-      await entregarPdf(await generarPdfPedido(pedido), nombreArchivoPedido(pedido.numero));
-    } catch (e) { avisar("error", mensajeError(e)); }
+      const bytes = await generarPdfPedido(pedido), nombre = nombreArchivoPedido(pedido.numero);
+      await entregarPdf(bytes, nombre, pestana, () => crearEnlacePdf(sb(), bytes, nombre));
+    } catch (e) { pestana?.close(); avisar("error", mensajeError(e)); }
     finally { setOcupado(false); }
   }
   return <Boton variante="secundario" className="!px-2 !py-1 text-xs" onClick={generar} cargando={ocupado}><FileText className="h-3.5 w-3.5" /> Resumen PDF</Boton>;
