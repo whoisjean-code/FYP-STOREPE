@@ -1833,20 +1833,21 @@ b.cv-fuerte { white-space: nowrap; }
 
 /* Video interactivo "Para negocios" (herramientas/hero-cine/src/red.js): usa los estilos de .cine */
 .red { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 1.5rem; }
-.red .cine-pantalla { flex: 1 1 auto; min-height: 27rem; aspect-ratio: 5 / 7; background-image: url("assets/cine/red-portada.webp"); touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.red .cine-marco:not(.is-vertical) { z-index: 1; }
-.red .cine-capa.is-vertical .cine-sub { font-size: clamp(13px, min(3.9cqw, 2.9cqh), 20px); }
-.red:not(.is-full) .is-vertical .cv-capa { padding-top: 1rem; } /* en la página los botones van debajo del video */
-.cv-perla { flex: none; width: 1.5em; height: 1.5em; border-radius: 50%; box-shadow: inset -.2em -.25em .4em rgba(0,0,0,.35), inset .2em .2em .3em rgba(255,255,255,.55); }
-.cv-celda { transition: background-color .3s; }
-.cv-celda.es-turno { background-color: rgba(230,193,88,.16); }
-.cv-celda .cv-ico-wa { width: 2em; height: 2em; color: #E6C158; }
+.red .cine-pantalla { flex: 1 1 auto; min-height: 27rem; aspect-ratio: 4 / 5; background-image: url("assets/cine/red-portada.webp"); touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.red-capa .red-rot { left: 6cqw; top: 30cqh; font-size: min(4.2cqw, 8cqh); }
+.red-capa .red-rot:nth-child(3), .red-capa .red-rot:nth-child(5) { left: 0; right: 0; top: 8cqh; align-items: center; }
+.red-capa .red-rot:nth-child(7) { left: 54cqw; top: 14cqh; }
+.red-capa .red-rot:nth-child(9) { left: 0; right: 0; top: 56cqh; align-items: center; }
+.red-capa.is-vertical .red-rot:nth-child(n) { left: 0; right: 0; top: var(--alto); font-size: min(8.4cqw, 5.4cqh); }
+.red-capa.is-vertical .red-rot:nth-child(9) { top: 62cqh; }
+.red-capa .cine-fina { font-size: .62em; }
+.red:not(.is-full) .is-vertical { --alto: 7cqh; }
+.red .cine-destello { background: #0A0A0A; } /* entre dos escenas la imagen se oscurece un instante */
+.red-toma { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } /* detrás del lienzo: el 3D la dibuja en su marco */
 .red-opciones[hidden] { display: none; }
-.red-opcion { position: absolute; z-index: 3; left: 0; top: 0; border-radius: 1rem; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.red-opcion { position: absolute; left: 0; top: 0; border-radius: 1rem; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .red-opcion:focus-visible { outline: 3px solid #F1D27A; outline-offset: 2px; }
-.red .cine-cta:not([hidden]) { display: inline-flex; position: absolute; z-index: 2; left: 50%; bottom: 5cqh; transform: translateX(-50%); white-space: nowrap; animation: cineEntra .5s ease-out; }
-.red.is-full .cine-cta:not([hidden]) { bottom: 13cqh; }
-.red .cine-pantalla:has(.cine-marco:not(.is-vertical)) .cine-cta { left: 70.5%; } /* de lado a lado, bajo el logo */
+.red .cine-cta:not([hidden]) { display: inline-flex; position: absolute; z-index: 2; left: 50%; bottom: 13cqh; transform: translateX(-50%); white-space: nowrap; animation: cineEntra .5s ease-out; }
 @media (min-width: 1024px) { .red .cine-pantalla { aspect-ratio: auto; min-height: 32rem; } }
 .red.is-full { display: block; margin: 0; }
 .red.is-full .cine-pantalla { aspect-ratio: auto; min-height: 0; }

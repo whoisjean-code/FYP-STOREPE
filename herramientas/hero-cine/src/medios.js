@@ -30,18 +30,17 @@ function franja(nombre, t, T) {
 /** En horizontal, las dos personas de estas tomas caben si la toma es apaisada */
 const APAISADAS = ['directo', 'clientes'];
 const espacio = (nombre, t, M, H) => (APAISADAS.includes(nombre) && !M.P ? { ...M.toma, y: H * .12, h: Math.min(H * .69, M.toma.w * .72) } : franja(nombre, t, M.toma));
-function encuadre(l, t) {
-  if (!l) return [.5, .5, 1]; if (t <= l[0][0]) return l[0].slice(1);
+function encuadre(nombre, t) {
+  const l = CAMARA[nombre]; if (!l) return [.5, .5, 1]; if (t <= l[0][0]) return l[0].slice(1);
   const i = l.findIndex((x) => t < x[0]); if (i < 0) return l[l.length - 1].slice(1);
   const [a, b] = [l[i - 1], l[i]], k = suave((t - a[0]) / (b[0] - a[0])); return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * k);
 }
 
-/** guion: qué tomas van y en qué segundos, y su cámara. Sin él, las del video del inicio */
-export function montarMedios(contenido, { escenas: ESCENAS_, camara } = { escenas: ESCENAS, camara: CAMARA }) {
+export function montarMedios(contenido) {
   const conf = contenido?.REAL_MEDIA || {}, hay = contenido?.disponibles; // la lista la pone copiar-assets.mjs al publicar
   const capa = (c) => { const d = document.createElement('div'); d.className = c; d.setAttribute('aria-hidden', 'true'); return d; };
   const fondo = capa('cine-media'), frente = capa('cine-media cine-media-frente'), estado = {}; let W = 1, H = 1, M = marco(1, 1);
-  const escenas = Object.entries(ESCENAS_).map(([nombre, [ini, fin, modo]]) => {
+  const escenas = Object.entries(ESCENAS).map(([nombre, [ini, fin, modo]]) => {
     const c = conf[nombre] || {}; estado[nombre] = 0;
     const fuentes = [c.src, c.fallbackSrc].filter((x) => x && (!hay || hay.includes(x)));
     return { nombre, ini, fin, modo, c, fuentes, caja: null, el: null, lista: false, pedida: false };
@@ -69,7 +68,7 @@ export function montarMedios(contenido, { escenas: ESCENAS_, camara } = { escena
   /** La imagen llena su espacio (z) y se mueve para que el punto que importa quede en el centro */
   function mover(e, t, z) {
     const el = e.el, w0 = el.videoWidth || el.naturalWidth || 16, h0 = el.videoHeight || el.naturalHeight || 9, T = M.toma, base = Math.max(T.w / w0, T.h / h0), k = Math.max(z.w / w0, z.h / h0) / base;
-    const [x, y, cerca] = encuadre(camara[e.nombre], t), s = k * cerca, w = w0 * base * s, h = h0 * base * s;
+    const [x, y, cerca] = encuadre(e.nombre, t), s = k * cerca, w = w0 * base * s, h = h0 * base * s;
     const medida = W + 'x' + H; if (e.medida !== medida) { e.medida = medida; el.style.width = `${w0 * base}px`; el.style.height = `${h0 * base}px`; }
     el.style.transform = `translate(${(z.x + lim(z.w / 2 - x * w, z.w - w, 0)).toFixed(1)}px, ${(z.y + lim(z.h * .48 - y * h, z.h - h, 0)).toFixed(1)}px) scale(${s.toFixed(4)})`;
   }

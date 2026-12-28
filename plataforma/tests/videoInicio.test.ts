@@ -8,8 +8,6 @@ import { idiomaVideo } from "../../herramientas/hero-cine/src/idiomas.js";
 import { CORTES, DURACION, ESCENAS, V, ver3D } from "../../herramientas/hero-cine/src/tiempos.js";
 // @ts-expect-error: módulo .js sin tipos (código del navegador)
 import { marco } from "../../herramientas/hero-cine/src/marco.js";
-// @ts-expect-error: módulo .js sin tipos (código del navegador)
-import * as red from "../../herramientas/hero-cine/src/red-guion.js";
 
 type Linea = { start: number; end: number; text: string; tts?: string };
 const raiz = new URL("../../", import.meta.url);
@@ -80,30 +78,9 @@ test("video del inicio: el panel de texto nunca pisa la toma, en ningún tamaño
   }
 });
 
-test("video de Para negocios: el panel tiene una escena por corte, sus textos existen y nada se nombra fuera de su escena", () => {
-  const negocios = ["cajas", "carrito", "taza", "copa", "bolsa", "mas"].map((adorno) => ({ nombre: adorno, adorno })), sabores = [1, 2, 3, 4].map((n) => ({ n }));
-  const { cortes, escenario, pasos } = red.guionPanel(negocios, sabores), escenas = escenario() as { id: string; t: number; html: string }[][][];
-  const textos: Record<string, unknown> = { ...red.TEXTOS, negocios: negocios.map((n) => n.nombre), sabores: ["a", "b", "c", "d"] };
-  assert.equal(escenas.length, cortes.length - 1);
-  escenas.forEach((filas, i) => filas.flat().forEach((p) => {
-    assert.ok(p.t >= cortes[i] - 0.1 && p.t < cortes[i + 1], p.id);
-    for (const [, ruta] of p.html.matchAll(/data-t="([^"]+)"/g)) if (ruta !== "original") assert.equal(typeof ruta.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], textos), "string", ruta);
-  }));
-  for (const p of pasos) assert.ok(escenas[p.de[0]].flat().some((x) => x.id === p.de[1]), p.de.join());
-});
-
-test("video de Para negocios: el reloj espera la respuesta antes de cambiar de escena, y sus tomas reales existen", () => {
-  for (const [cual, [paso, escena, letra]] of Object.entries(red.PASO_DE as Record<string, [number, number, string]>)) {
-    const { abre, t } = red.PREGUNTAS[cual], { pasos } = red.guionPanel([], []);
-    assert.ok(red.CORTES_RED[escena] < abre && abre < t && pasos[paso].t - 0.5 > t && pasos[paso].t === red.CORTES_RED[escena + 1], cual);
-    assert.equal(pasos[paso].de[1], letra + 0);
-  }
-  for (const f of Object.keys(red.TOMAS.escenas)) assert.ok(f in REAL_MEDIA && f in red.TOMAS.camara, f);
-});
-
-test("video de Para negocios: el panel tampoco pisa la imagen, ni en el recuadro de la página ni a pantalla completa", () => {
-  for (const [w, h, arriba] of [[353, 494, 16], [288, 432, 16], [592, 620, 16], [393, 670, 68], [820, 1180, 68], [844, 390, 0], [1366, 768, 0]]) {
-    const { P, toma, hoja, sub } = marco(w, h, arriba, 1.25), nombre = `${w}x${h}`;
-    if (P) assert.ok(hoja.fin <= toma.y && sub! >= toma.y + toma.h && hoja.fin - hoja.y > h * 0.2, nombre); else assert.ok(hoja.x + hoja.w <= toma.x, nombre);
-  }
+test("video de Para negocios: cada toma real que mezcla con el 3D existe en REAL_MEDIA y cabe en el video", () => {
+  const fuente = readFileSync(new URL("herramientas/hero-cine/src/red.js", raiz), "utf8");
+  const tomas = [...fuente.match(/const TOMAS = \{(.+)\};/)![1].matchAll(/(\w+): \[([\d.]+), ([\d.]+)/g)];
+  assert.equal(tomas.length, 3);
+  for (const [, nombre, ini, fin] of tomas) assert.ok(REAL_MEDIA[nombre]?.src && Number(ini) < Number(fin) && Number(fin) < 37, nombre);
 });
