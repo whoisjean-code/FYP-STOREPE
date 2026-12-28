@@ -4,7 +4,6 @@
 import { ESCENAS } from './tiempos.js';
 
 const ANTES = 6; // segundos de anticipación con que se empieza a bajar cada archivo
-const AHORRO = !!navigator.connection?.saveData; // con el ahorro de datos encendido se ven las fotos en vez de los videos
 const esVideo = (src) => /\.(mp4|webm|mov|m4v)$/i.test(src);
 
 export function montarMedios(contenido) {
@@ -14,7 +13,6 @@ export function montarMedios(contenido) {
   const escenas = Object.entries(ESCENAS).map(([nombre, [ini, fin, modo]]) => {
     const c = conf[nombre] || {}; estado[nombre] = 0;
     const fuentes = [c.src, c.fallbackSrc].filter((x) => x && (!hay || hay.includes(x)));
-    if (AHORRO) fuentes.sort((x, y) => esVideo(x) - esVideo(y));
     return { nombre, ini, fin, modo, c, fuentes, caja: null, el: null, lista: false, pedida: false };
   }).filter((e) => e.fuentes.length);
 
