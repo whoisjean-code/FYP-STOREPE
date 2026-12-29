@@ -223,6 +223,7 @@ export function mensajeError(e: unknown): string {
   if (/duplicate key|unique/i.test(m)) return "Ya existe un registro con ese código o nombre.";
   if (/violates foreign key|still referenced/i.test(m)) return "No se puede borrar: hay ventas, compras o ajustes que lo usan. Desactívalo en su lugar.";
   if (/row-level security|permission denied/i.test(m)) return "Tu usuario no tiene permiso de administrador.";
+  if (/mime type .* is not supported/i.test(m)) return "Ese tipo de archivo no se puede subir. Usa un video MP4 o MOV, o una imagen JPG o PNG.";
   if (/exceeded the maximum allowed size|Payload too large|413/i.test(m)) return "El archivo es muy pesado (máximo 50 MB).";
   return m;
 }
