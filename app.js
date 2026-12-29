@@ -776,7 +776,7 @@
     const parte = (n) => $(`[data-cine="${n}"]`, caja);
     const pantalla = parte('pantalla'), mandos = parte('mandos'), btnAudio = parte('audio'), btnPausa = parte('pausa'), btnCerrar = parte('cerrar'), cta = parte('cta');
     const PAUSA = btnPausa.innerHTML, PLAY = btnAudio.querySelector('svg').outerHTML;
-    let cine = null, visible = false, detenido = false, espera = 0, cargando = false, guardado = null, perdidas = 0, porSeguir = false;
+    let cine = null, visible = false, detenido = false, espera = 0, cargando = false, guardado = null, perdidas = 0, porSeguir = false, pendiente = null;
     const abierta = () => caja.classList.contains('is-full');
     const boton = () => {
       const on = cine.activo || espera;
@@ -802,9 +802,12 @@
       let nuevo;
       try {
         await cargarCineJs();
-        nuevo = await crear(pantalla);
+        const armado = crear(pantalla);
+        // Si al volver el teléfono lo deja colgado al armarlo, se puede intentar otra vez
+        nuevo = !guardado ? await armado : await Promise.race([armado, new Promise((ok, mal) => setTimeout(() => { if (nuevo) return; armado.then((c) => c.destruir(), () => {}); mal(new Error('tarde')); }, 20000))]);
       } catch (e) { // sin WebGL queda la portada
         if (guardado && !abierta()) mandos.hidden = true;
+        if (pendiente) { pendiente = null; rotulo('Continuar'); }
         return;
       } finally { cargando = false; }
       cine = nuevo;
@@ -817,7 +820,6 @@
         boton();
       };
       mandos.hidden = false;
-      btnAudio.disabled = btnPausa.disabled = false;
       // El navegador puede quitarle la memoria gráfica al video, sobre todo al estar en otra app: se arma de nuevo
       const lienzo = $('canvas', pantalla);
       lienzo.addEventListener('webglcontextlost', () => { if (cine !== nuevo) return; soltar(); if (++perdidas < 4) volver(); });
@@ -828,6 +830,8 @@
         guardado = null;
       }
       if (document.hidden && enCelular) { soltar(); return; } // salió mientras cargaba
+      if (lienzo.getContext('webgl2')?.isContextLost()) { soltar(); if (++perdidas < 4) volver(); return; }
+      if (pendiente) { const f = pendiente; pendiente = null; f(); return; }
       segunVista();
     }
     /* Salir y volver. En el celular, con la página en segundo plano, el sistema congela o borra los videos 3D y cierra las
@@ -838,12 +842,12 @@
       guardado = { t: c.tiempo, eleccion: { ...c.eleccion }, termino: btnPausa.hidden && !porSeguir };
       clearTimeout(espera); espera = 0;
       cine = null; // antes de destruir, para no confundirlo con una pérdida
-      btnAudio.disabled = btnPausa.disabled = true;
       try { c.destruir(); } catch (e) { /* el navegador ya lo había quitado */ }
     }
     const volver = () => { if (guardado && !document.hidden && (visible || abierta())) cargar(); };
     // A pantalla completa espera un toque: el iPhone solo deja sonar la voz después de uno
-    const pausado = () => { btnAudio.hidden = false; btnAudio.querySelector('span').textContent = 'Continuar'; btnPausa.hidden = porSeguir = true; boton(); };
+    const rotulo = (t) => { btnAudio.querySelector('span').textContent = t; };
+    const pausado = () => { btnAudio.hidden = false; rotulo('Continuar'); btnPausa.hidden = porSeguir = true; boton(); };
     const alSalir = () => { if (!cine) return; if (enCelular) soltar(); else if (abierta()) { if (cine.activo) { parar(); pausado(); } } else segunVista(); };
     const alVolver = () => { if (document.hidden) return; perdidas = 0; volver(); segunVista(); };
     // Lo sube a la capa superior del navegador: ahí ninguna sección de la página lo recorta, lo mueve ni lo tapa
@@ -868,17 +872,23 @@
       caja.classList.remove('is-full'); document.documentElement.classList.remove('cine-abierto');
       ['role', 'aria-modal', 'aria-label'].forEach((x) => caja.removeAttribute(x));
       cta.hidden = true; btnPausa.hidden = false; btnAudio.hidden = false; btnAudio.querySelector('span').textContent = 'Reproducir con audio';
-      detenido = true; porSeguir = false;
+      detenido = true; porSeguir = false; pendiente = null;
       if (cine) { cine.irA(cine.duracion); parar(); cine.medir(); } else if (guardado) { guardado.t = Infinity; volver(); }
       btnAudio.focus({ preventScroll: true });
     }
     btnAudio.addEventListener('click', () => {
-      if (!cine) return;
+      if (!cine) { alCargar(porSeguir ? seguir : conAudio); return; }
       if (porSeguir) { seguir(); btnCerrar.focus({ preventScroll: true }); return; }
+      conAudio();
+    });
+    // Si lo tocan antes de que termine de cargar, el toque no se pierde: arranca apenas esté listo
+    function alCargar(f) { pendiente = f; perdidas = 0; if (abierta()) rotulo('Cargando…'); if (guardado) cargar(); }
+    pantalla.addEventListener('click', (e) => { if (porSeguir && !e.target.closest('button, a')) btnAudio.click(); }); // a pantalla completa y en pausa basta tocar el video
+    function conAudio() {
       clearTimeout(espera); espera = 0; cta.hidden = true;
       if (!abierta()) abrir();
       btnAudio.hidden = true; btnPausa.hidden = false; cine.reproducir({ voz: true, desde: 0 }).then(boton); btnCerrar.focus({ preventScroll: true });
-    });
+    }
     btnPausa.addEventListener('click', () => { if (!cine) return; if (cine.activo || espera) { detenido = true; parar(); } else seguir(); });
     btnCerrar.addEventListener('click', cerrar);
     document.addEventListener('keydown', (e) => {

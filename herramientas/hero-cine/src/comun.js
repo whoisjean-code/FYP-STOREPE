@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import gsap from 'gsap';
-import { lienzo, degradado, letra, cabe, tienda2D, lamina, entorno } from './cine.js';
+import { lienzo, degradado, letra, cabe, tienda2D, lamina, entorno, compilar } from './cine.js';
 
 export const ORO = '#D4AF37', CLARO = '#F1D27A', CREMA = '#FAF6EC', NEGRO = '#0A0A0A';
 const { clamp } = THREE.MathUtils;
@@ -66,6 +66,7 @@ export function crearSonido(base, v, archivo, FRASES) {
   return {
     get reloj() { return ctx && ctx.state === 'running' ? ctx.currentTime : null; },
     // Se llama desde el toque del visitante: así el navegador permite el sonido
+    get trabado() { return !!ctx && ctx.state !== 'running'; }, despertar() { if (ctx) ctx.resume().catch(() => {}); },
     preparar() {
       if (!ctx) {
         ctx = new (window.AudioContext || window.webkitAudioContext)(); if (navigator.audioSession) navigator.audioSession.type = 'playback'; // en iPhone suena aunque esté en silencio
@@ -224,6 +225,7 @@ export function crearReproductor(raiz, op, E, { duracion, voz: archivo, frases, 
   raiz.addEventListener('pointerleave', () => { px = py = 0; }, { signal });
   raiz.addEventListener('pointerdown', (e) => { bajo = [e.clientX, e.clientY]; }, { signal });
   raiz.addEventListener('pointercancel', () => { bajo = null; px = py = 0; }, { signal });
+  raiz.addEventListener('pointerup', () => { if (activo && conVoz && sonido.trabado) sonido.despertar(); }, { signal });
   let toques = 0; raiz.addEventListener('pointerup', (e) => { if (bajo && Math.hypot(e.clientX - bajo[0], e.clientY - bajo[1]) < 9 && activo && !e.target.closest('button, a')) { const c = raiz.getBoundingClientRect(); explotar(((e.clientX - c.left) / c.width * 2 - 1) * V.X * .86, (1 - (e.clientY - c.top) / c.height * 2) * V.U * .86, 2, SABORES[toques++ % 4].p, 9, .6); } bajo = null; if (e.pointerType !== 'mouse') px = py = 0; }, { signal });
 
   function medir() {
@@ -254,12 +256,19 @@ export function crearReproductor(raiz, op, E, { duracion, voz: archivo, frases, 
     avanzar(s, k = Math.ceil(s * 60)) { for (let i = 0; i < k; i++) avanzar(s / k); pintar(reloj); }, // para pruebas
     async reproducir({ voz = false, desde } = {}) {
       const yo = ++pedido; if (desde !== undefined || reloj >= duracion) { reloj = desde || 0; nueva(); } vestir(); const cambia = voz !== conVoz; conVoz = voz;
-      if (voz) { await Promise.race([sonido.preparar().catch(() => {}), new Promise((f) => setTimeout(f, 8000))]); if (yo !== pedido) return; if (cambia || desde !== undefined) { sonido.callar(); sonido.musica(true); dicha = Math.max(-1, guion.findLastIndex(([s]) => reloj > s + .5) - (continua ? 1 : 0)); } continua = false; } else { sonido.callar(); sonido.musica(false); }
+      if (voz) {
+        // El iPhone, al volver de otra app, a veces nunca responde: el video arranca igual y el sonido se suma cuando llega
+        const sonar = () => { sonido.callar(); sonido.musica(true); dicha = Math.max(-1, guion.findLastIndex(([s]) => reloj > s + .5) - (continua ? 1 : 0)); };
+        let listo = false; const p = sonido.preparar().catch(() => {}).then(() => { listo = true; });
+        await Promise.race([p, new Promise((f) => setTimeout(f, continua ? 800 : 4000))]); if (yo !== pedido) return;
+        if (cambia || desde !== undefined) { sonar(); if (!listo) p.then(() => { if (yo === pedido && activo) { continua = true; sonar(); continua = false; } }); }
+        continua = false;
+      } else { sonido.callar(); sonido.musica(false); }
       cancelAnimationFrame(raf); activo = true; antes = performance.now(); raf = requestAnimationFrame(paso);
     },
     pausar() { pedido++; activo = false; E.alPausar?.(); cancelAnimationFrame(raf); if (conVoz) sonido.pausar(); },
     destruir() { api.pausar(); E.fin.abort(); sonido.cerrar(); tl.kill(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); [canvas, capa, ...grupos].forEach((x) => x.remove()); E.alDestruir?.(); }
   };
   const ro = new ResizeObserver(medir); ro.observe(raiz); vestir(); medir();
-  return renderer.compileAsync(escena, camara).catch(() => {}).then(() => api);
+  return compilar(renderer, escena, camara).then(() => api);
 }
