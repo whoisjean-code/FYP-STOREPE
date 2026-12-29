@@ -185,7 +185,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 }
 .hero-title { margin-top: 1rem; font-weight: 300; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -.03em; color: #1A1A1A; }
 .hero-title strong { font-weight: 800; }
-.hero-title strong:last-child { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .link-arrow { display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: #1A1A1A; border-bottom: 2px solid var(--gold); padding-bottom: .15rem; transition: color .2s; }
 .link-arrow:hover { color: var(--gold-dark); }
 
@@ -1864,3 +1863,67 @@ b.cv-fuerte { white-space: nowrap; }
   .compra.is-full .cine-pantalla { border-radius: 2.7rem; }
   .compra.is-full .phone-notch { display: block; top: 18px; }
 }
+
+/* =====================================================================
+   MOVIMIENTO AL BAJAR (solo index.html): parallax, reveal de texto y cambio de sección
+   Lo mueve el navegador con animation-timeline, fuera del hilo principal; donde no existe
+   (Firefox, iPhone con iOS anterior al 26) lo hace initMovimiento en app.js.
+   Nada de esto corre con "reducir movimiento".
+   ===================================================================== */
+.site-fyp { --curva: clamp(1.5rem, 3.4vw, 2.75rem); }
+/* Cada sección es una hoja que sube y tapa a la anterior */
+.site-fyp main > section { position: relative; isolation: isolate; overflow: hidden; overflow: clip; view-timeline: --sec block; }
+.site-fyp main > section:not(#inicio), .site-fyp .ft { margin-top: calc(var(--curva) * -1); border-radius: var(--curva) var(--curva) 0 0; }
+.site-fyp main > section:not(#inicio):not(.bg-cream):not(.ev) { background: #fff; }
+.site-fyp .brand-card { overflow: hidden; overflow: clip; min-width: 0; } /* con hidden, view() mediría la tarjeta y no la página */
+/* El inicio crece lo mismo que lo tapan: en laptop NOSOTROS sigue sin asomar */
+.site-fyp #inicio.hero-fyp { padding-bottom: calc(4rem + var(--curva)); }
+@media (min-width: 1024px) { .site-fyp #inicio.hero-fyp { min-height: calc(100vh + var(--curva)); min-height: calc(100svh + var(--curva)); padding-bottom: calc(3rem + var(--curva)); } }
+/* Aros dorados del fondo y línea dorada del borde de arriba */
+.site-fyp main > section::before { content: ""; position: absolute; z-index: -1; inset: auto; top: 6%; right: -16rem; width: 38rem; height: 38rem; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, transparent 55.6%, rgba(201,162,39,.34) 56%, transparent 56.5%, transparent 77.6%, rgba(201,162,39,.26) 78%, transparent 78.5%, transparent 99%, rgba(201,162,39,.2) 99.4%, transparent 100%); }
+.site-fyp main > section:nth-child(even)::before { right: auto; left: -18rem; }
+.site-fyp main > section:not(#inicio)::after { content: ""; position: absolute; top: -1px; left: var(--curva); right: var(--curva); height: 2px; background: linear-gradient(90deg, transparent, var(--gold) 25%, var(--gold-light) 50%, var(--gold) 75%, transparent); pointer-events: none; }
+/* Con un video a pantalla completa nada puede encerrarlo dentro de su sección */
+.cine-abierto .site-fyp main > section { isolation: auto; }
+.cine-abierto .site-fyp main > section > *, .cine-abierto .parallax, .cine-abierto #cine { translate: none !important; opacity: 1 !important; }
+
+.hero-linea { display: block; }
+.hero-linea:last-child strong { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Reveal: el texto sube desde una máscara. Es el mismo elemento (sin partirlo en palabras), así el traductor lo lee entero */
+  .js .reveal-texto, .js .reveal-texto.is-in { opacity: 1; transform: none; }
+  .js .reveal-texto > * { transition: opacity .8s var(--ease-out) .28s, translate .8s var(--ease-out) .28s; }
+  .js .reveal-texto > .eyebrow-line, .js .reveal-texto > .section-title { transition: translate .95s var(--ease-out), clip-path .95s var(--ease-out); clip-path: inset(-.25em -1em -.25em -1em); }
+  .js .reveal-texto > .section-title { transition-delay: .13s; }
+  .js .reveal-texto:not(.is-in) > * { opacity: 0; translate: 0 18px; }
+  .js .reveal-texto:not(.is-in) > .eyebrow-line, .js .reveal-texto:not(.is-in) > .section-title { opacity: 1; translate: 0 110%; clip-path: inset(-.25em -1em 110% -1em); }
+
+  .js .hero-linea { animation: textoSube .95s var(--ease-out) backwards; }
+  .js .hero-linea + .hero-linea { animation-delay: .13s; }
+  .intro-lock .hero-linea { animation-play-state: paused; } /* espera a que termine la intro */
+
+  @supports (animation-timeline: view()) and (overflow: clip) {
+    .parallax { animation: parallax linear both; animation-timeline: view(); }
+    .site-fyp main > section::before { animation: aros linear both; animation-timeline: --sec; }
+    .site-fyp main > section:not(#inicio)::after { animation: lineaAbre linear both; animation-timeline: --sec; animation-range: entry 0% entry-crossing 45vh; }
+    /* La sección que se va se hunde más lento que el scroll mientras la siguiente la tapa
+       (menos que su margen de abajo, para no tapar botones). La última no: el pie es corto y quedaría a medias.
+       Sin "both": fuera de ese tramo no queda movida y los enlaces del menú llegan exactos */
+    .site-fyp main > section:not(:last-child) > * { animation: seHunde linear; animation-timeline: --sec; animation-range: exit 0% exit 100%; }
+    /* El texto de ¿Quiénes somos? se ilumina al leerlo */
+    .corp-about-p { view-timeline: --lee block; }
+    .lectura { color: transparent; background: linear-gradient(#f4f4f5, #f4f4f5) 0 0 / 0% 100% no-repeat #8d8d95; -webkit-background-clip: text; background-clip: text; animation: lectura linear both; animation-timeline: --lee; animation-range: cover 18% cover 52%; }
+    @media (min-width: 1024px) {
+      #cine { animation: heroSube linear; animation-timeline: --sec; animation-range: exit 0% exit 100%; }
+    }
+  }
+}
+@keyframes textoSube { from { translate: 0 110%; clip-path: inset(-.25em -1em 110% -1em); } to { translate: 0 0; clip-path: inset(-.25em -1em -.25em -1em); } }
+@keyframes parallax { from { translate: 0 var(--px); } to { translate: 0 calc(var(--px) * -1); } }
+@keyframes aros { from { transform: translateY(14rem); } to { transform: translateY(-14rem); } }
+@keyframes lineaAbre { from { transform: scaleX(0); } }
+@keyframes seHunde { 55% { opacity: 1; } to { translate: 0 10vh; opacity: .4; } }
+@keyframes heroSube { to { translate: 0 -4.5rem; } }
+@keyframes lectura { to { background-size: 100% 100%; } }
