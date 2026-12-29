@@ -346,7 +346,7 @@ export async function montar(raiz, op = {}) {
   const cambiarCara = (m, t) => { m.map?.dispose(); m.map = t; m.needsUpdate = true; };
   /** Subtítulos, tarjetas y rótulos 3D, todo en el idioma elegido */
   function ponerIdioma(l) {
-    const nuevo = idiomaVideo(l, textos); if (nuevo === idioma) return; idioma = nuevo; subtitulos = textos[idioma] || []; capa.lang = subs.lang = idioma;
+    const nuevo = idiomaVideo(l, textos); if (nuevo === idioma) return; idioma = nuevo; subtitulos = textos[idioma] || []; capa.lang = subs.lang = idioma; capa.classList.toggle('cv-rtl', idioma === 'ar'); subs.dir = idioma === 'ar' ? 'rtl' : 'ltr';
     const t = titulos[idioma] || titulos.es; if (!t) return; // sin contenido.js queda la animación sin textos
     interfaz.ponerTextos(t, idioma, op.contenido.FERIAS || []);
     rotGlobo.forEach((m, i) => cambiarCara(m.material, caraContinente(t.continentes[i])));
@@ -471,19 +471,25 @@ export async function montar(raiz, op = {}) {
     const voz = op.voces?.[idioma]; grabada = !!voz; audioMal = false; audio.src = voz || op.musica || '';
   }
   ponerAudio();
+  // La música de esos idiomas (audio.py musica) es más larga que el video: su cierre empieza en CIERRE_MUSICA
+  const CIERRE_MUSICA = CORTES[12] + 66, enMusica = (t) => (t >= CORTES[12] ? t + 66 : t);
   const FIN = DURACION + .6; // la voz termina de apagarse con el logo quieto
   function paso(ahora) {
-    if (!activo) return; const dt = Math.min(.1, (ahora - antes) / 1000); antes = ahora; reloj += dt;
+    if (!activo) return; const dt = Math.min(.1, (ahora - antes) / 1000); antes = ahora;
+    // Voz del navegador: el video va a su paso y no cambia de escena hasta que termina la frase. La música corre aparte
+    const leida = conVoz && (!grabada || audioMal), frase = leida && subtitulos.find((x) => reloj >= x.start && reloj < x.end);
+    if (leida) { const sigue = reloj + dt * locutor.ritmo(); reloj = frase && sigue >= frase.end - .04 && locutor.espera() ? Math.max(reloj, frase.end - .04) : sigue; } else reloj += dt;
+    if (leida && !audioMal && audio.readyState && !audio.seeking) { const c = audio.currentTime; if (reloj >= CORTES[12] ? c < CIERRE_MUSICA : c > CIERRE_MUSICA - 2) audio.currentTime = enMusica(reloj); }
     // El reloj sigue a la voz mientras suena. Si el teléfono la deja trabada (pasa en el iPhone al volver de otra app), el video
     // no la espera: continúa con subtítulos y, si la voz vuelve, se la lleva al segundo en que va
-    if (conVoz && !audioMal && !audio.ended) {
+    if (conVoz && grabada && !audioMal && !audio.ended) {
       if (!audio.paused && audio.currentTime !== oido) {
         if (!suena && reloj - audio.currentTime > .6) audio.currentTime = reloj;
         suena = true; oido = audio.currentTime; sordo = 0;
       } else if (suena && (sordo += dt) > 2) suena = false;
       if (suena) { const e = audio.currentTime - reloj; if (Math.abs(e) > .12) reloj = audio.currentTime; else reloj += e * .1; }
     }
-    if (conVoz && (!grabada || audioMal)) locutor.hablar(reloj, subtitulos, idioma);
+    if (leida) locutor.hablar(reloj, subtitulos, idioma);
     // Un equipo lento baja la definición del 3D y después se queda sin el desenfoque del vidrio
     if (dt > .03 && dt < .1) { if (++lentos > 40 && dpr > 1) { dpr = Math.max(1, dpr * .75); lentos = 0; medir(); } else if (lentos > 90) capa.classList.add('cv-simple'); } else lentos = Math.max(0, lentos - 1);
     pintar(Math.min(reloj, FIN));
@@ -504,7 +510,7 @@ export async function montar(raiz, op = {}) {
       if (desde !== undefined) reloj = desde; else if (reloj >= FIN) reloj = 0;
       const yo = ++pedido; conVoz = voz; if (voz) locutor.preparar(reloj, subtitulos, !grabada); // dentro del toque: el iPhone solo deja hablar así
       if (voz && !audioMal) {
-        audio.currentTime = reloj; oido = audio.currentTime; suena = false; sordo = 0;
+        audio.currentTime = grabada ? reloj : enMusica(reloj); oido = audio.currentTime; suena = false; sordo = 0;
         const p = audio.play().catch((e) => { if (e.name !== 'AbortError' && e.name !== 'NotAllowedError') audioMal = true; });
         await Promise.race([p, new Promise((f) => setTimeout(f, 800))]); // el iPhone a veces nunca responde: no se espera más
       } else audio.pause();
@@ -515,7 +521,7 @@ export async function montar(raiz, op = {}) {
     destruir() { api.pausar(); fin.abort(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); capa.remove(); sombra.remove(); medios.destruir(); audio.removeAttribute('src'); audio.load(); }
   };
   // Si la voz quedó trabada, cualquier toque la vuelve a pedir
-  const { signal } = fin; raiz.addEventListener('pointerup', () => { if (activo && conVoz && !audioMal && !suena && !audio.ended) audio.play().catch(() => {}); }, { signal });
+  const { signal } = fin; raiz.addEventListener('pointerup', () => { if (activo && conVoz && !audioMal && !audio.ended && !(grabada ? suena : !audio.paused)) audio.play().catch(() => {}); }, { signal });
   const ro = new ResizeObserver(medir); ro.observe(raiz); medir();
   await compilar(renderer, escena, camara);
   return api;

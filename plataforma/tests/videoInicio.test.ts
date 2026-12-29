@@ -15,8 +15,8 @@ const ventana: { FYP_VIDEO?: { REAL_MEDIA: Record<string, { src: string; fallbac
 vm.runInNewContext(readFileSync(new URL("assets/cine/contenido.js", raiz), "utf8"), { window: ventana });
 const { REAL_MEDIA, SUBTITLES_I18N, TITULOS_I18N, FERIAS } = ventana.FYP_VIDEO!;
 
-test("video del inicio: los 8 idiomas tienen los mismos tiempos, sin huecos, con los 2 primeros segundos limpios e iguales a los de la animación", () => {
-  assert.deepEqual(Object.keys(SUBTITLES_I18N).sort(), ["de", "en", "es", "fr", "ja", "ko", "pt", "zh-CN"]);
+test("video del inicio: los 12 idiomas tienen los mismos tiempos, sin huecos, con los 2 primeros segundos limpios e iguales a los de la animación", () => {
+  assert.deepEqual(Object.keys(SUBTITLES_I18N).sort(), ["ar", "de", "en", "es", "fr", "hi", "it", "ja", "ko", "pt", "ru", "zh-CN"]);
   const tiempos = (l: Linea[]) => JSON.stringify(l.map((x) => [x.start, x.end]));
   for (const [idioma, lineas] of Object.entries(SUBTITLES_I18N)) {
     assert.equal(tiempos(lineas), tiempos(SUBTITLES_I18N.es), idioma);
@@ -32,10 +32,10 @@ test("video del inicio: se ve FYP CORP y la voz no lo lee como Corporación", ()
 
 test("video del inicio: idioma del menú a subtítulos", () => {
   const de = (c: string) => idiomaVideo(c, SUBTITLES_I18N);
-  assert.deepEqual(["es", "en", "zh-CN", "zh-TW", "pt-PT", "qu", "it"].map(de), ["es", "en", "zh-CN", "zh-CN", "pt", "es", "en"]);
+  assert.deepEqual(["es", "en", "zh-CN", "zh-TW", "pt-PT", "qu", "it", "tr"].map(de), ["es", "en", "zh-CN", "zh-CN", "pt", "es", "it", "en"]);
 });
 
-test("video del inicio: los títulos están completos en los 8 idiomas y las ferias se nombran igual en todos", () => {
+test("video del inicio: los títulos están completos en los 12 idiomas y las ferias se nombran igual en todos", () => {
   const forma = (x: unknown): unknown => (Array.isArray(x) ? x.map(forma) : typeof x === "string" && x ? "texto" : typeof x === "object" && x ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, forma(y)])) : null);
   for (const [idioma, t] of Object.entries(TITULOS_I18N)) assert.deepEqual(forma(t), forma(TITULOS_I18N.es), idioma);
   assert.deepEqual(Object.keys(TITULOS_I18N), Object.keys(SUBTITLES_I18N));
