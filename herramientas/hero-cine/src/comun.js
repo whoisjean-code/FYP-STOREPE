@@ -85,7 +85,7 @@ export function crearSonido(base, v, archivo, FRASES) {
     callar,
     bajar() { if (ctx) gM.gain.setTargetAtTime(0, ctx.currentTime, .35); },
     nota(f, fin = f, dur = .14, fuerza = .3) { if (!ctx || ctx.state !== 'running') return; const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(fin, t + dur); g.gain.setValueAtTime(fuerza, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(gE); o.start(); o.stop(t + dur + .02); },
-    pausar() { if (ctx) ctx.suspend(); }, seguir() { return ctx ? ctx.resume() : null; }
+    pausar() { if (ctx) ctx.suspend(); }, cerrar() { callar(); if (ctx) ctx.close().catch(() => {}); ctx = null; }, seguir() { return ctx ? ctx.resume() : null; }
   };
 }
 
@@ -206,9 +206,10 @@ export function crearViaje({ M, plano, brillo, grupoEn }, latas) {
    preguntas: { nombre: { abre, t, g, auto(ronda), brota(i) } }: desde `abre` se puede tocar, en `t` el reloj espera la
    respuesta, `g` son los botones, `auto` lo que se elige solo y `brota` dónde y de qué color explotan las perlas */
 export function crearReproductor(raiz, op, E, { duracion, voz: archivo, frases, guion, preguntas, eleccion, vestir, dibujar, subtitulo }) {
-  const { V, canvas, capa, camara, renderer, escena, vivas, explotar } = E;
+  const { V, canvas, capa, camara, renderer, escena, vivas, explotar, tl } = E;
   const sonido = E.sonido = crearSonido(op.base || 'assets/', op.v || '', archivo, frases), dada = {}, grupos = Object.values(preguntas).map((q) => q.g); let ronda = 0, espera = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2), raf = 0, antes = 0, activo = false, conVoz = false, reloj = 0, lentos = 0, dicha = -1, alFin = null, pedido = 0, px = 0, py = 0, bajo = null;
+  const { signal } = E.fin = new AbortController(); // al destruir se sueltan los toques: el contenedor se vuelve a usar
+  let continua = false, dpr = Math.min(window.devicePixelRatio || 1, 2), raf = 0, antes = 0, activo = false, conVoz = false, reloj = 0, lentos = 0, dicha = -1, alFin = null, pedido = 0, px = 0, py = 0, bajo = null;
   E.activo = () => activo;
   const pintar = (t) => { E.pintar(t, dibujar, subtitulo); if (op.alAvanzar) op.alAvanzar(t); }, esconder = () => grupos.forEach((g) => { g.hidden = true; });
   function responder(cual, i, visitante) {
@@ -219,11 +220,11 @@ export function crearReproductor(raiz, op, E, { duracion, voz: archivo, frases, 
   }
 
   /* Mover la cámara y reventar perlas donde se toque */
-  raiz.addEventListener('pointermove', (e) => { const c = raiz.getBoundingClientRect(); if (e.pointerType === 'mouse' || bajo) { px = clamp((e.clientX - c.left) / c.width * 2 - 1, -1, 1); py = clamp(1 - (e.clientY - c.top) / c.height * 2, -1, 1); } });
-  raiz.addEventListener('pointerleave', () => { px = py = 0; });
-  raiz.addEventListener('pointerdown', (e) => { bajo = [e.clientX, e.clientY]; });
-  raiz.addEventListener('pointercancel', () => { bajo = null; px = py = 0; });
-  let toques = 0; raiz.addEventListener('pointerup', (e) => { if (bajo && Math.hypot(e.clientX - bajo[0], e.clientY - bajo[1]) < 9 && activo && !e.target.closest('button, a')) { const c = raiz.getBoundingClientRect(); explotar(((e.clientX - c.left) / c.width * 2 - 1) * V.X * .86, (1 - (e.clientY - c.top) / c.height * 2) * V.U * .86, 2, SABORES[toques++ % 4].p, 9, .6); } bajo = null; if (e.pointerType !== 'mouse') px = py = 0; });
+  raiz.addEventListener('pointermove', (e) => { const c = raiz.getBoundingClientRect(); if (e.pointerType === 'mouse' || bajo) { px = clamp((e.clientX - c.left) / c.width * 2 - 1, -1, 1); py = clamp(1 - (e.clientY - c.top) / c.height * 2, -1, 1); } }, { signal });
+  raiz.addEventListener('pointerleave', () => { px = py = 0; }, { signal });
+  raiz.addEventListener('pointerdown', (e) => { bajo = [e.clientX, e.clientY]; }, { signal });
+  raiz.addEventListener('pointercancel', () => { bajo = null; px = py = 0; }, { signal });
+  let toques = 0; raiz.addEventListener('pointerup', (e) => { if (bajo && Math.hypot(e.clientX - bajo[0], e.clientY - bajo[1]) < 9 && activo && !e.target.closest('button, a')) { const c = raiz.getBoundingClientRect(); explotar(((e.clientX - c.left) / c.width * 2 - 1) * V.X * .86, (1 - (e.clientY - c.top) / c.height * 2) * V.U * .86, 2, SABORES[toques++ % 4].p, 9, .6); } bajo = null; if (e.pointerType !== 'mouse') px = py = 0; }, { signal });
 
   function medir() {
     V.W = raiz.clientWidth; V.H = raiz.clientHeight; if (!V.W || !V.H) return; const asp = V.asp = V.W / V.H; V.P = asp < 1.05; capa.classList.toggle('is-vertical', V.P);
@@ -248,14 +249,16 @@ export function crearReproductor(raiz, op, E, { duracion, voz: archivo, frases, 
     get tiempo() { return V.t; }, duracion, get activo() { return activo; }, get conVoz() { return conVoz; }, set alTerminar(f) { alFin = f; }, medir, eleccion, responder,
     // Salta a un segundo; lo que se pregunta después vuelve a preguntarse
     irA(t) { sonido.callar(); reloj = t; espera = 0; for (const c in preguntas) if (t <= preguntas[c].t) dada[c] = false; esconder(); dicha = guion.findLastIndex(([s]) => t > s + .5); pintar(t); },
+    // Al volver a la página se arma de nuevo en el mismo segundo y con lo que ya se eligió; la frase cortada sigue donde iba
+    retomar(t, antes) { Object.assign(eleccion, antes); vestir(); api.irA(t); continua = true; },
     avanzar(s, k = Math.ceil(s * 60)) { for (let i = 0; i < k; i++) avanzar(s / k); pintar(reloj); }, // para pruebas
     async reproducir({ voz = false, desde } = {}) {
       const yo = ++pedido; if (desde !== undefined || reloj >= duracion) { reloj = desde || 0; nueva(); } vestir(); const cambia = voz !== conVoz; conVoz = voz;
-      if (voz) { await Promise.race([sonido.preparar().catch(() => {}), new Promise((f) => setTimeout(f, 8000))]); if (yo !== pedido) return; if (cambia || desde !== undefined) { sonido.callar(); sonido.musica(true); dicha = guion.findLastIndex(([s]) => reloj > s + .5); } } else { sonido.callar(); sonido.musica(false); }
+      if (voz) { await Promise.race([sonido.preparar().catch(() => {}), new Promise((f) => setTimeout(f, 8000))]); if (yo !== pedido) return; if (cambia || desde !== undefined) { sonido.callar(); sonido.musica(true); dicha = Math.max(-1, guion.findLastIndex(([s]) => reloj > s + .5) - (continua ? 1 : 0)); } continua = false; } else { sonido.callar(); sonido.musica(false); }
       cancelAnimationFrame(raf); activo = true; antes = performance.now(); raf = requestAnimationFrame(paso);
     },
     pausar() { pedido++; activo = false; E.alPausar?.(); cancelAnimationFrame(raf); if (conVoz) sonido.pausar(); },
-    destruir() { api.pausar(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); [canvas, capa, ...grupos].forEach((x) => x.remove()); E.alDestruir?.(); }
+    destruir() { api.pausar(); E.fin.abort(); sonido.cerrar(); tl.kill(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); [canvas, capa, ...grupos].forEach((x) => x.remove()); E.alDestruir?.(); }
   };
   const ro = new ResizeObserver(medir); ro.observe(raiz); vestir(); medir();
   return renderer.compileAsync(escena, camara).catch(() => {}).then(() => api);

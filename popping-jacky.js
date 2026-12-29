@@ -23,6 +23,8 @@
   snd.addEventListener('click',function(){ v.muted=false; snd.hidden=true; });
   var p=v.play();
   if(p&&p.catch) p.catch(function(){ v.muted=true; snd.hidden=false; var q=v.play(); if(q&&q.catch) q.catch(fin); });
+  // Si sale a media intro, el teléfono pausa el video: al volver se abre la página
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&v.currentTime>0&&v.paused) fin(); });
   setTimeout(fin,15000); // por si el video no carga
 })();
 
