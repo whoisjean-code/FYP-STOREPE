@@ -1,11 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { BUCKET_ENLACES, CARPETA_ENLACES, nuevoCodigo } from "./pdfCorto.ts";
 
 /** iPhone y iPad (el iPad se presenta como Mac, pero con pantalla táctil) */
 export const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-
-export const BUCKET_ENLACES = "documentos";
-export const CARPETA_ENLACES = "enlaces-pdf";
-export const DIAS_ENLACE = 7;
 
 /**
  * Pestaña donde se verá el PDF en iPhone. Hay que llamarla apenas se toca el botón, antes de cualquier
@@ -23,17 +20,16 @@ export function abrirPestanaPdf(): Window | null {
   return v;
 }
 
-/** Sube el PDF al bucket privado y devuelve un enlace firmado que vence a los 7 días. */
+/** Sube el PDF al bucket privado y devuelve su enlace corto (/pdf/<código>), que vence a los 7 días. */
 export async function crearEnlacePdf(sb: SupabaseClient, bytes: Uint8Array, nombre: string): Promise<string> {
   const bucket = sb.storage.from(BUCKET_ENLACES);
   // El almacenamiento no acepta tildes ni eñes en la ruta
   const limpio = nombre.normalize("NFD").replace(/[^\w\-.]+/g, "");
-  const path = `${CARPETA_ENLACES}/${crypto.randomUUID()}/${limpio}`;
+  const codigo = nuevoCodigo();
+  const path = `${CARPETA_ENLACES}/${codigo}/${limpio}`;
   const { error } = await bucket.upload(path, new Blob([bytes as BlobPart], { type: "application/pdf" }), { contentType: "application/pdf" });
   if (error) throw error;
-  const { data, error: e } = await bucket.createSignedUrl(path, DIAS_ENLACE * 86_400);
-  if (e || !data) throw e ?? new Error("No se pudo crear el enlace");
-  return data.signedUrl;
+  return `${location.origin}/pdf/${codigo}`;
 }
 
 /**
