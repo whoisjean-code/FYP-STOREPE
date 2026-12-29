@@ -85,8 +85,8 @@ export function ModalSolicitarCorreccion({ venta, onCerrar, onEnviada }: {
 }
 
 /** ADMIN: solicitudes pendientes, con atajo para editar la venta. */
-export function PanelCorrecciones({ correcciones, ventas, onEditar, onCambio }: {
-  correcciones: Correccion[]; ventas: VentaDetalle[]; onEditar: (v: VentaDetalle) => void; onCambio: () => void;
+export function PanelCorrecciones({ correcciones, ventas, onEditar, onCambio, className }: {
+  correcciones: Correccion[]; ventas: VentaDetalle[]; onEditar: (v: VentaDetalle) => void; onCambio: () => void; className?: string;
 }) {
   const avisar = useAvisos();
   const [respuestas, setRespuestas] = useState<Record<string, string>>({});
@@ -102,7 +102,7 @@ export function PanelCorrecciones({ correcciones, ventas, onEditar, onCambio }: 
   }
 
   return (
-    <Tarjeta className="border-amber-300" titulo={`Correcciones solicitadas (${pendientes.length})`} sinPadding>
+    <Tarjeta className={`border-amber-300 ${className ?? ""}`} titulo={`Correcciones solicitadas (${pendientes.length})`} sinPadding>
       <ul className="divide-y divide-slate-100">
         {pendientes.map((c) => {
           const v = ventas.find((x) => x.id === c.venta_id);

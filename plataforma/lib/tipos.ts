@@ -152,9 +152,9 @@ export const UBICACIONES: Record<Video["ubicacion"], string> = {
   TIKTOK: "TikTok (no se muestra en la web)",
 };
 export const TIPOS_COSTO: Record<Gasto["tipo_costo"], string> = {
-  FISICO: "Nivel A · Costo físico",
-  RECURRENTE: "Nivel B · Operativo recurrente",
-  UNICO: "Nivel C · Inversión única",
+  FISICO: "Productos y flete (nivel A)",
+  RECURRENTE: "Gastos de operación (nivel B)",
+  UNICO: "Gastos únicos (nivel C)",
 };
 export const CATEGORIAS_GASTO = [
   "Marketing Digital", "Publicidad Física BTL", "Software y Contabilidad", "Logística y Flete",

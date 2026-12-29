@@ -88,11 +88,11 @@ export function calcularAlertas(d: DatosAlertas): Alerta[] {
   const av = d.meta ? avanceMeta(d.meta.meta, d.meta.vendido, ahora) : null;
   if (av?.cumplida) {
     out.push({ id: "meta-cumplida", nivel: "info", titulo: "Meta del mes cumplida 🎉",
-      detalle: `Vendiste ${soles(av.vendido)} de ${soles(av.meta)}`, href: "/admin/ventas", accion: "Ver ventas" });
+      detalle: `Vendiste ${soles(av.vendido)} de ${soles(av.meta)}`, href: "/admin/ventas?tab=historial", accion: "Ver ventas" });
   } else if (av?.atrasada) {
     out.push({ id: "meta-atrasada", nivel: "media", titulo: `Vas al ${Math.round(av.pct)}% de la meta del mes`,
       detalle: `Llevas ${soles(av.vendido)} de ${soles(av.meta)} y ya pasó el ${Math.round(av.pctMes)}% del mes. Para llegar faltan ${soles(av.falta)}, unos ${soles(av.porDia)} por día`,
-      href: "/admin/ventas", accion: "Ver ventas" });
+      href: "/admin/ventas?tab=historial", accion: "Ver ventas" });
   }
 
   // Cobranzas

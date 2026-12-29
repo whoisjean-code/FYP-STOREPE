@@ -15,6 +15,8 @@ import type { AjusteStock, Producto, StockFila } from "@/lib/tipos";
 
 const TIPOS = { DEGUSTACION: "Degustación", MERMA: "Merma / lata dañada", AJUSTE: "Ajuste de conteo" } as const;
 
+const ESTADOS: Record<string, string> = { OK: "Bien", "STOCK BAJO": "Poco stock", AGOTADO: "Agotado" };
+
 export default function Inventario() {
   const avisar = useAvisos();
   const { can } = usePermissions();
@@ -87,7 +89,7 @@ export default function Inventario() {
   return (
     <>
       <Encabezado titulo="Inventario"
-        descripcion="El stock se descuenta solo con cada venta, degustación y merma. El Pack 4 Sabores descuenta 1 lata de cada sabor."
+        descripcion="El stock baja solo con cada venta, degustación o merma."
         acciones={<>
           <Boton variante="secundario" onClick={exportar}><Download className="h-4 w-4" /> Exportar</Boton>
           {can("inventario", "crear") && puedeEditar && <Boton onClick={() => setModal({ abierto: true, producto: null })}><Plus className="h-4 w-4" /> Nuevo producto</Boton>}
@@ -99,17 +101,17 @@ export default function Inventario() {
         <Tabla id="inventario">
           <table className="tabla">
             <thead><tr>
-              <th>Producto</th><th data-detalle className="num">Stock inicial</th><th data-detalle className="num">Entradas lotes</th><th data-detalle className="num">Ventas unidad</th>
-              <th data-detalle className="num">Ventas pack</th><th data-detalle className="num">Degustaciones</th><th data-detalle className="num">Mermas</th><th data-detalle className="num">Ajustes</th>
-              <th className="num">Stock actual</th><th className="num">Cajas</th><th>Estado</th>
-              {verCostos && <><th className="num">Costo lata</th><th className="num">Valor</th></>}{puedeEditar && <th />}
+              <th>Producto</th><th data-detalle className="num">Stock inicial</th><th data-detalle className="num">Compras</th><th data-detalle className="num">Ventas</th>
+              <th data-detalle className="num">Ventas en pack</th><th data-detalle className="num">Degustaciones</th><th data-detalle className="num">Mermas</th><th data-detalle className="num">Ajustes</th>
+              <th className="num">Stock actual</th><th data-detalle className="num">Cajas</th><th>Estado</th>
+              {verCostos && <><th data-detalle className="num">Costo por lata</th><th className="num">Valor al costo</th></>}{puedeEditar && <th />}
             </tr></thead>
             <tbody>
               {agruparPorMarca(stock).map((g) => (
                 <Fragment key={g.clave}>
                 {varias && !marca && (
                   <tr className="bg-slate-50 font-semibold">
-                    <td>{g.marca} <span className="text-xs font-normal text-slate-500">{productosDe(g).length} productos</span></td>
+                    <td>{g.marca} <span className="text-xs font-normal text-slate-500">{productosDe(g).length} {productosDe(g).length === 1 ? "producto" : "productos"}</span></td>
                     {Array.from({ length: 7 }, (_, i) => <td key={i} />)}<td className="num">{numero(tot("stock_actual", productosDe(g)))}</td>
                     <td className="num">{numero(tot("cajas_equivalentes", productosDe(g)), 2)}</td><td />
                     {verCostos && <><td /><td className="num">{soles(tot("valor_stock_costo", productosDe(g)))}</td></>}{puedeEditar && <td />}
@@ -135,7 +137,7 @@ export default function Inventario() {
                   <td className="num">{s.ajustes > 0 ? "+" : ""}{numero(s.ajustes)}</td>
                   <td className="num text-base font-bold">{numero(s.stock_actual)}</td>
                   <td className="num">{numero(s.cajas_equivalentes, 2)}</td>
-                  <td><Insignia color={s.estado === "OK" ? "verde" : s.estado === "AGOTADO" ? "rojo" : "ambar"}>{s.estado}</Insignia></td>
+                  <td><Insignia color={s.estado === "OK" ? "verde" : s.estado === "AGOTADO" ? "rojo" : "ambar"}>{ESTADOS[s.estado] ?? s.estado}</Insignia></td>
                   {verCostos && <>
                     <td className="num">{s.costo_promedio_lata != null ? soles(s.costo_promedio_lata, 4) : "—"}</td>
                     <td className="num">{soles(s.valor_stock_costo)}</td>
@@ -167,7 +169,7 @@ export default function Inventario() {
       </Tarjeta>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[380px_1fr]">
-        <Tarjeta titulo={puedeEditar ? "Registrar degustación, merma o ajuste" : "Registrar degustación o entrega de muestra"}>
+        <Tarjeta titulo={puedeEditar ? "Registrar movimiento" : "Registrar degustación o entrega de muestra"}>
           <form onSubmit={registrarAjuste} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <Campo etiqueta="Fecha"><input type="date" className="campo" value={form.fecha} onChange={(e) => setForm({ ...form, fecha: e.target.value })} /></Campo>
@@ -198,7 +200,7 @@ export default function Inventario() {
           </form>
         </Tarjeta>
 
-        <Tarjeta titulo="Movimientos registrados" sinPadding>
+        <Tarjeta titulo="Movimientos" sinPadding>
           {ajustes.length === 0 ? <div className="p-5"><Vacio>Sin movimientos todavía.</Vacio></div> : (
             <Tabla className="max-h-[420px] overflow-auto">
               <table className="tabla">

@@ -93,7 +93,7 @@ export default function Compras() {
 
   return (
     <>
-      <Encabezado titulo="Compras y costos" descripcion="Facturas de importación, prorrateo de flete y costo puesto en Huancayo, con los 3 niveles de costo."
+      <Encabezado titulo="Compras y costos" descripcion="Lo que compraste, lo que gastaste y cuánto te cuesta cada lata."
         acciones={<>
           <Boton variante="secundario" onClick={exportar}><Download className="h-4 w-4" /> Exportar</Boton>
           <Boton variante="secundario" onClick={() => setModalGasto({ abierto: true, gasto: null })}><Plus className="h-4 w-4" /> Gasto</Boton>
@@ -101,10 +101,10 @@ export default function Compras() {
         </>} />
 
       <div className="kpis xl:grid-cols-4">
-        <KPI etiqueta="Nivel A · Costo físico" valor={soles(totalA)} detalle="Mercadería + flete terrestre + otros físicos" />
-        <KPI etiqueta="Nivel B · Operativo recurrente" valor={soles(nivel("RECURRENTE", "monto_real"))} detalle={`Presupuestado ${soles(nivel("RECURRENTE", "monto_presupuestado"))}`} />
-        <KPI etiqueta="Nivel C · Inversión única" valor={soles(nivel("UNICO", "monto_real"))} detalle={`Presupuestado ${soles(nivel("UNICO", "monto_presupuestado"))}`} />
-        <KPI etiqueta="Inversión integral (A+B+C)" tono="alerta" valor={soles(totalA + nivel("RECURRENTE", "monto_real") + nivel("UNICO", "monto_real"))} detalle={`${datos.lotes.length} lote(s)`} />
+        <KPI etiqueta="Productos y flete" valor={soles(totalA)} detalle="Nivel A, costo de la mercadería" />
+        <KPI etiqueta="Gastos de operación" valor={soles(nivel("RECURRENTE", "monto_real"))} detalle={`Nivel B, previsto ${soles(nivel("RECURRENTE", "monto_presupuestado"))}`} />
+        <KPI etiqueta="Gastos únicos" valor={soles(nivel("UNICO", "monto_real"))} detalle={`Nivel C, previsto ${soles(nivel("UNICO", "monto_presupuestado"))}`} />
+        <KPI etiqueta="Total invertido" tono="alerta" valor={soles(totalA + nivel("RECURRENTE", "monto_real") + nivel("UNICO", "monto_real"))} detalle={`Suma de todo, en ${datos.lotes.length} ${datos.lotes.length === 1 ? "lote" : "lotes"}`} />
       </div>
 
       <FiltroMarca marcas={marcas} valor={marca} onChange={(m) => { setMarca(m); setSel(null); }} className="mt-6" />
@@ -113,11 +113,11 @@ export default function Compras() {
           <Tabla id="lotes">
             <table className="tabla">
               <thead><tr><th>Lote</th><th>Fecha</th><th>Proveedor / factura</th><th className="num">Cajas</th><th data-detalle className="num">Total US$</th><th data-detalle className="num">T.C.</th>
-                <th data-detalle className="num">Mercadería S/</th><th data-detalle className="num">Flete</th><th className="num">Nivel A</th><th className="num">S/ por lata</th>
-                <th data-detalle className="num">Nivel B</th><th data-detalle className="num">Nivel C</th><th className="num">Integral</th><th data-detalle className="num">S/ lata integral</th><th /></tr></thead>
+                <th data-detalle className="num">Mercadería S/</th><th data-detalle className="num">Flete</th><th className="num">Productos y flete</th><th className="num">Costo por lata</th>
+                <th data-detalle className="num">Gastos de operación</th><th data-detalle className="num">Gastos únicos</th><th className="num">Total invertido</th><th data-detalle className="num">Costo por lata con gastos</th><th /></tr></thead>
               <tbody>
                 {lotes.map((l) => (
-                  <tr key={l.id} className={l.id === loteSel?.id ? "bg-sky-50/60" : ""}>
+                  <tr key={l.id} className={l.id === loteSel?.id ? "bg-sky-50" : ""}>
                     <td className="font-semibold">{l.codigo_lote}{varias && <span className="block text-xs font-normal text-slate-500">{marcasLote(l.id).join(", ")}</span>}</td>
                     <td>{fecha(l.fecha)}</td>
                     <td><p className="max-w-[220px] truncate">{l.proveedor}</p><p className="text-xs text-slate-500">{l.factura_ref}{l.transportista ? ` · ${l.transportista}` : ""}</p></td>
@@ -146,11 +146,11 @@ export default function Compras() {
       </Tarjeta>
 
       {loteSel && (
-        <Tarjeta className="mt-6" titulo={`Costo físico puesto en Huancayo · ${loteSel.codigo_lote}`} sinPadding>
+        <Tarjeta className="mt-6" titulo={`Costo por producto del ${loteSel.codigo_lote}`} sinPadding>
           <Tabla id="costos-lote">
             <table className="tabla">
-              <thead><tr><th>SKU / producto</th><th className="num">Cajas</th><th className="num">Latas</th><th className="num">US$ caja (c/IGV)</th><th data-detalle className="num">US$ base</th>
-                <th data-detalle className="num">Total US$</th><th data-detalle className="num">Mercadería S/</th><th data-detalle className="num">Flete prorrateado</th><th className="num">Costo físico</th>
+              <thead><tr><th>Producto</th><th className="num">Cajas</th><th data-detalle className="num">Latas</th><th data-detalle className="num">US$ por caja con IGV</th><th data-detalle className="num">US$ por caja sin IGV</th>
+                <th data-detalle className="num">Total US$</th><th data-detalle className="num">Mercadería S/</th><th data-detalle className="num">Flete</th><th className="num">Costo total</th>
                 <th className="num">Por caja</th><th className="num">Por lata</th></tr></thead>
               <tbody>
                 {detalle.map((c) => (
@@ -169,23 +169,23 @@ export default function Compras() {
         </Tarjeta>
       )}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Tarjeta titulo="Gastos operativos" sinPadding accion={
           <select className="campo sm:!w-auto sm:!py-1.5" value={filtroNivel} onChange={(e) => setFiltroNivel(e.target.value)}>
-            <option value="">Todos los niveles</option>
+            <option value="">Todos los tipos</option>
             {Object.entries(TIPOS_COSTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>}>
           <FiltroMarca marcas={marcaGasto.marcas} valor={marcaGasto.marca} onChange={marcaGasto.setMarca} className="px-5 py-3" />
           {gastosFiltrados.length === 0 ? <div className="p-5"><Vacio>Sin gastos.</Vacio></div> : (
-            <Tabla className="max-h-[480px] overflow-auto">
+            <Tabla id="gastos" className="max-h-[480px] overflow-auto">
               <table className="tabla">
-                <thead><tr><th>Fecha</th><th data-titulo>Concepto</th><th>Nivel</th><th>Lote</th><th className="num">Presupuesto</th><th className="num">Real</th><th /></tr></thead>
+                <thead><tr><th>Fecha</th><th data-titulo>Concepto</th><th>Tipo</th><th data-detalle>Lote</th><th data-detalle className="num">Previsto</th><th className="num">Real</th><th /></tr></thead>
                 <tbody>
                   {gastosFiltrados.map((g) => (
                     <tr key={g.id}>
                       <td>{fecha(g.fecha)}</td>
                       <td><p className="font-medium">{g.concepto} <EtiquetaMarca control={marcaGasto} fila={g} /></p><p className="text-xs text-slate-500">{g.categoria}</p></td>
-                      <td><Insignia color={g.tipo_costo === "FISICO" ? "azul" : g.tipo_costo === "RECURRENTE" ? "morado" : "ambar"}>{g.tipo_costo === "FISICO" ? "A" : g.tipo_costo === "RECURRENTE" ? "B" : "C"} · {g.tipo_costo.toLowerCase()}</Insignia></td>
+                      <td><Insignia color={g.tipo_costo === "FISICO" ? "azul" : g.tipo_costo === "RECURRENTE" ? "morado" : "ambar"}>{g.tipo_costo === "FISICO" ? "Producto" : g.tipo_costo === "RECURRENTE" ? "Operación" : "Único"}</Insignia></td>
                       <td className="text-xs">{g.lote_id ? codigoLote.get(g.lote_id) : "General"}</td>
                       <td className="num text-slate-500">{soles(g.monto_presupuestado)}</td>
                       <td className={`num font-semibold ${Number(g.monto_real) === 0 ? "text-amber-600" : ""}`}>{soles(g.monto_real)}</td>

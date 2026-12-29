@@ -1,18 +1,20 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Banknote, CheckCircle2, Download, Landmark, MessageSquareWarning, Pencil, Smartphone, Trash2, X, Zap } from "lucide-react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AlertTriangle, Banknote, CheckCircle2, ChevronDown, Download, Landmark, Plus, Smartphone, X, Zap } from "lucide-react";
 import { CentroAlertas } from "@/components/admin/CentroAlertas";
-import { Boton, Campo, Cargando, Confirmar, Encabezado, Insignia, KPI, Tarjeta, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
-import { Tabla } from "@/components/admin/Tabla";
+import { Boton, Campo, Cargando, Confirmar, Encabezado, KPI, Seccion, Tarjeta, mensajeError, useAvisos } from "@/components/admin/ui";
+import { HistorialVentas } from "@/components/admin/HistorialVentas";
+import { FILTRO_INICIAL, filtrarVentas, type FiltroHistorial } from "@/lib/historialVentas";
 import { cargarConfig, cargarEscalas, cargarStock, cargarStockOperativo, sb } from "@/lib/consultas";
 import { usePermissions } from "@/components/admin/Permisos";
-import { InsigniaCorreccion, ModalSolicitarCorreccion, PanelCorrecciones, ultimaPorVenta, useCorrecciones } from "@/components/admin/CorreccionesVentas";
+import { ModalSolicitarCorreccion, PanelCorrecciones, ultimaPorVenta, useCorrecciones } from "@/components/admin/CorreccionesVentas";
 import { req, useDatos } from "@/lib/useDatos";
 import { fecha, hoyPeru, numero, pct, soles } from "@/lib/formato";
 import { calcularVenta } from "@/lib/calculos";
-import { FiltroMarca, OpcionesProductos, useFiltroMarca } from "@/components/admin/Marcas";
-import { indiceMarcas, sugeridoDeProducto, sumarPorMarca } from "@/lib/marcas";
+import { OpcionesProductos, useFiltroMarca } from "@/components/admin/Marcas";
+import { indiceMarcas, sugeridoDeProducto } from "@/lib/marcas";
 import { exportarExcel } from "@/lib/exportar";
 import { BotonPdf } from "@/components/admin/BotonPdf";
 import { reporteVentas } from "@/lib/pdf/reportes";
@@ -33,7 +35,15 @@ const nuevo = (): Form => ({
 type Arqueo = { grupo_pago: string; monto: number; operaciones: number };
 const GRUPOS = ["Yape / Plin", "Efectivo", "Transferencia BCP"];
 
+const REGISTRAR = "/admin/ventas", HISTORIAL = "/admin/ventas?tab=historial";
+
 export default function Ventas() {
+  return <Suspense fallback={<Cargando />}><VentasConPestanas /></Suspense>;
+}
+
+function VentasConPestanas() {
+  const router = useRouter();
+  const enHistorial = useSearchParams().get("tab") === "historial";
   const avisar = useAvisos();
   const { can, perfil } = usePermissions();
   const verCostos = can("ventas", "costos");
@@ -92,7 +102,12 @@ export default function Ventas() {
     const cliente = new URLSearchParams(window.location.search).get("cliente");
     if (cliente) setF((x) => ({ ...x, cliente }));
   }, []);
-  const [filtro, setFiltro] = useState({ desde: "", hasta: "", canal: "", medio: "", texto: "" });
+  // Volver al historial sin guardar descarta la edición: "Nueva venta" siempre empieza en blanco
+  useEffect(() => {
+    if (enHistorial) setF((x) => (x.id ? { ...nuevo(), vendedor: vendedorPorDefecto || "Farid" } : x));
+  }, [enHistorial, vendedorPorDefecto]);
+  const [filtro, setFiltro] = useState<FiltroHistorial>(FILTRO_INICIAL);
+  const [masDatos, setMasDatos] = useState(false);
 
   const calc = useMemo(() => {
     if (!datos) return null;
@@ -120,14 +135,10 @@ export default function Ventas() {
     return { pack, latas, precio, sugerido, costoLata, ...r, faltantes, packProd };
   }, [datos, f]);
 
-  const { marcas, varias, marca, setMarca, pasa } = useFiltroMarca(datos?.stock);
+  const { marcas, marca, setMarca, pasa } = useFiltroMarca(datos?.stock);
   const { deVenta } = useMemo(() => indiceMarcas(datos?.stock ?? []), [datos]);
-  const filtradas = useMemo(() => (datos?.ventas ?? []).filter((v) =>
-    (!filtro.desde || v.fecha >= filtro.desde) && (!filtro.hasta || v.fecha <= filtro.hasta) &&
-    (!filtro.canal || v.canal === filtro.canal) && (!filtro.medio || v.medio_pago === filtro.medio) &&
-    (!filtro.texto || `${v.cliente_nombre} ${v.producto} ${v.notas}`.toLowerCase().includes(filtro.texto.toLowerCase()))), [datos, filtro]);
+  const filtradas = useMemo(() => filtrarVentas(datos?.ventas ?? [], filtro, hoyPeru()), [datos, filtro]);
   const lista = marca ? filtradas.filter((v) => pasa(deVenta(v))) : filtradas;
-  const montos = Object.fromEntries(sumarPorMarca(filtradas, deVenta, (v) => v.total_cobrado).map((m) => [m.clave, soles(m.total)]));
 
   if (cargando && !datos) return <Cargando />;
   if (!datos || !calc) return null;
@@ -159,7 +170,9 @@ export default function Ventas() {
     setGuardando(false);
     if (r.error) return avisar("error", mensajeError(r.error));
     avisar("ok", f.id ? "Venta actualizada" : `Venta registrada: ${soles(calc.total)}`);
-    setF({ ...nuevo(), canal: f.canal, medio_pago: f.medio_pago, vendedor: f.vendedor, fecha: f.fecha });
+    // Tras corregir una venta vieja, la siguiente vuelve a ser de hoy
+    setF({ ...nuevo(), canal: f.canal, medio_pago: f.medio_pago, vendedor: f.id ? vendedorPorDefecto || "Farid" : f.vendedor, fecha: f.id ? hoyPeru() : f.fecha });
+    if (f.id) volverAlHistorial();
     recargar();
   }
 
@@ -173,14 +186,17 @@ export default function Ventas() {
       precio: String(v.precio_unitario), precioManual: true, total: String(v.total_cobrado), totalManual: true,
       medio_pago: v.medio_pago, estado_pago: v.estado_pago, lote_id: v.lote_id ?? "", vendedor: v.vendedor ?? "", notas: v.notas ?? "",
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setMasDatos(true);
+    router.push(REGISTRAR);
   }
+  const volverAlHistorial = () => { setMasDatos(false); router.push(HISTORIAL); };
+  const cancelarEdicion = () => { setF({ ...nuevo(), vendedor: vendedorPorDefecto || "Farid" }); volverAlHistorial(); };
 
-  async function marcarPagado(v: VentaDetalle) {
-    if (!puedeEditar) return;
+  async function cambiarPago(v: VentaDetalle) {
     const { error } = await sb().from("ventas").update({ estado_pago: v.estado_pago === "Pagado" ? "Pendiente" : "Pagado" }).eq("id", v.id);
     if (error) return avisar("error", mensajeError(error));
-    recargar();
+    avisar("ok", v.estado_pago === "Pagado" ? "La venta quedó por cobrar" : "Venta pagada");
+    await recargar();
   }
 
   async function eliminar() {
@@ -193,18 +209,24 @@ export default function Ventas() {
   }
 
   const correccionDe = ultimaPorVenta(correcciones);
-  const conAcciones = puedeEditar || puedeEliminar || puedeSolicitar;
-  const sum = (k: keyof VentaDetalle) => lista.reduce((s, v) => s + Number(v[k] ?? 0), 0);
   const iconos: Record<string, React.ReactNode> = {
     "Yape / Plin": <Smartphone className="h-5 w-5" />, Efectivo: <Banknote className="h-5 w-5" />, "Transferencia BCP": <Landmark className="h-5 w-5" />,
   };
   const pctRec = Math.min(100, Number(dash?.pct_recuperado ?? 0));
 
-  return (
+  const modales = (
     <>
-      <Encabezado titulo="Ventas y caja" descripcion={verCostos ? "Registra cada venta en segundos. El costo, la ganancia y el reparto se calculan solos." : "Registra tus ventas en segundos. Aquí ves tus ventas y tu arqueo de caja del día."} acciones={<>
-        <Link href="/admin/ventas/rapida" className="inline-flex items-center gap-1.5 rounded-xl bg-tinta px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800">
-          <Zap className="h-4 w-4 text-amber-300" /> Venta rápida
+      <ModalSolicitarCorreccion venta={solicitar} onCerrar={() => setSolicitar(null)} onEnviada={recargarCorrecciones} />
+      <Confirmar abierto={!!borrar} titulo="Eliminar venta" onCancelar={() => setBorrar(null)} onConfirmar={eliminar}
+        mensaje={<>Se eliminará la venta de <b>{borrar?.producto}</b> del {fecha(borrar?.fecha)} por <b>{soles(borrar?.total_cobrado)}</b>. Las latas vuelven al stock.</>} />
+    </>
+  );
+
+  if (enHistorial) return (
+    <>
+      <Encabezado titulo="Historial de ventas" descripcion="Toca una venta para ver su detalle." acciones={<>
+        <Link href={REGISTRAR} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-tinta px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">
+          <Plus className="h-4 w-4" /> Nueva venta
         </Link>
         <Boton variante="secundario" onClick={() => exportarExcel("Ventas_FYP", [{ nombre: "Ventas", filas: lista.map((v) => ({
           Fecha: v.fecha, Cliente: v.cliente_nombre, Canal: v.canal, Marca: deVenta(v), Producto: v.producto, Packs: v.cantidad_packs, Latas: v.cantidad_unidades,
@@ -218,43 +240,33 @@ export default function Ventas() {
         </Boton>
         <BotonPdf nombre={verCostos ? "Reporte_ventas" : "Mis_ventas"} generar={() => reporteVentas(lista, {
           verCostos, marcaDe: deVenta, titulo: verCostos ? "Reporte de ventas" : "Mis ventas", arqueo: dash ? undefined : arqueo })} />
-        {!dash && <BotonPdf nombre="Arqueo_del_dia" etiqueta="Arqueo del día" generar={() => reporteVentas(lista.filter((v) => v.fecha === hoyPeru()), {
+      </>} />
+      {puedeEditar && <PanelCorrecciones className="mb-5" correcciones={correcciones} ventas={datos.ventas} onEditar={editar} onCambio={recargarCorrecciones} />}
+      <HistorialVentas todas={datos.ventas} ventas={filtradas} lista={lista} filtro={filtro} onFiltro={setFiltro} marcas={marcas} marca={marca} onMarca={setMarca} marcaDe={deVenta}
+        correccionDe={correccionDe} verCostos={verCostos} verRegistro={auditoria} pctInversor={config.porcentaje_inversor} pctGestor={config.porcentaje_gestor}
+        onEditar={puedeEditar ? editar : undefined} onEliminar={puedeEliminar ? setBorrar : undefined}
+        onCorregir={puedeSolicitar ? setSolicitar : undefined} onCambiarPago={puedeEditar ? cambiarPago : undefined} />
+      {modales}
+    </>
+  );
+
+  return (
+    <>
+      <Encabezado titulo={f.id ? "Editar venta" : "Nueva venta"} descripcion={f.id ? "Guarda los cambios para volver al historial." : verCostos ? "El costo, la ganancia y el reparto se calculan solos." : "Registra la venta y revisa tu caja del día."} acciones={f.id
+        ? <Boton variante="secundario" onClick={cancelarEdicion}><X className="h-4 w-4" /> Cancelar edición</Boton>
+        : <>
+          <Link href="/admin/ventas/rapida" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-tinta px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">
+            <Zap className="h-4 w-4 text-amber-300" /> Venta rápida
+          </Link>
+        {!dash && <BotonPdf nombre="Arqueo_del_dia" etiqueta="Arqueo del día" generar={() => reporteVentas(datos.ventas.filter((v) => v.fecha === hoyPeru()), {
           verCostos: false, marcaDe: deVenta, titulo: "Arqueo de caja del día", subtitulo: `Día ${fecha(hoyPeru())}`, arqueo })} />}
         </>} />
       {!can("resumen", "ver") && <CentroAlertas />}
+      {puedeEditar && !f.id && <PanelCorrecciones className="mb-5" correcciones={correcciones} ventas={datos.ventas} onEditar={editar} onCambio={recargarCorrecciones} />}
 
-      <div className="flex flex-col gap-6">
-      <div className="order-2 grid grid-cols-2 gap-3 md:order-1 md:gap-4 xl:grid-cols-4">
-        {arqueo.map((a) => (
-          <KPI key={a.grupo_pago} etiqueta={dash ? a.grupo_pago : `${a.grupo_pago} · hoy`} icono={iconos[a.grupo_pago]} valor={soles(a.monto)} detalle={`${a.operaciones} operaciones cobradas`} />
-        ))}
-        {dash ? (
-          <KPI etiqueta="Meta: recuperar inversión" tono={pctRec >= 100 ? "exito" : "normal"} valor={pct(dash.pct_recuperado ?? 0)}
-            detalle={`${soles(dash.cobrado)} de ${soles(dash.inversion_total)} · por cobrar ${soles(dash.por_cobrar)}`}>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${pctRec}%` }} /></div>
-          </KPI>
-        ) : (
-          <KPI etiqueta="Arqueo del día" tono="exito" valor={soles(arqueo.reduce((a, x) => a + x.monto, 0))}
-            detalle={`${arqueo.reduce((a, x) => a + x.operaciones, 0)} ventas cobradas hoy`} />
-        )}
-      </div>
-
-      <Tarjeta className="order-1 md:order-2" titulo={f.id ? "Editar venta" : "Nueva venta"} accion={f.id && <Boton variante="fantasma" onClick={() => setF(nuevo())}><X className="h-4 w-4" /> Cancelar edición</Boton>}>
-        <form onSubmit={guardar} className="grid grid-cols-2 items-start gap-x-3 gap-y-4 md:gap-4 xl:grid-cols-4">
-          <Campo etiqueta="Fecha"><input type="date" required className="campo" value={f.fecha} onChange={(e) => set("fecha", e.target.value)} /></Campo>
-          <Campo etiqueta="Cliente">
-            <input className="campo" list="clientes-crm" value={f.cliente} onChange={(e) => set("cliente", e.target.value)} placeholder="Público / nombre del negocio" />
-            <datalist id="clientes-crm">{crm.map((c) => <option key={c.id} value={c.nombre_negocio} />)}</datalist>
-          </Campo>
-          <Campo etiqueta="Canal / tipo" className="col-span-2 md:col-span-1">
-            <select className="campo" value={f.canal} onChange={(e) => {
-              const canal = e.target.value;
-              setF((x) => ({ ...x, canal, precioManual: false, totalManual: false, producto: canal === "Pack 4 Sabores" ? PACK : x.producto === PACK ? "" : x.producto }));
-            }}>
-              {CANALES.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </Campo>
-          <Campo etiqueta="Producto / sabor" className="col-span-2 md:col-span-1">
+      <Tarjeta>
+        <form onSubmit={guardar} className="grid grid-cols-2 items-start gap-x-3 gap-y-4 md:gap-4 md:grid-cols-4">
+          <Campo etiqueta="Producto" className="col-span-2 md:col-span-1">
             <select required className="campo" value={f.producto} onChange={(e) => {
               const producto = e.target.value;
               setF((x) => ({ ...x, producto, precioManual: false, totalManual: false,
@@ -277,23 +289,42 @@ export default function Ventas() {
               </div>
             </Campo>
           )}
-          <Campo etiqueta={calc.pack ? "Cantidad de packs" : f.presentacion === "CAJA" ? "Cantidad de cajas" : "Cantidad de latas"} ayuda={`= ${numero(calc.latas)} latas`}>
+          <Campo etiqueta={calc.pack ? "Cantidad de packs" : f.presentacion === "CAJA" ? "Cantidad de cajas" : "Cantidad de latas"} ayuda={calc.pack || f.presentacion === "CAJA" ? `Son ${numero(calc.latas)} latas` : undefined} className={calc.pack ? "col-span-2 md:col-span-1" : ""}>
             <input type="number" min={1} required className="campo" value={f.cantidad} onChange={(e) => setF((x) => ({ ...x, cantidad: e.target.value, totalManual: false }))} />
           </Campo>
+          <Campo etiqueta="Cliente">
+            <input className="campo" list="clientes-crm" value={f.cliente} onChange={(e) => set("cliente", e.target.value)} placeholder="Público" />
+            <datalist id="clientes-crm">{crm.map((c) => <option key={c.id} value={c.nombre_negocio} />)}</datalist>
+          </Campo>
+          <Campo etiqueta="Fecha"><input type="date" required className="campo" value={f.fecha} onChange={(e) => set("fecha", e.target.value)} /></Campo>
           <Campo etiqueta="Precio por lata (S/)" ayuda={calc.sugerido != null ? <>Sugerido: {soles(calc.sugerido)} {f.precioManual && <button type="button" className="font-semibold text-sky-700 underline" onClick={() => setF((x) => ({ ...x, precioManual: false, totalManual: false }))}>usar</button>}</> : f.producto ? "Sin precio en el catálogo: escríbelo" : undefined}>
             <input type="number" step="0.01" min={0} className="campo" value={f.precioManual ? f.precio : calc.precio || ""}
               onChange={(e) => setF((x) => ({ ...x, precio: e.target.value, precioManual: true, totalManual: false }))} />
           </Campo>
-          <Campo etiqueta="Total cobrado (S/)" ayuda={f.totalManual ? <button type="button" className="font-semibold text-sky-700 underline" onClick={() => set("totalManual", false)}>recalcular</button> : "Automático; puedes redondearlo"}>
+          <Campo etiqueta="Total cobrado (S/)" ayuda={f.totalManual ? <button type="button" className="font-semibold text-sky-700 underline" onClick={() => set("totalManual", false)}>recalcular</button> : "Se calcula solo"}>
             <input type="number" step="0.01" min={0} className="campo font-semibold" value={f.totalManual ? f.total : calc.total}
               onChange={(e) => setF((x) => ({ ...x, total: e.target.value, totalManual: true }))} />
           </Campo>
           <Campo etiqueta="Medio de pago">
             <select className="campo" value={f.medio_pago} onChange={(e) => set("medio_pago", e.target.value)}>{MEDIOS_PAGO.map((m) => <option key={m}>{m}</option>)}</select>
           </Campo>
-          <Campo etiqueta="Estado de pago">
-            <select className="campo" value={f.estado_pago} onChange={(e) => set("estado_pago", e.target.value as Form["estado_pago"])}><option>Pagado</option><option>Pendiente</option></select>
+          <Campo etiqueta="¿Ya pagó?">
+            <select className="campo" value={f.estado_pago} onChange={(e) => set("estado_pago", e.target.value as Form["estado_pago"])}><option value="Pagado">Pagado</option><option value="Pendiente">Por cobrar</option></select>
           </Campo>
+          <Campo etiqueta="Dónde se vendió" className="col-span-2 md:col-span-1">
+            <select className="campo" value={f.canal} onChange={(e) => {
+              const canal = e.target.value;
+              setF((x) => ({ ...x, canal, precioManual: false, totalManual: false, producto: canal === "Pack 4 Sabores" ? PACK : x.producto === PACK ? "" : x.producto }));
+            }}>
+              {CANALES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </Campo>
+          <button type="button" aria-expanded={masDatos} onClick={() => setMasDatos(!masDatos)}
+            className="col-span-2 flex min-h-11 items-center gap-2 text-left text-sm font-semibold text-slate-700 hover:text-slate-950 md:col-span-4">
+            <ChevronDown className={`h-4 w-4 transition-transform ${masDatos ? "rotate-180" : ""}`} /> {verCostos ? "Vendedor, lote y notas" : "Vendedor y notas"}
+          </button>
+          {masDatos && <>
+          <Campo etiqueta="Vendedor"><input className="campo" value={f.vendedor} onChange={(e) => set("vendedor", e.target.value)} /></Campo>
           {verCostos && (
             <Campo etiqueta="Lote (costo)" ayuda="Vacío = costo promedio">
               <select className="campo" value={f.lote_id} onChange={(e) => set("lote_id", e.target.value)}>
@@ -302,17 +333,17 @@ export default function Ventas() {
               </select>
             </Campo>
           )}
-          <Campo etiqueta="Vendedor"><input className="campo" value={f.vendedor} onChange={(e) => set("vendedor", e.target.value)} /></Campo>
           <Campo etiqueta="Notas" className="col-span-2"><input className="campo" value={f.notas} onChange={(e) => set("notas", e.target.value)} /></Campo>
+          </>}
 
-          <div className="rounded-xl bg-niebla p-4 col-span-2 xl:col-span-4">
+          <div className="col-span-2 rounded-xl bg-niebla p-4 md:col-span-4">
             <div className={`grid gap-3 text-sm ${verCostos ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-2"}`}>
               {(verCostos ? [
                 ["Total cobrado", soles(calc.total), "text-marino"],
-                [`Costo aplicado (${soles(calc.costoLata, 4)}/lata)`, soles(calc.costo), "text-slate-600"],
-                ["Ganancia libre", soles(calc.ganancia), calc.ganancia >= 0 ? "text-emerald-700" : "text-rose-700"],
-                [`${numero(config.porcentaje_inversor)}% Inversor`, soles(calc.inversor), "text-slate-700"],
-                [`${numero(config.porcentaje_gestor)}% Gestor FYP`, soles(calc.gestor), "text-slate-700"],
+                [`Costo (${soles(calc.costoLata)} por lata)`, soles(calc.costo), "text-slate-600"],
+                ["Ganancia", soles(calc.ganancia), calc.ganancia >= 0 ? "text-emerald-700" : "text-rose-700"],
+                [`${numero(config.porcentaje_inversor)}% inversor`, soles(calc.inversor), "text-slate-700"],
+                [`${numero(config.porcentaje_gestor)}% FYP CORP`, soles(calc.gestor), "text-slate-700"],
               ] : [
                 ["Total cobrado", soles(calc.total), "text-marino"],
                 ["Latas", numero(calc.latas), "text-slate-700"],
@@ -327,100 +358,33 @@ export default function Ventas() {
               </p>
             )}
           </div>
-          <div className="flex items-end col-span-2 xl:col-span-4">
+          <div className="col-span-2 md:col-span-4">
             <Boton type="submit" cargando={guardando} variante="exito" className="w-full py-3 text-base md:w-auto md:px-10">
               <CheckCircle2 className="h-5 w-5" /> {f.id ? "Guardar cambios" : "Registrar venta"}
             </Boton>
           </div>
         </form>
       </Tarjeta>
-      </div>
 
-      {puedeEditar && (
-        <div className="mt-6">
-          <PanelCorrecciones correcciones={correcciones} ventas={datos.ventas} onEditar={editar} onCambio={recargarCorrecciones} />
-        </div>
-      )}
-
-      <Tarjeta className="mt-6" titulo={`Historial de ventas (${lista.length})`} sinPadding accion={
-        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap [&>:last-child]:max-sm:col-span-2">
-          <input type="date" className="campo sm:!w-auto sm:!py-1.5" value={filtro.desde} onChange={(e) => setFiltro({ ...filtro, desde: e.target.value })} aria-label="Desde" />
-          <input type="date" className="campo sm:!w-auto sm:!py-1.5" value={filtro.hasta} onChange={(e) => setFiltro({ ...filtro, hasta: e.target.value })} aria-label="Hasta" />
-          <select className="campo sm:!w-auto sm:!py-1.5" value={filtro.canal} onChange={(e) => setFiltro({ ...filtro, canal: e.target.value })}>
-            <option value="">Todos los canales</option>{CANALES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <select className="campo sm:!w-auto sm:!py-1.5" value={filtro.medio} onChange={(e) => setFiltro({ ...filtro, medio: e.target.value })}>
-            <option value="">Todo medio</option>{MEDIOS_PAGO.map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <input className="campo sm:!w-40 sm:!py-1.5" placeholder="Buscar…" value={filtro.texto} onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })} />
-        </div>}>
-        <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} detalles={montos} className="px-5 py-3" />
-        {lista.length === 0 ? <div className="p-5"><Vacio>No hay ventas con esos filtros.</Vacio></div> : (
-          <Tabla id="ventas" className="max-h-[600px] overflow-auto">
-            <table className="tabla">
-              <thead><tr>
-                <th>Fecha</th><th>Cliente</th><th data-detalle>Canal</th><th data-titulo>Producto</th><th className="num">Latas</th><th data-detalle className="num">P. unit.</th>
-                <th className="num">Total</th><th>Pago</th>
-                {verCostos && <><th data-detalle className="num">Costo</th><th className="num">Ganancia</th>
-                <th data-detalle className="num">{numero(config.porcentaje_inversor)}% Inv.</th><th data-detalle className="num">{numero(config.porcentaje_gestor)}% FYP</th></>}
-                {auditoria && <th data-detalle>Registrado por</th>}
-                {conAcciones && <th />}
-              </tr></thead>
-              <tbody>
-                {lista.map((v) => (
-                  <tr key={v.id}>
-                    <td>{fecha(v.fecha)}</td>
-                    <td className="max-w-[160px] truncate">{v.cliente_nombre ?? "—"}</td>
-                    <td className="text-xs">{v.canal}</td>
-                    <td><span className="inline-flex items-center gap-2">{v.color_hex && <span className="h-2.5 w-2.5 rounded-full" style={{ background: v.color_hex }} />}<span>{v.es_pack_4 ? `🎁 Pack 4 × ${v.cantidad_packs}` : v.producto}{varias && !marca && <span className="block text-xs text-slate-500">{deVenta(v)}</span>}</span></span></td>
-                    <td className="num">{numero(v.cantidad_unidades)}</td>
-                    <td className="num">{soles(v.precio_unitario)}</td>
-                    <td className="num font-semibold">{soles(v.total_cobrado)}</td>
-                    <td>
-                      <InsigniaCorreccion c={correccionDe.get(v.id)} />
-                      {puedeEditar ? (
-                        <button onClick={() => marcarPagado(v)} title="Cambiar estado de pago">
-                          <Insignia color={v.estado_pago === "Pagado" ? "verde" : "ambar"}>{v.medio_pago} · {v.estado_pago}</Insignia>
-                        </button>
-                      ) : <Insignia color={v.estado_pago === "Pagado" ? "verde" : "ambar"}>{v.medio_pago} · {v.estado_pago}</Insignia>}
-                    </td>
-                    {verCostos && <>
-                      <td className="num text-slate-500">{soles(v.costo_aplicado)}</td>
-                      <td className={`num font-semibold ${v.ganancia >= 0 ? "text-emerald-700" : "text-rose-700"}`}>{soles(v.ganancia)}</td>
-                      <td className="num">{soles(v.parte_inversor)}</td>
-                      <td className="num">{soles(v.parte_gestor)}</td>
-                    </>}
-                    {auditoria && <td className="text-xs text-slate-500">{v.registrado_por_nombre ? v.registrado_por_nombre : "—"}</td>}
-                    {conAcciones && (
-                      <td className="whitespace-nowrap">
-                        {puedeSolicitar && correccionDe.get(v.id)?.estado !== "Pendiente" && (
-                          <button onClick={() => setSolicitar(v)} className="rounded p-1.5 text-slate-500 hover:bg-amber-50 hover:text-amber-700"
-                            aria-label="Solicitar corrección" title="Solicitar corrección"><MessageSquareWarning className="h-4 w-4" /></button>
-                        )}
-                        {puedeEditar && <button onClick={() => editar(v)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Editar"><Pencil className="h-4 w-4" /></button>}
-                        {puedeEliminar && <button onClick={() => setBorrar(v)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar"><Trash2 className="h-4 w-4" /></button>}
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot><tr className="bg-slate-50 font-semibold">
-                <td className="px-3 py-2">Totales</td><td /><td /><td />
-                <td className="num px-3">{numero(sum("cantidad_unidades"))}</td><td />
-                <td className="num px-3">{soles(sum("total_cobrado"))}</td><td />
-                {verCostos && <><td className="num px-3">{soles(sum("costo_aplicado"))}</td><td className="num px-3">{soles(sum("ganancia"))}</td>
-                <td className="num px-3">{soles(sum("parte_inversor"))}</td><td className="num px-3">{soles(sum("parte_gestor"))}</td></>}
-                {auditoria && <td />}
-                {conAcciones && <td />}
-              </tr></tfoot>
-            </table>
-          </Tabla>
+      {!f.id && (
+        <Seccion titulo={dash ? "Cobrado hasta hoy" : "Tu caja de hoy"}>
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        {arqueo.map((a) => (
+          <KPI key={a.grupo_pago} etiqueta={dash ? a.grupo_pago : `${a.grupo_pago} · hoy`} icono={iconos[a.grupo_pago]} valor={soles(a.monto)} detalle={`${a.operaciones} operaciones cobradas`} />
+        ))}
+        {dash ? (
+          <KPI etiqueta="Meta: recuperar inversión" tono={pctRec >= 100 ? "exito" : "normal"} valor={pct(dash.pct_recuperado ?? 0)}
+            detalle={`${soles(dash.cobrado)} de ${soles(dash.inversion_total)} · por cobrar ${soles(dash.por_cobrar)}`}>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${pctRec}%` }} /></div>
+          </KPI>
+        ) : (
+          <KPI etiqueta="Arqueo del día" tono="exito" valor={soles(arqueo.reduce((a, x) => a + x.monto, 0))}
+            detalle={`${arqueo.reduce((a, x) => a + x.operaciones, 0)} ventas cobradas hoy`} />
         )}
-      </Tarjeta>
-
-      <ModalSolicitarCorreccion venta={solicitar} onCerrar={() => setSolicitar(null)} onEnviada={recargarCorrecciones} />
-      <Confirmar abierto={!!borrar} titulo="Eliminar venta" onCancelar={() => setBorrar(null)} onConfirmar={eliminar}
-        mensaje={<>Se eliminará la venta de <b>{borrar?.producto}</b> del {fecha(borrar?.fecha)} por <b>{soles(borrar?.total_cobrado)}</b>. Las latas vuelven al stock.</>} />
+      </div>
+        </Seccion>
+      )}
+      {modales}
     </>
   );
 }

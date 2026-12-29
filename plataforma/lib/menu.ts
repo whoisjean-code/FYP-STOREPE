@@ -28,7 +28,8 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
     { id: "inicio", titulo: "Resumen", icono: "resumen", color: "from-amber-300 to-amber-600", directo: true, items: [{ txt: "Resumen", href: "/admin", modulo: "resumen" }] },
     VENTA_RAPIDA,
     { id: "operaciones", titulo: "Operaciones", icono: "operaciones", color: "from-sky-400 to-sky-600", zona: "Día a día", items: [
-      { txt: "Ventas y caja", href: "/admin/ventas", modulo: "ventas" },
+      { txt: "Nueva venta", href: "/admin/ventas", modulo: "ventas", claves: "registrar caja arqueo cobrar" },
+      { txt: "Historial de ventas", href: "/admin/ventas?tab=historial", modulo: "ventas", claves: "ventas y caja lista editar eliminar por cobrar excel pdf" },
       { txt: "Inventario", href: "/admin/inventario", modulo: "inventario" },
       { txt: "Compras y costos", href: "/admin/compras", modulo: "compras" },
     ] },
@@ -81,7 +82,8 @@ const MENUS: Record<Rol, GrupoMenu[]> = {
     { id: "inicio", titulo: "Mi día", icono: "inicio", color: "from-amber-300 to-amber-600", directo: true, items: [{ ...INICIO_ROL, txt: "Mi día" }] },
     VENTA_RAPIDA,
     { id: "vender", titulo: "Vender", icono: "vender", color: "from-emerald-400 to-emerald-600", items: [
-      { txt: "Ventas y caja", href: "/admin/ventas", modulo: "ventas" },
+      { txt: "Nueva venta", href: "/admin/ventas", modulo: "ventas", claves: "registrar caja arqueo cobrar" },
+      { txt: "Historial de ventas", href: "/admin/ventas?tab=historial", modulo: "ventas", claves: "ventas y caja lista editar eliminar por cobrar excel pdf" },
       { txt: "Cotizador", href: "/admin/crm?tab=cotizador", modulo: "crm" },
       { txt: "Stock disponible", href: "/admin/inventario", modulo: "inventario" },
     ] },

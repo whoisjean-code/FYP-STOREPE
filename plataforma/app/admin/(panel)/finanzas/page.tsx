@@ -23,7 +23,8 @@ const TABS: { id: Tab; txt: string; soloAdmin?: boolean }[] = [
   { id: "simulador", txt: "Precios y simulador" },
   { id: "liquidacion", txt: "Liquidación" },
 ];
-const MEDIOS = ["Yape", "Plin", "Efectivo", "Transferencia"];
+const DESCRIPCION: Record<string, string> = { caja: "Lo que entró, lo que salió y lo que queda.", rentabilidad: "Cuánto ganas por canal, marca y sabor.", liquidacion: "Lo que le toca al inversor y a FYP CORP." };
+const MEDIOS = ["Yape", "Plin", "Efectivo", "Transferencia BCP"];
 const TIPOS: Gasto["tipo_costo"][] = ["FISICO", "RECURRENTE", "UNICO"];
 const suma = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((a, x) => a + Number(f(x) ?? 0), 0);
 
@@ -40,7 +41,7 @@ function Contenido() {
 
   return (
     <div>
-      {tab !== "simulador" && <Encabezado titulo={visibles.find((t) => t.id === tab)!.txt} descripcion={admin ? "Caja, rentabilidad y liquidación con los datos reales del sistema." : "Rentabilidad y liquidación de tus lotes asignados (solo lectura)."} />}
+      {tab !== "simulador" && <Encabezado titulo={visibles.find((t) => t.id === tab)!.txt} descripcion={admin ? DESCRIPCION[tab] : "Rentabilidad y liquidación de tus lotes asignados (solo lectura)."} />}
       {tab === "simulador" ? <Simulador /> : <Datos tab={tab} admin={admin} />}
     </div>
   );

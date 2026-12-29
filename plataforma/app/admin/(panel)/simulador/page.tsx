@@ -112,7 +112,7 @@ export default function Simulador() {
         </Campo>
         <Campo etiqueta="Capital a devolver">
           <select className="campo sm:!w-auto" value={base} onChange={(e) => setBase(e.target.value as typeof base)}>
-            <option value="integral">Inversión integral (A + B + C)</option>
+            <option value="integral">Total invertido (niveles A + B + C)</option>
             <option value="fisico">Solo costo físico (A)</option>
           </select>
         </Campo>
