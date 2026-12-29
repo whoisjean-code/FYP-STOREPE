@@ -302,13 +302,13 @@ html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 .footer-link:hover { color: var(--gold-dark); text-decoration: underline; }
 
 /* =====================================================================
-   INTRO 3D (11 s) · fondo negro, FYP en blanco y CORP dorado
+   INTRO (11 s) · FYP CORP con videos adentro; al final, FYP blanco y CORP dorado
    ===================================================================== */
 .intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; color: #FBF6E9; background: #000; container-type: size; }
 html.no-intro .intro, html.no-intro .pji { display: none; }
 .intro.is-out { pointer-events: none; opacity: 0; }
 .intro.is-saltada { transition: opacity .4s ease; }
-/* Final: la luz de la puerta cubre todo y se abre hacia la web */
+/* Final: la luz del nombre cubre todo y se abre hacia la web */
 .intro.is-luz { transition: opacity .65s ease .12s; }
 .intro::after { content: ""; position: absolute; inset: 0; z-index: 3; background: #fff; opacity: 0; pointer-events: none; transition: opacity .12s linear; }
 .intro.is-luz::after { opacity: 1; }
@@ -320,14 +320,19 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 .intro:not(.is-video) .intro-marco { display: none; }
 .intro.is-video .intro-icon, .intro.is-video .intro-logo { display: none; }
 .intro.is-video .intro-stage { position: absolute; left: 0; right: 0; z-index: 1; transition: opacity .3s ease; }
-.intro-horizontal .intro.is-video .intro-stage { top: 79%; top: calc(50% + .29 * clamp(100cqh, 56.25cqw, 112.5cqh)); }
-.intro-vertical .intro.is-video .intro-stage { top: 70%; top: calc(50% + .20 * clamp(100cqh, 177.78cqw, 110.2cqh)); }
+.intro-horizontal .intro.is-video .intro-stage { top: 63%; top: calc(50% + .13 * clamp(100cqh, 56.25cqw, 112.5cqh)); }
+.intro-vertical .intro.is-video .intro-stage { top: 66%; top: calc(50% + .16 * clamp(100cqh, 177.78cqw, 110.2cqh)); }
 .intro.is-video .intro-rotor, .intro.is-video .intro-final { text-shadow: 0 0 4px #000, 0 0 10px #000; }
-/* Sombra detrás de los textos para que se lean cuando caen las perlas */
-.intro.is-video .intro-stage::before { content: ""; position: absolute; z-index: -1; inset: -.4rem max(0rem, 50% - 22rem) -1.2rem; background: radial-gradient(closest-side, rgba(0,0,0,.88) 45%, rgba(0,0,0,0)); opacity: 0; transition: opacity .3s; }
-.intro.is-video.is-assembled .intro-stage::before { opacity: 1; }
+/* Las frases y el remate ocupan el mismo sitio: cuando queda la marca, sale una y entra el otro */
+.intro:not(.is-video) .intro-rotor { display: none; }
+.intro:not(.is-video) .intro-final { margin-top: 1.2rem; text-wrap: balance; }
+.intro.is-video .intro-stage { display: grid; justify-items: center; }
+.intro.is-video .intro-rotor, .intro.is-video .intro-final { grid-area: 1 / 1; }
+.intro.is-video.is-assembled .intro-rotor { opacity: 0; }
+.intro.is-video .intro-main { font-size: clamp(1.45rem, 3.2cqw, 2.6rem); }
+.intro.is-video .intro-final { margin-top: 0; max-width: 92vw; font-size: clamp(1.02rem, 2.1cqw, 1.7rem); letter-spacing: .08em; line-height: 1.4; text-wrap: balance; }
 /* Celular echado: solo la frase */
-@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .intro.is-video .intro-final { display: none; } .intro.is-video .intro-main { font-size: 1.15rem; } .intro.is-video .intro-sub { font-size: .8rem; } .intro-skip { bottom: 1rem; right: 1rem; padding: .6rem 1.1rem; font-size: .85rem; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .intro.is-video .intro-main { font-size: 1.15rem; } .intro.is-video .intro-final { font-size: .95rem; max-width: none; } .intro-skip { bottom: 1rem; right: 1rem; padding: .6rem 1.1rem; font-size: .85rem; } }
 .intro.is-entrando .intro-stage, .intro.is-entrando .intro-skip, .intro.is-entrando .intro-sound { opacity: 0; }
 .intro-stage { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 1rem; }
 .intro-icon { width: clamp(110px, 15vw, 170px); height: auto; margin-bottom: 1rem; opacity: 0; transform: translateY(-10px) scale(.9); animation: fypIn 1s var(--ease-out) .1s forwards; }
@@ -342,11 +347,9 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 .intro-slot { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
 .intro-slot.is-swap { animation: slotIn .65s var(--ease-out); }
 .intro.is-video .intro-slot.is-swap { animation-duration: .4s; }
-.intro.is-video .intro-rotor { margin: 0 auto; height: auto; }
+.intro.is-video .intro-rotor { margin: 0 auto; height: auto; padding-bottom: .2em; }
 @keyframes slotIn { from { transform: translateY(70%); opacity: 0; filter: blur(4px); } to { transform: none; opacity: 1; filter: none; } }
 .intro-main { font-family: "Plus Jakarta Sans", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", sans-serif; font-weight: 800; font-size: clamp(1.1rem, 3.4vw, 1.9rem); line-height: 1.15; }
-.intro-main b { font-weight: inherit; color: var(--gold-light); }
-.intro-sub { font-size: clamp(.85rem, 2vw, 1rem); color: #CFC6B0; font-style: italic; }
 .intro-final { margin-top: .4rem; font-size: clamp(.8rem, 2vw, 1.05rem); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-light); opacity: 0; transform: translateY(10px); transition: opacity .6s ease .35s, transform .6s var(--ease-out) .35s; }
 .intro.is-assembled .intro-final { opacity: 1; transform: none; }
 .intro-skip { z-index: 2; position: absolute; left: 50%; bottom: 2rem; translate: -50% 0; display: inline-flex; align-items: center; gap: .5rem; font-size: 1rem; font-weight: 800; letter-spacing: .04em; color: #1A1A1A; padding: .9rem 1.8rem; border-radius: 999px; background: var(--gold-grad); background-size: 200% 100%; box-shadow: 0 14px 30px -12px rgba(156,122,35,.8); transition: background-position .3s, transform .2s; }

@@ -3,7 +3,7 @@ import json, os
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 aqui = os.path.dirname(os.path.abspath(__file__))
-f = TTFont(os.path.join(aqui, "../intro-3d/pj800.ttf"))
+f = TTFont(os.path.join(aqui, "../intro/pj800.ttf"))
 gs, cmap, upm = f.getGlyphSet(), f.getBestCmap(), f["head"].unitsPerEm
 sal = {}
 for c in "FYPCOR":
