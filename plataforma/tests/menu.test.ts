@@ -69,6 +69,8 @@ test("enlace activo: el más específico, con la pestaña por defecto", () => {
   assert.equal(enlaceActivo(admin, "/admin/ventas/rapida", null, "ADMIN"), "/admin/ventas/rapida");
   assert.equal(enlaceActivo(admin, "/admin/eventos/ruleta", null, "ADMIN"), "/admin/eventos/ruleta");
   assert.equal(enlaceActivo(admin, "/admin/ventas", null, "ADMIN"), "/admin/ventas");
+  assert.equal(enlaceActivo(admin, "/admin/ventas", "historial", "ADMIN"), "/admin/ventas?tab=historial");
+  assert.equal(enlaceActivo(menuDeRol("VENDEDOR"), "/admin/ventas", "historial", "VENDEDOR"), "/admin/ventas?tab=historial");
   assert.equal(enlaceActivo(admin, "/admin/videos", null, "ADMIN"), "/admin/videos");
   assert.equal(enlaceActivo(admin, "/admin/crm", null, "ADMIN"), "/admin/crm?tab=tiendas");
   assert.equal(enlaceActivo(admin, "/admin/crm", "cobranzas", "ADMIN"), "/admin/crm?tab=cobranzas");

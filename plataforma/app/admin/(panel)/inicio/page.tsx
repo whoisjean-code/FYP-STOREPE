@@ -163,7 +163,7 @@ function MiDia() {
             ))}
             <li className="flex items-center justify-between pt-3 text-sm font-bold"><span>Total</span><span className="tabular-nums text-emerald-700">{soles(cobradoHoy)}</span></li>
           </ul>
-          <h3 className="mb-2 mt-6 text-xs font-bold uppercase tracking-wider text-slate-500">Stock por producto</h3>
+          <h3 className="mb-2 mt-6 font-display text-sm font-bold">Stock por producto</h3>
           <FiltroMarca marcas={marcas} valor={marca} onChange={setMarca} className="mb-3" />
           <ul className="space-y-2.5">
             {activos.filter((s) => pasa(marcaDe(s))).map((s) => (
@@ -178,7 +178,7 @@ function MiDia() {
           </ul>
         </Tarjeta>
 
-        <Tarjeta titulo="Mis últimas ventas" sinPadding accion={<VerTodo href="/admin/ventas" />}>
+        <Tarjeta titulo="Mis últimas ventas" sinPadding accion={<VerTodo href="/admin/ventas?tab=historial" />}>
           {datos.ventas.length === 0 ? <div className="p-5"><Vacio>Aún no registras ventas. Empieza con “Registrar venta”.</Vacio></div> : (
             <Tabla>
               <table className="tabla">

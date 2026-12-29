@@ -41,7 +41,7 @@ export function ModalGasto({ abierto, gasto, lotes, marca, onCerrar, onGuardado 
       pie={<><Boton variante="secundario" onClick={onCerrar}>Cancelar</Boton><Boton type="submit" form="form-gasto" cargando={guardando}>Guardar</Boton></>}>
       <form id="form-gasto" onSubmit={guardar} className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta="Concepto *" className="sm:col-span-2"><input required className="campo" value={f.concepto} onChange={(e) => setF({ ...f, concepto: e.target.value })} placeholder="Ej. Banner Roll Screen" /></Campo>
-        <Campo etiqueta="Nivel de costo *">
+        <Campo etiqueta="Tipo de gasto *">
           <select className="campo" value={f.tipo_costo} onChange={(e) => setF({ ...f, tipo_costo: e.target.value as Gasto["tipo_costo"] })}>
             {Object.entries(TIPOS_COSTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>

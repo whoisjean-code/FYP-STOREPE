@@ -134,7 +134,7 @@ function ResumenCompleto() {
     <>
       <Encabezado
         titulo="Resumen"
-        descripcion="Todo se calcula en vivo con tus ventas, compras, gastos y ajustes de stock."
+        descripcion="Cómo va tu negocio hoy."
         acciones={<><Boton variante="secundario" onClick={exportarTodo}><Download className="h-4 w-4" /> Excel</Boton>
           <BotonPdf nombre="Resumen_ejecutivo" etiqueta="PDF" variante="primario" generar={() => reporteResumen(dash, stock, mensualGraf)} /></>}
       />
@@ -155,8 +155,8 @@ function ResumenCompleto() {
             </div>
             <p className="mt-1 text-xs font-semibold text-slate-600">{pct(dash.pct_recuperado ?? 0)} recuperado</p>
           </KPI>
-          <KPI etiqueta="Utilidad neta acumulada" icono={<TrendingUp className="h-5 w-5" />} tono={dash.utilidad_neta >= 0 ? "normal" : "peligro"}
-            valor={soles(dash.utilidad_neta)} detalle={`Ventas − costo vendido (${soles(dash.costo_vendido)}) − gastos (${soles(dash.gastos_operativos)})`} />
+          <KPI etiqueta="Utilidad neta" icono={<TrendingUp className="h-5 w-5" />} tono={dash.utilidad_neta >= 0 ? "normal" : "peligro"}
+            valor={soles(dash.utilidad_neta)} detalle={`Ya sin costos (${soles(dash.costo_vendido)}) ni gastos (${soles(dash.gastos_operativos)})`} />
           <KPI etiqueta="Latas vendidas" valor={numero(dash.latas_vendidas)} detalle={`${numero(dash.num_ventas)} ventas · ticket promedio ${soles(dash.num_ventas ? dash.ventas_total / dash.num_ventas : 0)}`} />
           <KPI etiqueta={`Inversor (${numero(config.porcentaje_inversor)}%)`} icono={<Coins className="h-5 w-5" />} valor={soles(dash.utilidad_inversor)} detalle="Su parte de la utilidad" />
           <KPI etiqueta={`Gestor FYP (${numero(config.porcentaje_gestor)}%)`} icono={<Coins className="h-5 w-5" />} valor={soles(dash.utilidad_gestor)} detalle="Tu parte de la utilidad" />
@@ -166,11 +166,11 @@ function ResumenCompleto() {
       <Seccion titulo="Stock">
         <div className="kpis">
           <KPI etiqueta="Stock disponible" icono={<Boxes className="h-5 w-5" />}
-            valor={`${numero(dash.stock_total_latas)} latas`} detalle={`${numero(dash.stock_total_cajas, 2)} cajas equivalentes · ${soles(dash.valor_stock_costo)} al costo`} />
-          <KPI etiqueta="Packs de 4 sabores para armar" icono={<Package className="h-5 w-5" />}
+            valor={`${numero(dash.stock_total_latas)} latas`} detalle={`${numero(dash.stock_total_cajas, 2)} cajas · ${soles(dash.valor_stock_costo)} al costo`} />
+          <KPI etiqueta="Packs que puedes armar" icono={<Package className="h-5 w-5" />}
             tono={dash.packs_armables < 12 ? "alerta" : "normal"}
             valor={numero(dash.packs_armables)}
-            detalle={dash.cuello_botella ? <span className="inline-flex items-center gap-1 font-semibold text-amber-700"><AlertTriangle className="h-3.5 w-3.5" /> Cuello de botella: {dash.cuello_botella}</span> : "—"} />
+            detalle={dash.cuello_botella ? <span className="inline-flex items-center gap-1 font-semibold text-amber-700"><AlertTriangle className="h-3.5 w-3.5" /> El sabor que limita es {dash.cuello_botella}</span> : "—"} />
         </div>
         <div className="mt-4 grid items-start gap-4 xl:grid-cols-2">
           <Tarjeta titulo="Stock por producto">
@@ -185,7 +185,7 @@ function ResumenCompleto() {
                       <span className="flex items-center gap-2 font-medium">
                         <span className="h-3 w-3 rounded-full" style={{ background: s.color_hex }} />
                         <span>{s.nombre_corto ?? s.nombre}{varias && !marca && <span className="block text-xs font-normal text-slate-500">{marcaDe(s)}</span>}</span>
-                        {cuello && <span className="rounded bg-amber-100 px-1.5 text-[10px] font-bold uppercase text-amber-800">limita packs</span>}
+                        {cuello && <span className="rounded bg-amber-100 px-1.5 text-xs font-semibold text-amber-800">limita packs</span>}
                       </span>
                       <span className="tabular-nums font-semibold">{numero(s.stock_actual)} <span className="font-normal text-slate-400">({numero(s.cajas_equivalentes, 2)} cj)</span></span>
                     </div>
@@ -231,10 +231,10 @@ function ResumenCompleto() {
           </Tarjeta>
         )}
         <div className="grid gap-4 xl:grid-cols-2">
-          <Tarjeta titulo={`Ingresos vs. costos por escala de precio${varias ? " de Popping Jacky" : ""} (por caja de ${upc}, costo ${soles(costoEscalas)}/lata)`}>
+          <Tarjeta titulo={`Ganancia por caja según el precio${varias ? " (Popping Jacky)" : ""}`}>
             <GraficoEscalas datos={porEscala} />
           </Tarjeta>
-          <Tarjeta titulo="Avance de recuperación de capital">
+          <Tarjeta titulo="Cuánto recuperaste de la inversión">
             <GraficoRecuperacion datos={recuperacion} meta={Number(dash.inversion_total)} />
           </Tarjeta>
         </div>

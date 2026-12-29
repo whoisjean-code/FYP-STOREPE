@@ -138,7 +138,7 @@ export default function EnviosAdmin() {
         {lista.length === 0 ? <Vacio>No hay tarifas todavía.</Vacio> : (
           <Tabla id="envios">
             <table className="tabla">
-              <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 text-left text-[.8125rem] text-slate-600">
                 <tr>
                   <th className="px-4 py-2.5">Destino</th><th className="px-3 py-2.5">Agencia</th>
                   <th className="px-3 py-2.5 text-right">Hasta 12 latas</th><th className="px-3 py-2.5 text-right">1 caja x24</th>

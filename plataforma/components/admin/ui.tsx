@@ -25,9 +25,9 @@ export function KPI({ etiqueta, valor, detalle, icono, tono = "normal", children
 }) {
   const tonos = {
     normal: { caja: "border-slate-200/80 bg-white", chip: "bg-slate-900 text-amber-300" },
-    alerta: { caja: "border-amber-200 bg-gradient-to-br from-amber-50 to-white", chip: "bg-amber-500 text-white" },
-    exito: { caja: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white", chip: "bg-emerald-600 text-white" },
-    peligro: { caja: "border-rose-200 bg-gradient-to-br from-rose-50 to-white", chip: "bg-rose-600 text-white" },
+    alerta: { caja: "border-amber-200 bg-amber-50", chip: "bg-amber-500 text-white" },
+    exito: { caja: "border-emerald-200 bg-emerald-50", chip: "bg-emerald-600 text-white" },
+    peligro: { caja: "border-rose-200 bg-rose-50", chip: "bg-rose-600 text-white" },
   };
   return (
     <div className={clsx("group min-w-0 rounded-2xl border p-3 shadow-[0_1px_2px_rgb(15_23_42/.04)] md:p-4", tonos[tono].caja)}>
