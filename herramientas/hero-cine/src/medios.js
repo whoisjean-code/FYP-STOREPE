@@ -46,6 +46,7 @@ export function montarMedios(contenido) {
     return { nombre, ini, fin, modo, c, fuentes, caja: null, el: null, lista: false, pedida: false };
   }).filter((e) => e.fuentes.length);
 
+  let alLlegar = null; // al retomar en pausa: baja la toma de ese segundo y avisa para pintarla
   function cargar(e) {
     e.pedida = true; const src = e.fuentes.shift(); if (!src) return; // sin más opciones: queda la animación
     const video = esVideo(src), el = document.createElement(video ? 'video' : 'img');
@@ -59,8 +60,8 @@ export function montarMedios(contenido) {
     if (video) {
       el.muted = el.defaultMuted = true; el.loop = true; el.playsInline = true; el.preload = 'auto';
       // un video algo más corto que su escena va un poco más lento, para que no se note que vuelve a empezar
-      el.addEventListener('loadeddata', () => { el.playbackRate = Math.min(1, Math.max(.75, el.duration / (e.fin - e.ini) || 1)); e.lista = true; }, { once: true });
-    } else { el.alt = ''; el.decoding = 'async'; el.addEventListener('load', () => { e.lista = true; }, { once: true }); }
+      el.addEventListener('loadeddata', () => { el.playbackRate = Math.min(1, Math.max(.75, el.duration / (e.fin - e.ini) || 1)); e.lista = true; alLlegar?.(); }, { once: true });
+    } else { el.alt = ''; el.decoding = 'async'; el.addEventListener('load', () => { e.lista = true; alLlegar?.(); }, { once: true }); }
     el.src = src; if (video) el.load(); // el iPhone no baja el video si no se le pide
   }
 
@@ -74,13 +75,13 @@ export function montarMedios(contenido) {
   }
   const sitio = (e) => { if (e.modo !== 'producto' || !e.caja) return; const T = M.toma; Object.assign(e.caja.style, { left: `${T.x + T.w * .14}px`, top: `${T.y + T.h * .12}px`, width: `${T.w * .72}px`, height: `${T.h * .76}px` }); };
   return {
-    fondo, frente,
+    fondo, frente, enPausa(f) { alLlegar = f; },
     medir(w, h, m) { W = w; H = h; M = m; escenas.forEach(sitio); },
     /** ventana: { film, x, y, w, h, r, k }: la toma solo se ve dentro de ese objeto, hasta que el objeto llena su espacio */
     pintar(t, activo, ventana = null) {
       for (const e of escenas) {
         const dentro = t >= e.ini && t < e.fin, abre = ventana?.film === e.nombre ? ventana : null;
-        if (!e.pedida && activo && t >= e.ini - PRONTO && t < e.fin) cargar(e);
+        if (!e.pedida && (activo || alLlegar) && t >= e.ini - PRONTO && t < e.fin) cargar(e);
         const sigue = escenas.some((o) => o !== e && o.modo === 'fondo' && Math.abs(o.ini - e.fin) < 1.2 && o.ini < e.fin && o.lista); // la toma siguiente la tapa: no se apaga
         const k = estado[e.nombre] = !e.lista || !dentro ? 0 : abre ? Math.min(1, abre.k * 4) : e.nombre === 'eventoB' || e.nombre === 'eventoC' ? 1 : rampa(t, ['somos', 'garantia', 'boleta'].includes(e.nombre) || e.modo === 'producto' ? e.ini : -9, sigue ? 999 : e.fin);
         if (!e.caja) continue;
@@ -102,6 +103,7 @@ export function montarMedios(contenido) {
       }
       return estado;
     },
-    pausar() { escenas.forEach((e) => { if (e.el?.tagName === 'VIDEO') e.el.pause(); e.negado = false; }); }
+    pausar() { escenas.forEach((e) => { if (e.el?.tagName === 'VIDEO') e.el.pause(); e.negado = false; }); },
+    destruir() { alLlegar = null; escenas.forEach((e) => { e.fuentes = []; if (e.el?.tagName === 'VIDEO') { e.el.removeAttribute('src'); e.el.load(); } }); fondo.remove(); frente.remove(); } // suelta la memoria de cada video
   };
 }

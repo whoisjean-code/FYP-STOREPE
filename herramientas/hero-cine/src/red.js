@@ -113,7 +113,7 @@ export async function montarRed(raiz, op = {}) {
     o.g.scale.setScalar(ancho / FORMA * lerp(.94, 1, k)); o.g.position.set(x - s * s * V.X * 2.4, y - (1 - k) * .7, -.9); o.g.rotation.set(0, V.mx * .1 + Math.sin(V.vivo * .5) * .02, 0);
     o.mat.map.repeat.set(w, alto); o.mat.map.offset.set(clamp(o.foco - w / 2, 0, 1 - w), (1 - alto) / 2); return true;
   }
-  E.alPausar = () => tomas.forEach((o) => { if (o.el?.tagName === 'VIDEO') o.el.pause(); }); E.alDestruir = () => tomas.forEach((o) => o.el?.remove());
+  E.alPausar = () => tomas.forEach((o) => { if (o.el?.tagName === 'VIDEO') o.el.pause(); }); E.alDestruir = () => tomas.forEach((o) => { if (!o.el) return; o.fuentes = []; o.el.removeAttribute('src'); o.el.load?.(); o.el.remove(); });
 
   const { viaje, rotularCamion, avanzarViaje } = crearViaje(E, latas);
 

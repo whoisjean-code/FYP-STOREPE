@@ -637,6 +637,10 @@
       setTimeout(() => { video.pause(); intro.remove(); }, skipped ? 420 : 820);
     }
     $('#introSkip').addEventListener('click', () => finish(true));
+    // Si sale a media intro, el teléfono corta el video: al volver se abre la web, sin quedarse en negro
+    const alRegresar = () => { if (!document.hidden && introReloj > 0) finish(true); };
+    document.addEventListener('visibilitychange', alRegresar);
+    window.addEventListener('pageshow', (e) => { if (e.persisted) alRegresar(); });
     document.addEventListener('keydown', function onEsc(e) {
       if (e.key === 'Escape') { finish(true); document.removeEventListener('keydown', onEsc); }
     });
@@ -772,7 +776,7 @@
     const parte = (n) => $(`[data-cine="${n}"]`, caja);
     const pantalla = parte('pantalla'), mandos = parte('mandos'), btnAudio = parte('audio'), btnPausa = parte('pausa'), btnCerrar = parte('cerrar'), cta = parte('cta');
     const PAUSA = btnPausa.innerHTML, PLAY = btnAudio.querySelector('svg').outerHTML;
-    let cine = null, visible = false, detenido = false, espera = 0;
+    let cine = null, visible = false, detenido = false, espera = 0, cargando = false, guardado = null, perdidas = 0, porSeguir = false;
     const abierta = () => caja.classList.contains('is-full');
     const boton = () => {
       const on = cine.activo || espera;
@@ -781,17 +785,29 @@
     };
     const mudo = (desde) => { clearTimeout(espera); espera = 0; cine.reproducir({ desde }).then(boton); };
     const parar = () => { clearTimeout(espera); espera = 0; cine.pausar(); boton(); };
-    const seguir = () => { detenido = false; cta.hidden = true; if (abierta()) cine.reproducir({ voz: true }).then(boton); else mudo(); };
+    const seguir = () => {
+      detenido = false; cta.hidden = true;
+      if (porSeguir) { btnPausa.hidden = porSeguir = false; btnAudio.hidden = true; }
+      if (abierta()) cine.reproducir({ voz: true }).then(boton); else mudo();
+    };
     // Fuera de la vista no gasta batería
     const segunVista = () => {
       if (!cine || abierta() || detenido) return;
       if (visible && !document.hidden) { if (!cine.activo && !espera) mudo(); } else parar();
     };
+    const enCelular = window.matchMedia('(hover: none)').matches;
     async function cargar() {
+      if (cine || cargando) return;
+      cargando = true;
+      let nuevo;
       try {
         await cargarCineJs();
-        cine = await crear(pantalla);
-      } catch (e) { return; } // sin WebGL queda la portada
+        nuevo = await crear(pantalla);
+      } catch (e) { // sin WebGL queda la portada
+        if (guardado && !abierta()) mandos.hidden = true;
+        return;
+      } finally { cargando = false; }
+      cine = nuevo;
       cine.alTerminar = (conVoz) => {
         const fin = alFin(conVoz);
         if (conVoz) { btnAudio.hidden = false; btnAudio.querySelector('span').textContent = 'Repetir'; btnPausa.hidden = true; cta.hidden = false; }
@@ -801,14 +817,41 @@
         boton();
       };
       mandos.hidden = false;
+      btnAudio.disabled = btnPausa.disabled = false;
+      // El navegador puede quitarle la memoria gráfica al video, sobre todo al estar en otra app: se arma de nuevo
+      const lienzo = $('canvas', pantalla);
+      lienzo.addEventListener('webglcontextlost', () => { if (cine !== nuevo) return; soltar(); if (++perdidas < 4) volver(); });
+      if (guardado) {
+        cine.retomar(Math.min(guardado.t, cine.duracion), guardado.eleccion);
+        cine.medir();
+        if (abierta()) { if (guardado.termino) boton(); else pausado(); }
+        guardado = null;
+      }
+      if (document.hidden && enCelular) { soltar(); return; } // salió mientras cargaba
       segunVista();
     }
+    /* Salir y volver. En el celular, con la página en segundo plano, el sistema congela o borra los videos 3D y cierra las
+       pestañas que más memoria ocupan. Por eso al salir se sueltan, y al volver se arma el que está a la vista, en el mismo segundo */
+    function soltar() {
+      if (!cine) return;
+      const c = cine;
+      guardado = { t: c.tiempo, eleccion: { ...c.eleccion }, termino: btnPausa.hidden && !porSeguir };
+      clearTimeout(espera); espera = 0;
+      cine = null; // antes de destruir, para no confundirlo con una pérdida
+      btnAudio.disabled = btnPausa.disabled = true;
+      try { c.destruir(); } catch (e) { /* el navegador ya lo había quitado */ }
+    }
+    const volver = () => { if (guardado && !document.hidden && (visible || abierta())) cargar(); };
+    // A pantalla completa espera un toque: el iPhone solo deja sonar la voz después de uno
+    const pausado = () => { btnAudio.hidden = false; btnAudio.querySelector('span').textContent = 'Continuar'; btnPausa.hidden = porSeguir = true; boton(); };
+    const alSalir = () => { if (!cine) return; if (enCelular) soltar(); else if (abierta()) { if (cine.activo) { parar(); pausado(); } } else segunVista(); };
+    const alVolver = () => { if (document.hidden) return; perdidas = 0; volver(); segunVista(); };
     // Lo sube a la capa superior del navegador: ahí ninguna sección de la página lo recorta, lo mueve ni lo tapa
     function alFrente() {
       if (!abierta() || !caja.showPopover) return;
       caja.setAttribute('popover', 'manual');
       try { caja.showPopover(); } catch (e) { caja.removeAttribute('popover'); }
-      cine.medir();
+      cine?.medir();
     }
     function abrir() {
       caja.classList.add('is-full'); document.documentElement.classList.add('cine-abierto');
@@ -825,14 +868,18 @@
       caja.classList.remove('is-full'); document.documentElement.classList.remove('cine-abierto');
       ['role', 'aria-modal', 'aria-label'].forEach((x) => caja.removeAttribute(x));
       cta.hidden = true; btnPausa.hidden = false; btnAudio.hidden = false; btnAudio.querySelector('span').textContent = 'Reproducir con audio';
-      detenido = true; cine.irA(cine.duracion); parar(); cine.medir(); btnAudio.focus({ preventScroll: true });
+      detenido = true; porSeguir = false;
+      if (cine) { cine.irA(cine.duracion); parar(); cine.medir(); } else if (guardado) { guardado.t = Infinity; volver(); }
+      btnAudio.focus({ preventScroll: true });
     }
     btnAudio.addEventListener('click', () => {
+      if (!cine) return;
+      if (porSeguir) { seguir(); btnCerrar.focus({ preventScroll: true }); return; }
       clearTimeout(espera); espera = 0; cta.hidden = true;
       if (!abierta()) abrir();
       btnAudio.hidden = true; btnPausa.hidden = false; cine.reproducir({ voz: true, desde: 0 }).then(boton); btnCerrar.focus({ preventScroll: true });
     });
-    btnPausa.addEventListener('click', () => { if (cine.activo || espera) { detenido = true; parar(); } else seguir(); });
+    btnPausa.addEventListener('click', () => { if (!cine) return; if (cine.activo || espera) { detenido = true; parar(); } else seguir(); });
     btnCerrar.addEventListener('click', cerrar);
     document.addEventListener('keydown', (e) => {
       if (!abierta()) return;
@@ -843,24 +890,27 @@
       }
     });
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) cerrar(); });
-    document.addEventListener('visibilitychange', () => { if (!cine) return; if (abierta()) { if (document.hidden && cine.activo) parar(); } else segunVista(); });
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; segunVista(); }, { threshold: .35 }).observe(pantalla);
+    document.addEventListener('visibilitychange', () => (document.hidden ? alSalir() : alVolver()));
+    window.addEventListener('pagehide', alSalir); // al ir a otra página y regresar con "atrás"
+    window.addEventListener('pageshow', (e) => { if (e.persisted) alVolver(); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; volver(); segunVista(); }, { threshold: .35 }).observe(pantalla);
     cuando(cargar);
     return { cta, cerrar, seguir, get cine() { return cine; } };
   }
   function initCine() {
     const caja = $('#cine'), selector = $('[data-cine="idioma"]', caja || document);
     if (!selector) return;
+    let elegido = null; // el idioma que se puso solo en el video: se conserva si hay que armarlo de nuevo
     const video = videoCine(caja, {
       titulo: 'Animación de FYP CORP',
       crear: async (p) => {
         await cargarContenido(); // sin él, el video sale sin subtítulos
         const cine = await window.FypCine.montar(p, {
-          base: 'assets/', contenido: window.FYP_VIDEO, idioma: idiomaWeb,
+          base: 'assets/', contenido: window.FYP_VIDEO, idioma: elegido || idiomaWeb,
           voces: { es: 'assets/cine/voz-es.mp3?v=' + CINE_V }, // idiomas con voz grabada; en los demás habla el navegador sobre la música
           musica: 'assets/cine/musica.mp3?v=' + CINE_V
         });
-        cine.idioma(idiomaWeb); // por si cambió mientras cargaba
+        cine.idioma(elegido || idiomaWeb); // por si cambió mientras cargaba
         pintarIdioma(cine);
         return cine;
       },
@@ -878,7 +928,7 @@
       btn.setAttribute('aria-label', `Idioma del video: ${IDIOMAS_VIDEO[l]}`);
       $$('[data-lang]', lista).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
     }
-    const poner = (l) => { if (video?.cine) { video.cine.idioma(l); pintarIdioma(video.cine); } };
+    const poner = (l) => { elegido = l; if (video?.cine) { video.cine.idioma(l); pintarIdioma(video.cine); } };
     btn.addEventListener('click', () => { abrirLista(lista.hidden); if (!lista.hidden) $('[aria-pressed="true"]', lista)?.focus({ preventScroll: true }); });
     lista.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { poner(b.dataset.lang); abrirLista(false); btn.focus({ preventScroll: true }); } });
     selector.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lista.hidden) { e.stopPropagation(); abrirLista(false); btn.focus(); } });

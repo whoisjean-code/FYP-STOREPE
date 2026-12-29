@@ -460,7 +460,7 @@ export async function montar(raiz, op = {}) {
     subs.style.setProperty('--sub', `${M.sub || 0}px`); medios.medir(w, h, M); interfaz.medir(w, h, M);
     renderer.setPixelRatio(op.dpr || dpr); renderer.setSize(w, h, false); pintar(tAct);
   }
-  let raf = 0, antes = 0, pedido = 0, conVoz = false, reloj = 0, lentos = 0, alFin = null;
+  let raf = 0, antes = 0, pedido = 0, oido = -1, sordo = 0, conVoz = false, reloj = 0, lentos = 0, alFin = null;
   // Con voz grabada (op.voces) suena ese MP3; en los demás idiomas, la música y la voz del navegador
   const audio = new Audio(); audio.preload = 'none'; let audioMal = false; audio.addEventListener('error', () => { audioMal = true; });
   const locutor = crearLocutor(); let grabada = false;
@@ -471,6 +471,8 @@ export async function montar(raiz, op = {}) {
   const FIN = DURACION + .6; // la voz termina de apagarse con el logo quieto
   function paso(ahora) {
     if (!activo) return; const dt = Math.min(.1, (ahora - antes) / 1000); antes = ahora; reloj += dt;
+    // El reloj sigue a la voz: si el teléfono la dejó trabada (llamada, otra app), a los 8 s el video continúa sin ella
+    if (conVoz && !audioMal) { if (audio.ended || audio.currentTime !== oido) { oido = audio.currentTime; sordo = 0; } else if ((sordo += dt) > 8) { audioMal = true; audio.pause(); } }
     if (conVoz && !audioMal) { const e = audio.currentTime - reloj; if (!audio.ended && Math.abs(e) > .12) reloj = audio.currentTime; else if (!audio.ended) reloj += e * .1; }
     if (conVoz && (!grabada || audioMal)) locutor.hablar(reloj, subtitulos, idioma);
     // Un equipo lento baja la definición del 3D y después se queda sin el desenfoque del vidrio
@@ -481,7 +483,7 @@ export async function montar(raiz, op = {}) {
   }
   const api = {
     get tiempo() { return tAct; }, duracion: DURACION, get activo() { return activo; }, get conVoz() { return conVoz; }, get lengua() { return idioma; },
-    set alTerminar(f) { alFin = f; }, medir, irA: (t) => { reloj = t; pintar(t); },
+    set alTerminar(f) { alFin = f; }, medir, irA: (t) => { reloj = t; pintar(t); }, retomar(t) { medios.enPausa(() => { if (!activo) pintar(tAct); }); api.irA(t); },
     /** Cambia subtítulos y voz en el momento, sin reiniciar el video. */
     idioma(l) {
       const antes = idioma; ponerIdioma(l); if (idioma === antes) return; interfaz.medir(raiz.clientWidth, raiz.clientHeight, M);
@@ -491,12 +493,12 @@ export async function montar(raiz, op = {}) {
     async reproducir({ voz = false, desde } = {}) {
       if (desde !== undefined) reloj = desde; else if (reloj >= FIN) reloj = 0;
       const yo = ++pedido; conVoz = voz; if (voz) locutor.preparar(reloj, subtitulos, !grabada); // dentro del toque: el iPhone solo deja hablar así
-      if (voz && !audioMal) { audio.currentTime = reloj; try { await audio.play(); } catch (e) { if (e.name !== 'AbortError') audioMal = true; } } else audio.pause();
+      if (voz && !audioMal) { audio.currentTime = reloj; try { await Promise.race([audio.play(), new Promise((f) => setTimeout(f, 8000))]); } catch (e) { if (e.name !== 'AbortError') audioMal = true; } } else audio.pause();
       if (yo !== pedido) return; // se pausó o se reinició mientras cargaba el audio
       cancelAnimationFrame(raf); activo = true; antes = performance.now(); raf = requestAnimationFrame(paso);
     },
     pausar() { pedido++; activo = false; cancelAnimationFrame(raf); audio.pause(); locutor.callar(); medios.pausar(); },
-    destruir() { api.pausar(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); capa.remove(); medios.fondo.remove(); medios.frente.remove(); }
+    destruir() { api.pausar(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); capa.remove(); sombra.remove(); medios.destruir(); audio.removeAttribute('src'); audio.load(); }
   };
   const ro = new ResizeObserver(medir); ro.observe(raiz); medir();
   await renderer.compileAsync(escena, camara).catch(() => {});
