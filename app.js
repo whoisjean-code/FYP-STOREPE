@@ -700,10 +700,13 @@
     $$('#year').forEach((y) => { y.textContent = new Date().getFullYear(); });
 
     // Revelado al hacer scroll
-    const rv = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (en.isIntersecting) { en.target.classList.add('is-in'); rv.unobserve(en.target); }
-    }), { threshold: 0.12 });
-    $$('.reveal').forEach((el) => rv.observe(el));
+    const alVer = (es, io) => es.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+    });
+    const rv = new IntersectionObserver(alVer, { threshold: 0.12 });
+    // Los títulos salen apenas asoman, aunque su bloque sea alto (Para negocios lleva un video)
+    const rvTexto = new IntersectionObserver(alVer, { rootMargin: '0px 0px -14% 0px' });
+    $$('.reveal').forEach((el) => (el.classList.contains('reveal-texto') ? rvTexto : rv).observe(el));
 
     // Horario vivo (hora de Perú, UTC-5): estado, cuenta regresiva, día de hoy y corte de entrega
     const badge = $('#openNow');
@@ -2192,6 +2195,46 @@
     };
   }
 
+  /* ---------------------------------------------------------------
+     Parallax y cambio de sección en navegadores sin animation-timeline.
+     En los demás lo hace styles.css (MOVIMIENTO AL BAJAR) sin usar JavaScript.
+     --------------------------------------------------------------- */
+  function initMovimiento() {
+    if (!document.body.classList.contains('site-fyp') || !('IntersectionObserver' in window)) return;
+    if (window.CSS && CSS.supports('animation-timeline: view()') && CSS.supports('overflow: clip')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const visibles = new Set(), datos = new Map();
+    $$('.parallax').forEach((el) => datos.set(el, { px: parseFloat(el.style.getPropertyValue('--px')) * rem, y: 0 }));
+    $$('main > section:not(:last-child)').forEach((el) => datos.set(el, { hijos: [...el.children] }));
+    const poner = (el, y) => { el.style.translate = y ? `0 ${y.toFixed(1)}px` : ''; };
+    let pedido = 0;
+    const mover = () => {
+      pedido = 0;
+      const alto = window.innerHeight;
+      // Primero se mide todo y después se mueve
+      const cambios = [...visibles].map((el) => {
+        const d = datos.get(el), r = el.getBoundingClientRect();
+        if (d.hijos) return [d, Math.min(1, Math.max(0, 1 - r.bottom / alto))];
+        const p = (alto - (r.top - d.y)) / (alto + r.height);
+        return [d, d.px * (1 - 2 * Math.min(1, Math.max(0, p))), el];
+      });
+      cambios.forEach(([d, v, el]) => {
+        if (el) { d.y = v; poner(el, v); return; }
+        const y = v < 1 ? v * alto * .1 : 0;
+        d.hijos.forEach((h) => { poner(h, y); h.style.opacity = v > .55 && v < 1 ? (1 - (v - .55) / .45 * .6).toFixed(2) : ''; });
+      });
+    };
+    const pedir = () => { if (!pedido) pedido = requestAnimationFrame(mover); };
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) visibles.add(e.target); else { visibles.delete(e.target); const d = datos.get(e.target); if (d.hijos) d.hijos.forEach((h) => { poner(h, 0); h.style.opacity = ''; }); } });
+      pedir();
+    }, { rootMargin: '10% 0px' });
+    datos.forEach((_, el) => io.observe(el));
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+  }
+
   function init() {
     runIntro();
     renderMeanings();
@@ -2233,6 +2276,7 @@
     initBotonesFlotantes();
     initPortadasVideo();
     initMedicionWa();
+    initMovimiento();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
