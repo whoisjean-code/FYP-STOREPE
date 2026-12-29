@@ -1,6 +1,6 @@
 // Arma y envía el resumen de un cierre de caja. Solo servidor: usa la llave service_role y lleva la ganancia.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { CierreCaja } from "./cierreCaja";
+import { esCajaPos, type CierreCaja } from "./cierreCaja";
 import type { ProductoMarca } from "./rentabilidad";
 import {
   datosResumen, motivoClaro, parametrosResumen, PLANTILLA_RESUMEN, textoResumen, type ConfigResumen, type VentaResumen,
@@ -48,6 +48,7 @@ async function armar(sb: SupabaseClient, c: CierreCaja) {
 }
 
 export async function enviarResumenCierre(sb: SupabaseClient, c: CierreCaja): Promise<ResultadoResumen> {
+  if (esCajaPos(c)) return { estado: "APAGADO" }; // el resumen automático es de eventos
   const cfg = await leerConfigResumen(sb);
   if (!cfg?.activo || !cfg.telefono) return { estado: "APAGADO" };
   const previo = await reservar(sb, c.id);

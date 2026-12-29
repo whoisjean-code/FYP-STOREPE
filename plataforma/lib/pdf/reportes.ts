@@ -1,7 +1,7 @@
 // Contenido de cada reporte PDF del panel (qué columnas y totales lleva). Son funciones
 // puras: reciben los datos ya cargados y devuelven el ReportePdf que dibuja reporte.ts.
 import { claveMarca, marcaDe, marcasDe, sumarPorMarca } from "../marcas.ts";
-import { diferenciaDe, efectivoDe, type CierreCaja } from "../cierreCaja.ts";
+import { diferenciaDe, efectivoDe, esCajaPos, type CierreCaja } from "../cierreCaja.ts";
 import { fecha, fechaHora, numero, pct, soles } from "../formato.ts";
 import type { Dashboard, EventoWeb, LiquidacionLote, VentaDetalle } from "../tipos.ts";
 import { nombreMedio } from "../ventaRapida.ts";
@@ -78,7 +78,7 @@ export function reporteVentas(ventas: VentaDetalle[], o: { verCostos: boolean; m
 /** Cierre de caja de un evento: totales por medio, conteo del efectivo y el detalle de sus ventas. */
 export function reporteCierre(c: CierreCaja, ventas: VentaDetalle[], marcaDe?: (v: VentaDetalle) => string): ReportePdf {
   const rep = reporteVentas(ventas, {
-    verCostos: false, marcaDe, titulo: "Cierre de caja",
+    verCostos: false, marcaDe, titulo: esCajaPos(c) ? "Cierre de caja POS" : "Cierre de caja",
     subtitulo: `${c.evento ? `${c.evento} · ` : ""}Cerrada el ${fechaHora(c.cerrado_at)}${c.cerrado_nombre ? ` por ${c.cerrado_nombre}` : ""}`,
     arqueo: c.por_medio.map((m) => ({ grupo_pago: nombreMedio(m.medio), monto: Number(m.monto), operaciones: m.operaciones })),
   });

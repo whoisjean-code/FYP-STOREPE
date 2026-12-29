@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { CheckCircle2, ChevronDown, CloudOff, LockKeyhole, Minus, Pencil, RotateCcw, Trash2, X } from "lucide-react";
+import { CalendarDays, CheckCircle2, ChevronDown, CloudOff, LockKeyhole, Minus, Pencil, RotateCcw, Store, Trash2, X } from "lucide-react";
 import { Boton, Campo, Cargando, Confirmar, Modal, Vacio, mensajeError, useAvisos } from "@/components/admin/ui";
 import { conQr, leerMedios } from "@/components/admin/pagos/cargar";
 import type { MedioConQr } from "@/components/admin/pagos/piezas";
@@ -20,15 +20,18 @@ import { DIAS_CAJA_ABIERTA, eventoDeVentas, faltaMigracion } from "@/lib/cierreC
 import { reporteVentas } from "@/lib/pdf/reportes";
 import type { EventoWeb, Producto, VentaDetalle } from "@/lib/tipos";
 import {
-  agruparPorMarca, calcularCarrito, CANAL_EVENTO, encolar, EVENTO_COLA, jornada, LATAS_PACK, leerCola, marcaDe, MEDIOS_RAPIDOS,
-  MS_DESHACER, nombreMedio, porPrecio, precioItem, precioPropio, preciosDeEscalas, quitarDeCola, usaEscalas, type MedioRapido, type Precios, type VentaRapida,
+  agruparPorMarca, calcularCarrito, CANAL_MODO, encolar, EVENTO_COLA, jornada, LATAS_PACK, leerCola, marcaDe, MEDIOS_RAPIDOS, modoDe,
+  MS_DESHACER, nombreMedio, porPrecio, precioItem, precioPropio, preciosDeEscalas, quitarDeCola, usaEscalas, type MedioRapido, type ModoVenta, type Precios, type VentaRapida,
 } from "@/lib/ventaRapida";
 
 type VentaFila = VentaDetalle & { created_at: string };
 type Ajustes = { dia: string; evento: string; precios: Precios | null };
 type Resumida = { clave: string; hora: string; detalle: string; medio: string; total: number; latas: number; ids: string[]; pagada: boolean; cola?: VentaRapida };
 
-const CLAVE_AJUSTES = "fyp:venta-rapida:ajustes";
+const CLAVE_MODO = "fyp:venta-rapida:modo";
+const MODOS = [{ id: "pos", nombre: "POS", icono: Store }, { id: "eventos", nombre: "Eventos", icono: CalendarDays }] as const;
+/** Cada modo guarda sus precios del día: los de una feria no pasan al POS */
+const claveAjustes = (m: ModoVenta) => (m === "pos" ? "fyp:venta-rapida:ajustes:pos" : "fyp:venta-rapida:ajustes");
 const tono = (medio: string) => COLOR_MEDIO[medio as MedioRapido] ?? "#64748b";
 /** Hora, con el día si la venta no es de esta jornada */
 const horaCorta = (iso: string) => {
@@ -36,9 +39,9 @@ const horaCorta = (iso: string) => {
   return iso >= jornada().desde ? hora : `${new Date(iso).toLocaleDateString("es-PE", { weekday: "short", day: "numeric", timeZone: "America/Lima" })}, ${hora}`;
 };
 
-function leerAjustes(dia: string): Ajustes | null {
+function leerAjustes(dia: string, modo: ModoVenta): Ajustes | null {
   try {
-    const a = JSON.parse(localStorage.getItem(CLAVE_AJUSTES) ?? "null") as Ajustes | null;
+    const a = JSON.parse(localStorage.getItem(claveAjustes(modo)) ?? "null") as Ajustes | null;
     return a?.dia === dia ? a : null; // los precios especiales solo valen para la jornada
   } catch { return null; }
 }
@@ -48,26 +51,39 @@ export default function VentaRapidaPagina() {
   const { perfil, can } = usePermissions();
   const usuario = perfil?.id ?? "";
   const puedeEliminar = can("ventas", "eliminar");
-  const { datos, cargando, error, recargar } = useDatos(async () => {
+  const { datos: base, cargando, error, recargar } = useDatos(async () => {
     const j = jornada();
     const antes = new Date(Date.parse(j.desde) - DIAS_CAJA_ABIERTA * 864e5).toISOString();
-    const cerradas = await sb().rpc("ventas_cerradas", { p_desde: antes });
+    const [cerradas, canal] = await Promise.all([
+      sb().rpc("ventas_cerradas", { p_desde: antes }), sb().from("cierres_caja").select("canal").limit(1),
+    ]);
     // Sin la migración 24 no se puede cerrar: la caja es la de la jornada, como antes
     const activo = !faltaMigracion(cerradas.error);
+    // 42703: falta la columna de la migración 31. El POS vende igual, pero su caja no se puede cerrar
+    const porModo = activo && canal.error?.code !== "42703";
     const yaCerradas = new Set(activo ? req(cerradas) as string[] : []);
     const desde = activo ? antes : j.desde;
     const [stock, escalas, ventas, eventos, fichas] = await Promise.all([
       cargarStockOperativo(), cargarEscalas(),
       sb().from(can("ventas", "costos") ? "v_ventas_detalle" : "v_ventas_vendedor").select("*")
-        .eq("canal", CANAL_EVENTO).gte("fecha", activo ? antes.slice(0, 10) : j.dia).gte("created_at", desde).order("created_at", { ascending: false }),
+        .in("canal", Object.values(CANAL_MODO)).gte("fecha", activo ? antes.slice(0, 10) : j.dia).gte("created_at", desde).order("created_at", { ascending: false }),
       sb().from("eventos_web").select("*").eq("activo", true).lte("fecha", j.dia).order("fecha", { ascending: false }),
       sb().from("productos").select("id, fabricante, presentacion, precio_sugerido_unidad").eq("activo", true),
     ]);
     const ficha = new Map((req(fichas) as Pick<Producto, "id" | "fabricante" | "presentacion" | "precio_sugerido_unidad">[]).map((f) => [f.id, f]));
     const evento = (req(eventos) as EventoWeb[]).find((e) => (e.fecha_fin ?? e.fecha) >= j.dia)?.nombre ?? "";
     const abiertas = (req(ventas) as VentaFila[]).filter((v) => !yaCerradas.has(v.id));
-    return { dia: j.dia, desde, activo, yaCerradas, stock: stock.filter((s) => s.activo).map((s) => ({ ...s, ...ficha.get(s.id) })), precios: preciosDeEscalas(escalas), ventas: abiertas, evento };
+    return { dia: j.dia, desde, desdeHoy: j.desde, activo, porModo, yaCerradas, stock: stock.filter((s) => s.activo).map((s) => ({ ...s, ...ficha.get(s.id) })), precios: preciosDeEscalas(escalas), ventas: abiertas, evento };
   });
+
+  const [modo, setModo] = useState<ModoVenta>("eventos");
+  // Se leen los dos modos juntos: cambiar entre ellos es inmediato, también sin señal
+  const datos = useMemo(() => {
+    if (!base) return null;
+    const activo = modo === "pos" ? base.porModo : base.activo;
+    const desde = activo ? base.desde : base.desdeHoy;
+    return { ...base, activo, desde, ventas: base.ventas.filter((v) => v.canal === CANAL_MODO[modo] && v.created_at >= desde && (activo || v.fecha >= base.dia)) };
+  }, [base, modo]);
 
   // Lo cargado en Medios de pago se lee una vez al entrar; los QR quedan en memoria por si se va la señal
   const medios = useDatos(leerMedios);
@@ -117,10 +133,20 @@ export default function VentaRapidaPagina() {
     return () => window.removeEventListener(EVENTO_COLA, leer);
   }, [leer]);
   useEffect(() => {
-    const enBase = new Set([...(datos?.ventas.map((v) => v.id) ?? []), ...(datos?.yaCerradas ?? [])]);
+    const enBase = new Set([...(base?.ventas.map((v) => v.id) ?? []), ...(base?.yaCerradas ?? [])]);
     setEnviadas((e) => e.filter((v) => !v.items.some((i) => enBase.has(i.id))));
-  }, [datos]);
-  useEffect(() => { setAjustes(leerAjustes(jornada().dia)); }, []);
+  }, [base]);
+  useEffect(() => {
+    let m: ModoVenta = "eventos";
+    try { if (localStorage.getItem(CLAVE_MODO) === "pos") m = "pos"; } catch { /* sin almacenamiento */ }
+    setModo(m);
+    setAjustes(leerAjustes(jornada().dia, m));
+  }, []);
+  function cambiarModo(m: ModoVenta) {
+    try { localStorage.setItem(CLAVE_MODO, m); } catch { /* vale hasta salir de la página */ }
+    setModo(m);
+    setAjustes(leerAjustes(jornada().dia, m));
+  }
   useEffect(() => {
     if (!ultima) return;
     const t = setTimeout(() => setUltima(null), MS_DESHACER);
@@ -136,7 +162,7 @@ export default function VentaRapidaPagina() {
   }, [hayCola]);
 
   const precios = ajustes?.precios ?? datos?.precios ?? { unidad: 0, pack: 0 };
-  const evento = ajustes?.evento ?? datos?.evento ?? "";
+  const evento = modo === "pos" ? "" : ajustes?.evento ?? datos?.evento ?? "";
   const { lineas, unidades, total } = calcularCarrito(carrito, datos?.stock ?? [], precios);
   const grupos = useMemo(() => agruparPorMarca(datos?.stock ?? []), [datos]);
   const variasMarcas = grupos.length > 1;
@@ -149,10 +175,10 @@ export default function VentaRapidaPagina() {
 
   const { resumidas, porMedio, porMarca, totalHoy, unidadesHoy, pendientesPor } = useMemo(() => {
     const desde = datos?.desde ?? "";
-    const enBase = new Set([...(datos?.ventas ?? []).map((v) => v.id), ...(datos?.yaCerradas ?? [])]);
+    const enBase = new Set([...(base?.ventas ?? []).map((v) => v.id), ...(base?.yaCerradas ?? [])]);
     const enCola = new Set(cola.map((v) => v.id));
     const sinLeer = [...enviadas.filter((v) => !enCola.has(v.id)), ...cola].filter((v) => !v.items.some((i) => enBase.has(i.id)));
-    const locales = sinLeer.filter((v) => v.hora >= desde);
+    const locales = sinLeer.filter((v) => modoDe(v) === modo && v.hora >= desde);
     const lista: Resumida[] = locales.map((v) => ({
       clave: v.id, hora: v.hora, medio: v.medio, total: v.total, latas: v.items.reduce((a, i) => a + i.cantidad, 0),
       detalle: v.items.map((i) => `${i.cantidad} ${i.nombre}`).join(", "), ids: v.items.map((i) => i.id), pagada: true, cola: enCola.has(v.id) ? v : undefined,
@@ -187,7 +213,7 @@ export default function VentaRapidaPagina() {
       }),
       totalHoy: pagadas.reduce((a, v) => a + v.total, 0), porMarca: [...marcas].sort((a, b) => b[1] - a[1]), unidadesHoy: lista.reduce((a, v) => a + v.latas, 0), pendientesPor: pend,
     };
-  }, [datos, cola, enviadas]);
+  }, [base, datos, modo, cola, enviadas]);
 
   if ((cargando && !datos) || (medios.cargando && !medios.datos)) return <Cargando />;
   if (!datos) return (
@@ -212,7 +238,7 @@ export default function VentaRapidaPagina() {
     }));
     const v: VentaRapida = {
       id: crypto.randomUUID(), hora: new Date().toISOString(), fecha: hoyPeru(), items, total, medio,
-      evento: evento.trim(), vendedor: perfil?.nombre_completo ?? "",
+      modo, evento: evento.trim(), vendedor: perfil?.nombre_completo ?? "",
     };
     try { encolar(usuario, v); } catch { return avisar("error", "Este navegador no deja guardar la venta. Regístrala en Ventas y caja."); }
     setUltima({ id: v.id, texto: vuelto > 0 ? soles(total) : `${soles(total)} por ${nombreMedio(medio)}`, vuelto });
@@ -269,7 +295,7 @@ export default function VentaRapidaPagina() {
     // Vacío = vuelve al precio del catálogo
     const delDia = Object.fromEntries(Object.entries(editando.otros).map(([id, p]) => [id, Number(p)] as const).filter(([, p]) => p > 0));
     const a: Ajustes = { dia: jornada().dia, evento: editando.evento.trim(), precios: { unidad, pack, otros: delDia } };
-    try { localStorage.setItem(CLAVE_AJUSTES, JSON.stringify(a)); } catch { /* vale solo hasta cerrar la página */ }
+    try { localStorage.setItem(claveAjustes(modo), JSON.stringify(a)); } catch { /* vale solo hasta cerrar la página */ }
     setAjustes(a);
     setEditando(null);
   }
@@ -279,9 +305,9 @@ export default function VentaRapidaPagina() {
   const falla = sinEnviar.find((v) => v.error && !/fetch|network|load failed/i.test(v.error));
 
   const vacio = unidades === 0;
-  const tituloCaja = datos.activo ? "Caja abierta" : "Caja de hoy";
+  const tituloCaja = modo === "pos" ? "Caja POS" : "Caja del evento";
   const abrirCierre = () => {
-    if (!datos.activo) return avisar("error", "Falta un paso para activar el cierre de caja: aplicar la migración 24 en Supabase.");
+    if (!datos.activo) return avisar("error", `Falta un paso para activar el cierre de caja: aplicar la migración ${modo === "pos" ? 31 : 24} en Supabase.`);
     if (!resumidas.length) return avisar("error", "Aún no hay ventas por cerrar.");
     setUltima(null);
     setCerrando(true);
@@ -291,6 +317,15 @@ export default function VentaRapidaPagina() {
   return (
     <div className="mx-auto max-w-5xl pb-64">
       <header className="mb-3">
+        <div role="group" aria-label="Modo de venta" className="relative mb-4 grid grid-cols-2 rounded-2xl bg-slate-200 p-1 md:max-w-sm">
+          <span aria-hidden className={clsx("absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-xl bg-tinta transition-transform duration-300 ease-out motion-reduce:transition-none", modo === "eventos" && "translate-x-full")} />
+          {MODOS.map(({ id, nombre, icono: Icono }) => (
+            <button key={id} type="button" aria-pressed={modo === id} onClick={() => cambiarModo(id)}
+              className={clsx("relative flex h-12 touch-manipulation items-center justify-center gap-2 rounded-xl font-display text-base font-extrabold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta", modo === id ? "text-white" : "text-slate-600")}>
+              <Icono className={clsx("h-5 w-5", modo === id && "text-oro")} aria-hidden /> {nombre}
+            </button>
+          ))}
+        </div>
         <div className="flex items-start justify-between gap-4">
           <h1 className="font-display text-2xl font-extrabold tracking-tight md:text-4xl">Venta rápida</h1>
           <a href="#caja" className="shrink-0 rounded-xl text-right">
@@ -299,9 +334,9 @@ export default function VentaRapidaPagina() {
           </a>
         </div>
         <button type="button" onClick={() => abrirAjustes()}
-          aria-label="Cambiar evento y precios" className="-mx-2 -mt-5 flex max-w-full items-center gap-2 rounded-xl px-2 py-1 text-left text-sm text-slate-600 transition hover:bg-white">
+          aria-label={modo === "pos" ? "Cambiar precios" : "Cambiar evento y precios"} className="-mx-2 -mt-5 flex max-w-full items-center gap-2 rounded-xl px-2 py-1 text-left text-sm text-slate-600 transition hover:bg-white">
           <span className="min-w-0">
-            <span className="block max-w-[13rem] truncate font-semibold text-slate-900 md:max-w-md">{evento || "Ponle nombre al evento"}</span>
+            <span className="block max-w-[13rem] truncate font-semibold text-slate-900 md:max-w-md">{modo === "pos" ? "Precios de hoy" : evento || "Ponle nombre al evento"}</span>
             {conEscalas && <span className="block">{otros.length > 0 && "Popping Jacky "}{soles(precios.unidad)} la lata, {soles(precios.pack)} desde {LATAS_PACK}</span>}
           </span>
           <Pencil className="h-4 w-4 shrink-0 text-slate-500" />
@@ -375,10 +410,10 @@ export default function VentaRapidaPagina() {
       <section id="caja" className="mt-8 scroll-mt-24">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-extrabold">{tituloCaja}</h2>
-          {!datos.activo && datos.ventas.length > 0 && <BotonPdf nombre="Cierre_evento" etiqueta="Cierre en PDF" generar={() => {
+          {!datos.activo && datos.ventas.length > 0 && <BotonPdf nombre={modo === "pos" ? "Cierre_POS" : "Cierre_evento"} etiqueta="Cierre en PDF" generar={() => {
             if (cola.length) throw new Error("hay ventas por enviar. Espera a que lleguen y vuelve a intentar.");
             return reporteVentas(datos.ventas, {
-              verCostos: false, titulo: "Cierre de caja del evento", subtitulo: `${evento ? `${evento} · ` : ""}${fecha(datos.dia)}`,
+              verCostos: false, titulo: modo === "pos" ? "Cierre de caja POS" : "Cierre de caja del evento", subtitulo: `${evento ? `${evento} · ` : ""}${fecha(datos.dia)}`,
               arqueo: porMedio.map((m) => ({ grupo_pago: m.medio, monto: m.monto, operaciones: m.operaciones })) });
           }} />}
         </div>
@@ -416,7 +451,7 @@ export default function VentaRapidaPagina() {
         <Link href="/admin/ventas" className="mt-4 inline-block py-2 text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-950">Ver todas las ventas</Link>
       </section>
 
-      {datos.activo && <CajasCerradas version={cierres} puedeReabrir={puedeEliminar} vista={can("ventas", "costos") ? "v_ventas_detalle" : "v_ventas_vendedor"}
+      {datos.activo && <CajasCerradas key={modo} modo={modo} porModo={datos.porModo} version={cierres} puedeReabrir={puedeEliminar} vista={can("ventas", "costos") ? "v_ventas_detalle" : "v_ventas_vendedor"}
         marcaDe={marcaVenta} onReabierta={() => { setCierres((n) => n + 1); recargar(); }} />}
 
       {/* Mostrador de cobro, siempre a la mano */}
@@ -466,21 +501,21 @@ export default function VentaRapidaPagina() {
       )}
 
       {cerrando && (
-        <CerrarCaja evento={eventoDeVentas(datos.ventas) || evento} ventas={datos.ventas} porMedio={porMedio} total={totalHoy} operaciones={resumidas.length} unidades={cuantas(unidadesHoy)}
-          porEnviar={cola.length + enviadas.length} marcaDe={marcaVenta} onRecargar={recargar} onCerrar={() => setCerrando(false)}
+        <CerrarCaja modo={modo} evento={eventoDeVentas(datos.ventas) || evento} ventas={datos.ventas} porMedio={porMedio} total={totalHoy} operaciones={resumidas.length} unidades={cuantas(unidadesHoy)}
+          porEnviar={[...cola, ...enviadas].filter((v) => modoDe(v) === modo).length} marcaDe={marcaVenta} onRecargar={recargar} onCerrar={() => setCerrando(false)}
           onCerrada={() => {
             // El próximo evento empieza sin el nombre ni los precios especiales de este
-            try { localStorage.removeItem(CLAVE_AJUSTES); } catch { /* sin almacenamiento */ }
+            try { localStorage.removeItem(claveAjustes(modo)); } catch { /* sin almacenamiento */ }
             setAjustes(null);
             setCierres((n) => n + 1);
             recargar();
           }} />
       )}
 
-      <Modal abierto={!!editando} onCerrar={() => setEditando(null)} titulo="Evento y precios" ancho="max-w-md">
+      <Modal abierto={!!editando} onCerrar={() => setEditando(null)} titulo={modo === "pos" ? "Precios de hoy" : "Evento y precios"} ancho="max-w-md">
         {editando && (
           <form onSubmit={guardarAjustes} className="grid grid-cols-2 gap-4 pb-2">
-            <Campo etiqueta="Evento" className="col-span-2"><input className="campo" maxLength={80} value={editando.evento} placeholder="Ej. Feria universitaria" onChange={(e) => setEditando({ ...editando, evento: e.target.value })} /></Campo>
+            {modo === "eventos" && <Campo etiqueta="Evento" className="col-span-2"><input className="campo" maxLength={80} value={editando.evento} placeholder="Ej. Feria universitaria" onChange={(e) => setEditando({ ...editando, evento: e.target.value })} /></Campo>}
             {conEscalas && <>
             {otros.length > 0 && <h3 className="col-span-2 -mb-2 font-display font-extrabold">Popping Jacky</h3>}
             <Campo etiqueta="1 lata (S/)"><input className="campo" type="number" inputMode="decimal" step="0.1" min="0.1" required value={editando.unidad} onChange={(e) => setEditando({ ...editando, unidad: e.target.value })} /></Campo>
@@ -499,7 +534,7 @@ export default function VentaRapidaPagina() {
                 ))}
               </fieldset>
             ))}
-            <p className="col-span-2 text-sm text-slate-600">Estos precios valen solo hoy en este equipo.</p>
+            <p className="col-span-2 text-sm text-slate-600">Estos precios valen solo hoy, en este equipo y en {modo === "pos" ? "POS" : "Eventos"}.</p>
             <Boton type="submit" className="col-span-2 h-12 text-base">Guardar</Boton>
           </form>
         )}

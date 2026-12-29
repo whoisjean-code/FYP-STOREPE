@@ -51,3 +51,10 @@ test("el PDF lleva el conteo de efectivo", () => {
   assert.deepEqual(s?.total, ["Falta", "S/ 5.00"]);
   assert.deepEqual(s?.filas[2], ["Debe haber", "S/ 80.00"]);
 });
+
+test("el cierre del POS se distingue del de un evento", () => {
+  const pos = { ...cierre, evento: null, canal: "Público Directo El Tambo" };
+  assert.match(textoCierre(pos), /^\*Cierre de caja POS\*/);
+  assert.equal(reporteCierre(pos, []).titulo, "Cierre de caja POS");
+  assert.equal(reporteCierre(cierre, []).titulo, "Cierre de caja");
+});

@@ -86,7 +86,7 @@ test("una fila por sabor y la suma coincide con el total", () => {
   const f = filasVenta(venta("v"));
   assert.equal(f.length, 2);
   assert.equal(f.reduce((a, x) => a + x.total_cobrado, 0), 30);
-  assert.equal(f[0].canal, "Feria / Evento");
+  assert.equal(f[0].canal, "Feria / Evento", "sin modo, como las guardadas antes, es de Eventos");
   assert.equal(f[0].notas, "Evento: Feria");
 });
 
@@ -144,4 +144,11 @@ test("cada forma de cobro usa lo cargado en Medios de pago", () => {
 
 test("otro banco o una cuenta en dólares no se registra como transferencia BCP", () => {
   assert.deepEqual(ids("Transferencia BCP", [cuenta("BANCO", { banco: "Interbank" }), cuenta("BANCO", { banco: "BCP", moneda: "USD" })]), []);
+});
+
+test("POS y Eventos van a canales distintos y el POS no lleva evento", () => {
+  const [pos] = filasVenta({ ...venta("p"), modo: "pos" });
+  assert.deepEqual([pos.canal, pos.notas], ["Público Directo El Tambo", "Venta en POS"]);
+  const [ev] = filasVenta({ ...venta("e"), modo: "eventos" });
+  assert.deepEqual([ev.canal, ev.notas], ["Feria / Evento", "Evento: Feria"]);
 });
