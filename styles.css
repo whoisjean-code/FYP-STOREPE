@@ -332,7 +332,7 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 .intro.is-video .intro-main { font-size: clamp(1.2rem, 2.6cqw, 2.1rem); }
 .intro.is-video .intro-final { margin-top: 0; max-width: 92vw; font-size: clamp(.86rem, 1.75cqw, 1.4rem); letter-spacing: .08em; line-height: 1.4; text-wrap: balance; }
 /* Celular echado: solo la frase */
-@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .intro.is-video .intro-main { font-size: 1.15rem; } .intro.is-video .intro-final { font-size: .85rem; max-width: none; } .intro-skip { bottom: 1rem; right: 1rem; padding: .6rem 1.1rem; font-size: .85rem; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .intro.is-video .intro-main { font-size: 1.15rem; } .intro.is-video .intro-final { font-size: .85rem; max-width: none; } }
 .intro.is-entrando .intro-stage, .intro.is-entrando .intro-skip, .intro.is-entrando .intro-sound { opacity: 0; }
 .intro-stage { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 1rem; }
 .intro-icon { width: clamp(110px, 15vw, 170px); height: auto; margin-bottom: 1rem; opacity: 0; transform: translateY(-10px) scale(.9); animation: fypIn 1s var(--ease-out) .1s forwards; }
@@ -352,15 +352,15 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 .intro-main { font-family: "Plus Jakarta Sans", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", sans-serif; font-weight: 800; font-size: clamp(1.1rem, 3.4vw, 1.9rem); line-height: 1.15; }
 .intro-final { margin-top: .4rem; font-size: clamp(.8rem, 2vw, 1.05rem); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-light); opacity: 0; transform: translateY(10px); transition: opacity .6s ease .35s, transform .6s var(--ease-out) .35s; }
 .intro.is-assembled .intro-final { opacity: 1; transform: none; }
-.intro-skip { z-index: 2; position: absolute; left: 50%; bottom: 2rem; translate: -50% 0; display: inline-flex; align-items: center; gap: .5rem; font-size: 1rem; font-weight: 800; letter-spacing: .04em; color: #1A1A1A; padding: .9rem 1.8rem; border-radius: 999px; background: var(--gold-grad); background-size: 200% 100%; box-shadow: 0 14px 30px -12px rgba(156,122,35,.8); transition: background-position .3s, transform .2s; }
+.intro-skip { z-index: 2; position: absolute; right: 1.25rem; bottom: max(1.25rem, env(safe-area-inset-bottom)); display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 8.6rem; height: 2.2rem; white-space: nowrap; font-size: .78rem; font-weight: 800; letter-spacing: .03em; color: #1A1A1A; padding: 0 .9rem; border-radius: 999px; background: var(--gold-grad); background-size: 200% 100%; box-shadow: 0 8px 18px -10px rgba(156,122,35,.8); transition: background-position .3s, transform .2s; }
 .intro-skip:hover { background-position: 100% 0; transform: translateY(-2px); }
-@media (min-width: 640px) { .intro-skip { left: auto; right: 2rem; translate: none; } }
+.intro-skip::after, .intro-sound::after { content: ""; position: absolute; inset: -.4rem; } /* se ve chico, pero se toca fácil */
 /* Botón de sonido de la intro: el celular no deja sonar audio sin un toque */
-.intro-sound { position: absolute; top: max(1.25rem, env(safe-area-inset-top)); right: 1.25rem; z-index: 2; display: inline-flex; align-items: center; gap: .5rem; padding: .6rem 1.1rem .6rem .8rem; border-radius: 999px;
-  font-size: .9rem; font-weight: 800; color: #1A1A1A; background: #fff; border: 1.5px solid rgba(212,175,55,.75); box-shadow: 0 10px 24px -12px rgba(156,122,35,.8); animation: introSonido 1.6s ease-in-out infinite; transition: opacity .3s, transform .3s; }
-.intro-sound svg { width: 1.25rem; height: 1.25rem; color: var(--gold-dark); }
+.intro-sound { position: absolute; right: 1.25rem; bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 3rem); z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 8.6rem; height: 2.2rem; white-space: nowrap; padding: 0 .8rem; border-radius: 999px; /* justo encima de Saltar intro */
+  font-size: .78rem; font-weight: 800; color: #1A1A1A; background: #fff; border: 1.5px solid rgba(212,175,55,.75); box-shadow: 0 10px 24px -12px rgba(156,122,35,.8); animation: introSonido 1.6s ease-in-out infinite; transition: opacity .3s, transform .3s; }
+.intro-sound svg { width: 1rem; height: 1rem; color: var(--gold-dark); }
 .intro-sound.is-hidden { opacity: 0; transform: scale(.85); pointer-events: none; }
-@keyframes introSonido { 0%,100% { box-shadow: 0 0 0 0 rgba(212,175,55,.5), 0 10px 24px -12px rgba(156,122,35,.8); } 50% { box-shadow: 0 0 0 10px rgba(212,175,55,0), 0 10px 24px -12px rgba(156,122,35,.8); } }
+@keyframes introSonido { 0%,100% { box-shadow: 0 0 0 0 rgba(212,175,55,.5), 0 10px 24px -12px rgba(156,122,35,.8); } 50% { box-shadow: 0 0 0 6px rgba(212,175,55,0), 0 10px 24px -12px rgba(156,122,35,.8); } }
 @media (prefers-reduced-motion: reduce) { .intro-sound { animation: none; } }
 
 /* =====================================================================
