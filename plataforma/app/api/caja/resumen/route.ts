@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { CierreCaja } from "@/lib/cierreCaja";
 import { puede } from "@/lib/permisos";
-import { PLANTILLA_RESUMEN } from "@/lib/resumenEvento";
+import { motivoClaro, PLANTILLA_RESUMEN } from "@/lib/resumenEvento";
 import { enviarResumenCierre, leerConfigResumen } from "@/lib/resumenEventoEnvio";
 import { supabaseAdmin, supabaseAdminConfigurado } from "@/lib/supabase/admin";
 import { exigirAdmin, obtenerSesion } from "@/lib/supabase/sesion";
@@ -44,7 +44,10 @@ export async function POST(req: NextRequest) {
       telefono: cfg.telefono, texto: "Prueba de FYP CORP: aquí te llegará el resumen de cada evento al cerrar la caja", autor: "Asistente FYP", interno: true,
       plantilla: { nombre: PLANTILLA_RESUMEN.nombre, idioma: PLANTILLA_RESUMEN.idioma, parametros: PLANTILLA_RESUMEN.ejemplos },
     });
-    return r.ok ? json({ ok: true }) : json({ error: `No salió la prueba: ${r.motivo}` }, 502);
+    if (r.ok) return json({ ok: true });
+    // Solo si Meta la rechaza importa en qué quedó la plantilla
+    const estado = r.codigo === "RECHAZADO" ? (await estadoPlantilla(sb, PLANTILLA_RESUMEN)).estado : undefined;
+    return json({ error: motivoClaro(r.motivo, estado) }, 502);
   }
 
   const id = typeof cuerpo.cierre_id === "string" ? cuerpo.cierre_id : "";

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CierreCaja } from "./cierreCaja";
 import type { ProductoMarca } from "./rentabilidad";
 import {
-  datosResumen, parametrosResumen, PLANTILLA_RESUMEN, textoResumen, type ConfigResumen, type VentaResumen,
+  datosResumen, motivoClaro, parametrosResumen, PLANTILLA_RESUMEN, textoResumen, type ConfigResumen, type VentaResumen,
 } from "./resumenEvento";
 import { enviarWhatsApp } from "./whatsapp/enviar";
 
@@ -61,7 +61,7 @@ export async function enviarResumenCierre(sb: SupabaseClient, c: CierreCaja): Pr
       telefono: cfg.telefono, texto, plantilla: { nombre: PLANTILLA_RESUMEN.nombre, idioma: PLANTILLA_RESUMEN.idioma, parametros: r.parametros },
       autor: "Asistente FYP", interno: true,
     });
-    if (!envio.ok) motivo = envio.motivo;
+    if (!envio.ok) motivo = motivoClaro(envio.motivo);
   } catch (e) {
     motivo = e instanceof Error ? e.message : String(e);
   }

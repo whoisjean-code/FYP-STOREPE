@@ -67,6 +67,19 @@ export const PLANTILLA_RESUMEN: DefinicionPlantilla = {
   },
 };
 
+const ESCRIBIR = "Para recibirlo ya, manda un \"hola\" al WhatsApp de FYP CORP desde tu número y vuelve a intentar";
+/**
+ * Por qué no salió, en palabras simples. Fuera de las 24 h WhatsApp exige la plantilla, y mientras no está
+ * aprobada Meta responde "(#132001) Template name does not exist", exista o no.
+ */
+export function motivoClaro(motivo: string, estado?: string): string {
+  if (!/132001|template name does not exist/i.test(motivo)) return motivo;
+  if (estado === "SIN_CREAR") return `Falta el permiso de Meta: toca "Enviar a Meta para aprobar". ${ESCRIBIR}`;
+  if (estado === "PENDING") return `Meta todavía está revisando el mensaje. ${ESCRIBIR}`;
+  if (estado === "REJECTED") return `Meta rechazó el mensaje. ${ESCRIBIR}`;
+  return `Meta todavía no aprueba el mensaje. Revísalo en Configuración › Empresa. ${ESCRIBIR}`;
+}
+
 /** Meta rechaza variables vacías, con saltos de línea o con muchos espacios seguidos */
 const enLinea = (t: string, max: number) => {
   const s = t.replace(/\s+/g, " ").trim();

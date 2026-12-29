@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { textoCierre, type CierreCaja } from "../lib/cierreCaja.ts";
-import { datosResumen, esResumenEvento, parametrosResumen, PLANTILLA_RESUMEN, textoResumen, type VentaResumen } from "../lib/resumenEvento.ts";
+import { datosResumen, esResumenEvento, motivoClaro, parametrosResumen, PLANTILLA_RESUMEN, textoResumen, type VentaResumen } from "../lib/resumenEvento.ts";
 
 const productos = [
   { id: "m", nombre: "Mango, Maracuyá", nombre_corto: "Mango", marca: "POPPING JACKY", fabricante: "POSSMEI (Taiwán)" },
@@ -56,4 +56,13 @@ test("el resumen con ganancia se reconoce para no guardarlo en Chats", () => {
   assert.ok(esResumenEvento("[Plantilla resumen_evento] Feria, S/ 64.60"));
   assert.ok(!esResumenEvento(textoCierre(cierre)));
   assert.doesNotMatch(textoCierre(cierre), /Ganancia|Margen/, "el que comparte el vendedor no lleva ganancia");
+});
+
+test("el error de plantilla sin aprobar dice qué hacer", () => {
+  const e = "(#132001) Template name does not exist in the translation";
+  assert.match(motivoClaro(e, "SIN_CREAR"), /Enviar a Meta para aprobar/);
+  assert.match(motivoClaro(e, "PENDING"), /revisando/);
+  assert.match(motivoClaro(e), /Configuración › Empresa/);
+  for (const s of ["SIN_CREAR", "PENDING", "REJECTED", undefined]) assert.doesNotMatch(motivoClaro(e, s), /132001/);
+  assert.equal(motivoClaro("Kapso no respondió"), "Kapso no respondió");
 });
