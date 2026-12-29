@@ -512,38 +512,23 @@
     const intro = $('#intro');
     if (!intro || document.documentElement.classList.contains('no-intro')) { intro && intro.remove(); return; }
     document.documentElement.classList.add('intro-lock');
-    const main = $('#introMain'), sub = $('#introSub'), slot = $('.intro-slot', intro), video = $('#introVideo');
+    const main = $('#introMain'), slot = $('.intro-slot', intro), video = $('#introVideo');
     const timers = [];
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
     let finished = false, cuadro = 0;
 
-    // Las iniciales F, Y y P de cada frase van en dorado
-    const show = (m) => {
-      main.textContent = '';
-      m.main.split(' ').forEach((palabra, i) => {
-        if (i) main.append(' ');
-        if (!/^[FYP]/.test(palabra)) { main.append(palabra); return; }
-        const b = document.createElement('b'); b.textContent = palabra[0];
-        main.append(b, palabra.slice(1));
-      });
-      sub.textContent = m.sub;
-      reanimar(slot, 'is-swap');
-    };
-    const frase = (tag) => FYP_MEANINGS.find((m) => m.tag === tag);
+    const decir = (texto) => { main.textContent = texto; reanimar(slot, 'is-swap'); };
 
-    /* Intro 3D · los textos siguen el reloj del video. Los tiempos caen en los pulsos de musica.mp3
-       y en el orden en que el globo pasa por cada país (ver herramientas/intro-3d/escena.py) */
+    /* Intro 3D · los textos siguen el reloj del video y cuentan lo que se ve dentro del nombre.
+       Los tiempos caen en los pulsos de musica.mp3 (ver herramientas/intro-3d/post.py) */
     const GUION = [
-      [1.45, () => { intro.classList.add('is-rotating'); show(frase('中文')); }],
-      [2.28, () => show(frase('한국어'))],
-      [3.11, () => show(frase('日本語'))],
-      [3.94, () => show(frase('ENGLISH'))],
-      [4.77, () => show(frase('FRANÇAIS'))],
-      [5.60, () => show(frase('PORTUGUÊS'))],
-      [6.44, () => show(FYP_MEANINGS[0])],
+      [1.10, () => { intro.classList.add('is-rotating'); decir('Productos de todo el mundo'); }],
+      [2.69, () => decir('Almacén en Huancayo')],
+      [4.56, () => decir('En ruta por todo el Perú')],
+      [6.44, () => decir('Hasta tu negocio')],
       [8.30, () => intro.classList.add('is-assembled')],
       [10.2, () => intro.classList.add('is-entrando')],
-      [11.0, () => finish(false)]
+      [10.85, () => finish(false)]
     ];
     let paso = 0;
     const avanzarGuion = (t) => { while (!finished && paso < GUION.length && t >= GUION[paso][0]) GUION[paso++][1](); };
@@ -625,7 +610,7 @@
       } catch (e) { clearTimeout(espera); fallar(); }
     }
 
-    // Intro simple (respaldo sin video): logo, dos frases y CORP
+    // Intro simple (respaldo sin video): logo, FYP CORP completo y a qué se dedica
     function introSimple() {
       if (finished || !intro.classList.contains('is-video')) return;
       intro.classList.remove('is-video');
@@ -634,9 +619,8 @@
       logoAnimado();
     }
     function logoAnimado() {
-      at(700, () => { intro.classList.add('is-rotating'); show(frase('ENGLISH')); });
-      at(2200, () => { show(FYP_MEANINGS[0]); intro.classList.add('is-assembled'); });
-      at(4600, () => finish(false));
+      at(450, () => intro.classList.add('is-assembled'));
+      at(3600, () => finish(false));
     }
     if (intro.classList.contains('is-video')) introVideo(); else logoAnimado();
 
@@ -646,7 +630,7 @@
       timers.forEach(clearTimeout);
       cancelAnimationFrame(cuadro);
       try { sessionStorage.setItem('fyp_intro_vista', '1'); } catch (e) { /* modo privado */ }
-      // La puerta llena la pantalla de luz y esa luz se abre hacia la web
+      // La luz que nace del nombre llena la pantalla y se abre hacia la web
       intro.classList.add(skipped ? 'is-saltada' : 'is-luz', 'is-out');
       document.documentElement.classList.remove('intro-lock');
       document.dispatchEvent(new Event('fyp:intro-fin'));
