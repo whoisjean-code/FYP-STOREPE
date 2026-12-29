@@ -523,7 +523,7 @@
        Los tiempos caen en los pulsos de musica.mp3 (ver herramientas/intro/intro.py) */
     const GUION = [
       [0.90, () => { intro.classList.add('is-rotating'); decir('Productos de todo el mundo'); }],
-      [2.69, () => decir('Almacén en Huancayo')],
+      [2.69, () => decir('Constante expansión')],
       [4.56, () => decir('En ruta por todo el Perú')],
       [6.44, () => decir('Hasta tu negocio')],
       [8.30, () => intro.classList.add('is-assembled')],
