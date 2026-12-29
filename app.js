@@ -775,13 +775,13 @@
     if (!caja || sinCine()) return null; // queda la portada
     const parte = (n) => $(`[data-cine="${n}"]`, caja);
     const pantalla = parte('pantalla'), mandos = parte('mandos'), btnAudio = parte('audio'), btnPausa = parte('pausa'), btnCerrar = parte('cerrar'), cta = parte('cta');
-    const PAUSA = btnPausa.innerHTML, PLAY = btnAudio.querySelector('svg').outerHTML;
+    const PAUSA = btnPausa.innerHTML, PLAY = btnAudio.querySelector('svg').outerHTML + '<span>Seguir</span>';
     let cine = null, visible = false, detenido = false, espera = 0, cargando = false, guardado = null, perdidas = 0, porSeguir = false, pendiente = null;
     const abierta = () => caja.classList.contains('is-full');
     const boton = () => {
       const on = cine.activo || espera;
       btnPausa.innerHTML = on ? PAUSA : PLAY;
-      btnPausa.setAttribute('aria-label', on ? 'Pausar animación' : 'Reproducir animación');
+      btnPausa.setAttribute('aria-label', on ? 'Pausar video' : 'Seguir video');
     };
     const mudo = (desde) => { clearTimeout(espera); espera = 0; cine.reproducir({ desde }).then(boton); };
     const parar = () => { clearTimeout(espera); espera = 0; cine.pausar(); boton(); };
@@ -930,7 +930,7 @@
     // Idioma del video: sigue al menú de la página, y aquí se cambia solo el video, sin recargar ni perder el segundo en que va.
     // Son botones y no un <select> porque el iPhone solo deja hablar a su voz después de un toque
     const btn = $('button', selector), lista = $('ul', selector);
-    const IDIOMAS_VIDEO = { es: 'Español', en: 'English', pt: 'Português', 'zh-CN': '中文', ja: '日本語', ko: '한국어', fr: 'Français', de: 'Deutsch' };
+    const IDIOMAS_VIDEO = { es: 'Español', en: 'English', pt: 'Português', 'zh-CN': '中文', ja: '日本語', ko: '한국어', fr: 'Français', de: 'Deutsch', it: 'Italiano', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी' };
     lista.innerHTML = Object.entries(IDIOMAS_VIDEO).map(([c, n]) => `<li><button type="button" lang="${c}" data-lang="${c}">${n}</button></li>`).join('');
     const abrirLista = (si) => { lista.hidden = !si; btn.setAttribute('aria-expanded', String(si)); };
     function pintarIdioma(cine) {

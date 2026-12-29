@@ -138,7 +138,7 @@ export function montarInterfaz(base) {
     [boton, ...lista.flatMap((s) => s.piezas)].forEach((p) => {
       p.palabras = [];
       p.textos.forEach((el) => {
-        const x0 = valor(el.dataset.t), w = palabras(x0), junto = sinEspacios(x0); el.replaceChildren();
+        const x0 = valor(el.dataset.t), w = palabras(x0), junto = sinEspacios(x0); el.replaceChildren(); el.dir = l === 'ar' && !/[\u0600-\u06ff]/.test(x0) ? 'ltr' : ''; // en árabe, "Popping Jacky" conserva su orden
         w.forEach((x, i) => {
           const m = document.createElement('span'), b = document.createElement('b'); m.className = 'cv-m'; b.textContent = x; m.append(b); if (i && !junto) el.append(' '); el.append(m);
           p.palabras.push({ el: b, t: +el.dataset.e + i * .035 });
@@ -167,7 +167,7 @@ export function montarInterfaz(base) {
         });
         if (menor < 1) { const l = celdas.map((e) => parseFloat(getComputedStyle(e).fontSize)); celdas.forEach((e, j) => { e.style.fontSize = `${(l[j] * menor).toFixed(2)}px`; }); }
         s.filas.forEach((f) => {
-          f.h = Math.max(...f.piezas.map((p) => p.el.offsetHeight)); f.y = s.alto; s.alto += f.h; f.piezas.forEach((p, n) => { p.h = f.h; p.x = z.w / f.n * n; p.el.style.height = `${f.h}px`; });
+          f.h = Math.max(...f.piezas.map((p) => p.el.offsetHeight)); f.y = s.alto; s.alto += f.h; f.piezas.forEach((p, n) => { p.h = f.h; p.x = z.w / f.n * (idioma === 'ar' ? f.n - 1 - n : n); p.el.style.height = `${f.h}px`; });
         });
         const k = (z.fin - z.y) / s.alto; if (k >= .995) break; px *= Math.max(.95, k); // de a poco: al achicarse, una línea puede dejar de partirse
       }
@@ -195,10 +195,10 @@ export function montarInterfaz(base) {
       const ver = op > 0 && t >= e.ini - .16 && t < e.fin; pon(e, 'ver', ver, () => { e.caja.style.visibility = ver ? 'inherit' : 'hidden'; }); if (!ver) return;
       const va = e.i < lista.length - 1 ? tramo(t, e.fin - .28, .24) : 0; pon(e, 'va', va, () => { e.caja.style.opacity = 1 - va; e.caja.style.transform = `translateY(${(-va * va * .6).toFixed(3)}em)`; });
       e.filas.forEach((f) => {
-        if (f.linea) { const k = suave(tramo(t, f.t - .22, .6)); pon(f, 'k', k, () => { f.linea.style.transform = `translateY(${f.y}px) scaleX(${k.toFixed(4)})`; }); f.linea.style.opacity = k > 0 ? 1 : 0; }
+        if (f.linea) { const k = suave(tramo(t, f.t - .22, .6)); pon(f, 'k', `translateY(${f.y}px) scaleX(${k.toFixed(4)})`, (v) => { f.linea.style.transform = v; }); /* al cambiar de idioma cambia el alto de las filas */ f.linea.style.opacity = k > 0 ? 1 : 0; }
         f.piezas.forEach((p) => {
           const k = sale(tramo(t, p.t - .08, .6));
-          if (p.corte) pon(p.corte, 'k', `translate(${p.x.toFixed(1)}px, ${f.y}px) scaleY(${(k * .56).toFixed(3)})`, (v) => { p.corte.style.height = `${f.h}px`; p.corte.style.transform = v; p.corte.style.opacity = k; });
+          if (p.corte) pon(p.corte, 'k', `translate(${(p.x + (idioma === 'ar' ? p.w : 0)).toFixed(1)}px, ${f.y}px) scaleY(${(k * .56).toFixed(3)})`, (v) => { p.corte.style.height = `${f.h}px`; p.corte.style.transform = v; p.corte.style.opacity = k; });
           pon(p, 'k', `translate(${p.x.toFixed(1)}px, ${(f.y + (1 - k) * letra * .7).toFixed(1)}px)`, (v) => { p.el.style.transform = v; }); pon(p, 'luz', (k * (.36 + .64 * tramo(t, p.voz - .12, .3))).toFixed(3), (v) => { p.el.style.opacity = v; }); if (k > 0) animar(p, t);
         });
       });
