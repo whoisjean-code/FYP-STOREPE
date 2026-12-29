@@ -184,7 +184,7 @@ def etiqueta(_):
     bpy.ops.mesh.primitive_torus_add(major_radius=.2, minor_radius=.07, location=(x, y, .33)); pieza(oro())
     bpy.ops.mesh.primitive_cylinder_add(radius=.18, depth=.02, location=(x, y, .32)); pieza(material("hueco", "#3a0713", 0, .6))
     f = bpy.data.curves.new("f", "FONT"); f.body = "S/"; f.size = 1.25; f.extrude = .05; f.bevel_depth = .02; f.align_x = "CENTER"; f.align_y = "CENTER"
-    f.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../intro-3d/pj800.ttf"))
+    f.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../intro/pj800.ttf"))
     o = bpy.data.objects.new("f", f); s.collection.objects.link(o); x, y = r(.42, 0); o.location = (x, y, .33); o.rotation_euler.z = g; f.materials.append(material("letra", "#ffffff", 0, .3, .5))
 
 def trebol(_):

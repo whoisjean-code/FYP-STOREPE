@@ -1,13 +1,13 @@
-# Nombre FYP CORP como máscara de los videos + resplandor y luz final · python3 post.py h|v entrada salida
+# Intro de FYP CORP: el nombre es una máscara de los videos, sobre negro con polvo dorado · python3 intro.py h|v salida [cuadros, ej. 60,150]
 # Los videos son las tomas de Canva de la web: video-assets/ (puerto, almacén, ruta y bodega)
-import sys,cv2,numpy as np,glob,os,json
+import sys,cv2,numpy as np,os
 from multiprocessing import Pool
 from PIL import Image,ImageDraw,ImageFont
 AQUI=os.path.dirname(os.path.abspath(__file__)); VID=os.path.join(AQUI,'../../video-assets/')
-FMT,I,O=sys.argv[1:4]; os.makedirs(O,exist_ok=True); cv2.setNumThreads(1)
+FMT,O=sys.argv[1:3]; os.makedirs(O,exist_ok=True); cv2.setNumThreads(1)
 V=FMT=='v'; W,H=(810,1440) if V else (1600,900)
 n=lambda k:.2+.6235*k   # pulsos de la música
-T_NOMBRE,T_MARCA,T_LUZ=n(1),n(13),n(16)
+T_NOMBRE,T_MARCA,T_LUZ=.42,n(13),n(16); CUADROS=331
 # Tomas en orden: del puerto a la bodega. En laptop cada palabra lleva la suya, porque el nombre es una tira muy angosta
 # (segundo en que entra, [(video, desde qué segundo, centro x, centro y)] de FYP y de CORP)
 A_=('clip01_importacion',.3,.52,.55); B_=('clip02_mision_almacen',.4,.5,.52); C_=('clip10_vision',.4,.5,.55); D_=('clip08_clientes',.6,.5,.45)
@@ -29,13 +29,13 @@ def dibujar(txt,x,base,k,b0,av):
     return o
 cap=-ImageFont.truetype(FT,1000).getbbox('F',anchor='ls')[1]
 if V:
-    A=W*.885; x=(W-A)/2; k1,b1,a1=linea('FYP',A); k2,b2,a2=linea('CORP',A)
-    y0=H*.372; s1=y0+cap*k1; s2=s1+H*.026+cap*k2
+    A=W*.89; x=(W-A)/2; k1,b1,a1=linea('FYP',A); k2,b2,a2=linea('CORP',A)
+    y0=H*.262; s1=y0+cap*k1; s2=s1+H*.026+cap*k2
     L=dibujar('FYP',x,s1,k1,b1,a1)+dibujar('CORP',x,s2,k2,b2,a2); BASES=[(y0,s1)]*3+[(s1+H*.026,s2)]*4
 else:
     A=W*.885; x=(W-A)/2; f=ImageFont.truetype(FT,1000); esp=230
     k1,b1,a1=linea('FYP',1); k2,b2,a2=linea('CORP',1); k=A/(1/k1+1/k2+esp)
-    y0=H*.462; s1=s2=y0+cap*k
+    y0=H*.335; s1=s2=y0+cap*k
     L=dibujar('FYP',x,s1,k,b1,a1)+dibujar('CORP',x+(1/k1+esp)*k,s1,k,b2,a2); BASES=[(y0,s1)]*7
 Y0,Y1=y0,s2; X0,X1=(W-A)/2,(W+A)/2; CX,CY=W/2,(Y0+Y1)/2
 yy,xx=np.mgrid[0:H,0:W].astype('f4')
@@ -65,15 +65,22 @@ def toma(i,t):
     a=a**.64; g=a.mean(-1,keepdims=True); a=cl(g+(a-g)*1.22); a=a*1.06+(1-a)*np.array([.045,.09,.14],'f4')
     return cl(a)
 
-def uno(fn):
-    a=cv2.imread(fn); k=int(os.path.basename(fn)[:-4]); t=k/30
-    if a.shape[1]!=W: a=cv2.resize(a,(W,H))
-    q=cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA).astype('f4')/255
-    br=cl(q-.30)*1.35; u=1
-    g=cv2.GaussianBlur(br,(0,0),2.2*u)*.55+cv2.GaussianBlur(br,(0,0),8*u)*.42+cv2.GaussianBlur(br,(0,0),28*u)*.45
-    g=cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR)
-    f=a.astype('f4')/255; f=1-(1-f)*(1-cl(g))
-    f*=1-.35*paso(t,T_NOMBRE,T_NOMBRE+1)
+print('Fin del nombre (fracción del alto):',round(Y1/H,3)) if __name__=='__main__' else None
+# Polvo dorado que sube despacio
+rg=np.random.default_rng(7); PX,PY,PR,PV,PF=rg.uniform(0,W,110),rg.uniform(0,H,110),rg.uniform(.7,2.1,110),rg.uniform(8,26,110),rg.uniform(0,6.3,110)
+def fondo(t,tono):
+    f=np.zeros((H,W,3),'f4')
+    for a,b,r,v,p in zip(PX,PY,PR,PV,PF):
+        c=(.35+.3*np.sin(t*2+p))*paso(t,0,.9); q=(int((a+7*np.sin(t*.7+p))*16),int(((b-v*t)%H)*16))
+        cv2.circle(f,q,int(r*16),(.25*c,.62*c,.95*c),-1,cv2.LINE_AA,4)
+    d=np.hypot((xx-CX)/(W*.62),(yy-CY)/((Y1-Y0)*1.15))
+    return f+np.exp(-d*d*1.8)[...,None]*tono*paso(t,0,1.2)   # la luz de cada toma tiñe el fondo
+
+def uno(k):
+    t=k/30; i=max(j for j,c in enumerate(CLIPS) if t>=c[0]-.02); oro_=np.array([.030,.075,.12],'f4')
+    def tono(i): a=toma(i,t); a=cv2.resize(a[int(Y0):int(Y1),int(X0):int(X1)],(8,8),interpolation=cv2.INTER_AREA).mean((0,1)); return a*.13+oro_*.35
+    q=paso(t,CLIPS[i][0]-.02,CLIPS[i][0]+.5) if i else 1; tn=tono(i)*q+(tono(i-1)*(1-q) if q<1 else 0); u=paso(t,T_MARCA-.2,T_MARCA+.4)
+    f=fondo(t,tn*(1-u)+oro_*u)
     if t>T_NOMBRE-.3:
         # cada letra sube dentro de su línea, sin rebote
         m=np.zeros((H,W),'f4'); lleno=m.copy(); tomas=np.zeros((H,W,3),'f4'); vis={}
@@ -103,16 +110,17 @@ def uno(fn):
         M=np.float32([[e,0,CX*(1-e)],[0,e,CY*(1-e)]])
         m,color=cv2.warpAffine(m,M,(W,H)),cv2.warpAffine(color,M,(W,H),borderMode=cv2.BORDER_REPLICATE)
         mq=cv2.resize(m,(W//4,H//4),interpolation=cv2.INTER_AREA)
-        som=cv2.resize(cv2.GaussianBlur(mq,(0,0),9),(W,H)); f*=(1-.80*cl(som*1.5))[...,None]
+        som=cv2.resize(cv2.GaussianBlur(mq,(0,0),9),(W,H)); f*=(1-.55*cl(som*1.5))[...,None]
         borde=cl(cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))-m)
         halo=cv2.resize(cv2.GaussianBlur(mq,(0,0),11),(W,H))*(.10+.20*math_exp(t))
         f=f+(1-f)*halo[...,None]*np.array([.25,.62,1.],'f4')
         f=f*(1-borde[...,None])+borde[...,None]*np.array([.42,.74,.95],'f4')
         f=f*(1-m[...,None])+color*m[...,None]
-    f+=np.random.default_rng(k).normal(0,.005,(H,W,1)).astype('f4')*(f.max(-1,keepdims=True)>.02)
+    f+=np.random.default_rng(k).normal(0,.007,(H,W,1)).astype('f4')*(f.max(-1,keepdims=True)>.008)
     # la luz nace del nombre y abre la web
     d=np.hypot(xx-CX,yy-CY)/np.hypot(W/2,H/2); b=cl((t-T_LUZ)/.62*1.7-d*.7); b=(b*b*(3-2*b))[...,None]; f=f*(1-b)+b
     cv2.imwrite(f'{O}/{k:04d}.jpg',(cl(f)*255+.5).astype('u1'),[1,97])
 def math_exp(t): return float(np.exp(-max(0,t-T_MARCA)*1.6)*(t>T_MARCA-.1))
 if __name__=='__main__':
-    with Pool(4) as p: p.map(uno,sorted(glob.glob(I+'/*.png')),chunksize=8)
+    ks=[int(c) for c in sys.argv[3].split(',')] if len(sys.argv)>3 else range(CUADROS)
+    with Pool(4) as p: p.map(uno,ks,chunksize=8 if len(ks)>30 else 1)

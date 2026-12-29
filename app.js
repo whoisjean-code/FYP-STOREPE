@@ -519,10 +519,10 @@
 
     const decir = (texto) => { main.textContent = texto; reanimar(slot, 'is-swap'); };
 
-    /* Intro 3D · los textos siguen el reloj del video y cuentan lo que se ve dentro del nombre.
-       Los tiempos caen en los pulsos de musica.mp3 (ver herramientas/intro-3d/post.py) */
+    /* Los textos de la intro siguen el reloj del video y cuentan lo que se ve dentro del nombre.
+       Los tiempos caen en los pulsos de musica.mp3 (ver herramientas/intro/intro.py) */
     const GUION = [
-      [1.10, () => { intro.classList.add('is-rotating'); decir('Productos de todo el mundo'); }],
+      [0.90, () => { intro.classList.add('is-rotating'); decir('Productos de todo el mundo'); }],
       [2.69, () => decir('Almacén en Huancayo')],
       [4.56, () => decir('En ruta por todo el Perú')],
       [6.44, () => decir('Hasta tu negocio')],
