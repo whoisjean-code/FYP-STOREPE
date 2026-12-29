@@ -14,17 +14,19 @@ import { fechaHora, soles } from "@/lib/formato";
 import type { ConfigResumen, EstadoAviso } from "@/lib/resumenEvento";
 import { reporteCierre } from "@/lib/pdf/reportes";
 import type { VentaDetalle } from "@/lib/tipos";
-import { nombreMedio } from "@/lib/ventaRapida";
+import { CANAL_MODO, nombreMedio, type ModoVenta } from "@/lib/ventaRapida";
 
-type Props = { version: number; puedeReabrir: boolean; vista: string; marcaDe: (v: VentaDetalle) => string; onReabierta: () => void };
+type Props = { modo: ModoVenta; /** false: falta la migración 31 y todos los cierres son de Eventos */ porModo: boolean; version: number; puedeReabrir: boolean; vista: string; marcaDe: (v: VentaDetalle) => string; onReabierta: () => void };
 
-export function CajasCerradas({ version, puedeReabrir, vista, marcaDe, onReabierta }: Props) {
+export function CajasCerradas({ modo, porModo, version, puedeReabrir, vista, marcaDe, onReabierta }: Props) {
   const avisar = useAvisos();
-  const { datos, error, recargar } = useDatos(async () =>
-    req(await sb().from("cierres_caja").select("*").order("cerrado_at", { ascending: false }).limit(20)) as CierreCaja[]);
+  const { datos, error, recargar } = useDatos(async () => {
+    const todas = sb().from("cierres_caja").select("*");
+    return req(await (porModo ? todas.eq("canal", CANAL_MODO[modo]) : todas).order("cerrado_at", { ascending: false }).limit(20)) as CierreCaja[];
+  });
   // Solo el ADMIN puede leer estas tablas; sin la migración 27 o apagado no se muestra nada
   const avisos = useDatos(async () => {
-    if (!puedeReabrir) return null;
+    if (!puedeReabrir || modo === "pos") return null;
     const cfg = (await sb().from("resumen_evento_config").select("activo,telefono").eq("id", 1).maybeSingle()).data as ConfigResumen | null;
     if (!cfg?.activo) return null;
     const { data } = await sb().from("cierres_caja_avisos").select("*").order("actualizado_at", { ascending: false }).limit(50);
@@ -70,7 +72,7 @@ export function CajasCerradas({ version, puedeReabrir, vista, marcaDe, onReabier
   if (!datos?.length) return null;
   return (
     <section className="mt-8">
-      <h2 className="font-display text-xl font-extrabold">Cajas cerradas</h2>
+      <h2 className="font-display text-xl font-extrabold">{modo === "pos" ? "Cajas POS cerradas" : "Eventos cerrados"}</h2>
       <ul className="mt-3 space-y-2">
         {datos.map((c) => {
           const d = diferenciaDe(c), aviso = avisos.datos?.get(c.id);
@@ -79,7 +81,7 @@ export function CajasCerradas({ version, puedeReabrir, vista, marcaDe, onReabier
               <details className="group rounded-2xl bg-white" onToggle={(e) => { if (e.currentTarget.open) avisos.recargar(); }}>
                 <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{c.evento || "Sin nombre"}</span>
+                    <span className="block truncate font-semibold">{modo === "pos" ? "Caja POS" : c.evento || "Sin nombre"}</span>
                     <span className="block text-sm text-slate-600">{fechaHora(c.cerrado_at)}</span>
                   </span>
                   <span className="text-right">

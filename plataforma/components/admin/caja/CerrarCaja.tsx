@@ -14,10 +14,10 @@ import { diferencia, diferenciaDe, efectivoDe, leerMonto, textoCierre, textoDife
 import { soles } from "@/lib/formato";
 import { reporteCierre } from "@/lib/pdf/reportes";
 import type { VentaDetalle } from "@/lib/tipos";
-import { nombreMedio, type MedioRapido } from "@/lib/ventaRapida";
+import { nombreMedio, type MedioRapido, type ModoVenta } from "@/lib/ventaRapida";
 
 type Props = {
-  evento: string; ventas: VentaDetalle[]; porMedio: MontoMedio[]; total: number; operaciones: number; unidades: string;
+  modo: ModoVenta; evento: string; ventas: VentaDetalle[]; porMedio: MontoMedio[]; total: number; operaciones: number; unidades: string;
   /** Ventas que todavía no llegan a la base: hasta que lleguen no se puede cerrar */
   porEnviar: number;
   marcaDe: (v: VentaDetalle) => string; onRecargar: () => void; onCerrar: () => void; onCerrada: () => void;
@@ -25,7 +25,7 @@ type Props = {
 
 const tonoDif = (d: number) => (d === 0 ? "bg-emerald-300 text-emerald-950" : d < 0 ? "bg-rose-300 text-rose-950" : "bg-amber-300 text-amber-950");
 
-export function CerrarCaja({ evento, ventas, porMedio, total, operaciones, unidades, porEnviar, marcaDe, onRecargar, onCerrar, onCerrada }: Props) {
+export function CerrarCaja({ modo, evento, ventas, porMedio, total, operaciones, unidades, porEnviar, marcaDe, onRecargar, onCerrar, onCerrada }: Props) {
   const avisar = useAvisos();
   const { rol } = usePermissions();
   const [resumen, setResumen] = useState<EstadoResumen | null>(null);
@@ -34,6 +34,8 @@ export function CerrarCaja({ evento, ventas, porMedio, total, operaciones, unida
   const cerrar = usePantallaCompleta(salir);
   // El mismo id en cada intento: si se pierde la respuesta, repetir no crea otro cierre
   const id = useRef<string>(undefined);
+  const titulo = modo === "pos" ? "Cerrar caja POS" : "Cerrar caja del evento";
+  const tituloHecho = modo === "pos" ? "Caja POS cerrada" : "Caja del evento cerrada";
   const [nombre, setNombre] = useState(evento);
   const [fondo, setFondo] = useState("");
   const [contado, setContado] = useState("");
@@ -49,7 +51,7 @@ export function CerrarCaja({ evento, ventas, porMedio, total, operaciones, unida
     if (malo) return avisar("error", "Escribe los montos solo con números, por ejemplo 120.50");
     setGuardando(true);
     id.current ??= crypto.randomUUID();
-    const r = await sb().rpc("cerrar_caja", { p_id: id.current, p_evento: nombre, p_ventas: ventas.map((v) => v.id), p_fondo: f ?? 0, p_contado: c });
+    const r = await sb().rpc("cerrar_caja", { p_id: id.current, p_evento: modo === "pos" ? "" : nombre, p_ventas: ventas.map((v) => v.id), p_fondo: f ?? 0, p_contado: c });
     setGuardando(false);
     if (r.error) {
       onRecargar();
@@ -58,18 +60,18 @@ export function CerrarCaja({ evento, ventas, porMedio, total, operaciones, unida
     setHecho({ cierre: r.data as CierreCaja, ventas });
     navigator.vibrate?.(40);
     // Sale solo; al vendedor no se le muestra nada porque el mensaje es para el dueño
-    pedirResumen((r.data as CierreCaja).id).then(setResumen);
+    if (modo === "eventos") pedirResumen((r.data as CierreCaja).id).then(setResumen);
     onCerrada();
   }
 
   const compartir = (cierre: CierreCaja) => enviar(textoCierre(cierre)).catch(() => avisar("error", "No se pudo abrir el menú para compartir. Descarga el PDF en su lugar."));
   const difHecha = hecho ? diferenciaDe(hecho.cierre) : null;
   return (
-    <div role="dialog" aria-modal="true" aria-label={hecho ? "Caja cerrada" : "Cerrar caja"} className="subir-cobro fixed inset-0 z-50 overflow-y-auto bg-tinta text-white"
+    <div role="dialog" aria-modal="true" aria-label={hecho ? tituloHecho : titulo} className="subir-cobro fixed inset-0 z-50 overflow-y-auto bg-tinta text-white"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col p-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-extrabold">{hecho ? "Caja cerrada" : "Cerrar caja"}</h2>
+          <h2 className="font-display text-xl font-extrabold">{hecho ? tituloHecho : titulo}</h2>
           <button ref={cerrar} type="button" onClick={salir} aria-label="Volver a vender" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl hover:bg-white/15"><X className="h-6 w-6" /></button>
         </div>
 
@@ -81,7 +83,7 @@ export function CerrarCaja({ evento, ventas, porMedio, total, operaciones, unida
               {hecho.cierre.evento && <p className="mt-1 text-lg">{hecho.cierre.evento}</p>}
               {difHecha !== null && <p className={clsx("mx-auto mt-4 w-fit rounded-full px-4 py-1.5 font-bold", tonoDif(difHecha))}>{difHecha === 0 ? "El efectivo cuadra" : `${textoDiferencia(difHecha)} en efectivo`}</p>}
               <p className="mt-4 text-slate-300">La próxima venta empieza una caja nueva.</p>
-              {rol === "ADMIN" && resumen?.estado !== "APAGADO" && (
+              {modo === "eventos" && rol === "ADMIN" && resumen?.estado !== "APAGADO" && (
                 <p role="status" className="mt-2 text-sm text-slate-300">
                   {!resumen ? "Enviando el resumen a tu WhatsApp…" : resumen.estado === "FALLIDO" ? "El resumen no llegó a tu WhatsApp. Reenvíalo desde Cajas cerradas" : "Resumen enviado a tu WhatsApp"}
                 </p>
@@ -126,7 +128,7 @@ export function CerrarCaja({ evento, ventas, porMedio, total, operaciones, unida
                 <Entrada etiqueta="Efectivo contado" valor={contado} onCambiar={setContado} placeholder={((f || 0) + efectivo).toFixed(2)} monto />
               </div>
             </fieldset>
-            <Entrada etiqueta="Evento" valor={nombre} onCambiar={setNombre} placeholder="Sin nombre" />
+            {modo === "eventos" && <Entrada etiqueta="Evento" valor={nombre} onCambiar={setNombre} placeholder="Sin nombre" />}
 
             <div className="sticky bottom-0 -mb-5 mt-auto bg-tinta pb-5 pt-3">
               {porEnviar > 0 && <p role="status" className="mb-3 rounded-xl bg-amber-200 px-3 py-2.5 text-sm font-semibold text-amber-950">{porEnviar === 1 ? "Falta enviar 1 venta" : `Falta enviar ${porEnviar} ventas`}. Podrás cerrar apenas {porEnviar === 1 ? "llegue" : "lleguen"}.</p>}

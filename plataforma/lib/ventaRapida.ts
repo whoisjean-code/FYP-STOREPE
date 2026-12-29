@@ -1,4 +1,4 @@
-// Venta rápida en eventos: cálculos y cola local de envíos.
+// Venta rápida (POS y Eventos): cálculos y cola local de envíos.
 // Cada venta se guarda primero en el celular y luego se envía a Supabase, así no se pierde
 // si en el evento se va la señal. Los id se crean aquí: reintentar nunca duplica una venta.
 import { esMarcaEscalas } from "./asistente.ts";
@@ -7,7 +7,9 @@ import type { Escala } from "./tipos.ts";
 export { agruparPorMarca, marcaDe, type GrupoMarca } from "./marcas.ts";
 
 export const RUTA_VENTA_RAPIDA = "/admin/ventas/rapida";
-export const CANAL_EVENTO = "Feria / Evento";
+/** POS: venta de todos los días, a precio de catálogo. Eventos: ferias, con nombre y precios propios. Cada modo tiene su caja. */
+export type ModoVenta = "pos" | "eventos";
+export const CANAL_MODO: Record<ModoVenta, string> = { pos: "Público Directo El Tambo", eventos: "Feria / Evento" };
 /** "Transferencia BCP" es el único nombre de transferencia que admite la tabla ventas */
 export const MEDIOS_RAPIDOS = ["Yape", "Plin", "Efectivo", "Transferencia BCP"] as const;
 export type MedioRapido = (typeof MEDIOS_RAPIDOS)[number];
@@ -36,6 +38,8 @@ export type ItemRapido = { id: string; producto_id: string; nombre: string; cant
 export type VentaRapida = {
   id: string; hora: string; fecha: string; items: ItemRapido[]; precio?: number; total: number;
   medio: MedioRapido; evento: string; vendedor: string;
+  /** Falta en las ventas guardadas antes de separar los modos: son de Eventos */
+  modo?: ModoVenta;
   /** Ya se intentó enviar: puede estar en la base aunque no haya llegado la respuesta */
   intentada?: boolean; error?: string;
 };
@@ -99,13 +103,15 @@ export function jornada(ahora = Date.now()): { dia: string; desde: string } {
 
 export const precioItem = (v: Pick<VentaRapida, "precio">, i: ItemRapido) => i.precio ?? v.precio ?? 0;
 
+export const modoDe = (v: Pick<VentaRapida, "modo">): ModoVenta => v.modo ?? "eventos";
+
 /** Filas para la tabla ventas: una por producto. El costo lo calcula la base. */
 export function filasVenta(v: VentaRapida) {
   return v.items.map((i) => ({ ...i, precio: precioItem(v, i) })).map((i) => ({
-    id: i.id, fecha: v.fecha, canal: CANAL_EVENTO, es_pack_4: false, producto_id: i.producto_id,
+    id: i.id, fecha: v.fecha, canal: CANAL_MODO[modoDe(v)], es_pack_4: false, producto_id: i.producto_id,
     cantidad_unidades: i.cantidad, precio_unitario: i.precio, total_cobrado: redondear(i.cantidad * i.precio),
     medio_pago: v.medio, estado_pago: "Pagado", vendedor: v.vendedor || null,
-    notas: v.evento ? `Evento: ${v.evento}` : "Venta rápida",
+    notas: modoDe(v) === "pos" ? "Venta en POS" : v.evento ? `Evento: ${v.evento}` : "Venta rápida",
   }));
 }
 

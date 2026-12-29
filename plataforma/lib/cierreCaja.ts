@@ -1,12 +1,16 @@
 // Cierre de caja de Venta rápida (tabla cierres_caja y funciones de la migración 24).
 import { fechaHora, numero, soles } from "./formato.ts";
-import { nombreMedio } from "./ventaRapida.ts";
+import { CANAL_MODO, nombreMedio } from "./ventaRapida.ts";
 
 export type MontoMedio = { medio: string; monto: number; operaciones: number };
 export type CierreCaja = {
-  id: string; evento: string | null; desde: string; hasta: string; ventas: string[]; operaciones: number; unidades: number;
+  id: string; evento: string | null;
+  /** De qué modo es la caja. Falta si no se aplicó la migración 31: son de Eventos */
+  canal?: string; desde: string; hasta: string; ventas: string[]; operaciones: number; unidades: number;
   total: number; por_medio: MontoMedio[]; fondo: number; efectivo_contado: number | null; cerrado_por: string; cerrado_nombre: string | null; cerrado_at: string;
 };
+
+export const esCajaPos = (c: Pick<CierreCaja, "canal">) => c.canal === CANAL_MODO.pos;
 
 /** La caja sigue abierta hasta que se cierra, pero no se buscan ventas de más días que estos */
 export const DIAS_CAJA_ABIERTA = 3;
@@ -44,7 +48,7 @@ export const textoDiferencia = (d: number) => (d === 0 ? "Cuadra" : `${d < 0 ? "
 export function textoCierre(c: CierreCaja): string {
   const d = diferenciaDe(c);
   return [
-    `*Cierre de caja${c.evento ? `: ${c.evento}` : ""}*`, fechaHora(c.cerrado_at), "",
+    `*Cierre de caja${esCajaPos(c) ? " POS" : c.evento ? `: ${c.evento}` : ""}*`, fechaHora(c.cerrado_at), "",
     ...c.por_medio.map((m) => `${nombreMedio(m.medio)}: ${soles(m.monto)} (${m.operaciones})`),
     `*Total: ${soles(c.total)}*`, `${numero(c.operaciones)} ${c.operaciones === 1 ? "venta" : "ventas"}, ${numero(c.unidades)} ${c.unidades === 1 ? "unidad" : "unidades"}`,
     ...(d === null ? [] : [`Efectivo contado: ${soles(c.efectivo_contado)}. ${textoDiferencia(d)}`]),
