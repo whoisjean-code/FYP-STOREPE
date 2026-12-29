@@ -803,16 +803,25 @@
       mandos.hidden = false;
       segunVista();
     }
+    // Lo sube a la capa superior del navegador: ahí ninguna sección de la página lo recorta, lo mueve ni lo tapa
+    function alFrente() {
+      if (!abierta() || !caja.showPopover) return;
+      caja.setAttribute('popover', 'manual');
+      try { caja.showPopover(); } catch (e) { caja.removeAttribute('popover'); }
+      cine.medir();
+    }
     function abrir() {
       caja.classList.add('is-full'); document.documentElement.classList.add('cine-abierto');
       caja.setAttribute('role', 'dialog'); caja.setAttribute('aria-modal', 'true'); caja.setAttribute('aria-label', titulo);
       // En la computadora también oculta la barra del navegador; el iPhone no lo permite y basta con llenar la ventana
-      if (caja.requestFullscreen && window.matchMedia('(hover: hover)').matches) caja.requestFullscreen().catch(() => {});
+      if (caja.requestFullscreen && window.matchMedia('(hover: hover)').matches) caja.requestFullscreen().catch(alFrente);
+      else alFrente();
       cine.medir();
     }
     function cerrar() {
       if (!abierta()) return;
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      caja.removeAttribute('popover'); // también lo baja de la capa superior
       caja.classList.remove('is-full'); document.documentElement.classList.remove('cine-abierto');
       ['role', 'aria-modal', 'aria-label'].forEach((x) => caja.removeAttribute(x));
       cta.hidden = true; btnPausa.hidden = false; btnAudio.hidden = false; btnAudio.querySelector('span').textContent = 'Reproducir con audio';
@@ -2206,7 +2215,7 @@
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const visibles = new Set(), datos = new Map();
     $$('.parallax').forEach((el) => datos.set(el, { px: parseFloat(el.style.getPropertyValue('--px')) * rem, y: 0 }));
-    $$('main > section:not(:last-child)').forEach((el) => datos.set(el, { hijos: [...el.children] }));
+    $$('main > section:not(:last-child)').filter((el) => !$('.cine', el)).forEach((el) => datos.set(el, { hijos: [...el.children] }));
     const poner = (el, y) => { el.style.translate = y ? `0 ${y.toFixed(1)}px` : ''; };
     let pedido = 0;
     const mover = () => {
