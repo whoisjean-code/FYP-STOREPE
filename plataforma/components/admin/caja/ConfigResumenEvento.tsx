@@ -20,6 +20,8 @@ export function ConfigResumenEvento() {
   const [telefono, setTelefono] = useState("");
   const [activo, setActivo] = useState(false);
   const [ocupado, setOcupado] = useState<"guardar" | "crear_plantilla" | "prueba" | null>(null);
+  // Se queda en pantalla: un aviso flotante tapaba el botón que hay que tocar
+  const [fallo, setFallo] = useState("");
   useEffect(() => { if (datos) { setTelefono(datos.telefono ?? ""); setActivo(datos.activo); } }, [datos]);
   if (!datos) return null; // sin la migración 27
 
@@ -37,12 +39,13 @@ export function ConfigResumenEvento() {
 
   async function hacer(accion: "crear_plantilla" | "prueba", listo: string) {
     setOcupado(accion);
+    setFallo("");
     try {
       const r = await fetch("/api/caja/resumen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion }) });
       const c = await r.json().catch(() => ({}));
-      if (r.ok) avisar("ok", listo); else avisar("error", c.error ?? "No se pudo completar");
+      if (r.ok) avisar("ok", listo); else setFallo(c.error ?? "No se pudo completar");
       plantilla.recargar();
-    } catch { avisar("error", "Sin señal. Vuelve a intentar"); }
+    } catch { setFallo("Sin señal. Vuelve a intentar"); }
     setOcupado(null);
   }
 
@@ -60,6 +63,7 @@ export function ConfigResumenEvento() {
           <Boton cargando={ocupado === "guardar"}><Save className="h-4 w-4" /> Guardar</Boton>
           <Boton type="button" variante="secundario" disabled={!datos.telefono || ocupado !== null} cargando={ocupado === "prueba"} onClick={() => hacer("prueba", "Prueba enviada. Revisa tu WhatsApp")}><Send className="h-4 w-4" /> Enviar prueba</Boton>
         </div>
+        {fallo && <p role="alert" className="rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-950">{fallo}</p>}
       </form>
       {p && etiqueta && (
         <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
