@@ -19,6 +19,12 @@ test("El puerto 3D tiene todos sus archivos y no se queda con el scroll ni el te
   const js = leer("assets/cine/puerto.js");
   for (const a of ["puerto-datos.bin", "puerto-portada.webp", "puerto-muelle.webp", "puerto-lejos.webp", "puerto-suelo.webp", "puerto-muelle-m.webp", "puerto-lejos-m.webp"])
     assert.ok(existsSync(new URL(`assets/cine/${a}`, raiz)), a);
-  assert.ok(js.includes('touchAction = "pan-y"') && js.includes("if (!c.ctrlKey) return"));
+  assert.ok(/\.pu-c \{[^}]*touch-action: pan-y/.test(leer("styles.css")) && js.includes('if (!c.ctrlKey && !raiz.classList.contains("is-full")) return'));
   assert.ok(!js.includes("keydown") && !js.includes("location.reload"));
+});
+
+test("El puerto 3D se abre a pantalla completa y siempre se puede salir", () => {
+  const app = leer("app.js").split("function initPuerto()")[1].split("function initCine()")[0];
+  for (const x of ["requestFullscreen", "showPopover", "exitFullscreen", "Escape", "<span>Salir</span>"]) assert.ok(app.includes(x), x);
+  assert.ok(leer("styles.css").includes(".puerto.is-full {"));
 });
