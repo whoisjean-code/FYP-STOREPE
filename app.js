@@ -2180,9 +2180,15 @@
      de la portada (así no hay dos botones iguales a la vez). En POPPING JACKY el botón
      "Volver a FYP CORP" aparece al bajar, para no tapar las mascotas de la portada */
   function initBotonesFlotantes() {
-    const cta = $('#inicio .btn-gold[data-wa="general"]');
-    if (cta && 'IntersectionObserver' in window) {
-      new IntersectionObserver((es) => document.body.classList.toggle('cta-en-pantalla', es[0].isIntersecting)).observe(cta);
+    // Tampoco mientras se ve la animación del puerto: tapaba su texto y el botón de pausa
+    const enInicio = [$('#puerto'), $('#inicio .btn-gold[data-wa="general"]')].filter(Boolean);
+    if (enInicio.length && 'IntersectionObserver' in window) {
+      const vistos = new Set();
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => vistos[e.isIntersecting ? 'add' : 'delete'](e.target));
+        document.body.classList.toggle('cta-en-pantalla', vistos.size > 0);
+      });
+      enInicio.forEach((el) => io.observe(el));
     }
     const back = $('.pj-back');
     if (back) {

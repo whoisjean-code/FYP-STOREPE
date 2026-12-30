@@ -2143,8 +2143,8 @@ var K = Math.PI / 180,
     : { phone: kt, byhand: ze, shadow: 2560, msaa: 4, post: !0, soft: !0, mirror: !0, px: 2100000 };
 // Lo que se ve encima de la animación. Los textos van sin punto final, como en toda la web
 var INTERFAZ = `<canvas class="pu-c" aria-hidden="true"></canvas>
-<div class="pu-say"><div class="pu-follow"><p class="pu-now"></p><ol class="pu-steps"></ol><button type="button" class="pu-again">Siguiente contenedor</button></div><p class="pu-count"><b class="pu-num">360</b> <span class="pu-box">contenedores</span> por descargar de este barco</p><p class="pu-plan">Cada color es una zona del patio y los contornos son los espacios que esperan a este barco</p></div>
-<div class="pu-ui"><div class="pu-seg" role="group" aria-label="Vista"><button type="button" data-mode="port" aria-pressed="true">Puerto</button><button type="button" data-mode="one" aria-pressed="false">Un contenedor</button><button type="button" data-mode="ship" aria-pressed="false">Barco completo</button></div><button type="button" class="pu-cam" hidden>Cámara automática</button></div>
+<div class="pu-say"><div class="pu-follow"><p class="pu-now"></p><ol class="pu-steps"></ol><button type="button" class="pu-again">Siguiente contenedor</button></div><p class="pu-count"><b class="pu-num">360</b> <span class="pu-box">contenedores</span> por descargar</p><p class="pu-plan">Cada color es una zona del patio</p></div>
+<div class="pu-ui"><div class="pu-seg" role="group" aria-label="Vista"><button type="button" data-mode="port" aria-pressed="true">Puerto</button><button type="button" data-mode="one" aria-pressed="false">Un contenedor</button><button type="button" data-mode="ship" aria-pressed="false">Barco completo</button></div><button type="button" class="pu-cam" aria-label="Cámara automática" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><span>Cámara automática</span></button></div>
 <p class="pu-help"><span>Haz clic en un contenedor para seguirlo</span>Arrastra para girar la vista</p>
 <div class="pu-tag pu-tag-to"><b></b><i></i></div><div class="pu-tag pu-tag-on"><b></b><i></i></div><div class="pu-tag pu-tag-me"><b></b><i></i></div>
 <p class="pu-note" role="status"></p>
@@ -2481,7 +2481,7 @@ async function montar(raiz, { base = "", version = "", alPerder = () => {} } = {
       let o = j.on.length && j.type !== "in" ? 1 : 0;
       if (a >= j.t1 - 0.5) {
         s = steps.length - 1;
-        t = j.type === "out" ? "En su camión, saliendo del puerto" : "En su lugar" + (fromShip ? ", " + plural(Math.max(1, Math.round((j.t1 - j.t0) / 60)), "minuto") + " después de que la grúa lo levantó" : "");
+        t = j.type === "out" ? "En su camión, saliendo del puerto" : "En su lugar" + (fromShip ? " en " + plural(Math.max(1, Math.round((j.t1 - j.t0) / 60)), "minuto") : "");
       } else if (k < 0) {
         s = 0;
         t = left
@@ -2496,7 +2496,7 @@ async function montar(raiz, { base = "", version = "", alPerder = () => {} } = {
       } else if (k >= 1000) ((s = j.type === "in" ? 0 : o + 1), (t = j.type === "in" ? "Está llegando por carretera" : "En su camión, saliendo del puerto"));
       else if (k >= 300) ((s = fromShip ? o + 2 : j.type === "in" ? 1 : o), (t = j.type === "out" ? "La grúa de patio lo sube a su camión" : "La grúa de patio lo deja en su lugar"));
       else if (k >= 200) ((s = o), (t = "La grúa lo baja del barco"));
-      else ((s = o + 1), (t = "Un camión autónomo lo lleva a su lugar en el patio"));
+      else ((s = o + 1), (t = "Un camión autónomo lo lleva al patio"));
       return { t, s, steps };
     },
     sayKey = "",

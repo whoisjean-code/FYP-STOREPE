@@ -185,8 +185,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 }
 .hero-title { margin-top: 1rem; font-weight: 300; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -.03em; color: #1A1A1A; }
 .hero-title strong { font-weight: 800; }
-.link-arrow { display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: #1A1A1A; border-bottom: 2px solid var(--gold); padding-bottom: .15rem; transition: color .2s; }
-.link-arrow:hover { color: var(--gold-dark); }
 
 /* Productos */
 
@@ -1537,15 +1535,12 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 }
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) { .calc-barra { transition: none; } }
 
-/* Inicio · frase de apoyo y garantías bajo el título */
-.hero-sub { margin-top: 1.1rem; max-width: 34rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 500; line-height: 1.45; color: #4A4A4A; }
-
 /* Accesibilidad · zonas de toque de al menos 44 px en pantallas táctiles (sin mover el diseño) */
 @media (pointer: coarse) {
-  .footer-link, .faq-cta, .link-arrow, .cal-today, .pj-flavor-link, #calcReset, .pjf a, #fypMeanings button, #b2bForm .underline {
+  .footer-link, .faq-cta, .cal-today, .pj-flavor-link, #calcReset, .pjf a, #fypMeanings button, #b2bForm .underline {
     position: relative;
   }
-  .footer-link::after, .faq-cta::after, .link-arrow::after, .cal-today::after, .pj-flavor-link::after, #calcReset::after, .pjf a::after, #fypMeanings button::after, #b2bForm .underline::after {
+  .footer-link::after, .faq-cta::after, .cal-today::after, .pj-flavor-link::after, #calcReset::after, .pjf a::after, #fypMeanings button::after, #b2bForm .underline::after {
     content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; min-width: 44px; transform: translateY(-50%);
   }
 }
@@ -1568,7 +1563,7 @@ body.cta-en-pantalla .wa-float { opacity: 0; pointer-events: none; transform: tr
 }
 
 /* Enlaces de texto con área de toque de al menos 24 px (recomendación WCAG 2.5.8) */
-.pj-flavor-link, .footer-link, .link-arrow, .cal-today, #calcReset, #fypMeanings button, .pjf a, #b2bForm .underline { min-height: 24px; display: inline-flex; align-items: center; }
+.pj-flavor-link, .footer-link, .cal-today, #calcReset, #fypMeanings button, .pjf a, #b2bForm .underline { min-height: 24px; display: inline-flex; align-items: center; }
 
 /* =====================================================================
    LANZAMIENTO (dic-2026) · cookies, páginas legales, casillas y CTA
@@ -1648,14 +1643,13 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 /* ---------------------------------------------------------------
    Video de Nosotros · presentación de 70 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
    --------------------------------------------------------------- */
-/* Celular: título, animación y botón de WhatsApp. Laptop: texto y botón a la izquierda, animación a la derecha */
+/* Celular: título, animación y botón de WhatsApp. Laptop: título a la izquierda, animación a la derecha y botón al medio, debajo */
 .hero-orden { display: grid; gap: 1.5rem; }
+@media (max-width: 1023px) { .hero-orden .hero-title { margin-top: 0; } } /* así el botón de WhatsApp asoma en la primera pantalla */
 @media (min-width: 1024px) {
   /* Alto reservado: la animación 16:10 de su columna (1.2 de 2.2) */
-  .hero-orden { min-height: calc((min(100vw, 80rem) - 6rem) * .34091); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 3rem; row-gap: 2rem; }
-  .hero-texto { grid-area: 2 / 1; }
-  .hero-cta { grid-area: 3 / 1; }
-  .hero-cine { grid-area: 1 / 2 / 5 / 3; align-self: center; }
+  .hero-orden { min-height: calc((min(100vw, 80rem) - 6rem) * .34091); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; column-gap: 3rem; row-gap: 2.5rem; }
+  .hero-cta { grid-column: 1 / -1; }
 }
 .cine { position: relative; }
 .cine-pantalla { position: relative; isolation: isolate; /* sus capas no salen de aquí: sin esto, en el iPhone el fondo negro tapa los botones */ aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.5rem; background: #0A0A0A url("assets/cine/portada-16x9.webp") center / cover no-repeat; box-shadow: 0 40px 80px -40px rgba(156,122,35,.65), 0 0 0 1px rgba(212,175,55,.4); container-type: size; }
@@ -1792,7 +1786,7 @@ b.cv-fuerte { white-space: nowrap; }
 .cine-abierto { overflow: hidden; }
 
 /* Puerto en 3D del inicio (assets/cine/puerto.js). Todo se mide según el recuadro (cqw), no según la pantalla */
-.puerto { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 10 / 11; border-radius: 1.1rem; background: #27454c url("assets/cine/puerto-portada.webp") 62% center / cover no-repeat; box-shadow: 0 40px 80px -40px rgba(156,122,35,.65), 0 0 0 1px rgba(212,175,55,.4); container-type: inline-size; }
+.puerto { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1; border-radius: 1.1rem; background: #27454c url("assets/cine/puerto-portada.webp") 62% center / cover no-repeat; box-shadow: 0 40px 80px -40px rgba(156,122,35,.65), 0 0 0 1px rgba(212,175,55,.4); container-type: inline-size; }
 @media (min-width: 640px) { .puerto { aspect-ratio: 16 / 10; border-radius: 1.5rem; background-position: center; } }
 .pu-capa { position: absolute; inset: 0; color: #fff; font-size: .875rem; line-height: 1.35; opacity: 0; transition: opacity .9s ease; -webkit-user-select: none; user-select: none; }
 .pu-capa.on { opacity: 1; }
@@ -1804,13 +1798,15 @@ b.cv-fuerte { white-space: nowrap; }
 .pu-ui button { pointer-events: auto; min-height: 2.5rem; padding: 0 .75rem; }
 .pu-seg { display: flex; gap: 2px; padding: 3px; border-radius: .8rem; background: rgba(6,24,33,.68); }
 .pu-seg button[aria-pressed="true"] { background: #fff; color: #0b2029; }
+.pu-cam svg { display: none; width: 1.2rem; height: 1.2rem; fill: currentColor; }
 .pu-ui .pu-cam { min-height: 2.9rem; background: rgba(6,24,33,.68); }
 .pu-say { position: absolute; inset: auto 0 0; padding: 4.5rem 4.25rem 1.6rem 1.25rem; pointer-events: none; text-shadow: 0 0 2px rgba(4,22,30,.5), 0 1px 12px rgba(4,22,30,.65); background: linear-gradient(to top, rgba(5,22,30,.8), rgba(5,22,30,.45) 55%, rgba(5,22,30,0)); }
 .pu-follow, .pu-plan, .pu-capa[data-view="one"] .pu-count { display: none; }
 .pu-capa[data-view="one"] .pu-follow, .pu-capa[data-view="ship"] .pu-plan { display: block; }
 .pu-now, .pu-count { font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
 .pu-num { font-variant-numeric: tabular-nums; }
-.pu-plan { margin-top: .35rem; max-width: 34rem; }
+.pu-plan { margin-top: .25rem; }
+.pu-now, .pu-count, .pu-plan { text-wrap: balance; }
 .pu-steps { display: flex; flex-wrap: wrap; gap: .25rem .8rem; margin: .5rem 0 .65rem; padding: 0; list-style: none; font-size: .8rem; }
 .pu-steps li { display: flex; align-items: center; gap: .4rem; opacity: .65; }
 .pu-steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #fff; }
@@ -1838,7 +1834,17 @@ b.cv-fuerte { white-space: nowrap; }
 .pu-tag-on i::after { border-left-color: #8fd6ff; }
 .pu-note { position: absolute; z-index: 2; left: 50%; top: 4.5rem; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); padding: .6rem 1rem; border-radius: .6rem; background: rgba(6,24,33,.88); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .pu-note.on { opacity: 1; }
-@container (max-width: 420px) { .pu-ui button { padding: 0 .55rem; font-size: .8rem; } }
+/* Celular: las tres vistas a todo el ancho, la cámara como ícono sobre la pausa y de los pasos solo se nombra el actual */
+@container (max-width: 480px) {
+  .pu-seg { flex: 1; } .pu-seg button { flex: 1 1 auto; padding: 0 .4rem; font-size: .8rem; }
+  .pu-ui { bottom: 1.5rem; }
+  .pu-ui .pu-cam { position: absolute; right: 0; bottom: 3.25rem; display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; padding: 0; }
+  .pu-ui .pu-cam[hidden], .pu-cam span { display: none; } .pu-cam svg { display: block; }
+  .pu-say { padding: 3.5rem 4.25rem 1.5rem 1rem; font-size: .82rem; }
+  .pu-now, .pu-count { font-size: 1rem; }
+  .pu-steps { flex-wrap: nowrap; gap: .5rem; margin: .4rem 0 .6rem; }
+  .pu-steps li:not(.here) { font-size: 0; gap: 0; }
+}
 @container (min-width: 700px) { .pu-now, .pu-count { font-size: 1.3rem; } .pu-steps { font-size: .875rem; } .pu-say { padding-left: 1.75rem; } }
 @media (hover: hover) { @container (min-width: 700px) { .pu-help { display: block; } } }
 
