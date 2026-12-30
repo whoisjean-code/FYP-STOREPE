@@ -248,7 +248,7 @@
         </div>
         <div class="brand-visual" aria-hidden="true">
           <span class="brand-glow"></span>
-          <img class="parallax" style="--px:2.6rem" width="192" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-mango-98.webp 96w, assets/img/lata-mango-196.webp 192w" loading="lazy" decoding="async" src="assets/img/lata-mango-196.webp" alt="Lata Popping Boba sabor Mango Maracuyá" /><img class="parallax" style="--px:.9rem" width="196" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-fresa-98.webp 98w, assets/img/lata-fresa-196.webp 196w" loading="lazy" decoding="async" src="assets/img/lata-fresa-196.webp" alt="Lata Popping Boba sabor Fresa Pitahaya" /><img class="parallax" style="--px:1.7rem" width="193" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-durazno-98.webp 97w, assets/img/lata-durazno-196.webp 193w" loading="lazy" decoding="async" src="assets/img/lata-durazno-196.webp" alt="Lata Popping Boba sabor Durazno" /><img class="parallax" style="--px:3.2rem" width="196" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-lychee-98.webp 98w, assets/img/lata-lychee-196.webp 196w" loading="lazy" decoding="async" src="assets/img/lata-lychee-196.webp" alt="Lata Popping Boba sabor Lychee" />
+          <img class="parallax lata-abre" style="--px:2.6rem;--fx:3.2rem;--fg:14deg" width="192" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-mango-98.webp 96w, assets/img/lata-mango-196.webp 192w" loading="lazy" decoding="async" src="assets/img/lata-mango-196.webp" alt="Lata Popping Boba sabor Mango Maracuyá" /><img class="parallax lata-abre" style="--px:.9rem;--fx:1.1rem;--fg:5deg" width="196" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-fresa-98.webp 98w, assets/img/lata-fresa-196.webp 196w" loading="lazy" decoding="async" src="assets/img/lata-fresa-196.webp" alt="Lata Popping Boba sabor Fresa Pitahaya" /><img class="parallax lata-abre" style="--px:1.7rem;--fx:-1.1rem;--fg:-5deg" width="193" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-durazno-98.webp 97w, assets/img/lata-durazno-196.webp 193w" loading="lazy" decoding="async" src="assets/img/lata-durazno-196.webp" alt="Lata Popping Boba sabor Durazno" /><img class="parallax lata-abre" style="--px:3.2rem;--fx:-3.2rem;--fg:-14deg" width="196" height="508" sizes="(max-width: 479px) 73px, 98px" srcset="assets/img/lata-lychee-98.webp 98w, assets/img/lata-lychee-196.webp 196w" loading="lazy" decoding="async" src="assets/img/lata-lychee-196.webp" alt="Lata Popping Boba sabor Lychee" />
         </div>
         <div class="brand-body">
           <img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" class="brand-logo" />
@@ -534,12 +534,16 @@
 <!-- ============ EVENTOS ============ -->
 <section id="eventos" class="ev py-14 sm:py-20">
   <div class="mx-auto max-w-7xl px-4 sm:px-6">
-    <div class="text-center reveal reveal-texto">
-      <p class="eyebrow-line justify-center">Eventos</p>
-      <h2 class="section-title">Llevamos la experiencia a tu evento</h2>
-      <p class="mx-auto mt-3 max-w-xl text-neutral-600">Activaciones de marca con degustación, exhibición y venta en ferias, universidades y eventos privados</p>
+    <!-- Portada con foto: se abre al bajar y la foto se mueve más lento; el velo oscuro mantiene el texto legible -->
+    <div class="ev-portada">
+      <img class="ev-portada-foto" width="900" height="960" loading="lazy" decoding="async" src="assets/eventos/evento-portada.webp" alt="" />
+      <div class="ev-portada-txt reveal reveal-texto">
+        <p class="eyebrow-line">Eventos</p>
+        <h2 class="section-title">Llevamos la experiencia a tu evento</h2>
+        <p class="section-sub">Activaciones de marca con degustación, exhibición y venta en ferias, universidades y eventos privados</p>
+      </div>
     </div>
-    <div class="ev-grid mt-8" tabindex="0" role="group" aria-label="Fotos y videos de eventos">
+    <div class="ev-grid" tabindex="0" role="group" aria-label="Fotos y videos de eventos">
       <figure class="ev-item ev-video reveal">
         <video src="assets/eventos/evento-video-1.mp4" data-poster="assets/eventos/evento-video-1.jpg" muted loop playsinline preload="none" aria-label="Video de un evento con productos FYP CORP"></video>
         <span class="ev-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Video</span>
@@ -616,7 +620,7 @@
         </aside>
       </div>
     </div>
-    <div class="mt-8 text-center reveal">
+    <div class="sec-cta reveal">
       <a data-wa="eventos" href="#" target="_blank" rel="noopener" class="btn btn-line">Invítanos a tu evento →</a>
     </div>
   </div>
@@ -624,13 +628,13 @@
 
 <!-- ============ FAQ ============ -->
 <section id="faq" class="py-20 sm:py-24">
-  <div class="mx-auto max-w-4xl px-4 sm:px-6">
+  <div class="faq-orden mx-auto max-w-7xl px-4 sm:px-6">
     <div class="section-head reveal reveal-texto">
       <p class="eyebrow-line">Ayuda</p>
       <h2 class="section-title">Preguntas frecuentes</h2>
       <p class="section-sub">Información clara sobre pedidos, medios de pago, comprobantes y envíos a nivel nacional</p>
     </div>
-    <div id="faqList" data-groups="general,pagos,cobertura" class="mt-8"></div>
+    <div id="faqList" data-groups="general,pagos,cobertura" class="reveal"></div>
     <div class="sec-cta reveal">
       <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold"><span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span></a>
     </div>
@@ -649,6 +653,8 @@
 
 <!-- ============ FOOTER LEGAL ============ -->
 <footer class="site-footer ft">
+  <!-- El camión cruza la ruta mientras aparece el pie -->
+  <div class="ft-ruta mx-auto max-w-7xl px-4 sm:px-6" aria-hidden="true"><div class="ft-via"><span class="ft-camion"><svg viewBox="0 0 64 34" width="64" height="34"><path d="M2 5h36v20H2z" fill="#1A1A1A"/><path d="M8 9v12M14 9v12M20 9v12M26 9v12M32 9v12" stroke="#D4AF37" stroke-width="1.6"/><path d="M41 11h11l8 8v6H41z" fill="#D4AF37"/><path d="M45 14h6l4.5 5H45z" fill="#FAF6EC"/><circle cx="13" cy="27" r="5" fill="#1A1A1A"/><circle cx="13" cy="27" r="2" fill="#F1D27A"/><circle cx="50" cy="27" r="5" fill="#1A1A1A"/><circle cx="50" cy="27" r="2" fill="#F1D27A"/></svg></span></div></div>
   <div class="mx-auto max-w-7xl px-4 sm:px-6">
     <div class="ft-grid">
       <div class="ft-brand">
