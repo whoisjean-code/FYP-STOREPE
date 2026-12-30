@@ -205,40 +205,22 @@
 <!-- ============ MARCAS ============ -->
 <section id="marcas" class="py-20 sm:py-24">
   <div class="mx-auto max-w-7xl px-4 sm:px-6">
-    <div class="section-head reveal reveal-texto">
-      <p class="eyebrow-line">Marcas</p>
-      <h2 class="section-title">Nuestras marcas</h2>
-      <p class="section-sub">Marcas internacionales en tendencia, 100% originales y con el respaldo de un distribuidor autorizado</p>
-    </div>
-  </div>
-
-  <!-- Cinta animada de logos -->
-  <div class="marcas-cinta mt-10 border-y border-gold/20 bg-cream py-7" aria-label="Logos de nuestras marcas">
-    <div class="marquee">
-      <div class="marquee-track">
-        <span class="mq mq-dark"><img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="POPPING JACKY" /></span>
-        <span class="mq mq-secreta"><span class="mq-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 5 13.5h5.5L9 22l10-12.5h-6z"/></svg></span><span class="mq-sec-txt"><span class="linx-nombre notranslate">LINX</span> <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
-        <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 5 13.5h5.5L9 22l10-12.5h-6z"/></svg></span><span class="mq-sec-txt"><span class="linx-nombre notranslate">LINX</span> <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
-        <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 5 13.5h5.5L9 22l10-12.5h-6z"/></svg></span><span class="mq-sec-txt"><span class="linx-nombre notranslate">LINX</span> <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
-        <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 5 13.5h5.5L9 22l10-12.5h-6z"/></svg></span><span class="mq-sec-txt"><span class="linx-nombre notranslate">LINX</span> <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
-        <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 5 13.5h5.5L9 22l10-12.5h-6z"/></svg></span><span class="mq-sec-txt"><span class="linx-nombre notranslate">LINX</span> <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
-        <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 5 13.5h5.5L9 22l10-12.5h-6z"/></svg></span><span class="mq-sec-txt"><span class="linx-nombre notranslate">LINX</span> <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
-        <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 5 13.5h5.5L9 22l10-12.5h-6z"/></svg></span><span class="mq-sec-txt"><span class="linx-nombre notranslate">LINX</span> <b>2027</b></span></span>
-        <span class="mq mq-dark" aria-hidden="true"><img width="466" height="160" loading="lazy" decoding="async" src="assets/img/logo-popping-jacky.png" alt="" /></span>
-        <span class="mq mq-secreta" aria-hidden="true"><span class="mq-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 5 13.5h5.5L9 22l10-12.5h-6z"/></svg></span><span class="mq-sec-txt"><span class="linx-nombre notranslate">LINX</span> <b>2027</b></span></span>
+    <div class="marcas-cabeza">
+      <div class="section-head reveal reveal-texto">
+        <p class="eyebrow-line">Marcas</p>
+        <h2 class="section-title">Nuestras marcas</h2>
+        <p class="section-sub">Marcas internacionales en tendencia, 100% originales y con el respaldo de un distribuidor autorizado</p>
+      </div>
+      <!-- Placa 3D: gira cada 5 segundos entre los dueños de cada marca, POSSMEI (Popping Jacky) y Madrid Drinks (LINX). Solo CSS (.placa en styles.css); las cuatro copias de cada logo le dan el relieve -->
+      <div class="placa reveal" role="img" aria-label="POSSMEI, la marca de Popping Jacky, y Madrid Drinks, la marca de LINX">
+        <div class="placa-mece"><div class="placa-gira">
+          <div class="placa-cara placa-a"><img width="1420" height="820" decoding="async" src="assets/img/logo-possmei.svg" alt="" /><img width="1420" height="820" decoding="async" src="assets/img/logo-possmei.svg" alt="" /><img width="1420" height="820" decoding="async" src="assets/img/logo-possmei.svg" alt="" /><img width="1420" height="820" decoding="async" src="assets/img/logo-possmei.svg" alt="" /></div>
+          <div class="placa-cara placa-b"><img width="1176" height="600" decoding="async" src="assets/img/logo-madrid-drinks.svg" alt="" /><img width="1176" height="600" decoding="async" src="assets/img/logo-madrid-drinks.svg" alt="" /><img width="1176" height="600" decoding="async" src="assets/img/logo-madrid-drinks.svg" alt="" /><img width="1176" height="600" decoding="async" src="assets/img/logo-madrid-drinks.svg" alt="" /></div>
+          <i class="placa-lado placa-der"></i><i class="placa-lado placa-izq"></i><i class="placa-lado placa-sup"></i><i class="placa-lado placa-inf"></i>
+        </div></div>
       </div>
     </div>
-  </div>
-
-  <div class="mx-auto max-w-7xl px-4 sm:px-6">
-
-    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+    <div class="marcas-tarjetas grid gap-6 lg:grid-cols-2">
       <!-- POPPING JACKY -->
       <a href="popping-jacky.html" class="brand-card brand-pj reveal" aria-label="Ver producto POPPING JACKY">
         <div class="brand-top">
@@ -285,10 +267,6 @@
         </div>
       </a>
     </div>
-    <div class="sec-cta reveal">
-      <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold"><span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span></a>
-    </div>
-
   </div>
 </section>
 
