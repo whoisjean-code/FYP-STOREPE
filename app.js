@@ -1331,64 +1331,51 @@
   /* ---------------------------------------------------------------
      Puntos de venta + filtros
      --------------------------------------------------------------- */
-  const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
-  const placeOf = (p) => [p.dist, p.prov !== p.dist ? p.prov : '', p.dep].filter(Boolean).join(' · ');
+  const placeOf = (p) => [p.dist, p.prov !== p.dist ? p.prov : '', p.dep !== p.prov ? p.dep : ''].filter(Boolean).join(', ');
   const MAPS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>';
-  const PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const initials = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-  const mapsBtn = (url) => url
-    ? `<a class="pv-btn pv-btn-maps" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Abrir en Google Maps">${MAPS_SVG}<span>Google Maps</span></a>`
-    : '';
-  function pvCard(p) {
-    if (p.type === 'hq') return `
-      <article class="pv pv-hq">
-        <div class="pv-head">
-          <div class="pv-logo pv-logo-dark"><img src="${esc(p.logo)}" alt="Logo de FYP CORP" width="520" height="448" loading="lazy"></div>
-          <div class="pv-id">
-            <span class="pv-badge pv-badge-dark">★ ${esc(p.label)}</span>
-            <h3>${esc(p.name)}</h3>
-          </div>
+  const LATAS_VITRINA = ['assets/img/lata-mango-98.webp', 'assets/img/lata-fresa-98.webp', 'assets/img/lata-durazno-98.webp', 'assets/img/lata-lychee-98.webp'];
+  const FACHADAS = ['marfil', 'oro', 'noche'];
+  /* Cada punto de venta es un local de la calle: letrero, toldo, vitrina con su logo y placa con la dirección.
+     Los espacios disponibles son locales con la persiana abajo */
+  function pvLocal(p, k) {
+    if (p.type === 'open') return `
+      <article class="local local-libre">
+        <div class="local-letrero"><h3>Tu negocio aquí</h3></div>
+        <div class="local-vitrina">
+          <div class="local-persiana"><p class="local-cartel">Espacio disponible<b>${esc(p.where)}</b></p></div>
         </div>
-        <div class="pv-body"><p class="pv-place">${PIN_SVG}<span>${esc(p.line1)}</span></p></div>
-        <div class="pv-foot">${mapsBtn(p.maps)}</div>
+        <div class="local-zocalo">
+          <p class="local-dato">Sé el punto de venta oficial de esta zona</p>
+          <a class="pv-btn pv-btn-join" href="${waLink(WA_MSG.directorio)}" target="_blank" rel="noopener"><span>Sumar mi negocio</span></a>
+        </div>
       </article>`;
-    if (p.type === 'store') return `
-      <article class="pv pv-store">
-        <div class="pv-head">
-          <div class="pv-logo">${p.logo
+    const hq = p.type === 'hq';
+    const datos = [p.rubro, p.line3].filter(Boolean);
+    return `
+      <article class="local local-${hq ? 'noche' : FACHADAS[(k + 2) % 3]}">
+        <div class="local-letrero"><h3 class="notranslate">${esc(p.name)}</h3><p>${esc(p.label)}</p></div>
+        <div class="local-toldo" aria-hidden="true"></div>
+        <div class="local-vitrina">
+          <div class="local-logo${hq ? ' local-logo-hq' : ''}">${p.logo
             ? `<img src="${esc(p.logo)}" alt="Logo de ${esc(p.name)}" loading="lazy">`
             : `<span class="pv-initials" aria-hidden="true">${esc(initials(p.name))}</span>`}</div>
-          <div class="pv-id">
-            <span class="pv-badge">✓ ${esc(p.label)}</span>
-            <h3>${esc(p.name)}</h3>
-          </div>
+          <div class="local-latas" aria-hidden="true">${LATAS_VITRINA.map((l) => `<img src="${l}" alt="" width="97" height="254" loading="lazy">`).join('')}</div>
+          <div class="local-persiana" aria-hidden="true"></div>
         </div>
-        <div class="pv-body">
-          <p class="pv-place">${PIN_SVG}<span>${esc(placeOf(p))}</span></p>
-          ${p.line1 ? `<p class="pv-addr">${esc(p.line1)}</p>` : ''}
-          ${p.rubro ? `<p class="pv-addr"><strong>Rubro:</strong> ${esc(p.rubro)}</p>` : ''}
-          ${p.line3 ? `<p class="pv-addr">${esc(p.line3)}</p>` : ''}
-        </div>
-        <div class="pv-foot">${mapsBtn(p.maps)}</div>
-      </article>`;
-    return `
-      <article class="pv pv-open">
-        <div class="pv-head">
-          <div class="pv-logo pv-logo-empty">${PLUS_SVG}</div>
-          <div class="pv-id">
-            <span class="pv-badge pv-badge-open">Espacio disponible</span>
-            <h3>${esc(p.name)}</h3>
-          </div>
-        </div>
-        <div class="pv-body">
-          <p class="pv-place">${PIN_SVG}<span>${esc(p.where)}</span></p>
-          <p class="pv-addr">Tu negocio puede ser el punto de venta oficial de esta zona.</p>
-        </div>
-        <div class="pv-foot">
-          <a class="pv-btn pv-btn-join" href="${waLink(WA_MSG.directorio)}" target="_blank" rel="noopener">${PLUS_SVG}<span>Sumar mi negocio</span></a>
+        <div class="local-zocalo">
+          <p class="local-placa">${esc(p.line1 || placeOf(p))}</p>
+          ${datos.map((d) => `<p class="local-dato">${esc(d)}</p>`).join('')}
+          ${p.maps ? `<a class="pv-btn" href="${esc(p.maps)}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(p.name)}, abre Google Maps">${MAPS_SVG}<span>Cómo llegar</span></a>` : ''}
         </div>
       </article>`;
   }
+  // El local abre (sube la persiana y prende la luz) cuando entra en pantalla, bajando o caminando por la calle
+  const abreLocal = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('is-abierto');
+    abreLocal.unobserve(e.target);
+  }), { threshold: .45 }) : null;
   function renderPoints(f = {}) {
     const grid = $('#pvGrid');
     if (!grid) return;
@@ -1398,10 +1385,12 @@
       (!f.prov || norm(p.prov) === norm(f.prov)) &&
       (!f.dist || norm(p.dist) === norm(f.dist)));
     const open = has
-      ? [{ type: 'open', name: 'Tu negocio aquí', where: [f.dist, f.prov && f.prov !== f.dist ? f.prov : '', f.dep].filter(Boolean).join(' · ') }]
-      : ESPACIOS.filter((d) => !POINTS.some((p) => norm(p.dep) === norm(d)))
-          .map((d) => ({ type: 'open', name: 'Punto Oficial Autorizado', where: d }));
-    grid.innerHTML = [...list, ...open].map(pvCard).join('');
+      ? [{ type: 'open', where: f.dist || f.prov || f.dep }]
+      : ESPACIOS.filter((d) => !POINTS.some((p) => norm(p.dep) === norm(d))).map((d) => ({ type: 'open', where: d }));
+    // La fachada depende del local y no del filtro: así no cambia de color al filtrar
+    grid.innerHTML = [...list, ...open].map((p) => pvLocal(p, POINTS.indexOf(p))).join('');
+    grid.scrollLeft = 0;
+    $$('.local', grid).forEach((el) => { if (abreLocal) abreLocal.observe(el); else el.classList.add('is-abierto'); });
     const c = $('#pvCount');
     if (c) {
       const n = list.length;
@@ -1568,7 +1557,7 @@
 
   function initPoints() {
     if (!$('#pvGrid')) return;
-    const sDep = $('#pvDep'), sProv = $('#pvProv'), sDist = $('#pvDist'), reset = $('#pvReset');
+    const sDep = $('#pvDep'), sProv = $('#pvProv'), sDist = $('#pvDist');
     const opts = (sel, first, items) => {
       sel.innerHTML = `<option value="">${first}</option>` + items.map((n) => `<option>${esc(n)}</option>`).join('');
     };
@@ -1587,27 +1576,40 @@
       opts(sDist, 'Todos los distritos', pk ? sortEs(UBI[dk][pk]) : []);
       sDist.disabled = !pk;
     };
+    // Flechas para caminar por la calle: solo si hay más locales de los que entran
+    const calle = $('#pvGrid'), caja = $('#pvFlechas');
+    const flechas = () => {
+      const resto = calle.scrollWidth - calle.clientWidth;
+      caja.hidden = resto < 8;
+      $('[data-ir="-1"]', caja).disabled = calle.scrollLeft < 8;
+      $('[data-ir="1"]', caja).disabled = calle.scrollLeft > resto - 8;
+    };
+    calle.addEventListener('scroll', flechas, { passive: true });
+    window.addEventListener('resize', flechas);
+    caja.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ir]'), local = $('.local', calle);
+      if (b && local) calle.scrollBy({ left: Number(b.dataset.ir) * local.offsetWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
     const go = () => {
       renderPoints({ dep: sDep.value, prov: sProv.value, dist: sDist.value });
-      reset.hidden = !sDep.value;
-      $$('#pvQuick .chip').forEach((c) => c.classList.toggle('is-active', norm(c.dataset.dep) === norm(sDep.value)));
+      $$('#pvQuick button').forEach((c) => c.setAttribute('aria-pressed', String(norm(c.dataset.dep) === norm(sDep.value))));
+      flechas();
     };
     sDep.addEventListener('change', () => { fill(); go(); });
     sProv.addEventListener('change', () => { fillDist(); go(); });
     sDist.addEventListener('change', go);
-    reset.addEventListener('click', () => { sDep.value = ''; fill(); go(); });
-    // Atajos: departamentos donde ya hay puntos de venta
+    // Letreros de la esquina: los departamentos con más puntos de venta (los demás, en el buscador)
     const quick = $('#pvQuick');
     if (quick) {
       const deps = [...new Set(POINTS.map((p) => keyOf(UBI, p.dep) || p.dep).filter(Boolean))];
-      quick.innerHTML = deps.map((d) => {
-        const n = POINTS.filter((p) => norm(p.dep) === norm(d)).length;
-        return `<button type="button" class="chip" data-dep="${esc(d)}">${esc(d)} <span class="chip-n">${n}</span></button>`;
-      }).join('');
+      const cuantos = (d) => POINTS.filter((p) => norm(p.dep) === norm(d)).length;
+      const letrero = (d, texto, n) => `<button type="button" data-dep="${esc(d)}"><span>${esc(texto)}</span><b>${n}</b></button>`;
+      quick.innerHTML = letrero('', 'Todo el Perú', POINTS.length) +
+        deps.sort((x, y) => cuantos(y) - cuantos(x)).slice(0, 5).map((d) => letrero(d, d, cuantos(d))).join('');
       quick.addEventListener('click', (e) => {
         const b = e.target.closest('[data-dep]');
         if (!b) return;
-        sDep.value = norm(sDep.value) === norm(b.dataset.dep) ? '' : (keyOf(UBI, b.dataset.dep) || '');
+        sDep.value = keyOf(UBI, b.dataset.dep) || '';
         fill(); go();
       });
     }
@@ -2402,9 +2404,7 @@
     const alVer = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('is-vista'); alVer.unobserve(e.target); }
     }), { rootMargin: '0px 0px -12% 0px' });
-    $$('.corp-card, .brand-pj .brand-visual, .howto-steps > li, .ev-portada, .pv').forEach((el) => alVer.observe(el));
-    const puntos = $('#pvGrid'); // el filtro vuelve a armar las tarjetas
-    if (puntos) new MutationObserver(() => $$('.pv', puntos).forEach((el) => alVer.observe(el))).observe(puntos, { childList: true });
+    $$('.corp-card, .brand-pj .brand-visual, .howto-steps > li, .ev-portada').forEach((el) => alVer.observe(el));
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const visibles = new Set(), datos = new Map();
     $$('.parallax').forEach((el) => datos.set(el, { px: parseFloat(el.style.getPropertyValue('--px')) * rem, y: 0 }));

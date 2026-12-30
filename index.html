@@ -422,22 +422,30 @@
       <h2 class="section-title">Puntos de venta oficiales</h2>
       <p class="section-sub">Red de tiendas aliadas abastecidas directamente por FYP CORP, con producto 100% original</p>
     </div>
-    <div class="pv-filter reveal" id="pvFilters">
-      <div class="pv-selects">
-        <label class="pv-field"><span>Departamento</span><select id="pvDep" aria-label="Departamento"></select></label>
-        <label class="pv-field"><span>Provincia</span><select id="pvProv" aria-label="Provincia" disabled></select></label>
-        <label class="pv-field"><span>Distrito</span><select id="pvDist" aria-label="Distrito" disabled></select></label>
+    <div class="calle-barra reveal" id="pvFilters">
+      <p id="pvCount" class="calle-cuenta" aria-live="polite"></p>
+      <div class="calle-flechas" id="pvFlechas" hidden>
+        <button type="button" class="cal-arrow" data-ir="-1" aria-label="Ver los locales anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="cal-arrow" data-ir="1" aria-label="Ver más locales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <div class="pv-meta">
-        <p id="pvCount" class="pv-count" aria-live="polite"></p>
-        <div class="pv-quick" id="pvQuick" aria-label="Departamentos con puntos de venta"></div>
-        <button type="button" id="pvReset" class="pv-reset" hidden>Ver todo el Perú ×</button>
-      </div>
+      <details class="calle-buscar" id="pvBuscar">
+        <summary>Buscar por provincia o distrito</summary>
+        <div class="pv-selects">
+          <label class="pv-field"><span>Departamento</span><select id="pvDep" aria-label="Departamento"></select></label>
+          <label class="pv-field"><span>Provincia</span><select id="pvProv" aria-label="Provincia" disabled></select></label>
+          <label class="pv-field"><span>Distrito</span><select id="pvDist" aria-label="Distrito" disabled></select></label>
+        </div>
+      </details>
     </div>
-    <div id="pvGrid" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite"></div>
-    <div class="sec-cta reveal">
-      <a href="#registro" class="btn btn-line"><span>Quiero ser punto de venta</span><span aria-hidden="true">→</span></a>
-    </div>
+  </div>
+  <!-- La calle: letreros de esquina para filtrar y un local por punto de venta (renderPoints en app.js) -->
+  <div class="calle">
+    <div class="calle-poste" id="pvQuick" role="group" aria-label="Ver puntos de venta por departamento"></div>
+    <div class="calle-locales" id="pvGrid" role="region" aria-label="Locales de la red" tabindex="0"></div>
+  </div>
+  <div class="calle-vereda" aria-hidden="true"></div>
+  <div class="calle-pista">
+    <a href="#registro" class="btn btn-line"><span>Quiero ser punto de venta</span></a>
   </div>
 </section>
 
