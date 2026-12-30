@@ -1084,31 +1084,66 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 @media (prefers-reduced-motion: reduce) { .gold-text { animation: none; } }
 
 /* ---------- Calculadora de envío (#envios) ---------- */
-.ship-head { display: flex; gap: .9rem; align-items: flex-start; }
-.ship-sub { margin-top: .25rem; font-size: .92rem; color: #57534E; }
+/* Mapa, pedido y guía · FARID, 2026-12-30 ("ponte creativo"). La ruta sale de Huancayo hacia el departamento elegido */
+.ship-sub { margin-top: .35rem; max-width: 62ch; font-size: .95rem; color: #57534E; }
 .ship-grid { display: grid; gap: 1.25rem; }
-@media (min-width: 1024px) { .ship-grid { grid-template-columns: 1.35fr 1fr; align-items: stretch; } }
+.ship-mapa { position: relative; display: grid; place-items: center; border-radius: var(--r-s, 12px); background: #0A0A0A; padding: 1rem .75rem; overflow: hidden; }
+.ship-peru { display: block; width: 100%; max-width: 19rem; height: auto; overflow: visible; }
+.ship-deps path { fill: #2E2A20; stroke: #8A7336; stroke-width: 1; stroke-linejoin: round; cursor: pointer; transition: fill .2s; }
+@media (hover: hover) { .ship-deps path:not(.is-on):hover { fill: #574A22; } }
+.ship-deps path.is-on { fill: #A67F1A; stroke: #F1D27A; stroke-width: 2; }
+.ship-peru text { font-family: "Plus Jakarta Sans", "Jakarta respaldo", system-ui, sans-serif; font-size: 19px; font-weight: 800; fill: #fff; paint-order: stroke; stroke: #0A0A0A; stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+.ship-origen circle { fill: #fff; stroke: #0A0A0A; stroke-width: 2; }
+.ship-origen, .ship-pin, .ship-ruta { pointer-events: none; }
+.va-derecha .ship-origen text { text-anchor: end; transform: translateX(-22px); }
+.ship-pin[hidden] { display: none; }
+.ship-pin circle { fill: #F1D27A; stroke: #0A0A0A; stroke-width: 2.5; }
+.ship-pin text { text-anchor: middle; }
+.ship-peru .ship-pin-precio { font-size: 24px; fill: #F1D27A; }
+.ship-ruta { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; }
+.ship-pista { position: absolute; left: 1.1rem; bottom: 1rem; max-width: 7.5rem; color: #F1D27A; font-size: .92rem; font-weight: 700; line-height: 1.3; pointer-events: none; }
+.ship-mapa.tiene-destino .ship-pista { display: none; }
 .ship-selects { display: grid; gap: .75rem; }
-@media (min-width: 640px) { .ship-selects { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1024px) { .ship-selects { grid-template-columns: 1fr 1fr; } .ship-selects label:last-child { grid-column: 1 / -1; } }
+@media (min-width: 640px) { .ship-selects { grid-template-columns: 1fr 1fr; } }
+.ship-pedido { margin-top: .75rem; }
+.ship-cant { display: grid; grid-template-columns: 3rem 1fr 3rem; gap: .6rem; align-items: end; }
+.ship-cant button { height: 3rem; border-radius: var(--r-s, 12px); background: #1A1A1A; color: var(--gold-light); font-size: 1.5rem; font-weight: 700; line-height: 1; cursor: pointer; transition: transform .15s var(--ease-out), opacity .2s; }
+.ship-cant button:active { transform: scale(.94); }
+.ship-cant button:disabled { opacity: .3; cursor: not-allowed; }
+/* Las cajas del pedido: cartón dorado con su cinta; las que faltan quedan en contorno */
+.ship-cajas { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 28rem; margin-top: .7rem; }
+.ship-cajas i { aspect-ratio: 1.1; border-radius: 3px; border: 1.5px dashed #DCCB97; }
+.ship-cajas .is-on { border: 0; background: linear-gradient(#F3DFA0, #F3DFA0) center / 24% 100% no-repeat, linear-gradient(180deg, #B98F2B 0 26%, #A37B1D 26%); }
+.ship-cajas .is-media { clip-path: inset(45% 0 0 round 3px); }
 .ship-agencies { margin-top: 1rem; border: 0; padding: 0; }
 .ship-agencies legend { margin-bottom: .35rem; }
 .ship-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
-.ship-pill { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; border: 1.5px solid #E6D6A6; background: #fff; padding: .55rem 1rem; font-weight: 700; font-size: .9rem; cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
-.ship-pill:hover { border-color: var(--gold); }
-.ship-pill[aria-pressed="true"] { background: #1A1A1A; border-color: #1A1A1A; color: var(--gold-light); }
+.ship-pill { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; border: 1.5px solid #E6D6A6; background: #fff; padding: .55rem 1rem; font-weight: 700; font-size: .9rem; cursor: pointer; }
 .ship-pill small { font-weight: 600; opacity: .75; }
-.ship-result { border-radius: 1.25rem; background: var(--cream); border: 1px dashed #E6D6A6; padding: 1.25rem; display: flex; flex-direction: column; justify-content: center; gap: .5rem; min-height: 11rem; }
-.ship-result.is-ready { background: #1A1A1A; border: 1px solid #1A1A1A; color: #fff; }
+.ship-result { display: flex; flex-direction: column; gap: .8rem; border: 2px solid #1A1A1A; border-radius: 1.25rem; background: #FFFDF6; color: #1A1A1A; padding: 0 1.1rem 1.2rem; overflow: hidden; }
+.ship-guia { margin: 0 -1.1rem; padding: .55rem 1.1rem; background: #1A1A1A; color: var(--gold-light); font-weight: 800; }
+.ship-dir { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1.4rem; padding-bottom: .8rem; border-bottom: 2px dashed #CDBB85; }
+.ship-result dt { font-size: .8rem; color: #6b645f; }
+.ship-result dd { font-weight: 800; line-height: 1.25; }
+.ship-dir dd { font-size: 1.1rem; }
+.ship-dir dd i { display: block; height: 1.35rem; border-bottom: 2px solid #CDBB85; }
+.ship-price { font-family: "Plus Jakarta Sans", "Jakarta respaldo", sans-serif; font-size: 2.9rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.ship-price small { margin-left: .4rem; font-size: .9rem; font-weight: 700; letter-spacing: 0; color: #6b645f; }
+.ship-datos { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; font-size: .95rem; }
 .ship-empty { color: #6b645f; font-size: .92rem; }
-.ship-kicker { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-light); }
-.ship-price { font-family: "Plus Jakarta Sans", sans-serif; font-size: 2.4rem; font-weight: 800; line-height: 1; }
-.ship-price small { font-size: .85rem; font-weight: 700; color: #D6D3D1; margin-left: .35rem; }
-.ship-meta { display: flex; flex-wrap: wrap; gap: .35rem .9rem; font-size: .88rem; color: #E7E5E4; }
-.ship-meta b { color: #fff; }
-.ship-ref { display: inline-flex; align-self: flex-start; border-radius: 999px; background: rgba(241,210,122,.15); color: var(--gold-light); font-size: .72rem; font-weight: 800; padding: .2rem .6rem; }
-.ship-msg { font-size: .95rem; font-weight: 600; }
-.ship-result .btn { align-self: flex-start; margin-top: .35rem; }
+.ship-msg { font-size: 1rem; font-weight: 700; }
+.ship-result .btn { align-self: flex-start; margin-top: .2rem; }
+@media (min-width: 1024px) {
+  .ship-grid { grid-template-columns: 1fr 1.15fr; grid-template-rows: auto 1fr; column-gap: 1.75rem; }
+  .ship-mapa { grid-row: 1 / 3; }
+  .ship-peru { max-width: 24rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ship-ruta { animation: shipRuta .7s ease-in-out both; }
+  .ship-pin circle { animation: shipLlega .3s var(--ease-out) .55s backwards; }
+  @keyframes shipRuta { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes shipLlega { from { transform: scale(0); } }
+}
 .ship-note { margin-top: 1rem; font-size: .8rem; color: #78716C; }
 
 /* ---------- Anuncio emergente (app.js · initAnuncio) ---------- */

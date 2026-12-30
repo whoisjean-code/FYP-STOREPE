@@ -1451,34 +1451,89 @@
     const waBtn = (texto, label) => `<a class="btn btn-gold" href="${waLink(texto)}" target="_blank" rel="noopener"><span>${label}</span><span class="btn-ico" aria-hidden="true">${WA_SVG}</span></a>`;
     const preguntar = () => waBtn(`Hola FYP CORP, quiero cotizar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt() || '[mi ciudad]'}. ¿Cuánto costaría por Shalom o Marvisur?`, 'Cotizar con un asesor');
 
+    // El resultado es la guía que va pegada en la caja: de dónde sale, a dónde llega y cuánto cuesta
+    const guia = (cuerpo) => `<p class="ship-guia">Guía de envío</p><dl class="ship-dir"><div><dt>De</dt><dd>Huancayo</dd></div><div><dt>Para</dt><dd>${dep.value ? esc(destinoTxt()) : '<i></i>'}</dd></div></dl>${cuerpo}`;
+
+    /* Mapa: tocar un departamento es lo mismo que elegirlo en la lista. La ruta sale de Huancayo
+       y termina en la capital del departamento, con el costo al lado */
+    const mapa = $('#shipMapa'), origen = [197, 385];
+    let rutaDe = '';
+    function pintarMapa(precio) {
+      if (!mapa) return;
+      const pin = $('.ship-pin', mapa), d = dep.value;
+      let zona = null;
+      $$('[data-dep]', mapa).forEach((z) => { const on = z.dataset.dep === d; z.classList.toggle('is-on', on); if (on) zona = z; });
+      mapa.classList.toggle('tiene-destino', !!d);
+      if (zona) zona.parentNode.append(zona); // su borde queda por encima de los vecinos
+      const [x, y] = zona ? zona.dataset.pin.split(' ').map(Number) : origen;
+      const viaja = !!zona && d !== 'Junín';
+      const clave = viaja ? d : '';
+      if (clave !== rutaDe) {
+        rutaDe = clave;
+        const [ox, oy] = origen, dx = x - ox, dy = y - oy, lado = dx < 0 ? 1 : -1;
+        const vieja = $('.ship-ruta', mapa), nueva = vieja.cloneNode(); // nodo nuevo: la línea se vuelve a dibujar
+        nueva.setAttribute('d', viaja ? `M${ox} ${oy}Q${(ox + dx / 2 - dy * .22 * lado).toFixed(0)} ${(oy + dy / 2 + dx * .22 * lado).toFixed(0)} ${x} ${y}` : '');
+        vieja.replaceWith(nueva);
+      }
+      mapa.classList.toggle('va-derecha', viaja && x > origen[0] && y >= origen[1]); // el nombre del origen se aparta de la ruta
+      pin.toggleAttribute('hidden', !viaja);
+      if (!viaja) return;
+      const nombre = city.value && city.value !== OTRA ? city.value : d;
+      const medio = Math.max(nombre.length * 5.6, 40), tx = Math.min(404 - medio, Math.max(2 + medio, x)) - x;
+      const arriba = y < origen[1] - 5, y1 = arriba ? (precio ? -36 : -14) : 26;
+      pin.setAttribute('transform', `translate(${x} ${y})`);
+      pin.innerHTML = `<circle r="7"/><text x="${tx}" y="${y1}">${esc(nombre)}</text>${precio ? `<text class="ship-pin-precio" x="${tx}" y="${y1 + 24}">${esc(precio)}</text>` : ''}`;
+    }
+    if (mapa) mapa.addEventListener('click', (e) => {
+      const z = e.target.closest('[data-dep]');
+      if (!z || !deps.includes(z.dataset.dep)) return;
+      dep.value = z.dataset.dep;
+      dep.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    // Cantidad: botones de menos y más, y las cajas del pedido a la vista
+    const cajas = $('#shipCajas'), pasos = $$('.ship-cant [data-paso]');
+    if (cajas) cajas.innerHTML = '<i></i>'.repeat(10);
+    function pintarCajas() {
+      const media = qty.value === 'media', n = media ? 1 : Number(qty.value);
+      if (cajas) [...cajas.children].forEach((c, i) => { c.classList.toggle('is-on', i < n); c.classList.toggle('is-media', media && !i); });
+      pasos.forEach((b) => { b.disabled = Number(b.dataset.paso) < 0 ? !qty.selectedIndex : qty.selectedIndex === qty.options.length - 1; });
+    }
+    pasos.forEach((b) => b.addEventListener('click', () => {
+      qty.selectedIndex = Math.min(qty.options.length - 1, Math.max(0, qty.selectedIndex + Number(b.dataset.paso)));
+      qty.dispatchEvent(new Event('change', { bubbles: true }));
+    }));
+
     function pintar() {
       out.classList.remove('is-ready');
+      pintarCajas();
+      pintarMapa();
       if (!dep.value) {
-        out.innerHTML = '<p class="ship-empty">Elige tu departamento para ver el costo de envío.</p>';
+        out.innerHTML = guia('<p class="ship-empty">Elige tu departamento y aquí sale el costo</p>');
         return;
       }
       const opciones = city.value === OTRA ? [] : filas();
       if (!city.value || !opciones.length) {
         const local = dep.value === 'Junín' ? '<p class="ship-empty">En Huancayo y El Tambo hacemos delivery local el mismo día.</p>' : '';
-        out.innerHTML = `${local}<p class="ship-msg">Aún no tenemos una tarifa cargada para ${esc(destinoTxt())}.</p><p class="ship-empty">Escríbenos y te cotizamos el envío al momento.</p>${preguntar()}`;
+        out.innerHTML = guia(`${local}<p class="ship-msg">Aún no tenemos una tarifa cargada para ${esc(destinoTxt())}.</p><p class="ship-empty">Escríbenos y te cotizamos el envío al momento.</p>${preguntar()}`);
         return;
       }
       const t = opciones.find((o) => o.agencia === agencia) || opciones[0];
       const c = cotizar(t);
       if (!c) {
-        out.innerHTML = `<p class="ship-msg">${esc(t.nota || 'Este envío te lo cotiza un asesor.')}</p><p class="ship-empty">${esc(t.agencia)} · ${esc(destinoTxt())}</p>${preguntar()}`;
+        out.innerHTML = guia(`<p class="ship-msg">${esc(t.nota || 'Este envío te lo cotiza un asesor.')}</p><p class="ship-empty">Agencia ${esc(t.agencia)}</p>${preguntar()}`);
         return;
       }
       out.classList.add('is-ready');
       const ref = t.referencial !== false;
       const msg = `Hola FYP CORP, quiero confirmar el envío de ${pedidoTxt()} de POPPING JACKY a ${destinoTxt()} por ${t.agencia}. En la web sale ${soles(c.total)}${ref ? ' (referencial)' : ''}.`;
-      out.innerHTML = `
-        <span class="ship-kicker">Envío por ${esc(t.agencia)}</span>
+      pintarMapa(soles(c.total));
+      out.innerHTML = guia(`
         <p class="ship-price">${soles(c.total)}<small>${ref ? 'aprox.' : ''}</small></p>
-        <p class="ship-meta"><span>Destino: <b>${esc(destinoTxt())}</b></span>${t.tiempo ? `<span>Tiempo: <b>${esc(t.tiempo)}</b></span>` : ''}<span>Pedido: <b>${esc(c.detalle)}</b></span></p>
-        ${ref ? '<span class="ship-ref">Costo referencial · lo confirma un asesor</span>' : ''}
-        ${t.nota ? `<p class="ship-meta">${esc(t.nota)}</p>` : ''}
-        ${waBtn(msg, 'Confirmar con un asesor')}`;
+        <dl class="ship-datos"><div><dt>Agencia</dt><dd>${esc(t.agencia)}</dd></div>${t.tiempo ? `<div><dt>Tiempo</dt><dd>${esc(t.tiempo)}</dd></div>` : ''}<div><dt>Pedido</dt><dd>${esc(c.detalle)}</dd></div></dl>
+        ${t.nota ? `<p class="ship-empty">${esc(t.nota)}</p>` : ''}
+        ${ref ? '<p class="ship-empty">Costo referencial, lo confirma un asesor</p>' : ''}
+        ${waBtn(msg, 'Confirmar con un asesor')}`);
     }
 
     function pintarAgencias() {
@@ -1497,7 +1552,7 @@
       city.innerHTML = ciudades.map((c) => `<option>${esc(c)}</option>`).join('') +
         `<option value="${OTRA}">${ciudades.length ? 'Otra ciudad' : 'Mi ciudad no aparece'}</option>`;
       city.disabled = !dep.value;
-      if (!dep.value) city.innerHTML = '';
+      if (!dep.value) city.innerHTML = '<option value="">Primero el departamento</option>';
       pintarAgencias();
     });
     city.addEventListener('change', pintarAgencias);
