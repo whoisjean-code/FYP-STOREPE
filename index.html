@@ -145,60 +145,60 @@
       <p class="section-sub">Conoce a la empresa que trae marcas internacionales originales a todo el Perú</p>
     </header>
 
-    <!-- 1. Video de presentación -->
-    <div class="about-video">
-      <h3 class="about-video-h reveal">¿Quiénes somos?</h3>
-      <!-- Presentación de la empresa, 70 s: assets/cine/cine.js la dibuja (fuente en herramientas/hero-cine; textos y videos en assets/cine/contenido.js) e initCine en app.js lo controla -->
-      <div class="cine" id="cine">
-        <div class="cine-pantalla" data-cine="pantalla" role="img" aria-label="Presentación de FYP CORP, distribuidora regional de marcas internacionales: misión, trato directo con las marcas, búsqueda de marcas nuevas en otros países y en ferias del Perú, envíos a todo el Perú y visión"></div>
-        <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold cine-cta" data-cine="cta" hidden><span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span></a>
-        <div class="cine-mandos" data-cine="mandos" hidden>
-          <button type="button" class="cine-btn" data-cine="audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Reproducir con audio</span></button>
-          <div class="cine-idioma notranslate" translate="no" data-cine="idioma">
-            <button type="button" class="cine-btn" aria-expanded="false" aria-label="Idioma del video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m6.9 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8 8 0 0 1 18.9 8M12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82A14 14 0 0 1 12 4.04M4.26 14a8 8 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4zm.82 2h2.95q.5 1.86 1.38 3.56A8 8 0 0 1 5.08 16m2.95-8H5.08a8 8 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8M12 19.96A14 14 0 0 1 10.09 16h3.82A14 14 0 0 1 12 19.96M14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4m.25 5.56q.9-1.7 1.38-3.56h2.95a8 8 0 0 1-4.33 3.56M16.36 14a16.5 16.5 0 0 0 0-4h3.38a8 8 0 0 1 0 4z"/></svg><span>ES</span></button>
-            <ul hidden></ul>
+    <!-- 1. Video de presentación, con misión y visión al costado en laptop -->
+    <div class="about-intro">
+      <div class="about-video">
+        <h3 class="about-h reveal">¿Quiénes somos?</h3>
+        <!-- Presentación de la empresa, 70 s: assets/cine/cine.js la dibuja (fuente en herramientas/hero-cine; textos y videos en assets/cine/contenido.js) e initCine en app.js lo controla -->
+        <div class="cine" id="cine">
+          <div class="cine-pantalla" data-cine="pantalla" role="img" aria-label="Presentación de FYP CORP, distribuidora regional de marcas internacionales: misión, trato directo con las marcas, búsqueda de marcas nuevas en otros países y en ferias del Perú, envíos a todo el Perú y visión"></div>
+          <a data-wa="general" href="#" target="_blank" rel="noopener" class="btn btn-gold cine-cta" data-cine="cta" hidden><span>Cotizar por WhatsApp</span><span class="btn-ico" aria-hidden="true" data-wa-icon></span></a>
+          <div class="cine-mandos" data-cine="mandos" hidden>
+            <button type="button" class="cine-btn" data-cine="audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Reproducir con audio</span></button>
+            <div class="cine-idioma notranslate" translate="no" data-cine="idioma">
+              <button type="button" class="cine-btn" aria-expanded="false" aria-label="Idioma del video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m6.9 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8 8 0 0 1 18.9 8M12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82A14 14 0 0 1 12 4.04M4.26 14a8 8 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4zm.82 2h2.95q.5 1.86 1.38 3.56A8 8 0 0 1 5.08 16m2.95-8H5.08a8 8 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8M12 19.96A14 14 0 0 1 10.09 16h3.82A14 14 0 0 1 12 19.96M14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4m.25 5.56q.9-1.7 1.38-3.56h2.95a8 8 0 0 1-4.33 3.56M16.36 14a16.5 16.5 0 0 0 0-4h3.38a8 8 0 0 1 0 4z"/></svg><span>ES</span></button>
+              <ul hidden></ul>
+            </div>
+            <button type="button" class="cine-btn cine-btn-ico" data-cine="pausa" aria-label="Pausar video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span>Pausar</span></button>
+            <button type="button" class="cine-btn cine-btn-ico cine-cerrar" data-cine="cerrar" aria-label="Salir del video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg><span>Salir</span></button>
           </div>
-          <button type="button" class="cine-btn cine-btn-ico" data-cine="pausa" aria-label="Pausar video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span>Pausar</span></button>
-          <button type="button" class="cine-btn cine-btn-ico cine-cerrar" data-cine="cerrar" aria-label="Salir del video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg><span>Salir</span></button>
         </div>
+      </div>
+      <div class="about-mv">
+        <article class="reveal">
+          <h3 class="about-h">Misión</h3>
+          <p class="about-p">Importar y distribuir marcas internacionales de calidad, asegurando su disponibilidad en todo el Perú mediante una gestión comercial eficiente, condiciones competitivas para nuestros aliados y un servicio que genere confianza y relaciones de largo plazo</p>
+        </article>
+        <article class="reveal">
+          <h3 class="about-h">Visión</h3>
+          <p class="about-p">Consolidarnos como una empresa líder en la importación y distribución de marcas internacionales en el Perú, reconocida por su solidez, su cobertura nacional y su compromiso con el crecimiento de sus aliados comerciales</p>
+        </article>
       </div>
     </div>
 
-    <!-- 2. Misión y visión -->
-    <div class="corp-mv">
-      <article class="corp-card reveal">
-        <p class="corp-label">Misión</p>
-        <p class="corp-p">Importar y distribuir marcas internacionales de calidad, asegurando su disponibilidad en todo el Perú mediante una gestión comercial eficiente, condiciones competitivas para nuestros aliados y un servicio que genere confianza y relaciones de largo plazo</p>
-      </article>
-      <article class="corp-card reveal">
-        <p class="corp-label">Visión</p>
-        <p class="corp-p">Consolidarnos como una empresa líder en la importación y distribución de marcas internacionales en el Perú, reconocida por su solidez, su cobertura nacional y su compromiso con el crecimiento de sus aliados comerciales</p>
-      </article>
-    </div>
-
-    <!-- 3. Valores -->
-    <div class="corp-values reveal">
-      <p class="corp-label">Nuestros valores</p>
-      <ul class="corp-values-list">
-        <li><span class="corp-val-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><strong>Integridad</strong><span>Actuamos con transparencia y ética en cada operación</span></li>
-        <li><span class="corp-val-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-3 5 3-1.5-7"/><path d="M12 6.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.6l2-.3z"/></svg></span><strong>Calidad</strong><span>Solo productos originales y con registro sanitario</span></li>
-        <li><span class="corp-val-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l2 2a1.4 1.4 0 0 0 2-2"/><path d="M14 14l2.5 2.5a1.4 1.4 0 0 0 2-2L15 11"/><path d="M3 11l4-4 3 1 2-2 3.5 3.5"/><path d="M21 11l-4-4"/><path d="M7 7l-4 4 6 6 2-2"/></svg></span><strong>Compromiso</strong><span>Cumplimos con cada pedido y cada aliado</span></li>
-        <li><span class="corp-val-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></span><strong>Cercanía</strong><span>Atención directa y personalizada</span></li>
+    <!-- 2. Valores -->
+    <div class="about-valores reveal">
+      <h3 class="about-h">Nuestros valores</h3>
+      <ul class="about-valores-list">
+        <li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><strong>Integridad</strong><span>Actuamos con transparencia y ética en cada operación</span></li>
+        <li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-3 5 3-1.5-7"/><path d="M12 6.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.6l2-.3z"/></svg><strong>Calidad</strong><span>Solo productos originales y con registro sanitario</span></li>
+        <li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l2 2a1.4 1.4 0 0 0 2-2"/><path d="M14 14l2.5 2.5a1.4 1.4 0 0 0 2-2L15 11"/><path d="M3 11l4-4 3 1 2-2 3.5 3.5"/><path d="M21 11l-4-4"/><path d="M7 7l-4 4 6 6 2-2"/></svg><strong>Compromiso</strong><span>Cumplimos con cada pedido y cada aliado</span></li>
+        <li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><strong>Cercanía</strong><span>Atención directa y personalizada</span></li>
       </ul>
     </div>
 
-    <!-- 4. Por qué elegirnos + llamado a la acción -->
+    <!-- 3. Por qué elegirnos + llamado a la acción -->
     <div class="about-why reveal">
-      <div class="about-why-head">
-        <p class="corp-label">Por qué elegirnos</p>
-        <h3 class="corp-h">Lo que ofrecemos a nuestros aliados</h3>
-        <a href="#registro" class="btn btn-line about-why-btn"><span>Quiero ser aliado</span><span aria-hidden="true">→</span></a>
+      <div>
+        <h3 class="about-h">Por qué elegirnos</h3>
+        <p class="about-p">Lo que ofrecemos a nuestros aliados</p>
       </div>
-      <ol class="about-why-list">
-        <li><span class="pillar-n">01</span><div><h4>Productos originales</h4><p>Con registro sanitario, boleta y factura</p></div></li>
-        <li><span class="pillar-n">02</span><div><h4>Envíos a todo el Perú</h4><p>Entrega local y agencia a provincias</p></div></li>
-        <li><span class="pillar-n">03</span><div><h4>Alianza comercial</h4><p>Precios de distribuidor y material publicitario</p></div></li>
-      </ol>
+      <ul class="about-why-list">
+        <li><h4>Productos originales</h4><p>Con registro sanitario, boleta y factura</p></li>
+        <li><h4>Envíos a todo el Perú</h4><p>Entrega local y agencia a provincias</p></li>
+        <li><h4>Alianza comercial</h4><p>Precios de distribuidor y material publicitario</p></li>
+      </ul>
+      <a href="#registro" class="btn btn-line about-why-btn"><span>Quiero ser aliado</span><span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
