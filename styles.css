@@ -1392,8 +1392,7 @@ main > section + section { border-top: 1px solid var(--line); }
 .corp-label { font-size: 1.15rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-dark); line-height: 1.3; }
 /* Video de presentación: en laptop entra completo, con su título y sus botones, en una pantalla */
 .about-video { margin: 2.5rem auto 0; max-width: min(100%, max(36rem, calc((100svh - 16.5rem) * 16 / 9))); }
-.about-video-h { margin-bottom: 1.1rem; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: #1A1A1A; }
-@media (max-width: 639px) { .about-video { margin-top: 1.75rem; } .about-video-h { text-align: center; } }
+@media (max-width: 639px) { .about-video { margin-top: 1.75rem; } }
 /* Misión y visión */
 .corp-mv { margin-top: 1.25rem; display: grid; gap: 1.25rem; }
 @media (min-width: 768px) { .corp-mv { grid-template-columns: 1fr 1fr; } }
@@ -2016,7 +2015,7 @@ b.cv-fuerte { white-space: nowrap; }
 
 /* Cuadrícula: en laptop todo parte del mismo borde izquierdo y llega al mismo borde derecho */
 .site-fyp .pv-filter { max-width: none; }
-@media (max-width: 1023px) { .site-fyp .section-sub, .site-fyp .b2b-left > .section-title + p { margin-inline: auto; } .site-fyp .about-head { max-width: none; } .site-fyp .about-video-h { text-align: center; } }
+@media (max-width: 1023px) { .site-fyp .section-sub, .site-fyp .b2b-left > .section-title + p { margin-inline: auto; } .site-fyp .about-head { max-width: none; } }
 @media (min-width: 1024px) {
   .site-fyp .section-head { margin-inline: 0; text-align: left; }
   .site-fyp .section-head .eyebrow-line, .site-fyp .sec-cta { justify-content: flex-start; }

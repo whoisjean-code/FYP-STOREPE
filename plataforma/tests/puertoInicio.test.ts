@@ -6,12 +6,12 @@ const raiz = new URL("../../", import.meta.url);
 const leer = (a: string) => readFileSync(new URL(a, raiz), "utf8");
 const seccion = (html: string, id: string) => html.slice(html.indexOf(`<section id="${id}"`)).split("</section>")[0];
 
-test("Inicio lleva el puerto 3D y Nosotros el video con ¿Quiénes somos? encima", () => {
+test("Inicio lleva el puerto 3D y Nosotros el video de presentación, sin ¿Quiénes somos? encima (FARID, 2026-12-29)", () => {
   const html = leer("index.html");
   const inicio = seccion(html, "inicio"), nosotros = seccion(html, "nosotros");
   assert.ok(inicio.includes('id="puerto"') && !inicio.includes('id="cine"'));
   assert.ok(!inicio.includes("Al por mayor y menor") && !inicio.includes("Ver marcas")); // FARID los quitó
-  assert.ok(nosotros.indexOf("¿Quiénes somos?") > 0 && nosotros.indexOf("¿Quiénes somos?") < nosotros.indexOf('id="cine"'));
+  assert.ok(nosotros.includes('id="cine"') && !nosotros.includes("¿Quiénes somos?"));
   assert.ok(!nosotros.includes("Perfil de la empresa") && !nosotros.includes("¿Qué significa FYP?"));
 });
 
