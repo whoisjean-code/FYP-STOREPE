@@ -2223,7 +2223,8 @@
      "Volver a FYP CORP" aparece al bajar, para no tapar las mascotas de la portada */
   function initBotonesFlotantes() {
     // Tampoco mientras se ve la animación del puerto: tapaba su texto y el botón de pausa
-    const enInicio = [$('#puerto'), $('#inicio .btn-gold[data-wa="general"]')].filter(Boolean);
+    // Ni en las demás secciones de la página principal cuando ya se ve su botón de cotizar
+    const enInicio = [$('#puerto'), ...$$('.site-fyp main .btn-gold[data-wa="general"]:not(.cine-cta)')].filter(Boolean);
     if (enInicio.length && 'IntersectionObserver' in window) {
       const vistos = new Set();
       const io = new IntersectionObserver((es) => {
@@ -2290,6 +2291,14 @@
     if (!document.body.classList.contains('site-fyp') || !('IntersectionObserver' in window)) return;
     if (window.CSS && CSS.supports('animation-timeline: view()') && CSS.supports('overflow: clip')) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // La animación propia de cada sección corre una vez, al aparecer (styles.css, .mov-js)
+    document.documentElement.classList.add('mov-js');
+    const alVer = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-vista'); alVer.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -12% 0px' });
+    $$('.corp-card, .brand-pj .brand-visual, .howto-steps > li, .ev-portada, .pv, .ft-via').forEach((el) => alVer.observe(el));
+    const puntos = $('#pvGrid'); // el filtro vuelve a armar las tarjetas
+    if (puntos) new MutationObserver(() => $$('.pv', puntos).forEach((el) => alVer.observe(el))).observe(puntos, { childList: true });
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const visibles = new Set(), datos = new Map();
     $$('.parallax').forEach((el) => datos.set(el, { px: parseFloat(el.style.getPropertyValue('--px')) * rem, y: 0 }));
