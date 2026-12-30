@@ -1860,7 +1860,7 @@ b.cv-fuerte { white-space: nowrap; }
 /* Cada sección es una hoja que sube y tapa a la anterior */
 .site-fyp main > section { position: relative; isolation: isolate; overflow: hidden; overflow: clip; view-timeline: --sec block; }
 .site-fyp main > section:not(#inicio), .site-fyp .ft { margin-top: calc(var(--curva) * -1); border-radius: var(--curva) var(--curva) 0 0; }
-.site-fyp main > section:not(#inicio):not(.bg-cream):not(.ev) { background: #fff; }
+.site-fyp main > section:not(#inicio):not(.bg-cream):not(.ev):not(.about-sec) { background: #fff; }
 .site-fyp .brand-card { overflow: hidden; overflow: clip; min-width: 0; } /* con hidden, view() mediría la tarjeta y no la página */
 /* El inicio crece lo mismo que lo tapan: en laptop NOSOTROS sigue sin asomar */
 .site-fyp #inicio.hero-fyp { padding-bottom: calc(4rem + var(--curva)); }
@@ -2197,7 +2197,7 @@ b.cv-fuerte { white-space: nowrap; }
 /* =====================================================================
    NEGRO Y ORO · paleta elegida por FARID, 2026-12-30
    Cada color tiene un trabajo: verde = WhatsApp, negro con letra dorada = ser aliado, marfil = controles.
-   "Para negocios" y el pie van en negro para que resalten
+   NOSOTROS, "Para negocios" y el pie van en negro para que resalten
    ===================================================================== */
 .site-fyp { --noche: #0A0A0A; --claro: #D5DDE0; --wa-relieve: linear-gradient(145deg, #15843F, #107C41) border-box; }
 /* WhatsApp */
@@ -2210,6 +2210,23 @@ b.cv-fuerte { white-space: nowrap; }
 .site-fyp .btn-line:not([data-wa]) { background: var(--neu-noche); color: var(--gold-light); box-shadow: 6px 8px 18px -5px rgba(20,16,6,.55), -4px -4px 10px #fff, inset 1px 1px 1px rgba(255,240,205,.25), inset -1px -1px 2px rgba(0,0,0,.4); }
 @media (hover: hover) { .site-fyp .btn-line:not([data-wa]):hover { background: var(--neu-noche); color: var(--gold-light); filter: brightness(1.25); } }
 .site-fyp .btn-line:not([data-wa]):active { background: #17140E; color: var(--gold-light); box-shadow: inset 3px 3px 8px rgba(0,0,0,.75), inset -2px -2px 6px rgba(255,232,170,.1); }
+/* Nosotros: misión, visión y valores en láminas oscuras; "Por qué elegirnos" queda clara, como el formulario de "Para negocios" */
+.site-fyp #nosotros { --lamina: #16130D; --canto: rgba(212,175,55,.28); background: var(--noche); }
+.site-fyp #nosotros .about-head .eyebrow-line { color: var(--gold); }
+.site-fyp #nosotros .about-head .section-title { color: #fff; }
+.site-fyp #nosotros .about-head .section-sub { color: var(--claro); }
+.site-fyp #nosotros .cine:not(.is-full) .cine-btn { box-shadow: 4px 5px 12px rgba(0,0,0,.45), inset 1px 1px 2px #fff; }
+.site-fyp #nosotros :is(.corp-card, .corp-values) { background: var(--lamina); border-color: var(--canto); box-shadow: none; }
+.site-fyp #nosotros :is(.corp-mv, .corp-values) .corp-label { color: var(--gold); }
+.site-fyp #nosotros :is(.corp-mv .corp-p, .corp-values-list span:not(.corp-val-ico)) { color: var(--claro); }
+.site-fyp #nosotros .corp-values-list strong { color: #fff; }
+.site-fyp #nosotros .corp-values-list li { border-color: var(--canto); }
+.site-fyp #nosotros .corp-val-ico { background: rgba(212,175,55,.16); color: var(--gold-light); }
+@media (max-width: 639px) {
+  .site-fyp #nosotros .corp-mv { background: var(--lamina); border-color: var(--canto); box-shadow: none; }
+  .site-fyp #nosotros .corp-mv .corp-card + .corp-card { border-color: var(--canto); }
+  .site-fyp #nosotros .corp-values-list li { background: #1F1B12; }
+}
 /* Para negocios */
 .site-fyp #registro { background: var(--noche); }
 .site-fyp #registro .b2b-left > .eyebrow-line { color: var(--gold); }
@@ -2224,4 +2241,4 @@ b.cv-fuerte { white-space: nowrap; }
 .site-fyp .ft .ft-ico { color: var(--gold-light); }
 .site-fyp .ft .soc { box-shadow: 3px 4px 10px rgba(0,0,0,.45), inset 1px 1px 2px #fff; }
 .site-fyp .ft .libro-btn { box-shadow: 4px 6px 14px rgba(0,0,0,.4), inset 1px 1px 2px rgba(255,200,212,.5), inset -1px -2px 3px rgba(90,0,24,.4); }
-.site-fyp :is(#registro .b2b-left, .ft) :focus-visible { outline-color: var(--gold); }
+.site-fyp :is(#nosotros .about-video, #registro .b2b-left, .ft) :focus-visible { outline-color: var(--gold); }
