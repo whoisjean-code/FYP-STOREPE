@@ -2244,3 +2244,34 @@ b.cv-fuerte { white-space: nowrap; }
 .site-fyp .ft .soc { box-shadow: 3px 4px 10px rgba(0,0,0,.45), inset 1px 1px 2px #fff; }
 .site-fyp .ft .libro-btn { box-shadow: 4px 6px 14px rgba(0,0,0,.4), inset 1px 1px 2px rgba(255,200,212,.5), inset -1px -2px 3px rgba(90,0,24,.4); }
 .site-fyp :is(#nosotros .about-video, #registro .b2b-left, .ft) :focus-visible { outline-color: var(--gold); }
+
+/* ---------- Registro de negocios en 4 pasos (initPasosB2B en app.js) ---------- */
+.rf-pasos, .rf-ant, .rf-sig { display: none; }
+.rf-nav { display: flex; gap: .7rem; }
+.rf-nav .btn { flex: 1 1 0; min-width: 0; min-height: 48px; padding-inline: 1rem; }
+.rf-por-pasos { align-content: start; }
+html:has(> .site-fyp.form-en-pantalla) { overflow-anchor: none; } /* sin anclaje: al cambiar de paso la página no salta hacia los botones */
+@media (min-width: 1024px) { .rf-por-pasos .rf-row, .rf-por-pasos .b2b-ubi-grid { grid-template-columns: 1fr; } }
+.site-fyp.form-en-pantalla .wa-float { opacity: 0; transform: translateY(1.5rem) scale(.9); pointer-events: none; }
+.rf-por-pasos [data-paso][hidden] { display: none; }
+.rf-por-pasos .rf-step span { display: none; } /* el número ya está en la fila de pasos */
+.rf-por-pasos .rf-step:focus { outline: none; }
+.rf-por-pasos .rf-sig { display: inline-flex; }
+.rf-por-pasos:not([data-actual="1"]) .rf-ant { display: inline-flex; }
+.rf-por-pasos[data-actual="4"] .rf-sig, .rf-por-pasos:not([data-actual="4"]) .b2b-submit { display: none; }
+.rf-por-pasos[data-actual="4"] .b2b-submit { flex-grow: 1.7; }
+.rf-por-pasos .rf-pasos { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; }
+.rf-pasos li { position: relative; }
+.rf-pasos li + li::before { content: ""; position: absolute; top: 21px; right: calc(50% + 24px); left: calc(-50% + 24px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, #C9A227 50%, #e8e4d8 50%) 100% 0 / 200% 100%; transition: background-position .35s var(--ease-out); }
+.rf-pasos li:has([aria-current])::before, .rf-pasos li:has(.is-hecho)::before { background-position: 0 0; }
+.rf-pasos button { display: grid; justify-items: center; gap: .35rem; width: 100%; padding: 4px 0; font-size: .74rem; font-weight: 700; color: #63636b; cursor: pointer; }
+.rf-pasos b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: #f4f4f5; color: #52525b; font-size: .82rem; font-weight: 800; transition: background .25s, color .25s; }
+.rf-pasos .is-hecho b { background: #111; color: #F1D27A; }
+.rf-pasos [aria-current] { color: #1A1A1A; }
+.rf-pasos [aria-current] b { background: var(--gold-grad); color: #1a1405; }
+.rf-pasos button:focus-visible { outline: 2px solid #A07C14; outline-offset: 2px; border-radius: var(--r-s, 12px); }
+@media (prefers-reduced-motion: no-preference) {
+  .rf-por-pasos.is-in [data-paso]:not([hidden]) { animation: pasoEntra .28s var(--ease-out); }
+  .rf-por-pasos.is-in.va-atras [data-paso]:not([hidden]) { --lado: -14px; }
+  @keyframes pasoEntra { from { opacity: 0; transform: translateX(var(--lado, 14px)); } }
+}

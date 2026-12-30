@@ -1027,6 +1027,7 @@
     if (!video) return;
     video.cta.addEventListener('click', () => {
       video.cerrar();
+      f.dispatchEvent(new CustomEvent('ir-paso', { detail: 1 }));
       if (elegido && elegido.rubro) { el.rubro.value = elegido.rubro; el.rubro.dispatchEvent(new Event('change', { bubbles: true })); }
       f.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' });
       // En celular no se abre el teclado de golpe
@@ -1648,6 +1649,40 @@
     io.observe(f);
   }
 
+  /* Registro de negocios en 4 pasos: se ve uno a la vez. revisar(paso) valida ese paso y marca sus errores */
+  function initPasosB2B(f, revisar) {
+    const partes = $$('[data-paso]', f), botones = $$('[data-ir]', f), total = botones.length;
+    let paso = 1;
+    const ir = (n, enfocar = true) => {
+      const atras = n < paso; paso = n;
+      partes.forEach((p) => { p.hidden = +p.dataset.paso !== n; });
+      botones.forEach((b, i) => {
+        b.classList.toggle('is-hecho', i + 1 < n);
+        if (i + 1 === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      f.dataset.actual = n;
+      f.classList.toggle('va-atras', atras);
+      if (!enfocar) return;
+      // El foco va al título y no al campo: así no se abre el teclado del celular en cada paso
+      const t = $(`[data-paso="${n}"] .rf-step`, f); t.tabIndex = -1; t.focus({ preventScroll: true });
+      const lista = $('.rf-pasos', f), y = lista.getBoundingClientRect().top;
+      if (y < 80 || y > innerHeight * 0.6) lista.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' });
+    };
+    // Avanza hasta el paso n; si falta un dato en el camino, se queda en ese paso
+    const avanzar = (n) => {
+      for (let i = 1; i < n; i++) if (!revisar(i)) { if (i !== paso) ir(i); f.querySelector('.is-invalid').focus(); return false; }
+      if (n !== paso) ir(n);
+      return true;
+    };
+    f.classList.add('rf-por-pasos');
+    ir(1, false);
+    botones.forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.ir; if (n < paso) ir(n); else avanzar(n); }));
+    $('.rf-ant', f).addEventListener('click', () => ir(paso - 1));
+    $('.rf-sig', f).addEventListener('click', () => avanzar(paso + 1));
+    f.addEventListener('ir-paso', (e) => ir(e.detail, false));
+    return { avanzar, ir, enUltimo: () => paso === total, siguiente: () => avanzar(paso + 1) };
+  }
+
   function initB2B() {
     const f = $('#b2bForm');
     if (!f) return;
@@ -1666,21 +1701,36 @@
     sD.addEventListener('change', () => { fillSel(sP, 'Selecciona', sD.value ? sortEs(Object.keys(U[sD.value] || {})) : []); fillSel(sT, 'Selecciona', []); });
     sP.addEventListener('change', () => { fillSel(sT, 'Selecciona', sD.value && sP.value ? sortEs((U[sD.value] || {})[sP.value] || []) : []); });
     initTurnstile(f);
+    const el = f.elements;
+    // Lo que se valida en cada paso
+    const REVISA = {
+      1: () => {
+        const ruc = el.ruc ? el.ruc.value.trim() : '';
+        return [
+          setErr(el.negocio, el.negocio.value.trim().length < 2 ? 'Escribe el nombre de tu negocio.' : ''),
+          setErr(el.rubro, !el.rubro.value ? 'Selecciona el rubro.' : ''),
+          !el.ruc || setErr(el.ruc, ruc && !/^(10|20)\d{9}$/.test(ruc) ? 'El RUC tiene 11 dígitos y empieza con 10 o 20.' : '')
+        ];
+      },
+      2: () => [
+        setErr(sD, !sD.value ? 'Elige el departamento.' : ''),
+        setErr(sP, !sP.value ? 'Elige la provincia.' : ''),
+        setErr(sT, !sT.value ? 'Elige el distrito.' : '')
+      ],
+      3: () => [
+        !el.contacto || setErr(el.contacto, el.contacto.value.trim().length < 2 ? 'Escribe el nombre de la persona de contacto.' : ''),
+        setErr(el.whatsapp, !PHONE_RE.test(el.whatsapp.value) ? 'Ingresa un celular de 9 dígitos que empiece con 9.' : '')
+      ],
+      4: () => [setErr(el.acepta, !el.acepta.checked ? 'Acepta la Política de Privacidad para enviar tu solicitud.' : '')]
+    };
+    const revisar = (n) => REVISA[n]().every(Boolean);
+    const pasos = initPasosB2B(f, revisar);
     f.addEventListener('submit', (e) => {
       e.preventDefault();
-      const el = f.elements;
-      let ok = true;
-      ok = setErr(el.negocio, el.negocio.value.trim().length < 2 ? 'Escribe el nombre de tu negocio.' : '') && ok;
-      ok = setErr(el.rubro, !el.rubro.value ? 'Selecciona el rubro.' : '') && ok;
-      ok = setErr(el.departamento, !el.departamento.value ? 'Elige el departamento.' : '') && ok;
-      ok = setErr(el.provincia, !el.provincia.value ? 'Elige la provincia.' : '') && ok;
-      ok = setErr(el.distrito, !el.distrito.value ? 'Elige el distrito.' : '') && ok;
+      if (!pasos.enUltimo()) { pasos.siguiente(); return; } // Enter en los pasos 1 a 3
+      if (!pasos.avanzar(4)) return;
+      if (!revisar(4)) { f.querySelector('.is-invalid').focus(); return; }
       const ruc = el.ruc ? el.ruc.value.trim() : '';
-      if (el.ruc) ok = setErr(el.ruc, ruc && !/^(10|20)\d{9}$/.test(ruc) ? 'El RUC tiene 11 dígitos y empieza con 10 o 20.' : '') && ok;
-      if (el.contacto) ok = setErr(el.contacto, el.contacto.value.trim().length < 2 ? 'Escribe el nombre de la persona de contacto.' : '') && ok;
-      ok = setErr(el.whatsapp, !PHONE_RE.test(el.whatsapp.value) ? 'Ingresa un celular de 9 dígitos que empiece con 9.' : '') && ok;
-      ok = setErr(el.acepta, !el.acepta.checked ? 'Acepta la Política de Privacidad para enviar tu solicitud.' : '') && ok;
-      if (!ok) { f.querySelector('.is-invalid').focus(); return; }
       const msg = [
         'Hola FYP CORP, quiero registrar mi negocio (registro de negocios web):',
         `• Negocio: ${el.negocio.value.trim()}`,
@@ -1713,6 +1763,8 @@
       window.open(waLink(msg), '_blank', 'noopener');
       f.reset();
       resetUbi();
+      pasos.ir(1, false);
+      ok2.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'nearest' });
       if (window.turnstile) window.turnstile.reset();
     });
   }

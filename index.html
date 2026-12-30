@@ -438,7 +438,15 @@
         <span class="b2b-form-badge">Sin costo</span>
       </div>
 
-      <div class="rf-block">
+      <!-- Un paso a la vez: initPasosB2B en app.js. Sin JavaScript se ven los 4 seguidos -->
+      <ol class="rf-pasos" aria-label="Pasos del registro">
+        <li><button type="button" data-ir="1"><b>01</b><span>Negocio</span></button></li>
+        <li><button type="button" data-ir="2"><b>02</b><span>Ubicación</span></button></li>
+        <li><button type="button" data-ir="3"><b>03</b><span>Contacto</span></button></li>
+        <li><button type="button" data-ir="4"><b>04</b><span>Alianza</span></button></li>
+      </ol>
+
+      <div class="rf-block" data-paso="1">
         <p class="rf-step"><span>01</span>Datos del negocio</p>
         <label class="field">Nombre comercial o razón social *
           <input name="negocio" required maxlength="80" placeholder="Ej. Comercial Los Andes" autocomplete="organization" />
@@ -459,7 +467,7 @@
         </div>
       </div>
 
-      <fieldset class="rf-block b2b-ubi">
+      <fieldset class="rf-block b2b-ubi" data-paso="2">
         <legend class="rf-step"><span>02</span>Ubicación *</legend>
         <div class="b2b-ubi-grid">
           <label class="field">Departamento<select name="departamento" required></select><span class="err"></span></label>
@@ -468,7 +476,7 @@
         </div>
       </fieldset>
 
-      <div class="rf-block">
+      <div class="rf-block" data-paso="3">
         <p class="rf-step"><span>03</span>Contacto</p>
         <div class="rf-row">
           <label class="field">Nombre del contacto *
@@ -483,7 +491,7 @@
         </div>
       </div>
 
-      <fieldset class="rf-block">
+      <fieldset class="rf-block" data-paso="4">
         <legend class="rf-step"><span>04</span>Tipo de alianza *</legend>
         <div class="b2b-opts">
           <label class="b2b-opt"><input type="radio" name="interes" value="Punto de venta" checked /><i class="b2b-opt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-6h4v6"/></svg></i><span><strong>Punto de venta</strong><small>Vende nuestras marcas en tu local</small></span></label>
@@ -492,13 +500,17 @@
         </div>
       </fieldset>
 
-      <label class="field rf-acepta"><span class="rf-acepta-fila"><input type="checkbox" name="acepta" value="si" required /><span>He leído y acepto la <a href="politica-privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>, y autorizo que FYP CORP use mis datos para atender mi solicitud *</span></span>
+      <label class="field rf-acepta" data-paso="4"><span class="rf-acepta-fila"><input type="checkbox" name="acepta" value="si" required /><span>He leído y acepto la <a href="politica-privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>, y autorizo que FYP CORP use mis datos para atender mi solicitud *</span></span>
         <span class="err"></span>
       </label>
-      <div data-turnstile></div>
+      <div data-turnstile data-paso="4"></div>
 
-      <button type="submit" class="btn btn-gold b2b-submit justify-center">Enviar solicitud</button>
-      
+      <div class="rf-nav">
+        <button type="button" class="btn btn-line justify-center rf-ant">Anterior</button>
+        <button type="button" class="btn btn-gold justify-center rf-sig">Siguiente</button>
+        <button type="submit" class="btn btn-gold b2b-submit justify-center">Enviar solicitud</button>
+      </div>
+
       <div id="b2bOk" class="hidden rounded-2xl bg-green-50 p-4 text-sm text-green-800" role="status"></div>
     </form>
   </div>
