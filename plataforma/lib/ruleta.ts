@@ -75,7 +75,7 @@ export function aspectoDe(r: Pick<Ruleta, "tema" | "propio">): Aspecto {
 export const COLORES = ["#ff6200", "#1a8f42", "#0077e6", "#e11d48", "#7c3aed", "#ffc93c", "#0f9f98", "#d63384"];
 
 // ---------- Plantillas ----------
-const MARCA_SEGUIR = ["Sigue a @fypstorepe en TikTok", "Sigue a @fypstorepe en Instagram", "Comenta en uno de nuestros videos"];
+const MARCA_SEGUIR = ["Sigue a @fypcorp en TikTok", "Sigue a @fypcorp en Instagram", "Comenta en uno de nuestros videos"];
 const opcion = (id: string, nombre: string, emoji: string, color: string, casillas: number, extra: Partial<Opcion> = {}): Opcion =>
   ({ id, nombre, emoji, color, casillas, stock: null, tipo: "PREMIO", ...extra });
 const LATAS = (casillas: number) => [

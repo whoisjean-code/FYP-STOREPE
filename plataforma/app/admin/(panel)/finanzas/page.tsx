@@ -194,7 +194,7 @@ function Liquidacion({ lotes, config, variasMarcas }: { lotes: LiquidacionLote[]
   const pi = config.porcentaje_inversor, pg = config.porcentaje_gestor;
 
   const texto = [
-    variasMarcas ? "*Liquidación FYP CORP (@fypstorepe)*" : "*Liquidación POPPING JACKY · FYP CORP (@fypstorepe)*",
+    variasMarcas ? "*Liquidación FYP CORP (@fypcorp)*" : "*Liquidación POPPING JACKY · FYP CORP (@fypcorp)*",
     `Lotes: ${lotes.map((l) => l.codigo_lote).join(", ") || "—"}`,
     "",
     `Capital invertido: ${soles(invertido)}`,

@@ -1,4 +1,4 @@
-# Sitio web FYP CORP (@fypstorepe) · POPPING JACKY
+# Sitio web FYP CORP (@fypcorp) · POPPING JACKY
 
 > **Nuevo:** la web con base de datos y el panel administrativo (ERP + CMS) están en [`plataforma/`](plataforma/README.md). Este sitio estático sigue funcionando hasta que el dominio se mueva a Vercel.
 

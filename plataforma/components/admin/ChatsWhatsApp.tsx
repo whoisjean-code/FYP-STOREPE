@@ -34,7 +34,7 @@ const RESPUESTAS_RAPIDAS = [
   { txt: "Envíos", msg: "En El Tambo y Huancayo hacemos delivery el mismo día o dentro de las 24 h hábiles tras confirmar el pago. A todo el Perú enviamos por agencia (Shalom o Marvisur)." },
   { txt: "Pago", msg: "Puedes pagar con Yape, Plin, transferencia o contra entrega (solo entregas locales). Un asesor te confirma los datos de pago al cerrar tu pedido." },
   { txt: "Tiendas", msg: "¿Tienes un negocio? Te dejamos una muestra para degustar y te explicamos cómo ganar desde S/ 2.00 por lata revendiendo POPPING JACKY. ¿Cómo se llama tu negocio y en qué distrito está?" },
-  { txt: "Gracias", msg: "¡Gracias por tu compra! 🙌 Cualquier consulta, aquí estamos. Síguenos en TikTok e Instagram como @fypstorepe." },
+  { txt: "Gracias", msg: "¡Gracias por tu compra! 🙌 Cualquier consulta, aquí estamos. Síguenos en TikTok e Instagram como @fypcorp." },
 ];
 
 function hora(iso: string | null) {

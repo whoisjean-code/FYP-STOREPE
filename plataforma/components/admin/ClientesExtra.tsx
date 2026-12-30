@@ -115,7 +115,7 @@ export function CotizadorB2B() {
   const falta = elegido ? (pedido.length === 0 ? "Escribe cuántas cajas de cada producto." : pedido.some((l) => !l.precio) ? "Falta el precio por caja de un producto." : "") : "";
   const num = (tienda?.whatsapp ?? "").replace(/\D/g, "").replace(/^51(?=\d{9}$)/, "");
 
-  const saludo = `Hola${tienda?.contacto_nombre ? ` ${tienda.contacto_nombre}` : ""}, te saluda FYP CORP (@fypstorepe) 👋`;
+  const saludo = `Hola${tienda?.contacto_nombre ? ` ${tienda.contacto_nombre}` : ""}, te saluda FYP CORP (@fypcorp) 👋`;
   const texto = elegido ? [
     saludo,
     `Te compartimos la cotización de ${elegido.marca} para ${tienda?.nombre_negocio ?? "tu negocio"}:`,

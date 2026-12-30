@@ -623,7 +623,7 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 .ft::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: linear-gradient(90deg, transparent, #C9A227, transparent); }
 .ft-grid { display: grid; gap: 2.25rem; padding: 3.5rem 0 3rem; font-size: .92rem; }
 @media (min-width: 640px) { .ft-grid { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1024px) { .ft-grid { grid-template-columns: 1.4fr 1fr 1fr 1.3fr; } }
+@media (min-width: 1024px) { .ft-grid { grid-template-columns: 1.3fr 1fr 1fr minmax(22.5rem, 1.3fr); } }
 .ft-list { margin-top: .9rem; display: grid; gap: .55rem; }
 .ft .libro-btn { width: 100%; max-width: 20rem; }
 .ft-bottom { border-top: 1px solid rgba(201,162,39,.2); padding: 1.1rem 0; font-size: .78rem; color: #63636b; }
@@ -634,6 +634,18 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 .ft .libro-btn strong { font-size: .75rem; }
 .ft .libro-btn span span { font-size: .7rem; }
 .ft-bottom .flex { justify-content: center; text-align: center; }
+/* Atención al cliente · cada dato con su ícono y su etiqueta */
+.ft-contacto { margin-top: .9rem; display: grid; gap: .35rem; }
+.ft-contacto :is(a, div) { display: flex; align-items: flex-start; gap: .75rem; min-height: 44px; padding: .2rem 0; color: #52525b; }
+.ft-contacto b { display: block; font-size: .78rem; line-height: 1.3; color: #1A1A1A; }
+.ft-contacto a span span { transition: color .2s; }
+.ft-contacto a:hover span span { color: var(--gold-dark); text-decoration: underline; text-underline-offset: 3px; }
+.ft-ico { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: var(--r-s); color: var(--gold-dark); background: rgba(212,175,55,.13); border: 1px solid rgba(201,162,39,.3); transition: background-color .2s; }
+.ft-contacto a:hover .ft-ico { background: rgba(212,175,55,.28); }
+.ft-ico svg { width: 1.2rem; height: 1.2rem; }
+.ft-hora > span { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+.ft-hora > span > span { white-space: nowrap; }
+.ft-hora > span > span:first-child { min-width: 7.2rem; }
 
 /* Barra superior: altura fija y cómoda en todos los estados */
 .site-fyp #navbar > nav { min-height: 88px; padding-top: 0; padding-bottom: 0; }
@@ -2070,17 +2082,12 @@ b.cv-fuerte { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .placa-mece { animation: none; transform: rotateX(-5deg) rotateY(-14deg); } .placa::after { animation: none; } .placa-gira { animation: placaCambia 10s step-end infinite !important; } }
 @keyframes placaCambia { 0% { transform: rotateY(0); } 50% { transform: rotateY(180deg); } }
 
-/* Ruta del pie */
-.ft-ruta { padding-top: 3rem; }
-.ft-via { position: relative; height: 2.6rem; border-bottom: 2px dashed rgba(156,122,35,.45); overflow: hidden; overflow: clip; }
-.ft-camion { position: absolute; left: 0; bottom: 0; width: 100%; translate: calc(100% - 4rem) 0; }
-.ft-camion svg { display: block; }
 
 /* =====================================================================
    UNA ANIMACIÓN POR SECCIÓN: el recorrido de un pedido
    Inicio zarpa · Nosotros atraca · Marcas abre las latas · Cómo comprar traza la ruta ·
    Puntos de venta sube la persiana · Negocios imprime el formulario · Eventos abre el telón ·
-   Ayuda se despliega · Pie, sale el camión
+   Ayuda se despliega
    Van con el scroll (animation-timeline); sin él, initMovimiento pone .mov-js y .is-vista y corren una vez.
    Nada de esto toca a .cine ni a .puerto
    ===================================================================== */
@@ -2131,8 +2138,6 @@ b.cv-fuerte { white-space: nowrap; }
     }
     .ev-portada { view-timeline: --portada block; animation: telon linear both; animation-timeline: --portada; animation-range: entry 0% cover 42%; }
     .ev-portada-foto { animation: fotoLejos linear both; animation-timeline: --portada; }
-    .ft { view-timeline: --pie block; }
-    .ft-camion { animation: camion linear both; animation-timeline: --pie; animation-range: entry 0% entry 100%; }
   }
 
   .mov-js .corp-mv .corp-card { animation: atraca 1s var(--ease-out) both paused; }
@@ -2140,9 +2145,8 @@ b.cv-fuerte { white-space: nowrap; }
   .mov-js .howto-steps > li:nth-child(-n+2)::after { animation: ruta .6s ease-in-out .5s both paused; }
   .mov-js .pv::after { animation: persiana 1s cubic-bezier(.65, 0, .35, 1) .15s both paused; }
   .mov-js .ev-portada { animation: telon 1.1s var(--ease-out) both paused; }
-  .mov-js .ft-camion { animation: camion 2.4s cubic-bezier(.45, 0, .2, 1) both paused; }
   .mov-js .lata-abre { animation: gira 1.1s var(--ease-out) both paused; }
-  .mov-js .is-vista:is(.corp-card, .howto-steps > li, .ev-portada), .mov-js .howto-steps > .is-vista::after, .mov-js .pv.is-vista::after, .mov-js .is-vista :is(.ft-camion, .lata-abre) { animation-play-state: running; }
+  .mov-js .is-vista:is(.corp-card, .howto-steps > li, .ev-portada), .mov-js .howto-steps > .is-vista::after, .mov-js .pv.is-vista::after, .mov-js .is-vista .lata-abre { animation-play-state: running; }
 }
 @keyframes zarpa { to { transform: translateX(var(--zarpa, -4rem)); } }
 @keyframes atraca { from { translate: calc(var(--de) * min(9rem, 40vw)) 0; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
@@ -2156,4 +2160,3 @@ b.cv-fuerte { white-space: nowrap; }
 @keyframes telon { from { clip-path: inset(16% 14% 16% 14% round 1.25rem); } to { clip-path: inset(0 0 0 0 round 1.25rem); } }
 @keyframes fotoLejos { from { translate: 0 -10%; } to { translate: 0 10%; } }
 @keyframes despliega { from { rotate: x -80deg; opacity: 0; } to { rotate: x 0deg; opacity: 1; } }
-@keyframes camion { from { translate: -4rem 0; } to { translate: calc(100% - 4rem) 0; } }
