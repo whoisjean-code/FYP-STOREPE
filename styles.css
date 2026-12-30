@@ -2038,15 +2038,14 @@ b.cv-fuerte { white-space: nowrap; }
 .site-fyp .pv-btn-join:hover { background: #1A1A1A; color: var(--gold-light); border-color: #1A1A1A; box-shadow: none; }
 
 /* Velo oscuro: todo texto sobre foto va en claro sobre una sombra */
-.ev-portada { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(26rem, 40vw, 34rem); overflow: hidden; overflow: clip; background: #0E0D0A; }
+.ev-portada { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; min-height: clamp(26rem, 40vw, 34rem); overflow: hidden; overflow: clip; background: #0E0D0A; }
 .ev-portada-foto { position: absolute; z-index: -2; left: 0; top: -14%; width: 100%; height: 128%; max-width: none; object-fit: cover; object-position: 26% 50%; }
-.ev-portada::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, rgba(10,9,6,.94), rgba(10,9,6,.72) 52%, rgba(10,9,6,.08) 88%); }
-.ev-portada-txt { padding: clamp(1.75rem, 4.5vw, 4rem); max-width: 44rem; }
-.site-fyp .ev-portada .eyebrow-line { color: var(--gold-light); }
-.site-fyp .ev-portada .section-title { color: #fff; }
+.ev-portada::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(10,9,6,.82), rgba(10,9,6,.66) 55%, rgba(10,9,6,.34)); }
+.ev-portada-txt { padding: clamp(1.75rem, 4.5vw, 4rem); max-width: 48rem; text-align: center; }
+.site-fyp .ev-portada .eyebrow-line { color: var(--gold-light); justify-content: center; }
+.site-fyp .ev-portada .section-sub { margin-inline: auto; }
+.site-fyp .ev-portada .section-title { color: #fff; text-wrap: balance; }
 .site-fyp .ev-portada .section-sub { color: #EDE8DC; }
-@media (min-width: 1024px) { .ev-portada::before { background: linear-gradient(90deg, rgba(10,9,6,.9), rgba(10,9,6,.7) 40%, rgba(10,9,6,.08) 85%); } }
-@media (max-width: 1023px) { .ev-portada { justify-content: center; } .ev-portada-txt { text-align: center; } .ev-portada .eyebrow-line { justify-content: center; } }
 .site-fyp .ev-item:has(figcaption)::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(10,9,6,.85)); pointer-events: none; }
 .site-fyp .ev-item figcaption { z-index: 1; padding: 0; background: none; color: #fff; }
 
