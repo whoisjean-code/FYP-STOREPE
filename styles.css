@@ -1643,13 +1643,16 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 /* ---------------------------------------------------------------
    Video de Nosotros · presentación de 70 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
    --------------------------------------------------------------- */
-/* Celular: título, animación y botón de WhatsApp. Laptop: título a la izquierda, animación a la derecha y botón al medio, debajo */
+/* Celular: título, animación y botón de WhatsApp. Laptop: lo mismo en una sola pantalla, con la animación a todo lo ancho */
 .hero-orden { display: grid; gap: 1.5rem; }
 @media (max-width: 1023px) { .hero-orden .hero-title { margin-top: 0; } } /* así el botón de WhatsApp asoma en la primera pantalla */
 @media (min-width: 1024px) {
-  /* Alto reservado: la animación 16:10 de su columna (1.2 de 2.2) */
-  .hero-orden { min-height: calc((min(100vw, 80rem) - 6rem) * .34091); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; column-gap: 3rem; row-gap: 2.5rem; }
-  .hero-cta { grid-column: 1 / -1; }
+  /* La animación toma todo el alto que dejan el encabezado, el título y el botón; el tope es para pantallas altas y angostas */
+  .hero-orden { max-width: 120rem; min-height: min(100svh - 8.25rem, 62vw + 8rem); grid-template-rows: auto minmax(20rem, 1fr) auto; gap: 1.1rem; }
+  .hero-orden .hero-title { margin: 0; text-align: center; white-space: nowrap; font-size: min(4.4vw, 3.6rem, 7.5svh); line-height: 1.1; }
+  .hero-orden .hero-linea { display: inline-block; }
+  .hero-cine { display: grid; }
+  .hero-cine .puerto:not(.is-full) { aspect-ratio: auto; }
 }
 .cine { position: relative; }
 .cine-pantalla { position: relative; isolation: isolate; /* sus capas no salen de aquí: sin esto, en el iPhone el fondo negro tapa los botones */ aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.5rem; background: #0A0A0A url("assets/cine/portada-16x9.webp") center / cover no-repeat; box-shadow: 0 40px 80px -40px rgba(156,122,35,.65), 0 0 0 1px rgba(212,175,55,.4); container-type: size; }
@@ -1923,7 +1926,7 @@ b.cv-fuerte { white-space: nowrap; }
 .site-fyp .brand-card { overflow: hidden; overflow: clip; min-width: 0; } /* con hidden, view() mediría la tarjeta y no la página */
 /* El inicio crece lo mismo que lo tapan: en laptop NOSOTROS sigue sin asomar */
 .site-fyp #inicio.hero-fyp { padding-bottom: calc(4rem + var(--curva)); }
-@media (min-width: 1024px) { .site-fyp #inicio.hero-fyp { min-height: calc(100vh + var(--curva)); min-height: calc(100svh + var(--curva)); padding-bottom: calc(3rem + var(--curva)); } }
+@media (min-width: 1024px) { .site-fyp #inicio.hero-fyp { min-height: calc(100vh + var(--curva)); min-height: calc(100svh + var(--curva)); padding-top: 6.5rem; padding-bottom: calc(1.75rem + var(--curva)); } }
 /* Aros dorados del fondo y línea dorada del borde de arriba */
 .site-fyp main > section::before { content: ""; position: absolute; z-index: -1; inset: auto; top: 6%; right: -16rem; width: 38rem; height: 38rem; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, transparent 55.6%, rgba(201,162,39,.34) 56%, transparent 56.5%, transparent 77.6%, rgba(201,162,39,.26) 78%, transparent 78.5%, transparent 99%, rgba(201,162,39,.2) 99.4%, transparent 100%); }
