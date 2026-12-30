@@ -29,8 +29,8 @@ def dibujar(txt,x,base,k,b0,av):
     return o
 cap=-ImageFont.truetype(FT,1000).getbbox('F',anchor='ls')[1]
 if V:
-    A=W*.82; x=(W-A)/2; k1,b1,a1=linea('FYP',A); k2,b2,a2=linea('CORP',A)
-    y0=H*.28; s1=y0+cap*k1; s2=s1+H*.026+cap*k2
+    A=W*.72; x=(W-A)/2; k1,b1,a1=linea('FYP',A); k2,b2,a2=linea('CORP',A)
+    y0=H*.301; s1=y0+cap*k1; s2=s1+H*.026+cap*k2
     L=dibujar('FYP',x,s1,k1,b1,a1)+dibujar('CORP',x,s2,k2,b2,a2); BASES=[(y0,s1)]*3+[(s1+H*.026,s2)]*4
 else:
     A=W*.815; x=(W-A)/2; f=ImageFont.truetype(FT,1000); esp=230

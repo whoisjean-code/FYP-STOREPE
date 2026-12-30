@@ -317,7 +317,7 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 .intro.is-video .intro-icon, .intro.is-video .intro-logo { display: none; }
 .intro.is-video .intro-stage { position: absolute; left: 0; right: 0; z-index: 1; transition: opacity .3s ease; }
 .intro-horizontal .intro.is-video .intro-stage { top: 63%; top: calc(50% + .115 * clamp(100cqh, 56.25cqw, 112.5cqh)); }
-.intro-vertical .intro.is-video .intro-stage { top: 66%; top: calc(50% + .148 * clamp(100cqh, 177.78cqw, 110.2cqh)); }
+.intro-vertical .intro.is-video .intro-stage { top: 66%; top: calc(50% + .127 * clamp(100cqh, 177.78cqw, 110.2cqh)); }
 .intro.is-video .intro-rotor, .intro.is-video .intro-final { text-shadow: 0 0 4px #000, 0 0 10px #000; }
 /* Las frases y el remate ocupan el mismo sitio: cuando queda la marca, sale una y entra el otro */
 .intro:not(.is-video) .intro-rotor { display: none; }
