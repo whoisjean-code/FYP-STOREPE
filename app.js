@@ -81,7 +81,7 @@
         { texto: 'Explorar catálogo de sabores', href: '#marcas' }],
       ['¿Venden por mayor y por menor?', 'Sí, atendemos tanto compras personales como abastecimiento para negocios con estas tarifas vigentes: Unidad (1 lata de 240 ml): S/ 8.00 | Pack promocional (+4 unidades): S/ 7.50 c/u (S/ 30.00 el pack de 4 sabores) | Caja mayorista (24 unidades): S/ 144.00 (S/ 6.00 por lata) | Pack Distribuidor (4 cajas / 96 unidades): S/ 480.00 (S/ 5.00 por lata) con parante publicitario (Roll Screen) en préstamo.',
         { texto: 'Hacer pedido por WhatsApp', wa: 'b2c' }],
-      ['¿Cómo me convierto en punto de venta?', 'Si tienes una bodega, minimarket, cafetería, restobar o tienda temática en Junín, puedes sumarte como punto de venta oficial desde 1 caja cerrada (24 unidades a S/ 144.00) o con nuestro Pack Distribuidor (4 cajas a S/ 480.00). Te brindamos excelente margen de rentabilidad (precio sugerido al público desde S/ 8.00), facturación electrónica, difusión gratuita en nuestras redes sociales (@fypstorepe) y directorio web, además del préstamo de exhibidor Roll Screen y volantes promocionales.',
+      ['¿Cómo me convierto en punto de venta?', 'Si tienes una bodega, minimarket, cafetería, restobar o tienda temática en Junín, puedes sumarte como punto de venta oficial desde 1 caja cerrada (24 unidades a S/ 144.00) o con nuestro Pack Distribuidor (4 cajas a S/ 480.00). Te brindamos excelente margen de rentabilidad (precio sugerido al público desde S/ 8.00), facturación electrónica, difusión gratuita en nuestras redes sociales (@fypcorp) y directorio web, además del préstamo de exhibidor Roll Screen y volantes promocionales.',
         { texto: 'Solicitar afiliación B2B', href: '#registro' }],
       ['¿Dónde puedo comprar una lata helada al paso?', 'Puedes adquirir tus bebidas POPPING JACKY listas para tomar en nuestra sede de C. Moquegua 1779, El Tambo, Huancayo, o en cualquiera de los minimarkets, cafeterías y locales aliados registrados en nuestro directorio oficial de puntos de venta en Huancayo y provincias de Junín.',
         { texto: 'Ver puntos de venta oficiales', href: '#puntos-venta' }],
@@ -128,9 +128,9 @@
      Utilidades
      --------------------------------------------------------------- */
   const SOCIAL = [
-    { name: 'TikTok', url: 'https://www.tiktok.com/@fypstorepe', svg: '<path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z"/>' },
-    { name: 'Instagram', url: 'https://www.instagram.com/fypstorepe', svg: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>' },
-    { name: 'Facebook', url: 'https://www.facebook.com/fypstorepe', svg: '<path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21z"/>' }
+    { name: 'TikTok', url: 'https://www.tiktok.com/@fypcorp', svg: '<path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z"/>' },
+    { name: 'Instagram', url: 'https://www.instagram.com/fypcorp', svg: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>' },
+    { name: 'Facebook', url: 'https://www.facebook.com/fypcorp', svg: '<path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21z"/>' }
   ];
   const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
 
@@ -659,7 +659,7 @@
 
     // Redes sociales e icono de WhatsApp
     $$('[data-social]').forEach((box) => {
-      box.innerHTML = SOCIAL.map((s) => `<a class="soc" href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name} @fypstorepe"><svg viewBox="0 0 24 24" aria-hidden="true">${s.svg}</svg></a>`).join('');
+      box.innerHTML = SOCIAL.map((s) => `<a class="soc" href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name} @fypcorp"><svg viewBox="0 0 24 24" aria-hidden="true">${s.svg}</svg></a>`).join('');
     });
     $$('[data-wa-icon]').forEach((el) => { el.innerHTML = WA_SVG; });
 
@@ -2296,7 +2296,7 @@
     const alVer = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('is-vista'); alVer.unobserve(e.target); }
     }), { rootMargin: '0px 0px -12% 0px' });
-    $$('.corp-card, .brand-pj .brand-visual, .howto-steps > li, .ev-portada, .pv, .ft-via').forEach((el) => alVer.observe(el));
+    $$('.corp-card, .brand-pj .brand-visual, .howto-steps > li, .ev-portada, .pv').forEach((el) => alVer.observe(el));
     const puntos = $('#pvGrid'); // el filtro vuelve a armar las tarjetas
     if (puntos) new MutationObserver(() => $$('.pv', puntos).forEach((el) => alVer.observe(el))).observe(puntos, { childList: true });
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;

@@ -59,7 +59,7 @@ test("simulador de mezcla: capital primero, luego 20/80", () => {
 test("enlaces de video externos", () => {
   assert.equal(resolverVideo("https://youtu.be/dQw4w9WgXcQ").plataforma, "youtube");
   assert.ok(resolverVideo("https://www.youtube.com/shorts/dQw4w9WgXcQ").vertical);
-  assert.equal(resolverVideo("https://www.tiktok.com/@fypstorepe/video/7312345678901234567").src,
+  assert.equal(resolverVideo("https://www.tiktok.com/@fypcorp/video/7312345678901234567").src,
     "https://www.tiktok.com/embed/v2/7312345678901234567");
   assert.equal(resolverVideo("https://www.instagram.com/reel/C1a2B3c4D5e/").src,
     "https://www.instagram.com/reel/C1a2B3c4D5e/embed");

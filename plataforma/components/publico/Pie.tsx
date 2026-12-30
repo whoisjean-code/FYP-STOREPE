@@ -13,8 +13,8 @@ export function Pie({ whatsapp }: { whatsapp: string }) {
         </div>
         <div className="flex flex-wrap gap-5">
           <a href={linkWhatsApp(whatsapp)} target="_blank" rel="noopener" className="hover:text-marino">WhatsApp {telefonoBonito(whatsapp)}</a>
-          <a href="https://www.tiktok.com/@fypstorepe" target="_blank" rel="noopener" className="hover:text-marino">TikTok @fypstorepe</a>
-          <a href="https://www.instagram.com/fypstorepe" target="_blank" rel="noopener" className="hover:text-marino">Instagram @fypstorepe</a>
+          <a href="https://www.tiktok.com/@fypcorp" target="_blank" rel="noopener" className="hover:text-marino">TikTok @fypcorp</a>
+          <a href="https://www.instagram.com/fypcorp" target="_blank" rel="noopener" className="hover:text-marino">Instagram @fypcorp</a>
         </div>
         <p className="text-xs text-slate-400">© {new Date().getFullYear()} FYP CORP</p>
       </div>

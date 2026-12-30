@@ -9,7 +9,7 @@ export const MARCA = `Datos de la empresa (úsalos solo si vienen al caso):
 - El parante publicitario solo va con el pack de 4 cajas y se presta, no se regala
 - Delivery en Huancayo y El Tambo; envíos a todo el Perú por Shalom o Marvisur (el costo depende de la ciudad y la agencia)
 - Pagos: Yape, Plin, transferencia; boleta o factura (RUC 10 o 20)
-- Redes: @fypstorepe en TikTok e Instagram`;
+- Redes: @fypcorp en TikTok e Instagram`;
 
 const ESTILO = `Estilo: español de Perú, cercano y animado, frases cortas, sin relleno. Nunca inventes precios, stock, fechas ni datos que no te den.`;
 

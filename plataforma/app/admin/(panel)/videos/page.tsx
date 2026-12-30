@@ -232,7 +232,7 @@ function VideosWeb() {
             </Campo>
           ) : (
             <Campo etiqueta="Enlace del video" className="sm:col-span-2"
-              ayuda={emb ? (emb.plataforma === "video" ? "⚠️ No reconozco el enlace; se intentará reproducir como archivo." : `✓ Detectado: ${emb.plataforma}`) : "Ej. https://www.tiktok.com/@fypstorepe/video/…"}>
+              ayuda={emb ? (emb.plataforma === "video" ? "⚠️ No reconozco el enlace; se intentará reproducir como archivo." : `✓ Detectado: ${emb.plataforma}`) : "Ej. https://www.tiktok.com/@fypcorp/video/…"}>
               <input className="campo" value={f.video_url} onChange={(e) => setF({ ...f, video_url: e.target.value })} placeholder="https://" />
             </Campo>
           )}
