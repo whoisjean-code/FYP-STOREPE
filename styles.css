@@ -2289,7 +2289,7 @@ html:has(> .site-fyp.form-en-pantalla) { overflow-anchor: none; } /* sin anclaje
    departamento y los espacios disponibles son locales con la persiana abajo. Al llegar a un local, abre.
    renderPoints en app.js arma los locales y pone .is-abierto
    ===================================================================== */
-.site-fyp main > #puntos-venta { container-type: inline-size; padding-bottom: 0 !important; }
+.site-fyp main > section#puntos-venta { container-type: inline-size; padding-bottom: 0 !important; }
 .site-fyp main > #puntos-venta > * { animation: none; } /* la pista llega entera hasta "Para negocios" */
 .calle-barra { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem 1rem; margin-top: var(--bloque); }
 .calle-cuenta { font-family: "Plus Jakarta Sans", "Jakarta respaldo", system-ui, sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--ink); }
