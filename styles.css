@@ -229,22 +229,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 .step-num { font-family: "Plus Jakarta Sans"; font-weight: 800; font-size: 2.4rem; line-height: 1; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .info-card { border-radius: 1.5rem; background: #fff; border: 1px solid var(--line); padding: 1.6rem; }
 .info-title { font-weight: 800; font-size: 1.2rem; color: #1A1A1A; }
-.pay-list { display: grid; grid-template-columns: 1fr; gap: .75rem; font-size: .875rem; }
-@media (min-width: 480px) { .pay-list { grid-template-columns: 1fr 1fr; } }
-.pay-chip { display: flex; align-items: center; gap: .8rem; border-radius: 1.1rem; background: #fff; border: 1px solid rgba(201,162,39,.22); padding: .75rem .85rem; box-shadow: 0 1px 2px rgba(0,0,0,.03); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.pay-chip:hover { transform: translateY(-2px); border-color: rgba(201,162,39,.55); box-shadow: 0 10px 24px -14px rgba(160,120,20,.45); }
-.pay-ico { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; overflow: hidden; }
-.pay-ico-img img { width: 48px; height: 48px; max-width: none; object-fit: cover; display: block; }
-.pay-ico-plin { background: #fff; border: 1px solid #e6eef5; }
-.pay-ico-plin img { width: 40px; height: 40px; object-fit: contain; }
-.pay-ico-svg { background: linear-gradient(135deg, #F3E3A6, #C9A227); color: #3a2c05; }
-.pay-ico-svg svg { width: 26px; height: 26px; }
-.pay-ico-cash { background: linear-gradient(135deg, #DDF3E4, #7BC79A); color: #14532d; }
-.pay-txt { display: grid; gap: .1rem; min-width: 0; }
-.pay-txt strong { color: #1A1A1A; font-weight: 700; }
-.pay-txt span { color: #63636b; font-size: .78rem; line-height: 1.3; }
-/* Cobertura y horario */
-.pay-ico-blue { background: linear-gradient(135deg, #DCEBFB, #7FB0E6); color: #0f3460; }
 /* Cobertura: ruta animada */
 
 /* Horario vivo */
@@ -539,7 +523,6 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 @media (min-width: 1024px) { .b2b-wrap { align-items: stretch; } }
 @media (max-width: 480px) { .b2b-form { padding: 1.3rem 1.1rem; } }
 
-.pay-txt strong { font-size: 1rem; }
 
 /* ---------- FAQ con pestañas ---------- */
 .faq-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: 1.5rem; }
@@ -1256,42 +1239,6 @@ main > section + section { border-top: 1px solid var(--line); }
   #nosotros .reveal > .section-title + p, #registro .b2b-left > .section-title + p { text-align: center; }
 }
 
-/* ---------- Medios de pago (estilo corporativo) ---------- */
-.pay-card { position: relative; overflow: hidden; display: flex; flex-direction: column; }
-.pay-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #A07C14, #F1D27A, #A07C14); background-size: 200% 100%; animation: payBar 4s linear infinite; }
-@keyframes payBar { to { background-position: -200% 0; } }
-.pay-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-.pay-kicker { font-size: .7rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #A07C14; margin-bottom: .2rem; }
-.pay-badge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; background: #111; color: #F1D27A; padding: .38rem .75rem .38rem .55rem; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 8px 18px -10px rgba(0,0,0,.6); }
-.pay-badge svg { width: 16px; height: 16px; }
-.pay-card .pay-chip { position: relative; overflow: hidden; padding: .8rem .9rem; border-color: rgba(201,162,39,.28); background: linear-gradient(180deg, #fff, #FFFCF3); opacity: 0; transform: translateY(14px); }
-.pay-card.is-in .pay-chip, .no-reveal .pay-card .pay-chip { animation: payIn .6s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * .12s + .15s); }
-@keyframes payIn { to { opacity: 1; transform: none; } }
-.pay-card .pay-chip:hover { transform: translateY(-3px); }
-.pay-card .pay-txt span { font-size: .74rem; font-weight: 600; color: #8a6a0c; letter-spacing: .01em; }
-.pay-ok { margin-left: auto; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #E9F8EF; color: #16a34a; transform: scale(0); }
-.pay-card.is-in .pay-ok, .no-reveal .pay-card .pay-ok { animation: payOk .45s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: calc(var(--i) * .12s + .7s); }
-.pay-ok svg { width: 13px; height: 13px; }
-@keyframes payOk { to { transform: scale(1); } }
-.pay-flow { margin-top: auto; padding-top: 1.25rem; }
-.pay-flow-title { font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #52525b; margin-bottom: .8rem; }
-.pf-steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; border-radius: 1.1rem; background: #111; padding: 1rem .75rem .9rem; box-shadow: 0 20px 40px -28px rgba(0,0,0,.8); }
-.pf-line { position: absolute; left: 16.66%; right: 16.66%; top: calc(1rem + 19px); height: 2px; background: rgba(212,175,55,.22); border-radius: 2px; }
-.pf-line i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: linear-gradient(90deg, #C9A227, #F1D27A); box-shadow: 0 0 10px rgba(241,210,122,.7); animation: pfLine 4.5s ease-in-out infinite; }
-@keyframes pfLine { 0%, 8% { width: 0; } 45% { width: 50%; } 80%, 92% { width: 100%; } 100% { width: 100%; opacity: 0; } }
-.pf-step { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: .15rem; }
-.pf-ico { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #1c1c1c; border: 1.5px solid rgba(212,175,55,.45); color: #E8C766; margin-bottom: .35rem; animation: pfStep 4.5s ease-in-out infinite; animation-delay: calc(var(--s) * 1.6s); }
-.pf-ico svg { width: 18px; height: 18px; }
-@keyframes pfStep { 0%, 100% { background: #1c1c1c; color: #E8C766; box-shadow: none; transform: scale(1); } 8%, 30% { background: linear-gradient(135deg, #F3DC8A, #C9A227); color: #1a1405; box-shadow: 0 0 0 6px rgba(212,175,55,.18); transform: scale(1.08); } 40% { background: #1c1c1c; color: #E8C766; box-shadow: none; transform: scale(1); } }
-.pf-step strong { font-size: .8rem; font-weight: 800; color: #F7EED2; }
-.pf-step small { font-size: .7rem; color: #a9a08a; font-weight: 600; }
-@media (max-width: 480px) { .pay-badge span { display: none; } .pay-badge { padding: .4rem; } .pf-step strong { font-size: .72rem; } .pf-step small { font-size: .7rem; } }
-@media (prefers-reduced-motion: reduce) {
-  .pay-card::before, .pf-line i, .pf-ico { animation: none !important; }
-  .pay-card .pay-chip, .pay-ok { opacity: 1 !important; transform: none !important; animation: none !important; }
-  .pf-line i { width: 100%; }
-}
-
 /* ---------- Registro de negocios (estilo corporativo) ---------- */
 .rf { gap: 1.1rem; }
 .rf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #f0e6c8; }
@@ -1324,27 +1271,6 @@ main > section + section { border-top: 1px solid var(--line); }
 .rf-legal { display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: .72rem; color: #a1a1aa; text-align: center; }
 .rf-legal svg { flex: 0 0 auto; width: 14px; height: 14px; color: #A07C14; }
 @media (prefers-reduced-motion: reduce) { .rf-block { opacity: 1 !important; transform: none !important; animation: none !important; } }
-
-/* ---------- Cobertura y horario (estilo corporativo) ---------- */
-.cov-card::before { animation-delay: -2s; }
-.cv-kpis { margin-top: .75rem; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.cv-kpis > div { display: flex; align-items: center; gap: .6rem; border-radius: 1rem; border: 1px solid rgba(201,162,39,.28); background: linear-gradient(180deg, #fff, #FFFCF3); padding: .65rem .75rem; }
-.cv-kpis span { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #F3E3A6, #C9A227); color: #3a2c05; }
-.cv-kpis svg { width: 18px; height: 18px; }
-.cv-kpis p { display: grid; line-height: 1.25; min-width: 0; }
-.cv-kpis b { font-size: .85rem; color: #1A1A1A; }
-.cv-kpis small { font-size: .7rem; font-weight: 600; color: #8a6a0c; }
-@media (max-width: 480px) { .cv-kpis { grid-template-columns: 1fr; } }
-
-/* Medios de pago: cada tarjeta anima en el color de su ícono (--c en el HTML) */
-.pay-card .pay-chip { --c: 176,138,24; border-color: rgba(var(--c),.28); background: linear-gradient(180deg, #fff, rgba(var(--c),.06)); }
-.pay-card:not(.is-in) .pay-chip { animation: none; }
-.pay-card .pay-chip:hover { border-color: rgba(var(--c),.7); box-shadow: 0 12px 28px -14px rgba(var(--c),.8); }
-.pay-card .pay-txt span { color: rgb(var(--c)); }
-.pay-card .pay-ok { background: rgba(var(--c),.12); color: rgb(var(--c)); }
-@media (prefers-reduced-motion: reduce) { .pay-card .pay-chip { animation: none !important; opacity: 1; transform: none; } }
-
-/* Cobertura y horario · panel de horario ordenado (v2) */
 
 /* Menú del celular · Marcas con submenú */
 
@@ -1969,7 +1895,7 @@ b.cv-fuerte { white-space: nowrap; }
 .site-fyp :is(.corp-card, .corp-values, .about-why, .brand-card, .info-card, .howto-step, .pv, .pv-filter, .form-card, .cal, .faq-cierre, .modal, .ev-portada),
 .site-fyp .cine:not(.is-full, :fullscreen) > .cine-pantalla:not(.phone-screen),
 .site-fyp .puerto:not(.is-full, :fullscreen) { border-radius: var(--r); }
-.site-fyp :is(.pay-chip, .pay-ico, .ship-result, .pv-logo, .pv-field select, .field input, .field select, .b2b-ubi, .b2b-opt, .b2b-opt-ico, .cal-day, .cal-card, .cal-empty, .cal-empty-ico, .cal-hint, .cal-item, .cal-item-date, .faq-cierre-datos a, .ft .libro-btn, .pf-steps, .cv-kpis > div, .callout-card, .ev-item) { border-radius: var(--r-s); }
+.site-fyp :is(.ship-result, .pv-logo, .pv-field select, .field input, .field select, .b2b-ubi, .b2b-opt, .b2b-opt-ico, .cal-day, .cal-card, .cal-empty, .cal-empty-ico, .cal-hint, .cal-item, .cal-item-date, .faq-cierre-datos a, .ft .libro-btn, .callout-card, .ev-item) { border-radius: var(--r-s); }
 .site-fyp #faq .faq-item { border-radius: var(--r-s); }
 
 /* Un solo botón dorado por sección; los demás acompañan */
@@ -2154,54 +2080,97 @@ b.cv-fuerte { white-space: nowrap; }
 }
 
 /* =====================================================================
-   HORARIO EN LIQUID GLASS · FARID, 2026-12-29
-   Láminas de vidrio claro directo sobre la tarjeta blanca, sin fondo de color (lo pidió FARID).
-   Se mueven: entran una tras otra y la luz corre por la barra de entrega. Sin reflejo que las recorra (FARID, 2026-12-30)
+   PAGOS Y HORARIO EN FORMATO CORPORATIVO · FARID, 2026-12-30 (reemplaza al liquid glass)
+   Cada tarjeta lleva una sola ficha: casillas planas separadas por líneas finas, íconos en negro y oro.
+   Sin vidrio, sombras, degradados ni brillos. El color solo aparece en los logos de Yape y Plin
    ===================================================================== */
-.reloj { display: grid; gap: .6rem; align-content: space-between; margin-top: .75rem; flex: 1 1 auto; color: var(--ink); }
-.vidrio { position: relative; isolation: isolate; overflow: hidden; padding: .85rem 1rem; border-radius: calc(var(--r) - .3rem); background: linear-gradient(140deg, #fff, rgba(236,233,225,.62) 46%, rgba(255,255,255,.85)); box-shadow: 0 12px 24px -16px rgba(60,48,20,.45), 0 2px 5px -2px rgba(60,48,20,.12), inset 0 1px 2px #fff, inset 0 -9px 16px -11px rgba(90,74,36,.28), inset 9px 0 16px -13px rgba(90,74,36,.2); }
-/* El canto del vidrio */
-.vidrio::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(140deg, #fff, rgba(120,104,66,.34) 30%, rgba(120,104,66,.14) 62%, #fff 78%, rgba(120,104,66,.4)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
-.vidrio:nth-child(2) { --i: 1; } .vidrio:nth-child(3) { --i: 2; }
-.js .reveal:not(.is-in) .vidrio { opacity: 0; transform: translateY(1.1rem) scale(.96); }
-.reveal .vidrio { transition: opacity .6s var(--ease-out), transform .8s var(--ease-out); transition-delay: calc(var(--i, 0) * .13s + .15s); }
+.pay-card { --linea: #DEDACE; --gris: #5B564C; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.pay-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: #B08D2A; }
+.pay-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.pay-kicker { font-size: .7rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: .2rem; }
+.pay-badge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .4rem; border-radius: 6px; background: #111; color: #F1D27A; padding: .4rem .7rem .4rem .55rem; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.pay-badge svg { width: 16px; height: 16px; }
+/* La ficha: un marco, y dentro las líneas las pone el fondo que asoma entre casillas */
+.pay-list, .pf-steps, .cv-kpis, .reloj { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+.pay-list, .cv-kpis, .reloj { display: grid; gap: 1px; background: var(--linea); }
+.pay-chip, .cv-kpis > div, .reloj-panel { background: #fff; }
+/* Medios de pago */
+.pay-list { font-size: .875rem; }
+.pay-chip { display: flex; align-items: center; gap: .8rem; padding: 1rem; }
+.pay-ico { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; overflow: hidden; }
+.pay-ico-img img { width: 48px; height: 48px; max-width: none; object-fit: cover; display: block; }
+.pay-ico-plin { background: #fff; border: 1px solid var(--linea); }
+.pay-ico-plin img { width: 40px; height: 40px; object-fit: contain; }
+.pay-ico-svg, .cv-kpis span { background: #111; color: #F1D27A; }
+.pay-ico-svg svg { width: 26px; height: 26px; }
+.pay-txt { display: grid; gap: .1rem; min-width: 0; }
+.pay-txt strong { color: var(--ink); font-size: 1rem; font-weight: 700; }
+.pay-txt span { color: var(--gris); font-size: .78rem; font-weight: 500; line-height: 1.3; }
+.pay-ok { margin-left: auto; flex: 0 0 auto; color: var(--gold-dark); }
+.pay-ok svg { width: 18px; height: 18px; }
+/* Así confirmamos tu pago */
+.pay-flow { margin-top: auto; padding-top: 1.25rem; }
+.pay-flow-title { font-size: .9rem; font-weight: 700; color: var(--ink); margin-bottom: .7rem; }
+.pf-steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; background: #FAF9F5; padding: 1.1rem .75rem 1rem; }
+.pf-line { position: absolute; left: 16.66%; right: 16.66%; top: calc(1.1rem + 18px); height: 2px; background: var(--linea); }
+.pf-line i { position: absolute; inset: 0 auto 0 0; width: 0; background: #B08D2A; animation: pfLine 4.5s ease-in-out infinite; }
+@keyframes pfLine { 0%, 8% { width: 0; } 45% { width: 50%; } 80%, 92% { width: 100%; } 100% { width: 100%; opacity: 0; } }
+.pf-step { position: relative; z-index: 1; display: grid; justify-items: center; align-content: start; text-align: center; gap: .15rem; }
+.pf-ico { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1.5px solid #B08D2A; color: var(--gold-dark); margin-bottom: .35rem; animation: pfStep 4.5s ease-in-out infinite; animation-delay: calc(var(--s) * 1.6s); }
+.pf-ico svg { width: 18px; height: 18px; }
+@keyframes pfStep { 0%, 40%, 100% { background: #fff; border-color: #B08D2A; color: #856719; } 8%, 30% { background: #111; border-color: #111; color: #F1D27A; } }
+.pf-step strong { font-size: .8rem; font-weight: 700; color: var(--ink); }
+.pf-step small { font-size: .7rem; color: var(--gris); font-weight: 500; }
+/* Cobertura y horario: las dos fichas van pegadas y se leen como una sola tabla */
+.cv-kpis { grid-template-columns: 1fr 1fr; border-bottom: 0; border-radius: 10px 10px 0 0; }
+.cv-kpis > div { display: flex; align-items: center; gap: .7rem; padding: .85rem 1rem; }
+.cv-kpis span { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; }
+.cv-kpis svg { width: 18px; height: 18px; }
+.cv-kpis p { display: grid; line-height: 1.3; min-width: 0; }
+.cv-kpis b { font-size: .85rem; color: var(--ink); }
+.cv-kpis small { font-size: .72rem; font-weight: 500; color: var(--gris); }
+.reloj { flex: 1 1 auto; border-radius: 0 0 10px 10px; color: var(--ink); }
+.reloj-panel { display: grid; align-content: center; padding: .95rem 1rem; }
 .reloj-fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .75rem; font-weight: 600; color: #5B564C; white-space: nowrap; }
 .reloj-estado { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; color: var(--ink); }
-.reloj-estado i { position: relative; width: .5rem; height: .5rem; border-radius: 50%; background: #a1a1aa; }
+.reloj-estado i { width: .5rem; height: .5rem; border-radius: 50%; background: #a1a1aa; }
 .reloj.is-open .reloj-estado i { background: #16A34A; }
 .reloj.is-closed .reloj-estado i { background: #E11D48; }
-.reloj-estado i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: latido 2s var(--ease-out) infinite; }
-@keyframes latido { from { transform: scale(1); opacity: .55; } 80%, to { transform: scale(2.8); opacity: 0; } }
 .reloj-grande { margin-top: .3rem; font-family: "Plus Jakarta Sans", "Jakarta respaldo", system-ui, sans-serif; font-size: 1.05rem; font-weight: 800; line-height: 1.25; text-wrap: balance; }
 .reloj-pide { margin-top: .2rem; font-size: .875rem; font-weight: 700; line-height: 1.35; color: #75590F; text-wrap: balance; }
 /* Dos tramos: antes y después de la hora límite. No va a escala, para que cada texto entre bajo el suyo */
 .reloj-dia { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: .4rem; margin-top: .95rem; }
-.reloj-dia > div::before { content: ""; display: block; height: .5rem; margin-bottom: .55rem; border-radius: 999px; background: linear-gradient(90deg, #C9992B, #D4AF37 35%, #FBE9B0 50%, #D4AF37 65%, #C9992B) 0 0 / 200% 100%; box-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 2px 5px -2px rgba(133,103,25,.6); animation: corre 3.2s linear infinite; }
-@keyframes corre { from { background-position: 200% 0; } to { background-position: 0 0; } }
-.reloj-dia > div + div::before { background: rgba(110,98,68,.2); box-shadow: inset 0 1px 2px rgba(60,48,20,.22); animation: none; }
+.reloj-dia > div::before { content: ""; display: block; height: .375rem; margin-bottom: .6rem; border-radius: 2px; background: #B08D2A; }
+.reloj-dia > div + div::before { background: var(--linea); }
 .reloj-dia b, .reloj-dia small { display: block; line-height: 1.35; }
 .reloj-dia b { font-size: .8rem; font-weight: 700; }
 .reloj-dia small { font-size: .75rem; font-weight: 500; color: #5B564C; }
-.reloj-ahora { position: absolute; top: .25rem; left: var(--p, 0%); transform: translate(calc(var(--n, 0) * -1%), -50%); padding: .15rem .5rem; border-radius: 999px; background: linear-gradient(180deg, #fff, #F1ECDD); color: #1A1A1A; font-size: .7rem; font-weight: 700; line-height: 1.25; box-shadow: 0 3px 8px -1px rgba(60,48,20,.45), 0 0 0 1px rgba(120,104,66,.22), inset 0 1px 1px #fff; transition: left 1s var(--ease-out); }
+.reloj-ahora { position: absolute; top: .1875rem; left: var(--p, 0%); transform: translate(calc(var(--n, 0) * -1%), -50%); padding: .15rem .5rem; border-radius: 4px; background: #111; color: #F1D27A; font-size: .7rem; font-weight: 700; line-height: 1.25; transition: left 1s var(--ease-out); }
 .reloj-ahora[hidden] { display: none; }
 .reloj-horas { display: grid; padding-block: .3rem; }
 .reloj-horas li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem 0; font-size: .8rem; font-weight: 600; }
-.reloj-horas li + li { border-top: 1px solid rgba(110,98,68,.18); }
+.reloj-horas li + li { border-top: 1px solid var(--linea); }
 .reloj-horas li > span { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .45rem; }
 .reloj-horas b { font-weight: 700; white-space: nowrap; }
-.reloj-horas em { display: none; padding: .05rem .45rem; border-radius: 999px; background: #F1D27A; color: #1A1A1A; font-size: .7rem; font-style: normal; font-weight: 700; }
+.reloj-horas em { display: none; padding: .05rem .4rem; border-radius: 4px; background: #F1D27A; color: #1A1A1A; font-size: .7rem; font-style: normal; font-weight: 700; }
 .reloj-horas .is-today { color: #75590F; }
 .reloj-horas .is-today em { display: inline-block; }
+@media (min-width: 480px) { .pay-list { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) {
+  .cv-kpis { grid-template-columns: 1fr; }
+  .pay-badge { padding: .4rem; }
+  .pay-badge span { display: none; }
+  .pf-step strong { font-size: .72rem; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .reloj-estado i::after { display: none; }
-  .reloj-dia > div::before { animation: none; }
-  .js .reveal:not(.is-in) .vidrio { opacity: 1; transform: none; }
+  .pf-line i { width: 100%; animation: none; }
+  .pf-ico { animation: none; }
 }
 /* En laptop los tres horarios van en columnas, para que la tarjeta no quede más alta que la de pagos */
 @media (min-width: 1200px) {
   .reloj-horas { grid-template-columns: 1.4fr 1fr .8fr; column-gap: .9rem; padding-block: .75rem; }
   .reloj-horas li { display: block; padding: 0; }
-  .reloj-horas li + li { border-top: 0; border-left: 1px solid rgba(110,98,68,.22); padding-left: .9rem; }
+  .reloj-horas li + li { border-top: 0; border-left: 1px solid var(--linea); padding-left: .9rem; }
   .reloj-horas b { display: block; margin-top: .2rem; }
 }
 
@@ -2285,30 +2254,7 @@ html:has(> .site-fyp.form-en-pantalla) { overflow-anchor: none; } /* sin anclaje
   @keyframes pasoEntra { from { opacity: 0; transform: translateX(var(--lado, 14px)); } }
 }
 
-/* =====================================================================
-   LIQUID GLASS EN PAGOS Y COBERTURA · FARID, 2026-12-30
-   Mismo vidrio que el horario y más marcado: canto con luz, grosor por dentro y un tinte del color de cada medio (--c).
-   Nada de brillos que pasan ni halos que laten en tarjetas y botones (lo pidió FARID)
-   ===================================================================== */
-.site-fyp :is(.pay-card .pay-chip, .cv-kpis > div, .pf-steps, .vidrio) {
-  --c: 126,120,106; position: relative; isolation: isolate; overflow: hidden; border: 0;
-  background: radial-gradient(120% 90% at 12% 0%, #fff 30%, transparent 70%), radial-gradient(90% 120% at 100% 100%, rgba(var(--c),.2), transparent 62%), linear-gradient(150deg, rgba(var(--c),.05), rgba(var(--c),.12));
-  box-shadow: 0 16px 26px -18px rgba(var(--c),.75), 0 3px 7px -3px rgba(60,48,20,.18), inset 0 2px 3px #fff, inset 2px 0 3px rgba(255,255,255,.9), inset 0 -12px 18px -12px rgba(var(--c),.42), inset -10px 0 16px -13px rgba(var(--c),.4);
-}
-.site-fyp :is(.pay-card .pay-chip, .cv-kpis > div, .pf-steps, .vidrio)::before { content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; background: linear-gradient(140deg, rgba(var(--c),.3), #fff 12%, rgba(var(--c),.55) 30%, rgba(var(--c),.18) 56%, #fff 76%, rgba(var(--c),.65)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
-/* La luz que se dobla en la curva de arriba */
-.site-fyp :is(.pay-card .pay-chip, .cv-kpis > div, .pf-steps, .vidrio)::after { content: ""; position: absolute; z-index: -1; inset: 3px 5px auto; height: 42%; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,0)); pointer-events: none; }
-.site-fyp :is(.pay-ico-svg, .cv-kpis span) { box-shadow: inset 0 1px 2px rgba(255,255,255,.85), inset 0 -3px 5px -2px rgba(0,0,0,.22), 0 4px 9px -4px rgba(60,48,20,.45); }
-.site-fyp .pay-card .pay-txt span { color: color-mix(in srgb, rgb(var(--c)) 68%, #000); }
-.site-fyp .pay-card .pay-ok { background: linear-gradient(145deg, #fff, rgba(var(--c),.2)); box-shadow: inset 0 1px 1px #fff, 0 2px 5px -2px rgba(var(--c),.7); }
-/* Así confirmamos tu pago: vidrio claro, con la secuencia de pasos pero sin halo */
-.site-fyp .pf-step { align-content: start; }
-.site-fyp .pf-step strong { color: var(--ink); }
-.site-fyp .pf-step small { color: #5B564C; }
-.site-fyp .pf-line { background: rgba(133,103,25,.22); }
-.site-fyp .pf-line i { box-shadow: none; }
-.site-fyp .pf-ico { background: #fff; border-color: rgba(160,124,20,.5); color: #75590F; animation-name: pasoVidrio; }
-@keyframes pasoVidrio { 0%, 40%, 100% { background: #fff; color: #75590F; } 8%, 30% { background: #E3C25A; color: #1A1405; } }
+/* Sin halo que lata en el WhatsApp flotante (FARID, 2026-12-30) */
 .site-fyp .wa-float::before { display: none; }
 
 /* =====================================================================
