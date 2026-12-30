@@ -292,7 +292,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 
 /* Nosotros */
 .pillar-n { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .7rem; background: #1A1A1A; color: var(--gold-light); font-weight: 800; font-size: .85rem; }
-.fyp-card { border-radius: 1.75rem; padding: 1.75rem; background: radial-gradient(400px 200px at 100% 0, rgba(241,210,122,.35), transparent), #fff; border: 1px solid #E6D6A6; box-shadow: 0 30px 60px -40px rgba(156,122,35,.6); }
 
 /* Footer claro */
 .site-footer { background: var(--cream); border-top: 1px solid var(--line); color: #3f3f46; }
@@ -584,39 +583,6 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 
 .pay-txt strong { font-size: 1rem; }
 
-/* ---------- Nosotros + animación FYP ---------- */
-.fyp-anim { position: relative; overflow: hidden; padding: 1.75rem; }
-.fyp-anim-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.fyp-letters { margin-top: 1.25rem; display: flex; justify-content: center; gap: .8rem; perspective: 600px; }
-.fyp-letters span { width: clamp(70px, 9vw, 96px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 1.3rem; background: linear-gradient(135deg, #1A1A1A, #000); border: 2px solid #D4AF37; font-family: var(--font-display, inherit); font-weight: 900; font-size: clamp(2.4rem, 4.5vw, 3.4rem); position: relative; overflow: hidden; box-shadow: 0 16px 30px -18px rgba(120,90,10,.8); }
-.fyp-letters span { color: #F1D27A; text-shadow: 0 0 18px rgba(241,210,122,.35); }
-.fyp-letters span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,235,170,.45) 50%, transparent 65%); transform: translateX(-120%); animation: fypShine 3.6s ease-in-out infinite; }
-.fyp-letters span:nth-child(2)::after { animation-delay: .25s; }
-.fyp-letters span:nth-child(3)::after { animation-delay: .5s; }
-@keyframes fypShine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
-.fyp-anim.is-flip .fyp-letters span { animation: fypFlip .55s cubic-bezier(.3,.7,.3,1) both; }
-.fyp-anim.is-flip .fyp-letters span:nth-child(2) { animation-delay: .06s; }
-.fyp-anim.is-flip .fyp-letters span:nth-child(3) { animation-delay: .12s; }
-@keyframes fypFlip { 40% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
-.fyp-slot { margin-top: 1.4rem; min-height: 8.2rem; text-align: center; display: grid; justify-items: center; align-content: start; gap: .45rem; }
-.fyp-lang { border-radius: 999px; background: #FBF3DA; color: #7a5c06; font-size: .72rem; font-weight: 800; letter-spacing: .14em; padding: .3rem .8rem; }
-.fyp-main { font-family: var(--font-display, inherit); font-weight: 800; font-size: clamp(1.3rem, 2.4vw, 1.65rem); line-height: 1.2; color: #111; }
-.fyp-main em { font-style: normal; color: #C9A227; background: linear-gradient(135deg, #E8C766, #A07C14); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.fyp-sub { font-size: .92rem; color: #52525b; }
-.fyp-anim.is-flip .fyp-lang, .fyp-anim.is-flip .fyp-main, .fyp-anim.is-flip .fyp-sub { animation: fypSlot .55s cubic-bezier(.3,.7,.3,1) both; }
-.fyp-anim.is-flip .fyp-main { animation-delay: .04s; }
-.fyp-anim.is-flip .fyp-sub { animation-delay: .08s; }
-@keyframes fypSlot { 0% { opacity: 1; transform: none; } 40% { opacity: 0; transform: translateY(-14px); filter: blur(2px); } 41% { transform: translateY(14px); } 100% { opacity: 1; transform: none; filter: none; } }
-.fyp-progress { margin: 1rem auto 0; height: 3px; width: 60%; border-radius: 3px; background: #F0E6C8; overflow: hidden; }
-.fyp-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #A07C14, #E8C766); }
-.fyp-chips { margin-top: 1.1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
-.fyp-chips button { border-radius: 999px; border: 1.5px solid #E6D6A6; background: #fff; padding: .3rem .7rem; font-size: .72rem; font-weight: 800; color: #52525b; transition: all .2s; }
-.fyp-chips button:hover { border-color: #C9A227; color: #7a5c06; }
-.fyp-chips button.is-on { background: #1A1A1A; border-color: #1A1A1A; color: #F1D27A; }
-@media (prefers-reduced-motion: reduce) {
-  .fyp-letters span::after, .fyp-anim.is-flip * { animation: none !important; }
-}
-
 /* ---------- FAQ con pestañas ---------- */
 .faq-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: 1.5rem; }
 .faq-tab { display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; border: 1.5px solid #E6D6A6; background: #fff; padding: .55rem 1rem; font-weight: 800; font-size: .9rem; color: #3f3f46; transition: all .2s; }
@@ -659,10 +625,6 @@ html.no-intro .intro, html.no-intro .pji { display: none; }
 #faq .faq-item summary > span { display: flex; align-items: center; }
 #faq .faq-num { flex: 0 0 auto; }
 
-.fyp-tagline { margin-top: .6rem; font-family: var(--font-display, inherit); font-weight: 800; font-size: 1.05rem; font-style: italic; background: linear-gradient(135deg, #C9A227, #8a6a0c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.fyp-lang i { font-style: normal; opacity: .65; margin-left: .25rem; letter-spacing: .05em; }
-.fyp-lang { text-transform: uppercase; }
-.fyp-tagline { background: none; -webkit-text-fill-color: #111; color: #111; }
 
 /* ---------- Contacto con impacto ---------- */
 @property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
@@ -1427,18 +1389,13 @@ main > section + section { border-top: 1px solid var(--line); }
 .mm-row > a { flex: 1 1 auto; }
 .mm-sub-link img { width: 2rem; height: 2rem; padding: .2rem; background: #0E5A32; box-shadow: 0 0 0 2px rgba(212,175,55,.5); }
 
-/* ===== Nosotros: estructura corporativa (perfil, FYP, misión, visión, valores, por qué elegirnos) ===== */
+/* ===== Nosotros: estructura corporativa (video, misión, visión, valores, por qué elegirnos) ===== */
 .about-head { max-width: 46rem; }
 .corp-label { font-size: 1.15rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-dark); line-height: 1.3; }
-.about-grid { margin-top: 2.5rem; display: grid; gap: 1.25rem; }
-@media (min-width: 1024px) { .about-grid { grid-template-columns: 1.25fr 1fr; align-items: stretch; } .about-grid > aside, .about-grid .fyp-card { height: 100%; } }
-/* Perfil de la empresa */
-.corp-about { border-radius: .9rem; padding: 2rem 1.6rem; background: linear-gradient(135deg, #111 0%, #1c1a14 100%); border: 1px solid rgba(212,175,55,.35); border-top: 3px solid var(--gold); box-shadow: 0 24px 50px -36px rgba(0,0,0,.75); display: flex; flex-direction: column; }
-@media (min-width: 640px) { .corp-about { padding: 2.4rem 2.5rem; } }
-.corp-about .corp-label { color: var(--gold-light); }
-.corp-about-h { margin-top: .9rem; font-size: 1.65rem; font-weight: 800; letter-spacing: -.01em; color: #fff; }
-.corp-about-p { margin-top: .8rem; font-size: 1rem; line-height: 1.75; color: #d4d4d8; }
-.corp-about-p strong { color: var(--gold-light); }
+/* Video de presentación: en laptop entra completo, con su título y sus botones, en una pantalla */
+.about-video { margin: 2.5rem auto 0; max-width: min(100%, max(36rem, calc((100svh - 16.5rem) * 16 / 9))); }
+.about-video-h { margin-bottom: 1.1rem; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: #1A1A1A; }
+@media (max-width: 639px) { .about-video { margin-top: 1.75rem; } .about-video-h { text-align: center; } }
 /* Misión y visión */
 .corp-mv { margin-top: 1.25rem; display: grid; gap: 1.25rem; }
 @media (min-width: 768px) { .corp-mv { grid-template-columns: 1fr 1fr; } }
@@ -1463,13 +1420,10 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 .about-why-list h4 { font-weight: 800; font-size: .96rem; color: #1A1A1A; }
 .about-why-list p { margin-top: .2rem; font-size: .85rem; line-height: 1.5; color: #52525b; }
 .about-why-list .pillar-n { flex-shrink: 0; }
-.about-grid .fyp-card { border-radius: .9rem; }
 .corp-values-list .corp-val-ico { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0 0 .75rem; border-radius: .75rem; background: #1A1A1A; color: var(--gold-light); }
 .corp-values-list .corp-val-ico svg { width: 1.35rem; height: 1.35rem; }
 .about-why-btn { margin-top: 1.1rem; white-space: nowrap; }
 .corp-mv .corp-p { margin-top: .9rem; }
-.about-grid .corp-about { justify-content: center; }
-@media (min-width: 1024px) { .about-grid .corp-about-h { font-size: 2.1rem; } .about-grid .corp-about-p { font-size: 1.1rem; line-height: 1.85; } }
 
 /* Menú de tres líneas también en laptop: panel desplegable a la derecha */
 @media (min-width: 1024px) {
@@ -1503,12 +1457,7 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 @media (max-width: 639px) {
   #nosotros .about-head { text-align: center; margin-inline: auto; }
   #nosotros .about-head .section-title { text-align: center !important; }
-  #nosotros .about-grid { margin-top: 1.75rem; gap: .9rem; }
   #nosotros .corp-label { font-size: .95rem; letter-spacing: .14em; }
-  #nosotros .corp-about { padding: 1.6rem 1.3rem; }
-  #nosotros .corp-about-h { margin-top: .6rem; font-size: 1.45rem; }
-  #nosotros .corp-about-p { font-size: .95rem; line-height: 1.7; }
-  #nosotros .fyp-card { padding: 1.4rem 1.1rem; }
   #nosotros .corp-mv { margin-top: .9rem; gap: .9rem; }
   #nosotros .corp-card { padding: 1.4rem 1.3rem; }
   #nosotros .corp-mv .corp-p { margin-top: .6rem; font-size: .92rem; line-height: 1.65; }
@@ -1697,13 +1646,13 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
 .site-pj #calcSaving { color: #9A4A08; }
 
 /* ---------------------------------------------------------------
-   Cine del inicio · presentación de 70 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
+   Video de Nosotros · presentación de 70 s (assets/cine/cine.js, fuente en herramientas/hero-cine)
    --------------------------------------------------------------- */
 /* Celular: título, animación y botón de WhatsApp. Laptop: texto y botón a la izquierda, animación a la derecha */
 .hero-orden { display: grid; gap: 1.5rem; }
 @media (min-width: 1024px) {
-  /* Alto reservado: la animación 16:9 de su columna (1.2 de 2.2) más sus botones */
-  .hero-orden { min-height: calc((min(100vw, 80rem) - 6rem) * .30682 + 3.75rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 3rem; row-gap: 2rem; }
+  /* Alto reservado: la animación 16:10 de su columna (1.2 de 2.2) */
+  .hero-orden { min-height: calc((min(100vw, 80rem) - 6rem) * .34091); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 3rem; row-gap: 2rem; }
   .hero-texto { grid-area: 2 / 1; }
   .hero-cta { grid-area: 3 / 1; }
   .hero-cine { grid-area: 1 / 2 / 5 / 3; align-self: center; }
@@ -1842,6 +1791,57 @@ b.cv-fuerte { white-space: nowrap; }
 .cine.is-full .cine-cta:not([hidden]) { display: inline-flex; position: absolute; z-index: 4; left: 50%; bottom: 15vh; transform: translateX(-50%); white-space: nowrap; animation: cineEntra .5s ease-out; }
 .cine-abierto { overflow: hidden; }
 
+/* Puerto en 3D del inicio (assets/cine/puerto.js). Todo se mide según el recuadro (cqw), no según la pantalla */
+.puerto { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 10 / 11; border-radius: 1.1rem; background: #27454c url("assets/cine/puerto-portada.webp") 62% center / cover no-repeat; box-shadow: 0 40px 80px -40px rgba(156,122,35,.65), 0 0 0 1px rgba(212,175,55,.4); container-type: inline-size; }
+@media (min-width: 640px) { .puerto { aspect-ratio: 16 / 10; border-radius: 1.5rem; background-position: center; } }
+.pu-capa { position: absolute; inset: 0; color: #fff; font-size: .875rem; line-height: 1.35; opacity: 0; transition: opacity .9s ease; -webkit-user-select: none; user-select: none; }
+.pu-capa.on { opacity: 1; }
+.pu-c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.pu-capa button { font: inherit; font-weight: 600; color: #fff; border-radius: .6rem; white-space: nowrap; }
+.pu-capa button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pu-capa [hidden] { display: none; }
+.pu-ui { position: absolute; z-index: 2; top: .75rem; left: .75rem; right: .75rem; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem; pointer-events: none; }
+.pu-ui button { pointer-events: auto; min-height: 2.5rem; padding: 0 .75rem; }
+.pu-seg { display: flex; gap: 2px; padding: 3px; border-radius: .8rem; background: rgba(6,24,33,.68); }
+.pu-seg button[aria-pressed="true"] { background: #fff; color: #0b2029; }
+.pu-ui .pu-cam { min-height: 2.9rem; background: rgba(6,24,33,.68); }
+.pu-say { position: absolute; inset: auto 0 0; padding: 4.5rem 4.25rem 1.6rem 1.25rem; pointer-events: none; text-shadow: 0 0 2px rgba(4,22,30,.5), 0 1px 12px rgba(4,22,30,.65); background: linear-gradient(to top, rgba(5,22,30,.8), rgba(5,22,30,.45) 55%, rgba(5,22,30,0)); }
+.pu-follow, .pu-plan, .pu-capa[data-view="one"] .pu-count { display: none; }
+.pu-capa[data-view="one"] .pu-follow, .pu-capa[data-view="ship"] .pu-plan { display: block; }
+.pu-now, .pu-count { font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
+.pu-num { font-variant-numeric: tabular-nums; }
+.pu-plan { margin-top: .35rem; max-width: 34rem; }
+.pu-steps { display: flex; flex-wrap: wrap; gap: .25rem .8rem; margin: .5rem 0 .65rem; padding: 0; list-style: none; font-size: .8rem; }
+.pu-steps li { display: flex; align-items: center; gap: .4rem; opacity: .65; }
+.pu-steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #fff; }
+.pu-steps li.past { opacity: .9; } .pu-steps li.past::before { background: #fff; }
+.pu-steps li.here { opacity: 1; font-weight: 700; } .pu-steps li.here::before { background: #ff7a24; box-shadow: 0 0 0 3px rgba(255,122,36,.35); }
+.pu-again { pointer-events: auto; min-height: 2.5rem; padding: 0 .9rem; background: rgba(255,255,255,.18); }
+.pu-pausa { position: absolute; z-index: 2; right: .75rem; bottom: 1.5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; background: rgba(6,24,33,.68); }
+.pu-pausa svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+@media (hover: hover) { .pu-seg button:not([aria-pressed="true"]):hover, .pu-again:hover { background: rgba(255,255,255,.28); } .pu-ui .pu-cam:hover, .pu-pausa:hover { background: rgba(20,48,62,.9); } }
+.pu-help { display: none; position: absolute; z-index: 1; right: 4.25rem; bottom: 1.6rem; text-align: right; font-size: .8rem; text-shadow: 0 1px 8px rgba(4,22,30,.8); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.pu-help.on { opacity: .9; }
+.pu-help span { display: none; } .pu-capa:not([data-view="port"]) .pu-help span { display: block; }
+.pu-line { position: absolute; z-index: 2; left: 1.25rem; right: 1.25rem; bottom: .2rem; height: 22px; cursor: pointer; touch-action: none; opacity: 0; transition: opacity .5s; }
+.pu-line.on { opacity: .5; } .pu-line:hover, .pu-line:active { opacity: .95; }
+.pu-line i { position: absolute; left: 0; right: 0; top: 10px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.34); overflow: hidden; }
+.pu-bar { position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+.pu-tag { position: absolute; z-index: 1; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .25s; will-change: transform; }
+.pu-tag.on { opacity: 1; }
+.pu-tag b { position: absolute; left: 0; bottom: 8px; transform: translateX(-50%); white-space: nowrap; padding: .2rem .5rem; border-radius: .4rem; font-size: .78rem; font-weight: 700; color: #1a0d04; background: #ff8a3d; }
+.pu-tag-to b { background: #0b2029; color: #ffb07a; box-shadow: inset 0 0 0 1.5px #ff7a24; }
+.pu-tag-on b { background: #8fd6ff; color: #04202f; }
+.pu-tag i { display: none; position: absolute; left: -9px; top: -5px; width: 18px; height: 18px; }
+.pu-tag.off i { display: block; } .pu-tag.off b { bottom: 12px; }
+.pu-tag i::after { content: ""; position: absolute; right: 0; top: 4px; border: 5px solid transparent; border-left: 8px solid #ff8a3d; border-right: 0; }
+.pu-tag-on i::after { border-left-color: #8fd6ff; }
+.pu-note { position: absolute; z-index: 2; left: 50%; top: 4.5rem; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); padding: .6rem 1rem; border-radius: .6rem; background: rgba(6,24,33,.88); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.pu-note.on { opacity: 1; }
+@container (max-width: 420px) { .pu-ui button { padding: 0 .55rem; font-size: .8rem; } }
+@container (min-width: 700px) { .pu-now, .pu-count { font-size: 1.3rem; } .pu-steps { font-size: .875rem; } .pu-say { padding-left: 1.75rem; } }
+@media (hover: hover) { @container (min-width: 700px) { .pu-help { display: block; } } }
+
 /* Video interactivo "Para negocios" (herramientas/hero-cine/src/red.js): usa los estilos de .cine */
 .red { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 1.5rem; }
 .red .cine-pantalla { flex: 1 1 auto; min-height: 27rem; aspect-ratio: 4 / 5; background-image: url("assets/cine/red-portada.webp"); touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -1902,7 +1902,7 @@ b.cv-fuerte { white-space: nowrap; }
 /* Con un video a pantalla completa nada puede encerrarlo dentro de su sección */
 .cine-abierto .site-fyp main > section { isolation: auto; }
 /* FARID (2026-12-28): ningún efecto de la página toca los videos. Sus secciones van sin aros ni hundimiento */
-.site-fyp main > section:has(.cine)::before { display: none; }
+.site-fyp main > section:has(.cine, .puerto)::before { display: none; }
 
 .hero-linea { display: block; }
 .hero-linea:last-child strong { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -1929,10 +1929,7 @@ b.cv-fuerte { white-space: nowrap; }
     /* La sección que se va se hunde más lento que el scroll mientras la siguiente la tapa
        (menos que su margen de abajo, para no tapar botones). La última no: el pie es corto y quedaría a medias.
        Sin "both": fuera de ese tramo no queda movida y los enlaces del menú llegan exactos */
-    .site-fyp main > section:not(:last-child):not(:has(.cine)) > * { animation: seHunde linear; animation-timeline: --sec; animation-range: exit 0% exit 100%; }
-    /* El texto de ¿Quiénes somos? se ilumina al leerlo */
-    .corp-about-p { view-timeline: --lee block; }
-    .lectura { color: transparent; background: linear-gradient(#f4f4f5, #f4f4f5) 0 0 / 0% 100% no-repeat #8d8d95; -webkit-background-clip: text; background-clip: text; animation: lectura linear both; animation-timeline: --lee; animation-range: cover 18% cover 52%; }
+    .site-fyp main > section:not(:last-child):not(:has(.cine, .puerto)) > * { animation: seHunde linear; animation-timeline: --sec; animation-range: exit 0% exit 100%; }
   }
 }
 @keyframes textoSube { from { translate: 0 110%; clip-path: inset(-.25em -1em 110% -1em); } to { translate: 0 0; clip-path: inset(-.25em -1em -.25em -1em); } }
@@ -1940,4 +1937,3 @@ b.cv-fuerte { white-space: nowrap; }
 @keyframes aros { from { transform: translateY(14rem); } to { transform: translateY(-14rem); } }
 @keyframes lineaAbre { from { transform: scaleX(0); } }
 @keyframes seHunde { 55% { opacity: 1; } to { translate: 0 10vh; opacity: .4; } }
-@keyframes lectura { to { background-size: 100% 100%; } }

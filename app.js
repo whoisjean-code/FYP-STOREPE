@@ -45,21 +45,6 @@
     }
   ];
 
-  // Significados de FYP (Prompt_Animacion_Inicio_Web_FYP_STORE.docx)
-  const FYP_MEANINGS = [
-    { tag: 'ESPAÑOL',      main: 'Fuerza Y Presencia',                             sub: 'Solidez comercial y presencia en todo el Perú' },
-    { tag: 'ENGLISH',    main: 'Foreign Yielding Products',                      sub: 'Productos internacionales de alta rotación' },
-    { tag: '中文',        main: 'Fēngmí, Yǐnjìn & Pǐnpái (风靡 · 引进 · 品牌)',    sub: 'Marcas y tendencias virales importadas' },
-    { tag: '日本語',       main: 'Foreign Yunyūhin Pick (輸入品)',                  sub: 'Selección de productos importados' },
-    { tag: '한국어',        main: 'Foreign Yuhaeng Poommok (유행 · 품목)',           sub: 'Artículos internacionales en tendencia' },
-    { tag: 'FRANÇAIS',  main: 'Fournisseur Y Produits',                         sub: 'Proveedor y productos internacionales' },
-    { tag: 'PORTUGUÊS',  main: 'Fornecedora & Produtos Yield',                   sub: 'Distribuidora de alto rendimiento' }
-  ];
-  // Lista extendida para "Quiénes Somos" (incluye Italia, sección 5 del documento de animación)
-  const FYP_MEANINGS_ABOUT = FYP_MEANINGS.concat([
-    { tag: 'ITALIANO', main: 'Fornitore, Yield & Prodotti', sub: 'Abastecimiento internacional de rápida venta' }
-  ]);
-
   /* Directorio de puntos de venta (Punto_5).
      Los locales aliados NO se editan aquí: se editan en aliados.js. */
   const MAPS = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
@@ -907,6 +892,28 @@
     cuando(cargar);
     return { cta, cerrar, seguir, get cine() { return cine; } };
   }
+  /* Puerto en 3D del inicio (assets/cine/puerto.js). Se carga al terminar la intro, para no competir con su video */
+  function initPuerto() {
+    const caja = $('#puerto');
+    if (!caja || sinCine()) return; // queda la portada
+    let puerto = null, cargando = false, intentos = 0, visible = false, listo = false;
+    const cargar = async () => {
+      if (puerto || cargando || !listo || !visible || document.hidden || intentos > 3) return;
+      cargando = true; intentos++;
+      try {
+        if (!window.FypPuerto) await cargarScript('assets/cine/puerto.js?v=' + CINE_V);
+        puerto = await window.FypPuerto.montar(caja, { base: 'assets/cine/', version: CINE_V, alPerder: () => { puerto = null; setTimeout(cargar, 400); } });
+        if (!puerto) intentos = 9; // sin WebGL no se vuelve a intentar
+      } catch (e) { /* queda la portada; se intenta otra vez al volver a verla */ }
+      cargando = false;
+      if (document.hidden) alSalir();
+    };
+    // En el celular se suelta la memoria gráfica al salir a otra app y se arma de nuevo al volver, como los videos 3D
+    const alSalir = () => { if (puerto && window.matchMedia('(hover: none)').matches) { puerto.destruir(); puerto = null; } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) alSalir(); else { if (intentos < 9) intentos = 0; cargar(); } });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; cargar(); }, { threshold: .1 }).observe(caja);
+    trasIntro(() => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => { listo = true; cargar(); }, { timeout: 1500 }));
+  }
   function initCine() {
     const caja = $('#cine'), selector = $('[data-cine="idioma"]', caja || document);
     if (!selector) return;
@@ -924,8 +931,7 @@
         pintarIdioma(cine);
         return cine;
       },
-      // Espera a que termine la intro para no competir con su video
-      cuando: (cargar) => trasIntro(() => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(cargar, { timeout: 1500 }))
+      cuando: (cargar) => { const cerca = new IntersectionObserver(([e]) => { if (e.isIntersecting) { cerca.disconnect(); trasIntro(cargar); } }, { rootMargin: '600px 0px' }); cerca.observe(caja); }
     });
     // Idioma del video: sigue al menú de la página, y aquí se cambia solo el video, sin recargar ni perder el segundo en que va.
     // Son botones y no un <select> porque el iPhone solo deja hablar a su voz después de un toque
@@ -1026,42 +1032,6 @@
       video.cine.irA(window.FypCine.PASOS_COMPRA[i]); video.seguir();
       const c = caja.getBoundingClientRect(); if (c.top < 60 || c.bottom > innerHeight) $('.phone', caja).scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'center' });
     }));
-  }
-
-  /* ---------------------------------------------------------------
-     Quiénes somos · significados FYP
-     --------------------------------------------------------------- */
-  function renderMeanings() {
-    const box = $('#fypAnim'); if (!box) return;
-    const list = FYP_MEANINGS_ABOUT;
-    const ES_NAME = { 'ESPAÑOL': 'Español', 'ENGLISH': 'Inglés', '中文': 'Chino', '日本語': 'Japonés', '한국어': 'Coreano', 'FRANÇAIS': 'Francés', 'PORTUGUÊS': 'Portugués', 'ITALIANO': 'Italiano' };
-    const nameOf = (m) => ES_NAME[m.tag] || m.tag;
-    const ul = $('#fypMeanings'), lang = $('#fypLang'), main = $('#fypMain'), sub = $('#fypSub'), bar = $('#fypBar');
-    // Resalta en dorado la inicial de cada palabra que empieza con F, Y o P
-    const mark = (t) => esc(t).replace(/(^|[\s,(&])([FYPfyp])/g, (m, s, c) => /[FYP]/.test(c) ? `${s}<em>${c}</em>` : m);
-    ul.innerHTML = list.map((m, i) => `<li><button type="button" data-i="${i}">${esc(nameOf(m))}</button></li>`).join('');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const STEP = 2800;
-    let i = 0, timer = null, paused = false, avance = null;
-    const show = (n, anim = true) => {
-      i = (n + list.length) % list.length;
-      const m = list[i];
-      const set = () => { lang.textContent = nameOf(m); main.innerHTML = mark(m.main); sub.textContent = m.sub; };
-      $$('button', ul).forEach((b) => b.classList.toggle('is-on', +b.dataset.i === i));
-      if (!anim || reduce) { set(); return; }
-      reanimar(box, 'is-flip', main);
-      setTimeout(set, 220);
-      if (avance) avance.cancel();
-      avance = bar.animate([{ width: '0%' }, { width: '100%' }], { duration: STEP, fill: 'forwards' });
-    };
-    const play = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (!paused) show(i + 1); }, STEP); };
-    ul.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { show(+b.dataset.i); play(); } });
-    box.addEventListener('mouseenter', () => { paused = true; });
-    box.addEventListener('mouseleave', () => { paused = false; });
-    show(0, false);
-    // Arranca cuando la tarjeta entra en pantalla
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(i); play(); } else clearInterval(timer); }), { threshold: 0.3 });
-    io.observe(box);
   }
 
   /* ---------------------------------------------------------------
@@ -2275,7 +2245,7 @@
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const visibles = new Set(), datos = new Map();
     $$('.parallax').forEach((el) => datos.set(el, { px: parseFloat(el.style.getPropertyValue('--px')) * rem, y: 0 }));
-    $$('main > section:not(:last-child)').filter((el) => !$('.cine', el)).forEach((el) => datos.set(el, { hijos: [...el.children] }));
+    $$('main > section:not(:last-child)').filter((el) => !$('.cine, .puerto', el)).forEach((el) => datos.set(el, { hijos: [...el.children] }));
     const poner = (el, y) => { el.style.translate = y ? `0 ${y.toFixed(1)}px` : ''; };
     let pedido = 0;
     const mover = () => {
@@ -2306,10 +2276,10 @@
 
   function init() {
     runIntro();
-    renderMeanings();
     initMusic();
     initEventos();
     initCalendario();
+    initPuerto();
     initCine();
     initRed();
     initCompra();

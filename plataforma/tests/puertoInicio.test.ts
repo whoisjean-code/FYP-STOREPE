@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const raiz = new URL("../../", import.meta.url);
+const leer = (a: string) => readFileSync(new URL(a, raiz), "utf8");
+const seccion = (html: string, id: string) => html.slice(html.indexOf(`<section id="${id}"`)).split("</section>")[0];
+
+test("Inicio lleva el puerto 3D y Nosotros el video con ¿Quiénes somos? encima", () => {
+  const html = leer("index.html");
+  const inicio = seccion(html, "inicio"), nosotros = seccion(html, "nosotros");
+  assert.ok(inicio.includes('id="puerto"') && !inicio.includes('id="cine"'));
+  assert.ok(nosotros.indexOf("¿Quiénes somos?") > 0 && nosotros.indexOf("¿Quiénes somos?") < nosotros.indexOf('id="cine"'));
+  assert.ok(!nosotros.includes("Perfil de la empresa") && !nosotros.includes("¿Qué significa FYP?"));
+});
+
+test("El puerto 3D tiene todos sus archivos y no se queda con el scroll ni el teclado de la página", () => {
+  const js = leer("assets/cine/puerto.js");
+  for (const a of ["puerto-datos.bin", "puerto-portada.webp", "puerto-muelle.webp", "puerto-lejos.webp", "puerto-suelo.webp", "puerto-muelle-m.webp", "puerto-lejos-m.webp"])
+    assert.ok(existsSync(new URL(`assets/cine/${a}`, raiz)), a);
+  assert.ok(js.includes('touchAction = "pan-y"') && js.includes("if (!c.ctrlKey) return"));
+  assert.ok(!js.includes("keydown") && !js.includes("location.reload"));
+});
