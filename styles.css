@@ -2101,8 +2101,8 @@ b.cv-fuerte { white-space: nowrap; }
 .site-fyp .howto-step.is-active { box-shadow: var(--neu-sobre); }
 .site-fyp #faq .faq-item summary::after { background: var(--neu-marfil); box-shadow: 2px 3px 7px -1px rgba(112,88,28,.3), -2px -2px 5px #fff, inset 1px 1px 1px #fff; }
 .site-fyp #faq .faq-item[open] summary::after { background: #F0E9D8; color: #6B5310; box-shadow: inset -2px 2px 5px rgba(112,88,28,.3), inset 2px -2px 5px #fff; }
-/* Dorado: sin sombra blanca alrededor y con el texto en contorno blanco (FARID, 2026-12-30) */
-.site-fyp :is(.btn-gold, .intro-skip) { box-shadow: 4px 7px 16px -6px rgba(70,50,8,.6), inset 1px 1px 2px rgba(255,236,180,.6), inset -1px -2px 3px rgba(96,70,8,.35); text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff, .8px .8px #fff, -.8px .8px #fff, .8px -.8px #fff, -.8px -.8px #fff; }
+/* Dorado: sin sombra blanca alrededor y con letra blanca sin contorno; el dorado es más profundo para que se lea (FARID, 2026-12-30) */
+.site-fyp :is(.btn-gold, .intro-skip) { box-shadow: 4px 7px 16px -6px rgba(70,50,8,.6), inset 1px 1px 2px rgba(255,236,180,.6), inset -1px -2px 3px rgba(96,70,8,.35); background-image: linear-gradient(135deg, #8C6A0E 0%, #B1871A 40%, #C2982B 55%, #A67F1A 75%, #8C6A0E 100%); color: #fff; }
 .site-fyp .btn-gold .btn-ico { flex: none; }
 .site-fyp :is(.btn-gold, .intro-skip):active { box-shadow: inset 4px 4px 9px rgba(84,60,4,.5), inset -3px -3px 7px rgba(255,238,180,.55); }
 /* Oscuro */
@@ -2191,7 +2191,7 @@ b.cv-fuerte { white-space: nowrap; }
    ===================================================================== */
 .site-fyp { --noche: #0A0A0A; --claro: #D5DDE0; --wa-relieve: linear-gradient(145deg, #15843F, #107C41) border-box; }
 /* WhatsApp */
-.site-fyp :is(.btn[data-wa], a.cine-cta) { background: var(--wa-relieve); color: #fff; text-shadow: none; box-shadow: 6px 8px 18px -5px rgba(8,70,36,.55), -4px -4px 10px rgba(255,255,255,.9), inset 1px 1px 2px rgba(190,255,215,.45), inset -1px -2px 3px rgba(0,40,18,.35); }
+.site-fyp :is(.btn[data-wa], a.cine-cta) { background: var(--wa-relieve); color: #fff; box-shadow: 6px 8px 18px -5px rgba(8,70,36,.55), -4px -4px 10px rgba(255,255,255,.9), inset 1px 1px 2px rgba(190,255,215,.45), inset -1px -2px 3px rgba(0,40,18,.35); }
 .site-fyp .cine a.cine-cta { box-shadow: 6px 8px 18px -5px rgba(0,0,0,.6), inset 1px 1px 2px rgba(190,255,215,.45), inset -1px -2px 3px rgba(0,40,18,.35); }
 .site-fyp :is(.btn[data-wa], a.cine-cta) .btn-ico { background: #fff; color: var(--wa); }
 @media (hover: hover) { .site-fyp :is(.btn[data-wa], a.cine-cta):hover { background: var(--wa-relieve); color: #fff; filter: brightness(.92); } }
