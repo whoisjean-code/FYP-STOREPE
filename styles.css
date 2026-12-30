@@ -1625,6 +1625,10 @@ body.cookies-abierto .wa-float, html.js body.cookies-abierto .pj-back, body.cook
   .hero-orden .hero-linea { display: inline-block; }
   .hero-orden .hero-cta { margin-top: 2.25rem; }
   .hero-cine { order: -1; }
+  /* La barra de arriba llega a los mismos bordes que la animación (y su menú se abre en ese borde) */
+  .site-fyp #navbar > nav { max-width: 120rem; }
+  .site-fyp #navbar > nav button[aria-controls="mobileMenu"] { margin-right: -.7rem; } /* las tres líneas, no su área de toque, quedan en el borde */
+  .site-fyp #mobileMenu { right: max(1.5rem, calc((100% - 120rem) / 2 + 1.5rem)); }
   /* Todo el alto que deja el encabezado; el tope en vw es para pantallas altas y angostas */
   .hero-cine .puerto:not(.is-full) { aspect-ratio: auto; height: clamp(24rem, 100svh - 8rem, 62vw); }
 }
