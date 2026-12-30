@@ -2141,42 +2141,55 @@ b.cv-fuerte { white-space: nowrap; }
 
 /* =====================================================================
    HORARIO EN LIQUID GLASS · FARID, 2026-12-29
-   Esferas doradas detrás y láminas de vidrio delante. El fondo de cada lámina es oscuro
-   a propósito: el texto se lee aunque el navegador no soporte el desenfoque
+   Láminas de vidrio claro directo sobre la tarjeta blanca, sin fondo de color (lo pidió FARID).
+   Se mueven: entran una tras otra, un reflejo las recorre y la luz corre por la barra de entrega
    ===================================================================== */
-.reloj { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: .7rem; align-content: space-between; margin-top: .75rem; flex: 1 1 auto; padding: .8rem; border-radius: var(--r); color: #fff;
-  background: radial-gradient(circle at 92% 5%, #F6DC8E 0, #C9992B 4.2rem, transparent 4.3rem), radial-gradient(circle at 3% 47%, #EBC765 0, #9A6F16 3.6rem, transparent 3.7rem), radial-gradient(circle at 88% 96%, #E0B548 0, #7E5A10 5.6rem, transparent 5.7rem), linear-gradient(155deg, #3A2B0D, #15110A 55%, #2B200B); }
-.vidrio { position: relative; padding: 1rem 1.05rem; border-radius: calc(var(--r) - .3rem); background: linear-gradient(140deg, rgba(255,255,255,.17), rgba(255,255,255,.03) 42%, rgba(255,255,255,.08)), rgba(24,18,7,.58); -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7); box-shadow: 0 10px 24px -12px rgba(0,0,0,.65), inset 0 0 14px rgba(255,238,190,.1); }
-/* El canto del vidrio: brilla arriba a la izquierda y abajo a la derecha */
-.vidrio::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(140deg, rgba(255,255,255,.85), rgba(255,255,255,.12) 32%, rgba(255,255,255,.08) 66%, rgba(255,236,180,.6)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
-.reloj-fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: clamp(.8rem, 3.6vw, .875rem); font-weight: 600; color: #EFE7D3; white-space: nowrap; }
-.reloj-estado { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; color: #fff; }
-.reloj-estado i { width: .65rem; height: .65rem; border-radius: 50%; background: #d4d4d8; }
-.reloj.is-open .reloj-estado i { background: #4ADE80; box-shadow: 0 0 0 4px rgba(74,222,128,.25); }
-.reloj.is-closed .reloj-estado i { background: #FB7185; box-shadow: 0 0 0 4px rgba(251,113,133,.25); }
-.reloj-grande { margin-top: .45rem; font-family: "Plus Jakarta Sans", "Jakarta respaldo", system-ui, sans-serif; font-size: clamp(1.25rem, 5.4vw, 1.5rem); font-weight: 800; line-height: 1.2; text-wrap: balance; }
-.reloj-pide { margin-top: .3rem; font-size: 1.05rem; font-weight: 700; line-height: 1.35; color: #FBE3A0; text-wrap: balance; }
+.reloj { display: grid; gap: .6rem; align-content: space-between; margin-top: .75rem; flex: 1 1 auto; color: var(--ink); }
+.vidrio { position: relative; isolation: isolate; overflow: hidden; padding: .85rem 1rem; border-radius: calc(var(--r) - .3rem); background: linear-gradient(140deg, #fff, rgba(236,233,225,.62) 46%, rgba(255,255,255,.85)); box-shadow: 0 12px 24px -16px rgba(60,48,20,.45), 0 2px 5px -2px rgba(60,48,20,.12), inset 0 1px 2px #fff, inset 0 -9px 16px -11px rgba(90,74,36,.28), inset 9px 0 16px -13px rgba(90,74,36,.2); }
+/* El canto del vidrio */
+.vidrio::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(140deg, #fff, rgba(120,104,66,.34) 30%, rgba(120,104,66,.14) 62%, #fff 78%, rgba(120,104,66,.4)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+/* El reflejo que lo recorre: va detrás del texto */
+.vidrio::after { content: ""; position: absolute; z-index: -1; top: -20%; bottom: -20%; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 45%, rgba(214,204,176,.4) 62%, transparent); transform: translateX(-130%) skewX(-18deg); animation: reflejo 6.5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .35s + 1s); pointer-events: none; }
+.vidrio:nth-child(2) { --i: 1; } .vidrio:nth-child(3) { --i: 2; }
+@keyframes reflejo { 0% { transform: translateX(-130%) skewX(-18deg); } 38%, 100% { transform: translateX(330%) skewX(-18deg); } }
+.js .reveal:not(.is-in) .vidrio { opacity: 0; transform: translateY(1.1rem) scale(.96); }
+.reveal .vidrio { transition: opacity .6s var(--ease-out), transform .8s var(--ease-out); transition-delay: calc(var(--i, 0) * .13s + .15s); }
+.reloj-fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .75rem; font-weight: 600; color: #5B564C; white-space: nowrap; }
+.reloj-estado { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; color: var(--ink); }
+.reloj-estado i { position: relative; width: .5rem; height: .5rem; border-radius: 50%; background: #a1a1aa; }
+.reloj.is-open .reloj-estado i { background: #16A34A; }
+.reloj.is-closed .reloj-estado i { background: #E11D48; }
+.reloj-estado i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: latido 2s var(--ease-out) infinite; }
+@keyframes latido { from { transform: scale(1); opacity: .55; } 80%, to { transform: scale(2.8); opacity: 0; } }
+.reloj-grande { margin-top: .3rem; font-family: "Plus Jakarta Sans", "Jakarta respaldo", system-ui, sans-serif; font-size: 1.05rem; font-weight: 800; line-height: 1.25; text-wrap: balance; }
+.reloj-pide { margin-top: .2rem; font-size: .875rem; font-weight: 700; line-height: 1.35; color: #75590F; text-wrap: balance; }
 /* Dos tramos: antes y después de la hora límite. No va a escala, para que cada texto entre bajo el suyo */
-.reloj-dia { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: .4rem; margin-top: 1.15rem; }
-.reloj-dia > div::before { content: ""; display: block; height: .7rem; margin-bottom: .6rem; border-radius: 999px; background: linear-gradient(90deg, #D4AF37, #F6DC8E); box-shadow: inset 0 1px 1px rgba(255,255,255,.7); }
-.reloj-dia > div + div::before { background: rgba(255,255,255,.26); box-shadow: inset 0 1px 1px rgba(255,255,255,.35); }
-.reloj-dia b, .reloj-dia small { display: block; line-height: 1.3; }
-.reloj-dia b { font-size: .95rem; font-weight: 800; }
-.reloj-dia small { margin-top: .1rem; font-size: .85rem; font-weight: 500; color: #EFE7D3; }
-.reloj-ahora { position: absolute; top: .35rem; left: var(--p, 0%); transform: translate(calc(var(--n, 0) * -1%), -50%); padding: .2rem .55rem; border-radius: 999px; background: #fff; color: #1A1A1A; font-size: .75rem; font-weight: 800; line-height: 1.2; box-shadow: 0 3px 10px rgba(0,0,0,.5), inset 0 -2px 4px rgba(133,103,25,.25); transition: left 1s var(--ease-out); }
+.reloj-dia { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: .4rem; margin-top: .95rem; }
+.reloj-dia > div::before { content: ""; display: block; height: .5rem; margin-bottom: .55rem; border-radius: 999px; background: linear-gradient(90deg, #C9992B, #D4AF37 35%, #FBE9B0 50%, #D4AF37 65%, #C9992B) 0 0 / 200% 100%; box-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 2px 5px -2px rgba(133,103,25,.6); animation: corre 3.2s linear infinite; }
+@keyframes corre { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.reloj-dia > div + div::before { background: rgba(110,98,68,.2); box-shadow: inset 0 1px 2px rgba(60,48,20,.22); animation: none; }
+.reloj-dia b, .reloj-dia small { display: block; line-height: 1.35; }
+.reloj-dia b { font-size: .8rem; font-weight: 700; }
+.reloj-dia small { font-size: .75rem; font-weight: 500; color: #5B564C; }
+.reloj-ahora { position: absolute; top: .25rem; left: var(--p, 0%); transform: translate(calc(var(--n, 0) * -1%), -50%); padding: .15rem .5rem; border-radius: 999px; background: linear-gradient(180deg, #fff, #F1ECDD); color: #1A1A1A; font-size: .7rem; font-weight: 700; line-height: 1.25; box-shadow: 0 3px 8px -1px rgba(60,48,20,.45), 0 0 0 1px rgba(120,104,66,.22), inset 0 1px 1px #fff; transition: left 1s var(--ease-out); }
 .reloj-ahora[hidden] { display: none; }
-.reloj-horas { display: grid; padding-block: .35rem; }
-.reloj-horas li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 0; font-size: .95rem; font-weight: 600; }
-.reloj-horas li + li { border-top: 1px solid rgba(255,255,255,.16); }
-.reloj-horas li > span { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; }
+.reloj-horas { display: grid; padding-block: .3rem; }
+.reloj-horas li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem 0; font-size: .8rem; font-weight: 600; }
+.reloj-horas li + li { border-top: 1px solid rgba(110,98,68,.18); }
+.reloj-horas li > span { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .45rem; }
 .reloj-horas b { font-weight: 700; white-space: nowrap; }
-.reloj-horas em { display: none; padding: .1rem .5rem; border-radius: 999px; background: #F1D27A; color: #1A1A1A; font-size: .75rem; font-style: normal; font-weight: 800; }
-.reloj-horas .is-today { color: #FBE3A0; }
+.reloj-horas em { display: none; padding: .05rem .45rem; border-radius: 999px; background: #F1D27A; color: #1A1A1A; font-size: .7rem; font-style: normal; font-weight: 700; }
+.reloj-horas .is-today { color: #75590F; }
 .reloj-horas .is-today em { display: inline-block; }
+@media (prefers-reduced-motion: reduce) {
+  .vidrio::after, .reloj-estado i::after { display: none; }
+  .reloj-dia > div::before { animation: none; }
+  .js .reveal:not(.is-in) .vidrio { opacity: 1; transform: none; }
+}
 /* En laptop los tres horarios van en columnas, para que la tarjeta no quede más alta que la de pagos */
 @media (min-width: 1200px) {
   .reloj-horas { grid-template-columns: 1.4fr 1fr .8fr; column-gap: .9rem; padding-block: .75rem; }
-  .reloj-horas li { display: block; padding: 0; font-size: .875rem; }
-  .reloj-horas li + li { border-top: 0; border-left: 1px solid rgba(255,255,255,.18); padding-left: .9rem; }
+  .reloj-horas li { display: block; padding: 0; }
+  .reloj-horas li + li { border-top: 0; border-left: 1px solid rgba(110,98,68,.22); padding-left: .9rem; }
   .reloj-horas b { display: block; margin-top: .2rem; }
 }
