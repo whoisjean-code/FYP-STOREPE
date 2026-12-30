@@ -698,41 +698,44 @@
     $$('.reveal').forEach((el) => (el.classList.contains('reveal-texto') ? rvTexto : rv).observe(el));
 
     // Horario vivo (hora de Perú, UTC-5): estado, cuenta regresiva, día de hoy y corte de entrega
-    const badge = $('#openNow');
-    if (badge) {
+    const reloj = $('#reloj');
+    if (reloj) {
       const HORARIO = { 1: [9, 22, 20.5], 2: [9, 22, 20.5], 3: [9, 22, 20.5], 4: [9, 22, 20.5], 5: [9, 22, 20.5], 6: [9, 18, 16.5] }; // [abre, cierra, corte entrega]
       const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-      const hora = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); const h12 = ((hh + 11) % 12) + 1; return `${h12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${hh < 12 ? 'a. m.' : 'p. m.'}`; };
+      const hora = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); const h12 = ((hh + 11) % 12) + 1; return `${h12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${hh < 12 ? 'a. m.' : 'p. m.'}`.replaceAll(' ', '\u00a0'); };
       const falta = (x) => { const m = Math.max(1, Math.round(x * 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}`; };
       const sigApertura = (d) => { for (let k = 1; k <= 7; k++) { const nd = (d + k) % 7; if (HORARIO[nd]) return { k, nd }; } return { k: 1, nd: 1 }; };
-      const cut = $('#cutNow');
+      // Solo se escribe lo que cambió, para no borrar la traducción cada minuto
+      const dicho = {};
+      const poner = (id, t) => { if (dicho[id] !== t) { dicho[id] = t; $('#' + id).textContent = t; } };
       const pintar = () => {
         const now = new Date(Date.now() + (new Date().getTimezoneOffset() - 300) * 60000);
         const d = now.getDay(), h = now.getHours() + now.getMinutes() / 60, hoy = HORARIO[d];
-        const open = !!hoy && h >= hoy[0] && h < hoy[1];
-        let txt;
-        if (open) txt = `Abierto ahora <em>· cierra en ${falta(hoy[1] - h)}</em>`;
-        else if (hoy && h < hoy[0]) txt = `Cerrado <em>· abrimos hoy ${hora(hoy[0])}</em>`;
-        else { const s = sigApertura(d); txt = `Cerrado <em>· abrimos ${s.k === 1 ? 'mañana' : 'el ' + DIAS[s.nd]} ${hora(HORARIO[s.nd][0])}</em>`; }
-        badge.className = `clock-status ${open ? 'is-open' : 'is-closed'}`;
-        badge.innerHTML = `<i></i><span>${txt}</span>`;
-        $$('#weekDays li').forEach((li) => li.classList.toggle('is-today', +li.dataset.d === d));
-        const fill = $('#dayFill'), cutM = $('#dayCut');
-        if (fill) {
-          const pct = hoy ? Math.min(100, Math.max(0, (h - hoy[0]) / (hoy[1] - hoy[0]) * 100)) : 0;
-          fill.style.width = pct + '%';
-          const cutPct = hoy ? ((hoy[2] - hoy[0]) / (hoy[1] - hoy[0]) * 100) + '%' : '';
-          if (cutM) { cutM.hidden = !hoy; if (hoy) cutM.style.left = cutPct; }
-          const ref = hoy || HORARIO[sigApertura(d).nd], lbl = $('#dayCutLbl');
-          if ($('#dayOpen')) $('#dayOpen').textContent = hora(ref[0]);
-          if ($('#dayClose')) $('#dayClose').textContent = hoy ? hora(ref[1]) : 'Hoy cerrado';
-          if (lbl) { lbl.hidden = !hoy; if (hoy) { lbl.textContent = 'Corte de entrega ' + hora(ref[2]); } }
-        }
-        if (cut) {
-          let c;
-          if (hoy && h < hoy[2]) c = hoy[2] - h > 3 ? `Pide hasta las ${hora(hoy[2])} y llega hoy.` : `Pide en los próximos ${falta(hoy[2] - h)} y llega hoy.`;
-          else { const s = sigApertura(d); c = `Pide ahora y sale en la primera ruta ${s.k === 1 ? 'de mañana' : 'del ' + DIAS[s.nd]}.`; }
-          cut.innerHTML = `<span aria-hidden="true">⚡</span> ${c}`;
+        const open = !!hoy && h >= hoy[0] && h < hoy[1], porAbrir = !!hoy && h < hoy[0], s = sigApertura(d);
+        const manana = s.k === 1;
+        reloj.classList.toggle('is-open', open);
+        reloj.classList.toggle('is-closed', !open);
+        poner('openNow', open ? 'Abierto ahora' : 'Cerrado ahora');
+        poner('openTxt', open ? `Cerramos a las ${hora(hoy[1])}, en ${falta(hoy[1] - h)}`
+          : porAbrir ? `Abrimos hoy a las ${hora(hoy[0])}`
+          : `Abrimos ${manana ? 'mañana' : 'el ' + DIAS[s.nd]} a las ${hora(HORARIO[s.nd][0])}`);
+        $$('#weekDays li').forEach((li) => li.classList.toggle('is-today', li.dataset.d.includes(d)));
+        // Entrega: manda la hora límite de hoy y, si ya cerramos, la del próximo día de atención
+        const deHoy = open || porAbrir, ref = deHoy ? hoy : HORARIO[s.nd], corte = hora(ref[2]);
+        const sig = deHoy ? s : sigApertura(s.nd);
+        poner('cutDia', `Entrega local ${deHoy ? 'de hoy' : manana ? 'de mañana' : 'del ' + DIAS[s.nd]}`);
+        poner('cutNow', deHoy && h < ref[2]
+          ? (ref[2] - h > 3 ? `Pide antes de las ${corte} y llega hoy` : `Te quedan ${falta(ref[2] - h)} para pedir y recibir hoy`)
+          : `Pide ahora y sale en la primera ruta ${manana ? 'de mañana' : 'del ' + DIAS[s.nd]}`);
+        poner('cutAntes', `Si pides antes de las ${corte}`);
+        poner('cutLuego', sig.k === 1 ? 'Sale al día siguiente' : `Sale el ${DIAS[sig.nd]}`);
+        poner('cutDespues', `Si pides después de las ${corte}`);
+        const ahora = $('#dayNow');
+        ahora.hidden = !open;
+        if (open) {
+          const p = h < hoy[2] ? (h - hoy[0]) / (hoy[2] - hoy[0]) * 50 : 50 + (h - hoy[2]) / (hoy[1] - hoy[2]) * 50;
+          ahora.style.setProperty('--p', p + '%');
+          ahora.style.setProperty('--n', p);
         }
       };
       pintar();

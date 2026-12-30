@@ -85,7 +85,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
         <span>LOGIN</span>
       </a>
-      <button id="menuBtn" type="button" class="rounded-lg p-2 text-ink" aria-expanded="false" aria-controls="mobileMenu" aria-label="Abrir menú">
+      <button id="menuBtn" type="button" class="menu-btn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Abrir menú">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
@@ -325,28 +325,25 @@
           <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><p><b>Provincias</b><small>Por Shalom o Marvisur</small></p></div>
         </div>
         <!-- Horario vivo (hora de Perú; lo arma app.js) -->
-        <div class="clock-box cv-clock">
-          <div class="cv-clock-head">
-            <p id="openNow" class="clock-status" aria-live="polite"><i></i><span>Lun – Vie 9 a. m. – 10 p. m.</span></p>
-            <span class="cv-clock-tag">Hora de Perú</span>
+        <div class="reloj" id="reloj">
+          <div class="vidrio" aria-live="polite">
+            <p class="reloj-fila"><span class="reloj-estado"><i></i><span id="openNow">Horario de atención</span></span><span>Hora de Perú</span></p>
+            <p class="reloj-grande" id="openTxt">Atendemos desde las 9 a. m.</p>
           </div>
-          <div class="cv-sec">
-            <p class="cv-sec-t"><span>Hoy</span><span class="cv-scale-cut" id="dayCutLbl">Corte 8:30 p. m.</span></p>
-            <div class="cv-day" aria-hidden="true"><span class="cv-day-fill" id="dayFill"></span><span class="cv-day-cut" id="dayCut"></span></div>
-            <div class="cv-scale" aria-hidden="true"><span id="dayOpen">9 a. m.</span><span id="dayClose">10 p. m.</span></div>
+          <div class="vidrio">
+            <p class="reloj-fila" id="cutDia">Entrega local</p>
+            <p class="reloj-pide" id="cutNow">Pide antes de las 8:30 p. m. y llega el mismo día</p>
+            <div class="reloj-dia">
+              <div><b>Llega el mismo día</b><small id="cutAntes">Si pides antes de las 8:30 p. m.</small></div>
+              <div><b id="cutLuego">Sale al día siguiente</b><small id="cutDespues">Si pides después de las 8:30 p. m.</small></div>
+              <span class="reloj-ahora" id="dayNow" aria-hidden="true" hidden>Ahora</span>
+            </div>
           </div>
-          <div class="cv-sec">
-            <p class="cv-sec-t">Horario semanal</p>
-            <ol class="week" id="weekDays" aria-label="Días de atención">
-              <li data-d="1">L</li><li data-d="2">M</li><li data-d="3">M</li><li data-d="4">J</li><li data-d="5">V</li><li data-d="6" class="week-half">S</li><li data-d="0" class="week-off">D</li>
-            </ol>
-            <ul class="cv-hours">
-              <li><small>Lun – Vie</small><b>9 a. m. – 10 p. m.</b></li>
-              <li><small>Sábado</small><b>9 a. m. – 6 p. m.</b></li>
-              <li class="cv-hours-off"><small>Domingo</small><b>Cerrado</b></li>
-            </ul>
-          </div>
-          <p id="cutNow" class="cut-line"><span aria-hidden="true">⚡</span> Pide hasta las 8:30 p. m. (sáb 4:30) y llega hoy.</p>
+          <ul class="vidrio reloj-horas" id="weekDays" aria-label="Horario de atención">
+            <li data-d="12345"><span>Lunes a viernes<em>Hoy</em></span><b>9 a. m. – 10 p. m.</b></li>
+            <li data-d="6"><span>Sábado<em>Hoy</em></span><b>9 a. m. – 6 p. m.</b></li>
+            <li data-d="0"><span>Domingo<em>Hoy</em></span><b>Cerrado</b></li>
+          </ul>
         </div>
       </div>
     </div>
