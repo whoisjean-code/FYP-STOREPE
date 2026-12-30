@@ -1312,20 +1312,6 @@ main > section + section { border-top: 1px solid var(--line); }
 /* Cobertura y horario · panel de horario ordenado (v2) */
 
 /* Menú del celular · Marcas con submenú */
-.mm-row { display: flex; align-items: center; gap: .25rem; }
-.mm-toggle { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .6rem; color: #9C7A23; transition: background .2s; }
-.mm-toggle:hover { background: #FBF7EC; }
-.mm-toggle svg { width: 1.1rem; height: 1.1rem; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
-.mm-group.is-open .mm-toggle svg { transform: rotate(180deg); }
-.mm-sub { display: grid; grid-template-rows: 0fr; overflow: hidden; margin-left: .9rem; padding-left: .75rem; border-left: 2px solid rgba(212,175,55,.45); transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), margin .3s; }
-.mm-sub > li { min-height: 0; }
-.mm-group.is-open .mm-sub { grid-template-rows: 1fr; margin-top: .15rem; margin-bottom: .35rem; }
-.mm-sub-link { display: flex; align-items: center; gap: .6rem; border-radius: .6rem; padding: .45rem .6rem; font-size: .78rem; letter-spacing: .12em; color: #4b4b4b; }
-.mm-sub-link:hover { background: #FBF7EC; color: #1A1A1A; }
-.mm-sub-link img { width: 1.6rem; height: 1.6rem; object-fit: contain; border-radius: 50%; }
-@media (prefers-reduced-motion: reduce) { .mm-sub, .mm-toggle svg { transition: none; } }
-.mm-row > a { flex: 1 1 auto; }
-.mm-sub-link img { width: 2rem; height: 2rem; padding: .2rem; background: #0E5A32; box-shadow: 0 0 0 2px rgba(212,175,55,.5); }
 
 /* ===== Nosotros: estructura corporativa (video, misión, visión, valores, por qué elegirnos) ===== */
 .about-head { max-width: 46rem; }
@@ -2091,10 +2077,10 @@ b.cv-fuerte { white-space: nowrap; }
   --neu-noche-alto: 5px 6px 14px -2px rgba(0,0,0,.6), -3px -3px 9px rgba(255,232,170,.08), inset 1px 1px 1px rgba(255,240,205,.2), inset -1px -1px 2px rgba(0,0,0,.4);
 }
 /* Marfil */
-.site-fyp :is(.lang-btn, .login-btn, .menu-btn, .btn-line, .cine-btn, .pv-btn, .chip, .faq-tab, .ship-pill, .cal-arrow, .callout-flecha, .cal-item, .howto-step, .soc, .modal-x, .ad-pop-x, .mm-toggle, .intro-sound, .ck-btn-line) { border-color: transparent; background: var(--neu-marfil); color: var(--ink); box-shadow: var(--neu-alto); transition: box-shadow .22s var(--ease-out), transform .2s var(--ease-out), color .2s; }
-.site-fyp :is(.soc, .mm-toggle, .login-btn svg, .cine-btn-ico, .cine-idioma .cine-btn) { color: var(--gold-dark); }
-@media (hover: hover) { .site-fyp :is(.lang-btn, .login-btn, .menu-btn, .btn-line, .cine-btn, .pv-btn, .chip, .faq-tab, .ship-pill, .cal-arrow, .callout-flecha, .cal-item, .howto-step, .soc, .modal-x, .ad-pop-x, .mm-toggle, .intro-sound, .ck-btn-line):hover { background: var(--neu-marfil); color: var(--ink); box-shadow: var(--neu-sobre); } }
-.site-fyp :is(.lang-btn, .login-btn, .menu-btn, .btn-line, .cine-btn, .pv-btn, .chip, .faq-tab, .ship-pill, .cal-arrow, .callout-flecha, .cal-item, .howto-step, .soc, .modal-x, .ad-pop-x, .mm-toggle, .intro-sound, .ck-btn-line):active,
+.site-fyp :is(.lang-btn, .login-btn, .menu-btn, .btn-line, .cine-btn, .pv-btn, .chip, .faq-tab, .ship-pill, .cal-arrow, .callout-flecha, .cal-item, .howto-step, .soc, .modal-x, .ad-pop-x, .intro-sound, .ck-btn-line) { border-color: transparent; background: var(--neu-marfil); color: var(--ink); box-shadow: var(--neu-alto); transition: box-shadow .22s var(--ease-out), transform .2s var(--ease-out), color .2s; }
+.site-fyp :is(.soc, .login-btn svg, .cine-btn-ico, .cine-idioma .cine-btn) { color: var(--gold-dark); }
+@media (hover: hover) { .site-fyp :is(.lang-btn, .login-btn, .menu-btn, .btn-line, .cine-btn, .pv-btn, .chip, .faq-tab, .ship-pill, .cal-arrow, .callout-flecha, .cal-item, .howto-step, .soc, .modal-x, .ad-pop-x, .intro-sound, .ck-btn-line):hover { background: var(--neu-marfil); color: var(--ink); box-shadow: var(--neu-sobre); } }
+.site-fyp :is(.lang-btn, .login-btn, .menu-btn, .btn-line, .cine-btn, .pv-btn, .chip, .faq-tab, .ship-pill, .cal-arrow, .callout-flecha, .cal-item, .howto-step, .soc, .modal-x, .ad-pop-x, .intro-sound, .ck-btn-line):active,
 .site-fyp :is(.lang-btn, .menu-btn)[aria-expanded="true"],
 .site-fyp :is(.chip.is-active, .faq-tab.is-on, .ship-pill[aria-pressed="true"]) { background: #F0E9D8; color: #6B5310; box-shadow: var(--neu-hundido); }
 .site-fyp .faq-tab.is-on svg { color: inherit; }
@@ -2289,3 +2275,42 @@ html:has(> .site-fyp.form-en-pantalla) { overflow-anchor: none; } /* sin anclaje
 .site-fyp .pf-ico { background: #fff; border-color: rgba(160,124,20,.5); color: #75590F; animation-name: pasoVidrio; }
 @keyframes pasoVidrio { 0%, 40%, 100% { background: #fff; color: #75590F; } 8%, 30% { background: #E3C25A; color: #1A1405; } }
 .site-fyp .wa-float::before { display: none; }
+
+/* =====================================================================
+   MENÚ: PATIO DE CONTENEDORES · FARID, 2026-12-30 (más creativo y sin logo)
+   Cada sección es un contenedor apilado sobre negro; al abrir, la pila baja y se asienta desde el piso.
+   Popping Jacky va en su verde, solo con el nombre. La luz marca la sección donde estás
+   ===================================================================== */
+.site-fyp #mobileMenu { max-height: calc(100dvh - 5.75rem); overflow-y: auto; overscroll-behavior: contain; background: #0A0A0A; }
+.patio { display: grid; grid-template-columns: repeat(50, 1fr); gap: 5px 0; padding: 1rem 1rem 1.25rem; }
+.patio li { grid-column: span 50; padding: 0 2.5px; }
+.patio li:nth-child(2), .patio li:nth-child(7) { grid-column: span 21; }
+.patio li:nth-child(3), .patio li:nth-child(6) { grid-column: span 29; }
+.patio li:nth-child(4), .patio li:nth-child(5) { grid-column: span 25; }
+.cont { --base: #2B271E; --letra: #F1D27A; position: relative; display: flex; align-items: center; height: 100%; min-height: 4rem; padding: .7rem 1.5rem .7rem 1rem; border-radius: 3px; color: var(--letra);
+  font-family: "Plus Jakarta Sans", "Jakarta respaldo", system-ui, sans-serif; font-weight: 800; font-size: .98rem; line-height: 1.2;
+  /* Barras de la puerta, planchas onduladas y color */
+  background: linear-gradient(90deg, rgba(0,0,0,.34) 0 2px, transparent 2px 5px, rgba(0,0,0,.34) 5px 7px) right 7px center / 7px calc(100% - 14px) no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 8px, rgba(0,0,0,var(--surco, .13)) 8px 11px, transparent 11px 13px), var(--base);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--base) 82%, #fff), inset 0 -9px 12px -6px rgba(0,0,0,.4); transition: transform .16s var(--ease-out), filter .16s; }
+.cont-oro { --base: #8F6D10; --letra: #fff; }
+.cont-marfil { --base: #EDE5D0; --letra: #1A1A1A; --surco: .06; }
+.cont-verde { --base: #0E5A32; --letra: #fff; }
+.site-fyp .cont.is-active::after { content: ""; position: absolute; top: 10px; right: 20px; width: 8px; height: 8px; border-radius: 50%; background: #3BE07F; box-shadow: 0 0 0 2px rgba(0,0,0,.55), 0 0 10px #3BE07F; }
+@media (hover: hover) { .cont:hover { transform: translateY(-3px); filter: brightness(1.1); } }
+.cont:active { transform: scale(.98); }
+.cont:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+/* Las tres líneas se vuelven una X */
+.site-fyp .menu-btn path { transform-origin: 12px 12px; transition: transform .22s var(--ease-out), opacity .15s; }
+.site-fyp .menu-btn[aria-expanded="true"] path:nth-child(1) { transform: rotate(45deg) translateY(5px); }
+.site-fyp .menu-btn[aria-expanded="true"] path:nth-child(2) { opacity: 0; }
+.site-fyp .menu-btn[aria-expanded="true"] path:nth-child(3) { transform: rotate(-45deg) translateY(-5px); }
+@media (min-width: 1024px) { .site-fyp #mobileMenu { width: 25rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .patio li { animation: contBaja .34s cubic-bezier(.2,.9,.3,1) .16s backwards; }
+  .patio li:nth-child(n+2) { animation-delay: .12s; }
+  .patio li:nth-child(n+4) { animation-delay: .08s; }
+  .patio li:nth-child(n+6) { animation-delay: .04s; }
+  .patio li:nth-child(8) { animation-delay: 0s; }
+  @keyframes contBaja { from { opacity: 0; transform: translateY(-46px); } }
+}
+@media (prefers-reduced-motion: reduce) { .cont, .site-fyp .menu-btn path { transition: none; } }

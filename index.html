@@ -86,27 +86,21 @@
         <span>LOGIN</span>
       </a>
       <button id="menuBtn" type="button" class="menu-btn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Abrir menú">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
       </button>
     </div>
   </nav>
-  <div id="mobileMenu" class="hidden border-t border-gold/20 bg-white">
-    <ul class="mx-auto grid max-w-7xl gap-1 px-4 py-3 text-sm font-bold uppercase tracking-widest text-ink">
-      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#nosotros">Nosotros</a></li>
-      <li class="mm-group is-open">
-        <div class="mm-row">
-          <a class="block flex-1 rounded-lg px-3 py-2 hover:bg-cream" href="#marcas">Marcas</a>
-          <button type="button" class="mm-toggle" aria-expanded="true" aria-controls="mmMarcas" aria-label="Ver marcas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        </div>
-        <ul class="mm-sub" id="mmMarcas">
-          <li><a class="mm-sub-link notranslate" href="popping-jacky.html"><img width="466" height="160" src="assets/img/logo-popping-jacky.png" alt="" aria-hidden="true" /><span>Popping Jacky</span></a></li>
-        </ul>
-      </li>
-      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#como-comprar">Cómo comprar</a></li>
-      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#envios">Costo de envío</a></li>
-      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#puntos-venta">Puntos de venta</a></li>
-      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#eventos">Eventos</a></li>
-      <li><a class="block rounded-lg px-3 py-2 hover:bg-cream" href="#faq">Ayuda</a></li>
+  <!-- Cada enlace es un contenedor apilado, como en el puerto del inicio -->
+  <div id="mobileMenu" class="hidden">
+    <ul class="patio">
+      <li><a class="cont cont-oro" href="#nosotros"><span>Nosotros</span></a></li>
+      <li><a class="cont cont-noche" href="#marcas"><span>Marcas</span></a></li>
+      <li><a class="cont cont-verde notranslate" href="popping-jacky.html"><span>Popping Jacky</span></a></li>
+      <li><a class="cont cont-marfil" href="#como-comprar"><span>Cómo comprar</span></a></li>
+      <li><a class="cont cont-noche" href="#envios"><span>Costo de envío</span></a></li>
+      <li><a class="cont cont-oro" href="#puntos-venta"><span>Puntos de venta</span></a></li>
+      <li><a class="cont cont-marfil" href="#eventos"><span>Eventos</span></a></li>
+      <li><a class="cont cont-noche" href="#faq"><span>Ayuda</span></a></li>
     </ul>
   </div>
 </header>
