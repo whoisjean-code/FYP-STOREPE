@@ -2193,3 +2193,35 @@ b.cv-fuerte { white-space: nowrap; }
   .reloj-horas li + li { border-top: 0; border-left: 1px solid rgba(110,98,68,.22); padding-left: .9rem; }
   .reloj-horas b { display: block; margin-top: .2rem; }
 }
+
+/* =====================================================================
+   NEGRO Y ORO · paleta elegida por FARID, 2026-12-30
+   Cada color tiene un trabajo: verde = WhatsApp, negro con letra dorada = ser aliado, marfil = controles.
+   "Para negocios" y el pie van en negro para que resalten
+   ===================================================================== */
+.site-fyp { --noche: #0A0A0A; --claro: #D5DDE0; --wa-relieve: linear-gradient(145deg, #15843F, #107C41) border-box; }
+/* WhatsApp */
+.site-fyp :is(.btn[data-wa], a.cine-cta) { background: var(--wa-relieve); color: #fff; box-shadow: 6px 8px 18px -5px rgba(8,70,36,.55), -4px -4px 10px rgba(255,255,255,.9), inset 1px 1px 2px rgba(190,255,215,.45), inset -1px -2px 3px rgba(0,40,18,.35); }
+.site-fyp .cine a.cine-cta { box-shadow: 6px 8px 18px -5px rgba(0,0,0,.6), inset 1px 1px 2px rgba(190,255,215,.45), inset -1px -2px 3px rgba(0,40,18,.35); }
+.site-fyp :is(.btn[data-wa], a.cine-cta) .btn-ico { background: #fff; color: var(--wa); }
+@media (hover: hover) { .site-fyp :is(.btn[data-wa], a.cine-cta):hover { background: var(--wa-relieve); color: #fff; filter: brightness(.92); } }
+.site-fyp :is(.btn[data-wa], a.cine-cta):active { background: var(--wa); color: #fff; box-shadow: inset 4px 4px 9px rgba(0,40,18,.55), inset -3px -3px 7px rgba(120,220,160,.3); }
+/* Ser aliado o punto de venta */
+.site-fyp .btn-line:not([data-wa]) { background: var(--neu-noche); color: var(--gold-light); box-shadow: 6px 8px 18px -5px rgba(20,16,6,.55), -4px -4px 10px #fff, inset 1px 1px 1px rgba(255,240,205,.25), inset -1px -1px 2px rgba(0,0,0,.4); }
+@media (hover: hover) { .site-fyp .btn-line:not([data-wa]):hover { background: var(--neu-noche); color: var(--gold-light); filter: brightness(1.25); } }
+.site-fyp .btn-line:not([data-wa]):active { background: #17140E; color: var(--gold-light); box-shadow: inset 3px 3px 8px rgba(0,0,0,.75), inset -2px -2px 6px rgba(255,232,170,.1); }
+/* Para negocios */
+.site-fyp #registro { background: var(--noche); }
+.site-fyp #registro .b2b-left > .eyebrow-line { color: var(--gold); }
+.site-fyp #registro .b2b-left > .section-title { color: #fff; }
+.site-fyp #registro .b2b-left > .section-title + p { color: var(--claro); }
+.site-fyp #registro .cine:not(.is-full) .cine-btn { box-shadow: 4px 5px 12px rgba(0,0,0,.45), inset 1px 1px 2px #fff; }
+/* Pie */
+.site-fyp .ft { background: var(--noche); color: var(--claro); }
+.site-fyp .ft :is(.foot-h, .footer-link:hover, .ft-contacto a:hover span span, .ft-legal a:hover, .ft-legal button:hover) { color: var(--gold); }
+.site-fyp .ft :is(.footer-link:not(:hover), .ft-contacto a, .ft-contacto div, .ft-bottom, .ft-legal a:not(:hover), .ft-legal button:not(:hover)) { color: var(--claro); }
+.site-fyp .ft .ft-contacto b { color: #fff; }
+.site-fyp .ft .ft-ico { color: var(--gold-light); }
+.site-fyp .ft .soc { box-shadow: 3px 4px 10px rgba(0,0,0,.45), inset 1px 1px 2px #fff; }
+.site-fyp .ft .libro-btn { box-shadow: 4px 6px 14px rgba(0,0,0,.4), inset 1px 1px 2px rgba(255,200,212,.5), inset -1px -2px 3px rgba(90,0,24,.4); }
+.site-fyp :is(#registro .b2b-left, .ft) :focus-visible { outline-color: var(--gold); }
