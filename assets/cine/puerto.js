@@ -2510,7 +2510,7 @@ async function montar(raiz, { base = "", version = "", alPerder = () => {} } = {
       if (q[2] < 0) ((px = W - px), (py = H2));
       let cx = I(px, 70, W - 70),
         low = px < Math.min(W, 700) ? 200 : 70,
-        cy = I(py, 110, H2 - low),
+        cy = I(py, ui.offsetTop + 98, H2 - low),
         off = Math.abs(cx - px) + Math.abs(cy - py) > 4,
         deg = off ? Math.round((Math.atan2(py - cy, px - cx) * 180) / Math.PI) : 0;
       (e.classList.add("on"), e.classList.toggle("off", off));
@@ -2596,7 +2596,6 @@ async function montar(raiz, { base = "", version = "", alPerder = () => {} } = {
     rt = new Map(),
     nt = null,
     ro = null;
-  L.style.touchAction = "pan-y"; // en el celular, arrastrar hacia arriba o abajo mueve la página
   let dt = (c, p) => {
       Q();
       let _ = 3.1 / Math.min(900, Math.max(L.clientHeight, 500));
@@ -2719,7 +2718,7 @@ async function montar(raiz, { base = "", version = "", alPerder = () => {} } = {
     L.addEventListener(
       "wheel",
       (c) => {
-        if (!c.ctrlKey) return; // la rueda sigue moviendo la página; el gesto de pellizco acerca
+        if (!c.ctrlKey && !raiz.classList.contains("is-full")) return; // la rueda sigue moviendo la página; el gesto de pellizco acerca. A pantalla completa también acerca la rueda
         (c.preventDefault(), Mt(Math.exp(I(c.deltaY * (c.deltaMode ? 18 : 1), -160, 160) * (c.ctrlKey ? 0.008 : 0.0016)), c.offsetX, c.offsetY));
       },
       { passive: !1 },
@@ -2729,8 +2728,7 @@ async function montar(raiz, { base = "", version = "", alPerder = () => {} } = {
     let e = c.target.closest("button");
     if (!e) return;
     if (e.dataset.mode) setMode(e.dataset.mode);
-    else if (e.id === "next") next();
-    else if (e.id === "cam") mt("auto"), (w = 2);
+    else if (e === at("cam")) mt("auto"), (w = 2);
   });
   at("again").addEventListener("click", () => next());
   let bp = at("pausa"),

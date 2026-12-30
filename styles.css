@@ -1790,7 +1790,7 @@ b.cv-fuerte { white-space: nowrap; }
 @media (min-width: 640px) { .puerto { aspect-ratio: 16 / 10; border-radius: 1.5rem; background-position: center; } }
 .pu-capa { position: absolute; inset: 0; color: #fff; font-size: .875rem; line-height: 1.35; opacity: 0; transition: opacity .9s ease; -webkit-user-select: none; user-select: none; }
 .pu-capa.on { opacity: 1; }
-.pu-c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.pu-c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; /* arrastrar hacia arriba o abajo mueve la página */ -webkit-tap-highlight-color: transparent; }
 .pu-capa button { font: inherit; font-weight: 600; color: #fff; border-radius: .6rem; white-space: nowrap; }
 .pu-capa button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pu-capa [hidden] { display: none; }
@@ -1800,7 +1800,7 @@ b.cv-fuerte { white-space: nowrap; }
 .pu-seg button[aria-pressed="true"] { background: #fff; color: #0b2029; }
 .pu-cam svg { display: none; width: 1.2rem; height: 1.2rem; fill: currentColor; }
 .pu-ui .pu-cam { min-height: 2.9rem; background: rgba(6,24,33,.68); }
-.pu-say { position: absolute; inset: auto 0 0; padding: 4.5rem 4.25rem 1.6rem 1.25rem; pointer-events: none; text-shadow: 0 0 2px rgba(4,22,30,.5), 0 1px 12px rgba(4,22,30,.65); background: linear-gradient(to top, rgba(5,22,30,.8), rgba(5,22,30,.45) 55%, rgba(5,22,30,0)); }
+.pu-say { position: absolute; inset: auto 0 0; padding: 4.5rem 7.4rem 1.6rem 1.25rem; pointer-events: none; text-shadow: 0 0 2px rgba(4,22,30,.5), 0 1px 12px rgba(4,22,30,.65); background: linear-gradient(to top, rgba(5,22,30,.8), rgba(5,22,30,.45) 55%, rgba(5,22,30,0)); }
 .pu-follow, .pu-plan, .pu-capa[data-view="one"] .pu-count { display: none; }
 .pu-capa[data-view="one"] .pu-follow, .pu-capa[data-view="ship"] .pu-plan { display: block; }
 .pu-now, .pu-count { font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
@@ -1813,10 +1813,10 @@ b.cv-fuerte { white-space: nowrap; }
 .pu-steps li.past { opacity: .9; } .pu-steps li.past::before { background: #fff; }
 .pu-steps li.here { opacity: 1; font-weight: 700; } .pu-steps li.here::before { background: #ff7a24; box-shadow: 0 0 0 3px rgba(255,122,36,.35); }
 .pu-again { pointer-events: auto; min-height: 2.5rem; padding: 0 .9rem; background: rgba(255,255,255,.18); }
-.pu-pausa { position: absolute; z-index: 2; right: .75rem; bottom: 1.5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; background: rgba(6,24,33,.68); }
+.pu-pausa { position: absolute; z-index: 2; right: 3.9rem; bottom: 1.5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; background: rgba(6,24,33,.68); }
 .pu-pausa svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
 @media (hover: hover) { .pu-seg button:not([aria-pressed="true"]):hover, .pu-again:hover { background: rgba(255,255,255,.28); } .pu-ui .pu-cam:hover, .pu-pausa:hover { background: rgba(20,48,62,.9); } }
-.pu-help { display: none; position: absolute; z-index: 1; right: 4.25rem; bottom: 1.6rem; text-align: right; font-size: .8rem; text-shadow: 0 1px 8px rgba(4,22,30,.8); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.pu-help { display: none; position: absolute; z-index: 1; right: 7.4rem; bottom: 1.6rem; text-align: right; font-size: .8rem; text-shadow: 0 1px 8px rgba(4,22,30,.8); opacity: 0; transition: opacity .5s; pointer-events: none; }
 .pu-help.on { opacity: .9; }
 .pu-help span { display: none; } .pu-capa:not([data-view="port"]) .pu-help span { display: block; }
 .pu-line { position: absolute; z-index: 2; left: 1.25rem; right: 1.25rem; bottom: .2rem; height: 22px; cursor: pointer; touch-action: none; opacity: 0; transition: opacity .5s; }
@@ -1834,11 +1834,18 @@ b.cv-fuerte { white-space: nowrap; }
 .pu-tag-on i::after { border-left-color: #8fd6ff; }
 .pu-note { position: absolute; z-index: 2; left: 50%; top: 4.5rem; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); padding: .6rem 1rem; border-radius: .6rem; background: rgba(6,24,33,.88); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .pu-note.on { opacity: 1; }
+/* Botón de pantalla completa: abierto pasa a ser "Salir", arriba a la derecha */
+.pu-llena { position: absolute; z-index: 3; right: .75rem; bottom: 1.5rem; display: flex; align-items: center; justify-content: center; gap: .4rem; width: 2.75rem; height: 2.75rem; border-radius: .6rem; background: rgba(255,255,255,.24); color: #fff; font-size: .875rem; font-weight: 700; }
+.pu-llena svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+.pu-llena svg + svg, .pu-llena span { display: none; }
+.pu-llena:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .puerto:not(.is-full) .pu-llena:hover { background: rgba(255,255,255,.4); } }
 /* Celular: las tres vistas a todo el ancho, la cámara como ícono sobre la pausa y de los pasos solo se nombra el actual */
 @container (max-width: 480px) {
   .pu-seg { flex: 1; } .pu-seg button { flex: 1 1 auto; padding: 0 .4rem; font-size: .8rem; }
   .pu-ui { bottom: 1.5rem; }
-  .pu-ui .pu-cam { position: absolute; right: 0; bottom: 3.25rem; display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; padding: 0; }
+  .pu-pausa { right: .75rem; } .pu-llena { bottom: 4.75rem; }
+  .pu-ui .pu-cam { position: absolute; right: 0; bottom: 6.5rem; display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; padding: 0; }
   .pu-ui .pu-cam[hidden], .pu-cam span { display: none; } .pu-cam svg { display: block; }
   .pu-say { padding: 3.5rem 4.25rem 1.5rem 1rem; font-size: .82rem; }
   .pu-now, .pu-count { font-size: 1rem; }
@@ -1847,6 +1854,23 @@ b.cv-fuerte { white-space: nowrap; }
 }
 @container (min-width: 700px) { .pu-now, .pu-count { font-size: 1.3rem; } .pu-steps { font-size: .875rem; } .pu-say { padding-left: 1.75rem; } }
 @media (hover: hover) { @container (min-width: 700px) { .pu-help { display: block; } } }
+/* A pantalla completa. --t, --r, --b, --l: márgenes que dejan libres la cámara y la barra del iPhone */
+.puerto.is-full { --t: max(1rem, env(safe-area-inset-top)); --r: max(1rem, env(safe-area-inset-right)); --b: max(1rem, env(safe-area-inset-bottom)); --l: max(1rem, env(safe-area-inset-left)); position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; color: inherit; }
+.is-full .pu-c { touch-action: none; }
+.is-full .pu-llena { top: var(--t); right: var(--r); bottom: auto; width: auto; height: 2.9rem; padding: 0 1rem 0 .8rem; background: #FAF6EC; color: #0A0A0A; }
+.is-full .pu-llena svg { display: none; } .is-full .pu-llena svg + svg, .is-full .pu-llena span { display: block; }
+.is-full .pu-ui { top: var(--t); left: var(--l); right: calc(var(--r) + 6.6rem); }
+.is-full .pu-say { padding: 5rem calc(var(--r) + 4rem) calc(var(--b) + 1.5rem) calc(var(--l) + .25rem); }
+.is-full .pu-pausa { right: var(--r); bottom: calc(var(--b) + 1.5rem); }
+.is-full .pu-help { right: calc(var(--r) + 3.75rem); bottom: calc(var(--b) + 2rem); }
+.is-full .pu-line { left: calc(var(--l) + .25rem); right: var(--r); bottom: calc(var(--b) - .4rem); }
+@container (max-width: 480px) {
+  .is-full .pu-ui { top: calc(var(--t) + 3.5rem); right: var(--r); bottom: calc(var(--b) + 1.5rem); }
+  .is-full .pu-ui .pu-cam { bottom: 3.25rem; }
+  .is-full .pu-note { top: calc(var(--t) + 7.25rem); }
+  .is-full .pu-now, .is-full .pu-count { font-size: 1.15rem; } .is-full .pu-say { font-size: .9rem; }
+}
+@container (min-width: 1100px) { .is-full .pu-now, .is-full .pu-count { font-size: 1.6rem; } .is-full .pu-say { font-size: 1rem; } }
 
 /* Video interactivo "Para negocios" (herramientas/hero-cine/src/red.js): usa los estilos de .cine */
 .red { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 1.5rem; }

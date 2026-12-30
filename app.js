@@ -904,6 +904,7 @@
         if (!window.FypPuerto) await cargarScript('assets/cine/puerto.js?v=' + CINE_V);
         puerto = await window.FypPuerto.montar(caja, { base: 'assets/cine/', version: CINE_V, alPerder: () => { puerto = null; setTimeout(cargar, 400); } });
         if (!puerto) intentos = 9; // sin WebGL no se vuelve a intentar
+        else if (!btn.isConnected) caja.append(btn);
       } catch (e) { /* queda la portada; se intenta otra vez al volver a verla */ }
       cargando = false;
       if (document.hidden) alSalir();
@@ -912,6 +913,47 @@
     const alSalir = () => { if (puerto && window.matchMedia('(hover: none)').matches) { puerto.destruir(); puerto = null; } };
     document.addEventListener('visibilitychange', () => { if (document.hidden) alSalir(); else { if (intentos < 9) intentos = 0; cargar(); } });
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; cargar(); }, { threshold: .1 }).observe(caja);
+    /* Pantalla completa. El botón vive fuera de la animación: si hay que armarla de nuevo, siempre se puede salir */
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'pu-llena';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg><span>Salir</span>';
+    const abierta = () => caja.classList.contains('is-full');
+    const pintar = () => btn.setAttribute('aria-label', abierta() ? 'Salir de pantalla completa' : 'Ver en pantalla completa');
+    pintar();
+    // Capa superior del navegador, como los videos: en el iPhone no hay otra forma de llenar la pantalla
+    const alFrente = () => {
+      if (!abierta() || !caja.showPopover) return;
+      caja.setAttribute('popover', 'manual');
+      try { caja.showPopover(); } catch (e) { caja.removeAttribute('popover'); }
+    };
+    const abrir = () => {
+      caja.parentElement.style.minHeight = caja.offsetHeight + 'px'; // la página de atrás no se mueve
+      caja.classList.add('is-full'); document.documentElement.classList.add('cine-abierto');
+      caja.setAttribute('role', 'dialog'); caja.setAttribute('aria-modal', 'true');
+      // En el iPad no: ahí deslizar hacia abajo cierra la pantalla completa y chocaría con girar la vista
+      if (caja.requestFullscreen && (window.matchMedia('(hover: hover)').matches || /Android/.test(navigator.userAgent))) caja.requestFullscreen().then(() => { if (!abierta()) document.exitFullscreen().catch(() => {}); }, alFrente); // por si salió antes de que terminara de abrirse
+      else alFrente();
+      pintar();
+    };
+    const cerrar = () => {
+      if (!abierta()) return;
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      caja.removeAttribute('popover'); caja.removeAttribute('aria-modal');
+      caja.setAttribute('role', 'group');
+      caja.classList.remove('is-full'); document.documentElement.classList.remove('cine-abierto');
+      caja.parentElement.style.minHeight = '';
+      pintar(); btn.focus({ preventScroll: true });
+    };
+    btn.addEventListener('click', () => (abierta() ? cerrar() : abrir()));
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) cerrar(); });
+    document.addEventListener('keydown', (e) => {
+      if (!abierta()) return;
+      if (e.key === 'Escape') cerrar();
+      else if (e.key === 'Tab') { // el foco no sale de la animación
+        const f = $$('button', caja).filter((x) => x.getClientRects().length), i = f.indexOf(document.activeElement);
+        e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    });
     trasIntro(() => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => { listo = true; cargar(); }, { timeout: 1500 }));
   }
   function initCine() {
