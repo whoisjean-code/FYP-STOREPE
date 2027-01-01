@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const codigo = readFileSync(join(repo, "navidad.js"), "utf8");
+const codigo = readFileSync(join(repo, "ano-nuevo.js"), "utf8");
 
-/** Ejecuta navidad.js con una hora fija y dice si llegó a tocar la página. */
+/** Ejecuta ano-nuevo.js con una hora fija y dice si llegó a tocar la página. */
 function seEnciende(ahora: string): boolean {
   let toco = false;
   class Reloj extends Date {
@@ -21,14 +21,14 @@ function seEnciende(ahora: string): boolean {
   return toco;
 }
 
-test("navidad: se ve hasta el último minuto del 24 en Lima y después no hace nada", () => {
-  assert.equal(seEnciende("2026-12-24T23:59:59-05:00"), true);
-  assert.equal(seEnciende("2026-12-25T00:00:00-05:00"), false);
+test("año nuevo: se ve hasta el último minuto del 6 de enero en Lima y después no hace nada", () => {
+  assert.equal(seEnciende("2027-01-06T23:59:59-05:00"), true);
+  assert.equal(seEnciende("2027-01-07T00:00:00-05:00"), false);
 });
 
-test("navidad: todas las páginas públicas la cargan y se copia a public/", () => {
+test("año nuevo: todas las páginas públicas la cargan y se copia a public/", () => {
   const paginas = readdirSync(repo).filter((a) => a.endsWith(".html"));
   assert.ok(paginas.length >= 6);
-  for (const p of paginas) assert.match(readFileSync(join(repo, p), "utf8"), /<script src="navidad\.js" defer>/, p);
-  assert.match(readFileSync(join(repo, "plataforma/scripts/copiar-assets.mjs"), "utf8"), /"navidad\.js"/);
+  for (const p of paginas) assert.match(readFileSync(join(repo, p), "utf8"), /<script src="ano-nuevo\.js" defer>/, p);
+  assert.match(readFileSync(join(repo, "plataforma/scripts/copiar-assets.mjs"), "utf8"), /"ano-nuevo\.js"/);
 });

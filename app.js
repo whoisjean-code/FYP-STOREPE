@@ -897,7 +897,7 @@
     if (!caja || sinCine()) return; // queda la portada
     let puerto = null, cargando = false, intentos = 0, visible = false, listo = false;
     const cargar = async () => {
-      if (puerto || cargando || !listo || !visible || document.hidden || intentos > 3) return;
+      if (puerto || cargando || !listo || !visible || document.hidden || intentos > 3 || document.documentElement.classList.contains('an-abierto')) return; // an-abierto: apertura de ano-nuevo.js
       cargando = true; intentos++;
       try {
         if (!window.FypPuerto) await cargarScript('assets/cine/puerto.js?v=' + CINE_V);
@@ -911,6 +911,7 @@
     // En el celular se suelta la memoria gráfica al salir a otra app y se arma de nuevo al volver, como los videos 3D
     const alSalir = () => { if (puerto && window.matchMedia('(hover: none)').matches) { puerto.destruir(); puerto = null; } };
     document.addEventListener('visibilitychange', () => { if (document.hidden) alSalir(); else { if (intentos < 9) intentos = 0; cargar(); } });
+    document.addEventListener('fyp:ano-nuevo-fin', cargar);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; cargar(); }, { threshold: .1 }).observe(caja);
     /* Pantalla completa. El botón vive fuera de la animación: si hay que armarla de nuevo, siempre se puede salir */
     const btn = document.createElement('button');

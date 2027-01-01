@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
       { source: "/assets/:ruta*", has: conHuella, headers: inmutable },
       // aliados.js, eventos-calendario.js, tarifas-envio.js y anuncio.js no van aquí: salen del panel y cambian sin desplegar.
       {
-        source: "/:archivo(styles.css|tailwind.css|arranque.js|config.js|app.js|popping-jacky.js|callout-deck.js|cookies.js|ubigeo-peru.js|navidad.js)",
+        source: "/:archivo(styles.css|tailwind.css|arranque.js|config.js|app.js|popping-jacky.js|callout-deck.js|cookies.js|ubigeo-peru.js|ano-nuevo.js)",
         has: conHuella,
         headers: inmutable,
       },
