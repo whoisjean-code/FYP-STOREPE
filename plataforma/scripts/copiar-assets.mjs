@@ -90,7 +90,7 @@ writeFileSync(join(publico, "assets/cine/contenido.js"), readFileSync(join(repo,
   `window.FYP_VIDEO.disponibles = ${JSON.stringify(reales.map((a) => `/video-assets/${a}`))};\n`);
 const versionCine = huellaDe(readdirSync(join(repo, "assets/cine")).sort().map((a) => huellaDe(readFileSync(join(repo, "assets/cine", a)))).join() + reales.join());
 
-const VERSIONADOS = ["styles.css", "tailwind.css", "arranque.js", "config.js", "app.js", "popping-jacky.js", "callout-deck.js", "cookies.js", "ubigeo-peru.js", "navidad.js"];
+const VERSIONADOS = ["styles.css", "tailwind.css", "arranque.js", "config.js", "app.js", "popping-jacky.js", "callout-deck.js", "cookies.js", "ubigeo-peru.js", "ano-nuevo.js"];
 const huella = {};
 for (const archivo of VERSIONADOS) {
   let texto = versionarRecursos(readFileSync(join(repo, archivo), "utf8"));
